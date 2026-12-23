@@ -43,11 +43,11 @@
           "version": "1.4.0",
           "buildVersion": "10400",
           "date": "2026-12-24",
-          "localizedDescription": "Spatially v1.4.0: 1:1 Apple iOS 26 Native Camera outermost UX (synchronized dual-camera 1x/2x zoom + pinch-to-zoom, physical Volume button shutter via AVCaptureEventInteraction, 3s/10s live visual countdown timer, full-viewfinder horizontal swipe-to-switch Spatial Video <-> Spatial Photo with gliding Liquid Glass capsule, top-bar Flash/Torch circle, circular thumbnail & quick MF/Timer buttons) + adorable dual-lens Seal App Icon!",
+          "localizedDescription": "Spatially v1.4.0: 1:1 Apple iOS 26 Native Camera outermost UX (.5/1/2/3 multi-lens zoom + pinch & thumb-scrub gestures, physical Volume shutter, 3s/10s live countdown, full-viewfinder swipe mode switch, persistent hold-to-record with Pause & Still Photo, automatic Portrait 2D <-> Landscape 3D Spatial capture, solid glowing rotating Vision Pro indicator aligned in top bar, tab-switch camera power-down) + adorable dual-lens Seal App Icon!",
           "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.4.0/Spatially.ipa",
-          "size": 8433528,
+          "size": 8458474,
           "minOSVersion": "17.4",
-          "sha256": "45635b7d58730e4b72a4c771217dfa7cf09a83c09f4db1df26500b18e52faa30"
+          "sha256": "1e33a7609312dc5203469a699e803b6baa09f1c2e7bf3cbcfec187bb01d1a9c1"
         },
         {
           "version": "1.3.1",
@@ -112,9 +112,9 @@
       ],
       "version": "1.4.0",
       "versionDate": "2026-12-24",
-      "versionDescription": "Spatially v1.4.0: 1:1 Apple iOS 26 Native Camera outermost UX (synchronized dual-camera 1x/2x zoom + pinch-to-zoom, physical Volume button shutter via AVCaptureEventInteraction, 3s/10s live visual countdown timer, full-viewfinder horizontal swipe-to-switch Spatial Video <-> Spatial Photo with gliding Liquid Glass capsule, top-bar Flash/Torch circle, circular thumbnail & quick MF/Timer buttons) + adorable dual-lens Seal App Icon!",
+      "versionDescription": "Spatially v1.4.0: 1:1 Apple iOS 26 Native Camera outermost UX (.5/1/2/3 multi-lens zoom + pinch & thumb-scrub gestures, physical Volume shutter, 3s/10s live countdown, full-viewfinder swipe mode switch, persistent hold-to-record with Pause & Still Photo, automatic Portrait 2D <-> Landscape 3D Spatial capture, solid glowing rotating Vision Pro indicator aligned in top bar, tab-switch camera power-down) + adorable dual-lens Seal App Icon!",
       "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.4.0/Spatially.ipa",
-      "size": 8433528
+      "size": 8458474
     }
   ],
   "news": [

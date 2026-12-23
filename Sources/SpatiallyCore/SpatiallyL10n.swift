@@ -71,6 +71,8 @@ public enum L10nKey: String, CaseIterable, Sendable {
     // Capture Studio HUD
     case modeSpatialVideo
     case modeSpatialPhoto
+    case modeStandardVideo
+    case modeStandardPhoto
     case hintPhotoQuickTake
     case hintTapFocusSlideEV
     case hintQuickTakeRelease
@@ -191,6 +193,8 @@ public enum SpatiallyL10n {
 
         .modeSpatialVideo: "SPATIAL VIDEO",
         .modeSpatialPhoto: "SPATIAL PHOTO",
+        .modeStandardVideo: "VIDEO",
+        .modeStandardPhoto: "PHOTO",
         .hintPhotoQuickTake: "Tap for Spatial Photo · Hold for QuickTake Video",
         .hintTapFocusSlideEV: "Tap to focus · Slide up/down for EV",
         .hintQuickTakeRelease: "Release to finish QuickTake Spatial Video",
@@ -295,6 +299,8 @@ public enum SpatiallyL10n {
 
         .modeSpatialVideo: "空間影片",
         .modeSpatialPhoto: "空間照片",
+        .modeStandardVideo: "影片",
+        .modeStandardPhoto: "照片",
         .hintPhotoQuickTake: "輕點拍空間照片 · 長按自動轉空間錄影",
         .hintTapFocusSlideEV: "點擊對焦 · 上下滑動調曝光 EV",
         .hintQuickTakeRelease: "放開結束 QuickTake 空間錄影",
@@ -399,6 +405,8 @@ public enum SpatiallyL10n {
 
         .modeSpatialVideo: "空間ビデオ",
         .modeSpatialPhoto: "空間写真",
+        .modeStandardVideo: "ビデオ",
+        .modeStandardPhoto: "写真",
         .hintPhotoQuickTake: "タップで空間写真 · 長押しで QuickTake 録画",
         .hintTapFocusSlideEV: "タップでピント · 上下スライドで露出 EV",
         .hintQuickTakeRelease: "指を離すと QuickTake 録画を終了",
@@ -503,6 +511,8 @@ public enum SpatiallyL10n {
 
         .modeSpatialVideo: "공간 비디오",
         .modeSpatialPhoto: "공간 사진",
+        .modeStandardVideo: "비디오",
+        .modeStandardPhoto: "사진",
         .hintPhotoQuickTake: "탭하여 공간 사진 · 길게 눌러 QuickTake 녹화",
         .hintTapFocusSlideEV: "탭하여 초점 · 위아래 슬라이드로 노출 EV 조절",
         .hintQuickTakeRelease: "손을 떼면 QuickTake 공간 녹화를 종료합니다",

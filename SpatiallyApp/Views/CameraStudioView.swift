@@ -151,12 +151,16 @@ struct CameraStudioView: View {
     @State private var focusAutoHideTask: Task<Void, Never>?
     @State private var viewportSize: CGSize = .zero
     @State private var isPressingPhotoShutter = false
+    @State private var didStartHoldRecording = false
     @State private var isShutterPulsing = false
     @State private var quickTakeHoldTask: Task<Void, Never>?
     @State private var shutterFlashOpacity: Double = 0
     @State private var presentedCapturedMedia: LatestCapturedMedia?
     @State private var pinchZoomStart: Double?
+    @State private var zoomScrubStart: Double?
     @State private var lastZoomHapticMark: Double = 1.0
+    @State private var isPhotoCaptureFadingIndicator = false
+    @State private var indicatorFadeRestoreTask: Task<Void, Never>?
     @Namespace private var modePillNamespace
 
     private var formFactor: StudioFormFactor {
@@ -313,6 +317,17 @@ struct CameraStudioView: View {
             }
         }
         .onChange(of: viewModel.captureFlashToken) { _, _ in
+            indicatorFadeRestoreTask?.cancel()
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.20)) {
+                isPhotoCaptureFadingIndicator = true
+            }
+            indicatorFadeRestoreTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 1_100_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(reduceMotion ? nil : .easeIn(duration: 0.35)) {
+                    isPhotoCaptureFadingIndicator = false
+                }
+            }
             guard !reduceMotion else { return }
             shutterFlashOpacity = 0.72
             withAnimation(.easeOut(duration: 0.22)) {
@@ -413,7 +428,7 @@ struct CameraStudioView: View {
         }
         .overlay(alignment: .top) {
             VStack(spacing: SpatiallyTokens.Spacing.xs) {
-                if viewModel.sessionController.phase.isRecordingOrPaused, !isLandscapeHUDRotation {
+                if viewModel.sessionController.phase.isRecordingOrPaused {
                     recordingTimerLabel
                         .transition(.opacity)
                 }
@@ -429,15 +444,6 @@ struct CameraStudioView: View {
                 }
             }
             .padding(.top, SpatiallyTokens.minTouchTarget + SpatiallyTokens.Spacing.sm)
-        }
-        .overlay(alignment: landscapeHUDPhysicalTopEdgeAlignment) {
-            // In Landscape (horizontal stereo posture), place the recording timer at the physical
-            // TOP-CENTER of the screen (middle of right edge in landscapeLeft, middle of left edge
-            // in landscapeRight), keeping the glass capsule unrotated while rotating only inner text!
-            if viewModel.sessionController.phase.isRecordingOrPaused, isLandscapeHUDRotation {
-                recordingTimerLabel
-                    .transition(.opacity)
-            }
         }
         .padding(.horizontal, SpatiallyTokens.Spacing.md)
         .padding(.vertical, SpatiallyTokens.Spacing.sm)
@@ -794,9 +800,12 @@ struct CameraStudioView: View {
                         let nextZoom = start * Double(scale)
                         viewModel.setZoomFactor(nextZoom)
                         let current = viewModel.viewfinderTools.zoomFactor
-                        if (current == 1.0 && lastZoomHapticMark != 1.0) || (current == 2.0 && lastZoomHapticMark != 2.0) {
-                            UISelectionFeedbackGenerator().selectionChanged()
-                            lastZoomHapticMark = current
+                        for mark in [0.5, 1.0, 2.0, 3.0] {
+                            if abs(current - mark) < 0.05 && abs(lastZoomHapticMark - mark) >= 0.05 {
+                                UISelectionFeedbackGenerator().selectionChanged()
+                                lastZoomHapticMark = mark
+                                break
+                            }
                         }
                     }
                     .onEnded { _ in
@@ -931,6 +940,55 @@ struct CameraStudioView: View {
         .position(x: pt.x * size.width, y: pt.y * size.height)
     }
 
+    /// Continuous gravity-driven Apple Vision Pro posture indicator aligned directly inside `topQuickBar`:
+    /// Always displays a bold, unmistakable solid `visionpro.fill` inside a `44×44` circle matching all
+    /// sibling top controls — dashed border in Portrait 2D, continuously rotating & brightening toward
+    /// a solid luminous cyan halo in Horizontal Landscape 3D, and smoothly fading out when capturing.
+    private var spatialVisionProIndicator: some View {
+        let shouldFadeOut = viewModel.sessionController.phase.isRecordingOrPaused
+            || isPhotoCaptureFadingIndicator
+            || viewModel.activeCountdownSeconds != nil
+        let p = viewModel.spatialLandscapeProximity
+        let isSpatialReady = p >= 0.85
+        let iconColor: Color = isSpatialReady
+            ? SpatiallyTokens.accent
+            : Color.white.opacity(0.88 + 0.12 * p)
+        let borderStyle: StrokeStyle = isSpatialReady
+            ? StrokeStyle(lineWidth: 1.8)
+            : StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 3])
+        let borderColor: Color = isSpatialReady
+            ? SpatiallyTokens.accent
+            : Color.white.opacity(0.68 + 0.32 * p)
+        let glowOpacity = p * p * 0.90
+        let targetOpacity = shouldFadeOut ? 0.0 : 1.0
+
+        return Image(systemName: "visionpro.fill")
+            .font(.system(size: 18, weight: .semibold))
+            .foregroundStyle(iconColor)
+            .shadow(color: SpatiallyTokens.accent.opacity(glowOpacity), radius: 2 + 8 * p)
+            .rotationEffect(.degrees(viewModel.continuousTiltDegrees))
+            .animation(reduceMotion ? nil : .interactiveSpring(response: 0.16, dampingFraction: 0.85), value: viewModel.continuousTiltDegrees)
+            .frame(width: SpatiallyTokens.minTouchTarget, height: SpatiallyTokens.minTouchTarget)
+            .fixedSize()
+            .liquidGlassCircle(
+                tint: isSpatialReady ? SpatiallyTokens.accent.opacity(0.28) : nil,
+                interactive: false,
+                fallbackFill: isSpatialReady ? SpatiallyTokens.accent.opacity(0.26) : Color.white.opacity(0.14)
+            )
+            .overlay(
+                Circle()
+                    .stroke(borderColor, style: borderStyle)
+            )
+            .shadow(color: SpatiallyTokens.accent.opacity(glowOpacity), radius: 4 + 10 * p)
+            .opacity(targetOpacity)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: shouldFadeOut)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: p)
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("visionProSpatialIndicator")
+            .accessibilityLabel(isSpatialReady ? "Spatial 3D landscape ready" : "Rotate horizontally for Apple Vision Pro 3D Spatial capture")
+    }
+
     private var hudRotation: Angle {
         .degrees(viewModel.hudControlRotationDegrees)
     }
@@ -1008,28 +1066,35 @@ struct CameraStudioView: View {
             HStack(spacing: SpatiallyTokens.Spacing.xs) {
                 quickFlashButton
                 if isPhotoMode {
+                    let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D && viewModel.viewfinderTools.zoomFactor >= 0.99
                     VStack(spacing: 0) {
                         Text("12M")
                             .font(.system(size: 11, weight: .bold, design: .rounded).monospacedDigit())
-                        Text("3D")
+                        Text(isSpatial3D ? "3D" : "2D")
                             .font(.system(size: 9, weight: .bold, design: .rounded))
                     }
-                    .foregroundStyle(.yellow)
+                    .foregroundStyle(isSpatial3D ? Color.yellow : Color.white)
                     .rotationEffect(hudRotation)
                     .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
                     .frame(width: SpatiallyTokens.minTouchTarget, height: SpatiallyTokens.minTouchTarget)
                     .fixedSize()
-                    .liquidGlassCircle(tint: Color.yellow.opacity(0.25), interactive: false)
+                    .liquidGlassCircle(tint: isSpatial3D ? Color.yellow.opacity(0.25) : nil, interactive: false)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("12 megapixel Spatial Photo HEIC")
+                    .accessibilityLabel(isSpatial3D ? "12 megapixel Spatial Photo HEIC" : "12 megapixel 2D Photo HEIC")
                 } else {
                     quickResolutionButton
                     quickHDRButton
                 }
                 Spacer(minLength: 4)
+                spatialVisionProIndicator
                 thermalAndRateBadge
             }
             .frame(height: SpatiallyTokens.minTouchTarget)
+            .background {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { }
+            }
         }
     }
 
@@ -1066,43 +1131,89 @@ struct CameraStudioView: View {
         .accessibilityHint("Tap to cycle flash and torch mode between off, auto, and on")
     }
 
-    /// Apple iOS 26 Native Camera floating circular stereo zoom selector (`1×` · `2`).
-    /// Inner numerals rotate smoothly with gravity while outer circles stay rock-solid 1:1.
+    /// Apple iOS 26 Native Camera floating circular zoom selector (`.5 · 1 · 2 · 3` in Photo & 2D Portrait,
+    /// `1 · 2 · 3` in Landscape 3D Spatial Video) with generous 44pt touch targets, tap absorption,
+    /// AND horizontal thumb-scrub zoom gesture right on the pill!
     private var floatingZoomSelector: some View {
         let zoom = viewModel.viewfinderTools.zoomFactor
-        let is2xActive = zoom >= 1.95
-        return HStack(spacing: 6) {
-            zoomCircleButton(
-                label: is2xActive ? "1" : viewModel.viewfinderTools.formattedZoom,
-                isActive: !is2xActive,
-                identifier: "zoomFactor_1x",
-                accessibilityText: "1x wide stereo zoom"
-            ) {
-                UISelectionFeedbackGenerator().selectionChanged()
-                withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.82)) {
-                    viewModel.setZoomFactor(1.0)
-                }
-            }
+        let showUltraWide = viewModel.supportsUltraWideZoom
+        let stops: [(value: Double, idleLabel: String, id: String, a11y: String)] = showUltraWide
+            ? [
+                (0.5, ".5", "zoomFactor_05x", "0.5x ultra wide zoom"),
+                (1.0, "1", "zoomFactor_1x", "1x wide zoom"),
+                (2.0, "2", "zoomFactor_2x", "2x zoom"),
+                (3.0, "3", "zoomFactor_3x", "3x telephoto zoom")
+            ]
+            : [
+                (1.0, "1", "zoomFactor_1x", "1x wide stereo zoom"),
+                (2.0, "2", "zoomFactor_2x", "2x stereo zoom"),
+                (3.0, "3", "zoomFactor_3x", "3x telephoto stereo zoom")
+            ]
 
-            zoomCircleButton(
-                label: is2xActive ? "2×" : "2",
-                isActive: is2xActive,
-                identifier: "zoomFactor_2x",
-                accessibilityText: "2x telephoto stereo zoom"
-            ) {
-                UISelectionFeedbackGenerator().selectionChanged()
-                withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.82)) {
-                    viewModel.setZoomFactor(2.0)
+        // Active bucket mirrors Apple Camera: <.95 -> .5, <1.95 -> 1, <2.95 -> 2, else -> 3
+        let activeBucket: Double = {
+            if showUltraWide && zoom < 0.95 { return 0.5 }
+            if zoom < 1.95 { return 1.0 }
+            if zoom < 2.95 { return 2.0 }
+            return 3.0
+        }()
+
+        return HStack(spacing: 2) {
+            ForEach(stops, id: \.id) { stop in
+                let isActive = abs(activeBucket - stop.value) < 0.05
+                zoomCircleButton(
+                    label: isActive ? viewModel.viewfinderTools.formattedZoom : stop.idleLabel,
+                    isActive: isActive,
+                    identifier: stop.id,
+                    accessibilityText: stop.a11y
+                ) {
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.82)) {
+                        viewModel.setZoomFactor(stop.value)
+                    }
                 }
             }
         }
-        .padding(.horizontal, 5)
-        .padding(.vertical, 4)
-        .background(Color.black.opacity(0.40), in: Capsule())
-        .overlay(
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .background {
             Capsule()
-                .stroke(Color.white.opacity(0.14), lineWidth: 0.75)
+                .fill(Color.black.opacity(0.42))
+                .overlay(
+                    Capsule()
+                        .stroke(Color.white.opacity(0.16), lineWidth: 0.75)
+                )
+                .contentShape(Capsule())
+                .onTapGesture { } // Absorb missed taps so viewfinder focus reticle never pops behind zoom pill
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 12)
+                .onChanged { value in
+                    if zoomScrubStart == nil {
+                        zoomScrubStart = viewModel.viewfinderTools.zoomFactor
+                        lastZoomHapticMark = viewModel.viewfinderTools.zoomFactor
+                    }
+                    guard let start = zoomScrubStart else { return }
+                    let deltaZoom = Double(value.translation.width) / 70.0
+                    viewModel.setZoomFactor(start + deltaZoom)
+                    let current = viewModel.viewfinderTools.zoomFactor
+                    for mark in [0.5, 1.0, 2.0, 3.0] {
+                        if abs(current - mark) < 0.05 && abs(lastZoomHapticMark - mark) >= 0.05 {
+                            UISelectionFeedbackGenerator().selectionChanged()
+                            lastZoomHapticMark = mark
+                            break
+                        }
+                    }
+                }
+                .onEnded { _ in
+                    zoomScrubStart = nil
+                }
         )
+        .onChange(of: viewModel.supportsUltraWideZoom) { _, allowed in
+            if !allowed && viewModel.viewfinderTools.zoomFactor < 1.0 {
+                viewModel.setZoomFactor(1.0)
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("floatingZoomSelector")
     }
@@ -1114,24 +1225,30 @@ struct CameraStudioView: View {
         accessibilityText: String,
         action: @escaping () -> Void
     ) -> some View {
-        let fontSize: CGFloat = isActive ? 12 : 11
-        let circleSize: CGFloat = isActive ? 38 : 34
-        let textColor: Color = isActive ? .yellow : Color.white.opacity(0.9)
+        let fontSize: CGFloat = isActive ? 12.5 : 11.5
+        let visualSize: CGFloat = isActive ? 38 : 34
+        let textColor: Color = isActive ? .yellow : Color.white.opacity(0.92)
         let bgColor: Color = isActive ? Color.black.opacity(0.62) : .clear
         let borderColor: Color = isActive ? Color.yellow.opacity(0.75) : .clear
 
         return Button(action: action) {
-            Text(label)
-                .font(.system(size: fontSize, weight: .bold, design: .rounded).monospacedDigit())
-                .foregroundStyle(textColor)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .fixedSize()
-                .rotationEffect(hudRotation)
-                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
-                .frame(width: circleSize, height: circleSize)
-                .background(bgColor, in: Circle())
-                .overlay(Circle().stroke(borderColor, lineWidth: 1.2))
+            ZStack {
+                Circle()
+                    .fill(bgColor)
+                    .frame(width: visualSize, height: visualSize)
+                    .overlay(Circle().stroke(borderColor, lineWidth: 1.2))
+                Text(label)
+                    .font(.system(size: fontSize, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(textColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize()
+                    .rotationEffect(hudRotation)
+                    .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            }
+            // Generous Apple HIG 44×44 hit target so .5 / 1 / 2 / 3 taps are effortless and never fall through to focus
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
@@ -1151,8 +1268,20 @@ struct CameraStudioView: View {
         } label: {
             let tier = viewModel.activeProfile.qualityTier
             let resolvedShort = tier == .uhd4K ? "4K" : (tier == .smooth60fps ? "60" : "1K")
+            let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
             VStack(spacing: 0) {
-                if viewModel.isAutoQualityEnabled {
+                if !isSpatial3D {
+                    Text("2D")
+                        .font(.system(size: 8.5, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.75))
+                        .lineLimit(1)
+                        .fixedSize()
+                    Text(resolvedShort)
+                        .font(.system(size: 12, weight: .bold, design: .rounded).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .fixedSize()
+                } else if viewModel.isAutoQualityEnabled {
                     Text(viewModel.t(.autoModeShort))
                         .font(.system(size: 8.5, weight: .heavy, design: .rounded))
                         .foregroundStyle(SpatiallyTokens.accent)
@@ -1787,14 +1916,16 @@ struct CameraStudioView: View {
         .padding(.horizontal, SpatiallyTokens.Spacing.sm)
         .padding(.vertical, 10)
         .frame(height: Self.fixedBottomDeckHeight)
-        .background(
+        .background {
             LinearGradient(
                 colors: [Color.black.opacity(0.0), Color.black.opacity(0.72), Color.black.opacity(0.88)],
                 startPoint: .top,
                 endPoint: .bottom
             )
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        )
+            .contentShape(Rectangle())
+            .onTapGesture { } // Absorb taps on bottom dock so focus reticle never pops behind shutter/mode bar
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("bottomShutterDeck")
     }
@@ -1802,9 +1933,17 @@ struct CameraStudioView: View {
     /// Apple iOS 26 Native Camera-style floating Liquid Glass mode switcher (`[ 空間影片 | 空間照片 ]`)
     /// with golden-yellow active text and swipe left/right gesture.
     private var nativeCameraModePill: some View {
-        HStack(spacing: 2) {
+        let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
+        return HStack(spacing: 2) {
             ForEach(CaptureMediaKind.allCases) { kind in
                 let selected = viewModel.viewfinderTools.mediaKind == kind
+                let modeLabel: String = {
+                    if kind == .spatialPhoto {
+                        return isSpatial3D ? viewModel.t(.modeSpatialPhoto) : viewModel.t(.modeStandardPhoto)
+                    } else {
+                        return isSpatial3D ? viewModel.t(.modeSpatialVideo) : viewModel.t(.modeStandardVideo)
+                    }
+                }()
                 Button {
                     guard !viewModel.sessionController.phase.isRecordingOrPaused else { return }
                     UISelectionFeedbackGenerator().selectionChanged()
@@ -1812,7 +1951,7 @@ struct CameraStudioView: View {
                         viewModel.viewfinderTools.mediaKind = kind
                     }
                 } label: {
-                    Text(kind == .spatialPhoto ? viewModel.t(.modeSpatialPhoto) : viewModel.t(.modeSpatialVideo))
+                    Text(modeLabel)
                         .font(.system(size: 13, weight: selected ? .semibold : .medium))
                         .foregroundStyle(selected ? Color.yellow : Color.white.opacity(0.76))
                         .lineLimit(1)
@@ -2175,22 +2314,21 @@ struct CameraStudioView: View {
         let isRecording = viewModel.sessionController.phase.isRecording
         let isPaused = viewModel.sessionController.phase.isPaused
         let dotColor: Color = isPaused ? .yellow : SpatiallyTokens.tallyRed
-        let text: String = {
-            if isPaused {
-                return "\(viewModel.t(.pausedBadgeLabel)) · \(formatTime(viewModel.elapsedDisplay))"
-            }
-            if viewModel.isQuickTakeRecording {
-                return "QUICKTAKE · \(formatTime(viewModel.elapsedDisplay))"
-            }
-            return formatTime(viewModel.elapsedDisplay)
-        }()
+        let text = formatTime(viewModel.elapsedDisplay)
         let isLandscape = isLandscapeHUDRotation
         let innerContent = HStack(spacing: 6) {
-            Circle()
-                .fill(dotColor)
-                .frame(width: 8, height: 8)
-                .opacity(isRecording && isShutterPulsing ? 0.30 : 1.0)
-                .accessibilityHidden(true)
+            if isPaused {
+                Image(systemName: "pause.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.yellow)
+                    .accessibilityHidden(true)
+            } else {
+                Circle()
+                    .fill(dotColor)
+                    .frame(width: 8, height: 8)
+                    .opacity(isRecording && isShutterPulsing ? 0.30 : 1.0)
+                    .accessibilityHidden(true)
+            }
             Text(text)
                 .font(.subheadline.monospacedDigit().weight(.bold))
                 .foregroundStyle(.white)
@@ -2202,13 +2340,12 @@ struct CameraStudioView: View {
 
         return Group {
             if isLandscape {
-                // Unrotated vertical edge-hugging Liquid Glass capsule at physical top-center;
-                // ONLY the inner dot + time rotates smoothly!
+                // Stays anchored at top-center (never jumps position); only inner dot/pause + time rotates smoothly!
                 innerContent
-                    .frame(width: 32, height: isPaused || viewModel.isQuickTakeRecording ? 136 : 92)
+                    .frame(width: 32, height: 88)
                     .fixedSize()
                     .liquidGlassCapsule(
-                        tint: dotColor.opacity(isPaused ? 0.45 : 0.72),
+                        tint: dotColor.opacity(isPaused ? 0.48 : 0.72),
                         interactive: false,
                         fallbackFill: dotColor.opacity(0.65)
                     )
@@ -2218,7 +2355,7 @@ struct CameraStudioView: View {
                     .frame(height: 32)
                     .fixedSize()
                     .liquidGlassCapsule(
-                        tint: dotColor.opacity(isPaused ? 0.45 : 0.72),
+                        tint: dotColor.opacity(isPaused ? 0.48 : 0.72),
                         interactive: false,
                         fallbackFill: dotColor.opacity(0.65)
                     )
@@ -2234,68 +2371,59 @@ struct CameraStudioView: View {
         let canStart = viewModel.sessionController.canStartRecording
 
         return Group {
-            if isPhoto {
-                // Spatial Photo shutter with Apple Camera QuickTake (requires landscape stereo baseline):
-                // - Quick tap -> verified StereoPair HEIC Spatial Photo saved to Photos / Google Photos
-                // - Press & hold (>= 0.32s) -> seamlessly morphs into QuickTake Spatial Video recording!
-                let canShootPhoto = viewModel.sessionController.orientation.isHorizontalStereoAligned
+            if isPhoto && !isSessionActive {
+                // Photo shutter with persistent Hold-to-Record (Landscape -> 3D Spatial, Portrait -> 2D Standard):
+                // - Quick tap -> HEIC Photo saved to Photos / Google Photos
+                // - Press & hold (>= 0.32s) -> enters FULL continuous video recording (does NOT stop on release,
+                //   unlocking Pause/Resume and in-recording/in-pause Still Photo immediately!)
                 ZStack {
                     Circle()
-                        .stroke(viewModel.isQuickTakeRecording ? SpatiallyTokens.tallyRed : (canShootPhoto ? Color.white : Color.white.opacity(0.45)), lineWidth: viewModel.isQuickTakeRecording ? 4.5 : 3.5)
-                        .frame(width: viewModel.isQuickTakeRecording ? 76 : 68, height: viewModel.isQuickTakeRecording ? 76 : 68)
+                        .stroke(Color.white, lineWidth: 3.5)
+                        .frame(width: 68, height: 68)
                     Circle()
-                        .fill(viewModel.isQuickTakeRecording ? SpatiallyTokens.tallyRed : (canShootPhoto ? Color.white : Color.secondary))
-                        .frame(width: isPressingPhotoShutter && !viewModel.isQuickTakeRecording ? 48 : 54, height: isPressingPhotoShutter && !viewModel.isQuickTakeRecording ? 48 : 54)
-                    if !viewModel.isQuickTakeRecording {
-                        Image(systemName: "camera.fill")
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundStyle(.black.opacity(canShootPhoto ? 0.72 : 0.45))
-                            .rotationEffect(hudRotation)
-                            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
-                    }
+                        .fill(Color.white)
+                        .frame(width: isPressingPhotoShutter ? 48 : 54, height: isPressingPhotoShutter ? 48 : 54)
+                    Image(systemName: "camera.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(.black.opacity(0.72))
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
                 }
                 .frame(width: 76, height: 76)
                 .contentShape(Circle())
-                .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.78), value: viewModel.isQuickTakeRecording)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: isPressingPhotoShutter)
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { _ in
-                            guard canShootPhoto, !isPressingPhotoShutter else { return }
+                            guard !isPressingPhotoShutter, !didStartHoldRecording else { return }
                             isPressingPhotoShutter = true
                             quickTakeHoldTask?.cancel()
                             quickTakeHoldTask = Task { @MainActor in
                                 try? await Task.sleep(nanoseconds: 320_000_000)
                                 guard !Task.isCancelled, isPressingPhotoShutter else { return }
                                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                                viewModel.startQuickTakeSpatialVideo()
+                                didStartHoldRecording = true
+                                isPressingPhotoShutter = false
+                                viewModel.startRecording()
                             }
                         }
                         .onEnded { _ in
                             quickTakeHoldTask?.cancel()
                             quickTakeHoldTask = nil
+                            let startedVideo = didStartHoldRecording
                             let wasPressing = isPressingPhotoShutter
-                            let wasQuickTake = viewModel.isQuickTakeRecording
+                            didStartHoldRecording = false
                             isPressingPhotoShutter = false
-                            guard wasPressing || wasQuickTake else {
-                                if !canShootPhoto {
-                                    viewModel.statusMessage = viewModel.t(.warnPortraitBlocked)
-                                }
-                                return
-                            }
-                            if wasQuickTake {
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                viewModel.stopQuickTakeSpatialVideo()
-                            } else {
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                viewModel.triggerPrimaryShutter()
-                            }
+                            // Releasing after Hold-to-Record keeps recording running (with Pause & Still Photo)!
+                            guard !startedVideo, wasPressing else { return }
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            viewModel.triggerPrimaryShutter()
                         }
                 )
                 .accessibilityElement(children: .ignore)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityLabel(viewModel.isQuickTakeRecording ? "QuickTake spatial video recording" : "Capture spatial photo")
-                .accessibilityHint("Tap for Spatial Photo, or press and hold for QuickTake Spatial Video")
+                .accessibilityLabel("Capture spatial photo")
+                .accessibilityHint("Tap for Photo, or press and hold to start continuous Video recording with Pause and Still Photo")
             } else {
                 Button {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()

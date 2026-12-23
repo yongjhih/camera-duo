@@ -30,10 +30,12 @@ public enum MVHEVCWriterError: Error, LocalizedError {
 public final class MVHEVCSpatialWriter {
     public let outputURL: URL
     public let descriptor: MVHEVCDescriptor
+    public let isSpatial3D: Bool
 
     private let assetWriter: AVAssetWriter
     private let videoInput: AVAssetWriterInput
-    private let taggedAdaptor: AVAssetWriterInputTaggedPixelBufferGroupAdaptor
+    private let taggedAdaptor: AVAssetWriterInputTaggedPixelBufferGroupAdaptor?
+    private let standard2DAdaptor: AVAssetWriterInputPixelBufferAdaptor?
     private let audioInput: AVAssetWriterInput?
     private var hasStartedSession = false
     public private(set) var isPaused = false
@@ -48,11 +50,14 @@ public final class MVHEVCSpatialWriter {
         descriptor: MVHEVCDescriptor,
         sourcePixelFormat: OSType? = nil,
         enableAudio: Bool = true,
-        videoTransform: CGAffineTransform = .identity
+        videoTransform: CGAffineTransform = .identity,
+        isSpatial3D: Bool = true
     ) throws {
         try descriptor.validate()
-        guard VTIsStereoMVHEVCEncodeSupported() else {
-            throw MVHEVCWriterError.hardwareMVHEVCUnsupported
+        if isSpatial3D {
+            guard VTIsStereoMVHEVCEncodeSupported() else {
+                throw MVHEVCWriterError.hardwareMVHEVCUnsupported
+            }
         }
 
         if FileManager.default.fileExists(atPath: outputURL.path) {
@@ -61,6 +66,7 @@ public final class MVHEVCSpatialWriter {
 
         self.outputURL = outputURL
         self.descriptor = descriptor
+        self.isSpatial3D = isSpatial3D
 
         do {
             self.assetWriter = try AVAssetWriter(outputURL: outputURL, fileType: .mov)
@@ -70,24 +76,27 @@ public final class MVHEVCSpatialWriter {
 
         var compressionProps: [String: Any] = [
             kVTCompressionPropertyKey_AverageBitRate as String: descriptor.averageBitRateBitsPerSecond,
-            kVTCompressionPropertyKey_ExpectedFrameRate as String: descriptor.frameRate,
-            kVTCompressionPropertyKey_MVHEVCVideoLayerIDs as String: descriptor.videoLayerIDs as [NSNumber],
-            kVTCompressionPropertyKey_MVHEVCViewIDs as String: descriptor.viewIDs as [NSNumber],
-            kVTCompressionPropertyKey_MVHEVCLeftAndRightViewIDs as String: descriptor.leftAndRightViewIDs as [NSNumber],
-            kVTCompressionPropertyKey_HasLeftStereoEyeView as String: descriptor.hasLeftStereoEyeView,
-            kVTCompressionPropertyKey_HasRightStereoEyeView as String: descriptor.hasRightStereoEyeView,
-            kVTCompressionPropertyKey_HeroEye as String: (
+            kVTCompressionPropertyKey_ExpectedFrameRate as String: descriptor.frameRate
+        ]
+
+        if isSpatial3D {
+            compressionProps[kVTCompressionPropertyKey_MVHEVCVideoLayerIDs as String] = descriptor.videoLayerIDs as [NSNumber]
+            compressionProps[kVTCompressionPropertyKey_MVHEVCViewIDs as String] = descriptor.viewIDs as [NSNumber]
+            compressionProps[kVTCompressionPropertyKey_MVHEVCLeftAndRightViewIDs as String] = descriptor.leftAndRightViewIDs as [NSNumber]
+            compressionProps[kVTCompressionPropertyKey_HasLeftStereoEyeView as String] = descriptor.hasLeftStereoEyeView
+            compressionProps[kVTCompressionPropertyKey_HasRightStereoEyeView as String] = descriptor.hasRightStereoEyeView
+            compressionProps[kVTCompressionPropertyKey_HeroEye as String] = (
                 descriptor.heroEye == .left
                     ? kCMFormatDescriptionHeroEye_Left
                     : kCMFormatDescriptionHeroEye_Right
-            ),
-            kVTCompressionPropertyKey_StereoCameraBaseline as String: descriptor.stereoCameraBaselineMicrometers,
-            kVTCompressionPropertyKey_HorizontalDisparityAdjustment as String: descriptor.horizontalDisparityAdjustment
-        ]
+            )
+            compressionProps[kVTCompressionPropertyKey_StereoCameraBaseline as String] = descriptor.stereoCameraBaselineMicrometers
+            compressionProps[kVTCompressionPropertyKey_HorizontalDisparityAdjustment as String] = descriptor.horizontalDisparityAdjustment
 
-        if #available(iOS 17.4, macOS 14.4, *) {
-            compressionProps[kVTCompressionPropertyKey_HorizontalFieldOfView as String] =
-                descriptor.horizontalFieldOfViewMillidegrees
+            if #available(iOS 17.4, macOS 14.4, *) {
+                compressionProps[kVTCompressionPropertyKey_HorizontalFieldOfView as String] =
+                    descriptor.horizontalFieldOfViewMillidegrees
+            }
         }
 
         var videoSettings: [String: Any] = [
@@ -126,14 +135,23 @@ public final class MVHEVCSpatialWriter {
         ]
 
         guard assetWriter.canAdd(videoInput) else {
-            throw MVHEVCWriterError.writerInitializationFailed("Cannot add MV-HEVC video input")
+            throw MVHEVCWriterError.writerInitializationFailed("Cannot add HEVC video input")
         }
         assetWriter.add(videoInput)
         self.videoInput = videoInput
-        self.taggedAdaptor = AVAssetWriterInputTaggedPixelBufferGroupAdaptor(
-            assetWriterInput: videoInput,
-            sourcePixelBufferAttributes: sourceAttributes
-        )
+        if isSpatial3D {
+            self.taggedAdaptor = AVAssetWriterInputTaggedPixelBufferGroupAdaptor(
+                assetWriterInput: videoInput,
+                sourcePixelBufferAttributes: sourceAttributes
+            )
+            self.standard2DAdaptor = nil
+        } else {
+            self.taggedAdaptor = nil
+            self.standard2DAdaptor = AVAssetWriterInputPixelBufferAdaptor(
+                assetWriterInput: videoInput,
+                sourcePixelBufferAttributes: sourceAttributes
+            )
+        }
 
         if enableAudio {
             let audioSettings: [String: Any] = [
@@ -164,7 +182,7 @@ public final class MVHEVCSpatialWriter {
     }
 
     public func makeReusablePixelBuffer() -> CVPixelBuffer? {
-        guard let pool = taggedAdaptor.pixelBufferPool else { return nil }
+        guard let pool = taggedAdaptor?.pixelBufferPool ?? standard2DAdaptor?.pixelBufferPool else { return nil }
         var buffer: CVPixelBuffer?
         let status = CVPixelBufferPoolCreatePixelBuffer(kCFAllocatorDefault, pool, &buffer)
         return status == kCVReturnSuccess ? buffer : nil
@@ -222,7 +240,7 @@ public final class MVHEVCSpatialWriter {
             hasStartedSession = true
         }
 
-        guard videoInput.isReadyForMoreMediaData else { return false }
+        guard let taggedAdaptor, videoInput.isReadyForMoreMediaData else { return false }
 
         let leftTagged = CMTaggedBuffer(
             tags: [.videoLayerID(0), .stereoView(.leftEye)],
@@ -237,6 +255,44 @@ public final class MVHEVCSpatialWriter {
             [leftTagged, rightTagged],
             withPresentationTime: adjustedPTS
         )
+        if ok {
+            lastRawVideoPTS = presentationTime
+            appendedFrameCount += 1
+        } else {
+            lastAppendFailureReason = assetWriter.error?.localizedDescription ?? "AVAssetWriter status=\(assetWriter.status.rawValue)"
+        }
+        return ok
+    }
+
+    /// Appends a single-lens 2D HEVC frame (used automatically when holding iPhone vertically in Portrait).
+    @discardableResult
+    public func append2DFrame(
+        pixelBuffer: CVPixelBuffer,
+        presentationTime: CMTime
+    ) -> Bool {
+        guard !isSpatial3D, let standard2DAdaptor, assetWriter.status == .writing else { return false }
+        if isPaused {
+            if !pauseStartedPTS.isValid {
+                pauseStartedPTS = presentationTime
+            }
+            return false
+        }
+        if pauseStartedPTS.isValid {
+            let gap = CMTimeSubtract(presentationTime, pauseStartedPTS)
+            if CMTimeCompare(gap, .zero) > 0 {
+                accumulatedPausedOffset = CMTimeAdd(accumulatedPausedOffset, gap)
+            }
+            pauseStartedPTS = .invalid
+        }
+        let adjustedPTS = CMTimeCompare(accumulatedPausedOffset, .zero) > 0
+            ? CMTimeSubtract(presentationTime, accumulatedPausedOffset)
+            : presentationTime
+        if !hasStartedSession {
+            assetWriter.startSession(atSourceTime: adjustedPTS)
+            hasStartedSession = true
+        }
+        guard videoInput.isReadyForMoreMediaData else { return false }
+        let ok = standard2DAdaptor.append(pixelBuffer, withPresentationTime: adjustedPTS)
         if ok {
             lastRawVideoPTS = presentationTime
             appendedFrameCount += 1

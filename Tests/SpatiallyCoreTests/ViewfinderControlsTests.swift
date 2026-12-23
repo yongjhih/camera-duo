@@ -60,19 +60,25 @@ final class ViewfinderControlsTests: XCTestCase {
         tools.cycleTorch()
         XCTAssertEqual(tools.torchMode, .off)
 
-        // Synchronized dual-camera zoom clamping & formatting (1x - 2x)
+        // Multi-lens zoom clamping & formatting (0.5x - 3.0x: .5, 1, 2, 3)
         XCTAssertEqual(tools.zoomFactor, 1.0, accuracy: 0.001)
         XCTAssertEqual(tools.formattedZoom, "1×")
+        tools.setZoomFactor(0.5)
+        XCTAssertEqual(tools.zoomFactor, 0.5, accuracy: 0.001)
+        XCTAssertEqual(tools.formattedZoom, ".5×")
         tools.setZoomFactor(2.0)
         XCTAssertEqual(tools.zoomFactor, 2.0, accuracy: 0.001)
         XCTAssertEqual(tools.formattedZoom, "2×")
+        tools.setZoomFactor(3.0)
+        XCTAssertEqual(tools.zoomFactor, 3.0, accuracy: 0.001)
+        XCTAssertEqual(tools.formattedZoom, "3×")
         tools.setZoomFactor(1.54)
         XCTAssertEqual(tools.zoomFactor, 1.5, accuracy: 0.001)
         XCTAssertEqual(tools.formattedZoom, "1.5×")
         tools.setZoomFactor(5.0)
-        XCTAssertEqual(tools.zoomFactor, 2.0, accuracy: 0.001)
+        XCTAssertEqual(tools.zoomFactor, 3.0, accuracy: 0.001)
         tools.setZoomFactor(0.2)
-        XCTAssertEqual(tools.zoomFactor, 1.0, accuracy: 0.001)
+        XCTAssertEqual(tools.zoomFactor, 0.5, accuracy: 0.001)
     }
 
     func testQuickPresetAndHDRToggles() {

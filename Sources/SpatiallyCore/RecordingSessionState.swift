@@ -308,15 +308,24 @@ public struct RecordingSessionController: Equatable, Sendable {
     public private(set) var warnings: Set<RecordingGuardrailWarning> = []
     public private(set) var lastElapsedSeconds: TimeInterval = 0
     public private(set) var accumulatedPausedSeconds: TimeInterval = 0
+    public var allowPortrait2DFallback: Bool
+
+    /// True when held horizontally (Landscape stereo baseline) to capture true 3D Spatial Video/Photo;
+    /// False in Portrait when seamlessly capturing standard 2D Video/Photo.
+    public var isCapturingSpatial3D: Bool {
+        orientation.isHorizontalStereoAligned
+    }
 
     public init(
         profile: SpatialCaptureProfile = .routeB4K30HDR,
         calibration: StereoCalibrationProfile = .iPhone15ProDefault,
-        capabilities: DeviceCapabilities = .iPhone15ProIOS18
+        capabilities: DeviceCapabilities = .iPhone15ProIOS18,
+        allowPortrait2DFallback: Bool = true
     ) {
         self.activeProfile = profile
         self.calibration = calibration
         self.capabilities = capabilities
+        self.allowPortrait2DFallback = allowPortrait2DFallback
         reconcileRouteAndWarnings()
     }
 
@@ -357,9 +366,11 @@ public struct RecordingSessionController: Equatable, Sendable {
     }
 
     /// Evaluates whether recording can safely begin right now.
+    /// In Landscape, records true 3D Spatial MV-HEVC; in Portrait (when `allowPortrait2DFallback` is true),
+    /// seamlessly captures standard 2D Video without blocking the shutter.
     public var canStartRecording: Bool {
         guard phase == .idle else { return false }
-        guard orientation.isHorizontalStereoAligned else { return false }
+        guard orientation.isHorizontalStereoAligned || allowPortrait2DFallback else { return false }
         guard thermalLevel < .critical else { return false }
         let estimate = StorageEstimator.estimate(
             profile: activeProfile,
@@ -367,6 +378,11 @@ public struct RecordingSessionController: Equatable, Sendable {
             availableStorageBytes: capabilities.availableStorageBytes
         )
         guard estimate.maxMinutesForAvailableStorage > 0.25 else { return false }
+
+        if !orientation.isHorizontalStereoAligned && allowPortrait2DFallback {
+            // Standard 2D Portrait video only needs a camera & storage (does not require MV-HEVC stereo)
+            return capabilities.supportsMultiCam || capabilities.supportsNativeSpatialAPI || capabilities.iosMajorVersion >= 17
+        }
 
         switch activeProfile.route {
         case .routeANativeAPI:
@@ -478,7 +494,7 @@ public struct RecordingSessionController: Equatable, Sendable {
             }
         }
 
-        if !orientation.isHorizontalStereoAligned {
+        if !orientation.isHorizontalStereoAligned && !allowPortrait2DFallback {
             warnings.insert(.portraitOrientationBlocked)
         }
 

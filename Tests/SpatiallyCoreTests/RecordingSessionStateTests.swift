@@ -37,14 +37,26 @@ final class RecordingSessionStateTests: XCTestCase {
             capabilities: .iPhone15ProIOS18
         )
 
-        // Portrait blocks start
+        // Default mode: Portrait seamlessly falls back to standard 2D recording without blocking
         controller.updateOrientation(.portrait)
-        XCTAssertFalse(controller.canStartRecording)
-        XCTAssertTrue(controller.warnings.contains(.portraitOrientationBlocked))
-        XCTAssertFalse(controller.startRecording(at: 10.0))
+        XCTAssertTrue(controller.canStartRecording)
+        XCTAssertFalse(controller.isCapturingSpatial3D)
+        XCTAssertFalse(controller.warnings.contains(.portraitOrientationBlocked))
 
-        // Landscape unblocks start
+        // Strict Spatial-only mode: Portrait blocks start with warning
+        var strictController = RecordingSessionController(
+            profile: .routeB4K30HDR,
+            capabilities: .iPhone15ProIOS18,
+            allowPortrait2DFallback: false
+        )
+        strictController.updateOrientation(.portrait)
+        XCTAssertFalse(strictController.canStartRecording)
+        XCTAssertTrue(strictController.warnings.contains(.portraitOrientationBlocked))
+        XCTAssertFalse(strictController.startRecording(at: 10.0))
+
+        // Landscape switches seamlessly into true 3D Spatial capture
         controller.updateOrientation(.landscapeRight)
+        XCTAssertTrue(controller.isCapturingSpatial3D)
         XCTAssertTrue(controller.canStartRecording)
         XCTAssertTrue(controller.startRecording(at: 10.0))
 

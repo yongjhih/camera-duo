@@ -170,6 +170,46 @@ public final class SpatialPhotoWriter {
         return try writeSpatialPhoto(leftImage: leftCG, rightImage: rightCG, calibration: calibration, to: destinationURL)
     }
 
+    /// Writes a standard upright 2D `.heic` photo (used automatically when holding iPhone vertically in Portrait).
+    public func writeStandard2DPhoto(
+        buffer: CVPixelBuffer,
+        orientation: DeviceOrientation,
+        to destinationURL: URL
+    ) throws -> URL {
+        if FileManager.default.fileExists(atPath: destinationURL.path) {
+            try? FileManager.default.removeItem(at: destinationURL)
+        }
+        let ci = CIImage(cvPixelBuffer: buffer)
+        guard let cg = ciContext.createCGImage(ci, from: ci.extent) else {
+            throw SpatialMediaError.imageCreationFailed
+        }
+        guard let destination = CGImageDestinationCreateWithURL(
+            destinationURL as CFURL,
+            UTType.heic.identifier as CFString,
+            1,
+            nil
+        ) else {
+            throw SpatialMediaError.destinationCreationFailed
+        }
+        // Standard EXIF orientation values so vertical/inverted photos display upright in Photos & Google Photos
+        let exifOrientation: UInt32
+        switch orientation {
+        case .portrait: exifOrientation = 6           // 90° CW
+        case .portraitUpsideDown: exifOrientation = 8 // 270° CW
+        case .landscapeLeft: exifOrientation = 1      // 0°
+        case .landscapeRight: exifOrientation = 3     // 180°
+        }
+        let props: [CFString: Any] = [
+            kCGImageDestinationLossyCompressionQuality: 0.92,
+            kCGImagePropertyOrientation: exifOrientation
+        ]
+        CGImageDestinationAddImage(destination, cg, props as CFDictionary)
+        guard CGImageDestinationFinalize(destination) else {
+            throw SpatialMediaError.finalizeFailed
+        }
+        return destinationURL
+    }
+
     public func saveSpatialPhotoToPhotosLibrary(fileURL: URL) async throws {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {

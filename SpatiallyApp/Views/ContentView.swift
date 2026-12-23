@@ -9,6 +9,7 @@ enum SpatiallyTab: String, Hashable {
 
 struct ContentView: View {
     @EnvironmentObject private var viewModel: SpatialCameraViewModel
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: SpatiallyTab = Self.initialTab()
 
     var body: some View {
@@ -47,7 +48,7 @@ struct ContentView: View {
                 }
         }
         .onAppear {
-            viewModel.configureActiveEngine()
+            viewModel.setCaptureTabActive(selectedTab == .capture)
             #if targetEnvironment(simulator)
             if ProcessInfo.processInfo.arguments.contains("-ui-demo-tour") {
                 Task { @MainActor in
@@ -62,6 +63,21 @@ struct ContentView: View {
                 }
             }
             #endif
+        }
+        .onChange(of: selectedTab) { _, newTab in
+            viewModel.setCaptureTabActive(newTab == .capture)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active:
+                if selectedTab == .capture {
+                    viewModel.resumeCameraHardwareIfNeeded()
+                }
+            case .background:
+                viewModel.suspendCameraHardwareForPowerSaving()
+            default:
+                break
+            }
         }
     }
 

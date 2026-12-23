@@ -29,13 +29,22 @@ final class SpatiallyE2EUITests: XCTestCase {
         resButton.tap()
         resButton.tap()
 
-        // Verify Apple Native Camera floating [1x · 2] stereo zoom selector & quick Timer / MF buttons
+        // Verify Apple Native Camera floating [.5 · 1 · 2 · 3] zoom selector & quick Timer / MF buttons
+        let zoom05x = app.buttons["zoomFactor_05x"]
         let zoom1x = app.buttons["zoomFactor_1x"]
         let zoom2x = app.buttons["zoomFactor_2x"]
-        XCTAssertTrue(zoom1x.waitForExistence(timeout: 2), "Floating 1x stereo zoom button must exist")
-        XCTAssertTrue(zoom2x.exists, "Floating 2x stereo zoom button must exist")
+        let zoom3x = app.buttons["zoomFactor_3x"]
+        XCTAssertTrue(zoom05x.waitForExistence(timeout: 2), "Floating 0.5x ultra-wide zoom button must exist in portrait/photo mode")
+        XCTAssertTrue(zoom1x.exists, "Floating 1x zoom button must exist")
+        XCTAssertTrue(zoom2x.exists, "Floating 2x zoom button must exist")
+        XCTAssertTrue(zoom3x.exists, "Floating 3x zoom button must exist")
+        XCTAssertGreaterThanOrEqual(zoom1x.frame.width, 44, "1x zoom button hit area must be at least 44pt wide")
+        XCTAssertGreaterThanOrEqual(zoom2x.frame.width, 44, "2x zoom button hit area must be at least 44pt wide")
+        zoom05x.tap()
         zoom2x.tap()
+        zoom3x.tap()
         zoom1x.tap()
+        XCTAssertFalse(app.otherElements["focusReticleEVScrollbar"].exists, "Tapping .5/1/2/3 zoom buttons must NEVER trigger viewfinder focus reticle")
 
         let quickTimer = app.buttons["quickTimerButton"]
         XCTAssertTrue(quickTimer.exists, "Bottom-right quick Timer button must exist")

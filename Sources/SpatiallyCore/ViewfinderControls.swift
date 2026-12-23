@@ -195,7 +195,7 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
 
     public static let evRange: ClosedRange<Double> = -2.0...2.0
     public static let lensPositionRange: ClosedRange<Double> = 0.0...1.0
-    public static let zoomRange: ClosedRange<Double> = 1.0...2.0
+    public static let zoomRange: ClosedRange<Double> = 0.5...3.0
 
     public init(
         mediaKind: CaptureMediaKind = .spatialVideo,
@@ -234,6 +234,9 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
     }
 
     public var formattedZoom: String {
+        if abs(zoomFactor - 0.5) < 0.05 {
+            return ".5×"
+        }
         if abs(zoomFactor - zoomFactor.rounded()) < 0.05 {
             return "\(Int(zoomFactor.rounded()))×"
         }

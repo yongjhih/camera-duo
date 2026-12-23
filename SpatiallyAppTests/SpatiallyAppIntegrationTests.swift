@@ -121,13 +121,50 @@ final class SpatiallyAppIntegrationTests: XCTestCase {
     func testLandscapeViewportImmediatelyUnblocksRecording() {
         let vm = SpatialCameraViewModel()
         vm.sessionController.updateOrientation(.portrait)
-        XCTAssertTrue(vm.sessionController.warnings.contains(.portraitOrientationBlocked))
-        XCTAssertFalse(vm.sessionController.canStartRecording)
+        XCTAssertFalse(vm.sessionController.isCapturingSpatial3D)
+        XCTAssertTrue(vm.sessionController.canStartRecording, "Portrait seamlessly falls back to standard 2D recording")
 
-        // Simulating physical landscape viewport immediately clears portrait guardrail
+        // Simulating physical landscape viewport switches cleanly into 3D Spatial stereo alignment
         vm.updateViewportSize(CGSize(width: 852, height: 393))
         XCTAssertTrue(vm.sessionController.orientation.isHorizontalStereoAligned)
+        XCTAssertTrue(vm.sessionController.isCapturingSpatial3D)
         XCTAssertFalse(vm.sessionController.warnings.contains(.portraitOrientationBlocked))
+    }
+
+    @MainActor
+    func testSwitchingAwayFromCaptureTabSuspendsCameraForPowerSaving() async {
+        let vm = SpatialCameraViewModel()
+        XCTAssertTrue(vm.isCaptureTabActive)
+        XCTAssertFalse(vm.isCameraSuspendedForPowerSaving)
+
+        // Switching to Library / AI Chat / Optics tabs immediately suspends cameras
+        vm.setCaptureTabActive(false)
+        XCTAssertFalse(vm.isCaptureTabActive)
+        XCTAssertTrue(vm.isCameraSuspendedForPowerSaving)
+
+        // Profile changes made on other tabs must NOT wake camera sensors until returning to Capture
+        vm.selectProfile(.routeB1080p60HDR)
+        XCTAssertTrue(vm.isCameraSuspendedForPowerSaving)
+        XCTAssertFalse(vm.routeBEngine.session.isRunning)
+        XCTAssertFalse(vm.routeAEngine.session.isRunning)
+
+        // Returning to Capture tab clears power-saving suspension & resumes cleanly
+        vm.setCaptureTabActive(true)
+        XCTAssertTrue(vm.isCaptureTabActive)
+        XCTAssertFalse(vm.isCameraSuspendedForPowerSaving)
+
+        // While actively recording, suspend must NEVER interrupt the recording session
+        var recCtrl = RecordingSessionController(
+            profile: vm.activeProfile,
+            calibration: vm.calibration,
+            capabilities: .iPhone15ProIOS18
+        )
+        recCtrl.updateOrientation(.landscapeLeft)
+        _ = recCtrl.startRecording(at: Date().timeIntervalSince1970)
+        vm.sessionController = recCtrl
+        vm.setCaptureTabActive(false)
+        XCTAssertTrue(vm.isCaptureTabActive, "Must never suspend capture tab while recording")
+        XCTAssertFalse(vm.isCameraSuspendedForPowerSaving, "Must never power down cameras while recording")
     }
 
     #if !targetEnvironment(simulator)

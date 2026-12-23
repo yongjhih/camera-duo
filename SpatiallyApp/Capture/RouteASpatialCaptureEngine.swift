@@ -223,7 +223,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                         }
                     }
 
-                    let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, 2.0)
+                    let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, 3.0)
                     let targetZoom = max(1.0, min(CGFloat(zoomFactor), maxAllowed))
                     if abs(device.videoZoomFactor - targetZoom) > 0.01 {
                         device.videoZoomFactor = targetZoom
@@ -235,9 +235,24 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
-    public func startRecording(to outputURL: URL, completion: @escaping (Result<URL, Error>) -> Void) {
+    public func startRecording(
+        to outputURL: URL,
+        orientation: DeviceOrientation = .landscapeLeft,
+        completion: @escaping (Result<URL, Error>) -> Void
+    ) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
+            #if compiler(>=6.0)
+            if #available(iOS 18.0, *), self.movieOutput.isSpatialVideoCaptureSupported {
+                self.movieOutput.isSpatialVideoCaptureEnabled = orientation.isHorizontalStereoAligned
+            }
+            #endif
+            if let connection = self.movieOutput.connection(with: .video) {
+                let angle = CGFloat(orientation.backCameraVideoRotationAngle)
+                if connection.isVideoRotationAngleSupported(angle) {
+                    connection.videoRotationAngle = angle
+                }
+            }
             self.completionHandler = completion
             self.movieOutput.startRecording(to: outputURL, recordingDelegate: self)
         }

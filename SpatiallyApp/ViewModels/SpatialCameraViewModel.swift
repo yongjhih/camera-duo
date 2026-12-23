@@ -77,6 +77,8 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public var horizonLevel = HorizonLevelReading.level
     @Published public var previewVideoRotationAngle: CGFloat = 90
     @Published public var hudControlRotationDegrees: Double = 0
+    @Published public private(set) var spatialLandscapeProximity: Double = 0
+    @Published public private(set) var continuousTiltDegrees: Double = 0
     @Published public var isQuickTakeRecording = false
     @Published public var captureFlashToken: Int = 0
     @Published public var latestCapturedMedia: LatestCapturedMedia?
@@ -115,6 +117,8 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public private(set) var isScreenDimmedForCooling: Bool = false
     @Published public private(set) var pausedViewfinderSleep: PausedViewfinderSleepState = .awake
     @Published public private(set) var activeCountdownSeconds: Int?
+    @Published public private(set) var isCaptureTabActive: Bool = true
+    @Published public private(set) var isCameraSuspendedForPowerSaving: Bool = false
     @Published public private(set) var thermalStateEnteredAt: TimeInterval = Date().timeIntervalSince1970
     @Published public private(set) var thermalHistory: [ThermalTransitionSample] = []
 
@@ -519,9 +523,17 @@ public final class SpatialCameraViewModel: ObservableObject {
         syncHardwareOpticalControls()
     }
 
+    /// True when 0.5x Ultra-Wide is allowed (always in Photo mode, and in Portrait 2D Video).
+    /// Landscape 3D Spatial Video starts at 1.0x so stereo Wide+UltraWide baseline stays matched.
+    public var supportsUltraWideZoom: Bool {
+        viewfinderTools.mediaKind == .spatialPhoto || !sessionController.isCapturingSpatial3D
+    }
+
     public func setZoomFactor(_ zoom: Double) {
+        let minAllowed = supportsUltraWideZoom ? ViewfinderToolsState.zoomRange.lowerBound : 1.0
+        let clampedInput = max(zoom, minAllowed)
         let before = viewfinderTools.zoomFactor
-        viewfinderTools.setZoomFactor(zoom)
+        viewfinderTools.setZoomFactor(clampedInput)
         guard viewfinderTools.zoomFactor != before else { return }
         syncHardwareOpticalControls()
     }
@@ -545,12 +557,6 @@ public final class SpatialCameraViewModel: ObservableObject {
             cancelShutterCountdown()
             return
         }
-        #if !targetEnvironment(simulator)
-        guard sessionController.orientation.isHorizontalStereoAligned else {
-            statusMessage = t(.warnPortraitBlocked)
-            return
-        }
-        #endif
         let delay = viewfinderTools.timerOption.rawValue
         guard delay > 0 else {
             executeImmediatePrimaryCapture()
@@ -685,8 +691,52 @@ public final class SpatialCameraViewModel: ObservableObject {
         sessionController.selectProfile(tuned)
     }
 
+    /// Suspends or resumes camera hardware & accelerometer when switching away from / back to
+    /// the Capture tab so browsing Library, AI Copilot, or Optics Settings draws zero camera power.
+    public func setCaptureTabActive(_ active: Bool) {
+        if !active {
+            guard !sessionController.phase.isRecordingOrPaused else { return }
+            isCaptureTabActive = false
+            suspendCameraHardwareForPowerSaving()
+        } else {
+            let needsResume = !isCaptureTabActive || isCameraSuspendedForPowerSaving
+            isCaptureTabActive = true
+            if needsResume || lastConfiguredProfile == nil {
+                resumeCameraHardwareIfNeeded()
+            }
+        }
+    }
+
+    public func suspendCameraHardwareForPowerSaving() {
+        guard !sessionController.phase.isRecordingOrPaused else { return }
+        configureTask?.cancel()
+        configureTask = nil
+        cancelShutterCountdown()
+        if motionManager.isAccelerometerActive {
+            motionManager.stopAccelerometerUpdates()
+        }
+        isCameraSuspendedForPowerSaving = true
+        lastConfiguredProfile = nil
+        Task { [weak self] in
+            guard let self else { return }
+            await self.routeBEngine.stopRunning()
+            await self.routeAEngine.stopRunning()
+        }
+    }
+
+    public func resumeCameraHardwareIfNeeded() {
+        guard isCaptureTabActive else { return }
+        isCameraSuspendedForPowerSaving = false
+        startAccelerometerMonitoringIfNeeded()
+        configureActiveEngine(debounced: false)
+    }
+
     public func configureActiveEngine(debounced: Bool = false) {
         configureTask?.cancel()
+        // Never spin up dual-camera sensors while the user is browsing Library / AI Chat / Optics tabs
+        guard isCaptureTabActive || sessionController.phase.isRecordingOrPaused else {
+            return
+        }
         let profile = sessionController.activeProfile
         if debounced, lastConfiguredProfile == profile {
             return
@@ -753,63 +803,109 @@ public final class SpatialCameraViewModel: ObservableObject {
         if pausedViewfinderSleep != .awake {
             wakePausedViewfinder()
         }
-        #if !targetEnvironment(simulator)
-        guard sessionController.orientation.isHorizontalStereoAligned else {
-            statusMessage = t(.warnPortraitBlocked)
-            return
-        }
-        #endif
         captureFlashToken += 1
+        let isUltraWideSub1x = viewfinderTools.zoomFactor < 0.99
+        let isSpatial3D = sessionController.orientation.isHorizontalStereoAligned && !isUltraWideSub1x
+        let activeOrientation = sessionController.orientation
+        let zoomLabel = viewfinderTools.formattedZoom
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withYear, .withMonth, .withDay, .withTime]
         let stamp = formatter.string(from: Date()).replacingOccurrences(of: ":", with: "")
-        let outURL = docs.appendingPathComponent("Spatially_Photo_\(stamp).heic")
+        let prefix = isSpatial3D ? "Spatially_Photo_" : "Spatially_2D_Photo_"
+        let outURL = docs.appendingPathComponent("\(prefix)\(stamp).heic")
         let shouldSaveToPhotos = autoSaveToPhotos || viewfinderTools.saveDestination == .photosLibrary
         let activeCal = calibration
 
         Task {
-            // Wait briefly for a fresh dual-camera stereo frame if cameras just finished configuring
-            var pair = routeBEngine.latestCapturedStereoBuffers()
-            if pair == nil {
-                for _ in 0..<8 {
-                    try? await Task.sleep(nanoseconds: 50_000_000)
-                    pair = routeBEngine.latestCapturedStereoBuffers()
-                    if pair != nil { break }
+            if isSpatial3D {
+                // Landscape (>= 1x): capture genuine Apple StereoPair 3D Spatial Photo (.heic)
+                var pair = routeBEngine.latestCapturedStereoBuffers()
+                if pair == nil {
+                    for _ in 0..<8 {
+                        try? await Task.sleep(nanoseconds: 50_000_000)
+                        pair = routeBEngine.latestCapturedStereoBuffers()
+                        if pair != nil { break }
+                    }
                 }
-            }
 
-            guard let (leftBuf, rightBuf) = pair else {
-                #if targetEnvironment(simulator)
-                statusMessage = "Simulator 預覽模式：請於實體 iPhone 拍攝空間照片並自動存入照片"
-                #else
-                statusMessage = "⚠️ 雙鏡頭尚未就緒（請切至 Route B 並稍候 1 秒再拍）"
-                #endif
-                return
-            }
-
-            do {
-                _ = try spatialPhotoWriter.writeSpatialPhoto(
-                    leftBuffer: leftBuf,
-                    rightBuffer: rightBuf,
-                    calibration: activeCal,
-                    to: outURL
-                )
-                let report = try SpatialMediaVerifier.verifySpatialPhoto(at: outURL)
-                let thumb = Self.makeImageThumbnail(from: outURL)
-                latestCapturedMedia = LatestCapturedMedia(
-                    url: outURL,
-                    isVideo: false,
-                    createdAt: Date(),
-                    thumbnail: thumb,
-                    verificationBadge: report.summaryBadge
-                )
-                if shouldSaveToPhotos {
-                    try await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: outURL)
+                guard let (leftBuf, rightBuf) = pair else {
+                    #if targetEnvironment(simulator)
+                    statusMessage = "Simulator 預覽模式：請於實體 iPhone 拍攝空間照片並自動存入照片"
+                    #else
+                    statusMessage = "⚠️ 雙鏡頭尚未就緒（請切至 Route B 並稍候 1 秒再拍）"
+                    #endif
+                    return
                 }
-                statusMessage = nil
-            } catch {
-                statusMessage = "⚠️ 空間照片儲存失敗：\(error.localizedDescription)"
+
+                do {
+                    _ = try spatialPhotoWriter.writeSpatialPhoto(
+                        leftBuffer: leftBuf,
+                        rightBuffer: rightBuf,
+                        calibration: activeCal,
+                        to: outURL
+                    )
+                    let report = try SpatialMediaVerifier.verifySpatialPhoto(at: outURL)
+                    let thumb = Self.makeImageThumbnail(from: outURL)
+                    latestCapturedMedia = LatestCapturedMedia(
+                        url: outURL,
+                        isVideo: false,
+                        createdAt: Date(),
+                        thumbnail: thumb,
+                        verificationBadge: report.summaryBadge
+                    )
+                    if shouldSaveToPhotos {
+                        try await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: outURL)
+                    }
+                    statusMessage = nil
+                } catch {
+                    statusMessage = "⚠️ 空間照片儲存失敗：\(error.localizedDescription)"
+                }
+            } else {
+                // Portrait OR 0.5x Ultra-Wide: seamlessly capture upright standard HEIC photo!
+                var buf: CVPixelBuffer? = isUltraWideSub1x
+                    ? (routeBEngine.latestCapturedUltraWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.1)
+                    : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
+                if buf == nil {
+                    for _ in 0..<8 {
+                        try? await Task.sleep(nanoseconds: 50_000_000)
+                        buf = isUltraWideSub1x
+                            ? (routeBEngine.latestCapturedUltraWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.1)
+                            : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
+                        if buf != nil { break }
+                    }
+                }
+
+                guard let photoBuf = buf else {
+                    #if targetEnvironment(simulator)
+                    statusMessage = "Simulator 預覽模式：請於實體 iPhone 拍攝照片並自動存入照片"
+                    #else
+                    statusMessage = "⚠️ 鏡頭尚未就緒，請稍候 1 秒再拍"
+                    #endif
+                    return
+                }
+
+                do {
+                    _ = try spatialPhotoWriter.writeStandard2DPhoto(
+                        buffer: photoBuf,
+                        orientation: activeOrientation,
+                        to: outURL
+                    )
+                    let thumb = Self.makeImageThumbnail(from: outURL)
+                    latestCapturedMedia = LatestCapturedMedia(
+                        url: outURL,
+                        isVideo: false,
+                        createdAt: Date(),
+                        thumbnail: thumb,
+                        verificationBadge: isUltraWideSub1x ? "Ultra-Wide \(zoomLabel) Photo · HEIC" : "2D \(zoomLabel) Photo · HEIC"
+                    )
+                    if shouldSaveToPhotos {
+                        try await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: outURL)
+                    }
+                    statusMessage = nil
+                } catch {
+                    statusMessage = "⚠️ 照片儲存失敗：\(error.localizedDescription)"
+                }
             }
         }
     }
@@ -890,7 +986,10 @@ public final class SpatialCameraViewModel: ObservableObject {
         do {
             switch activeProfile.route {
             case .routeANativeAPI:
-                routeAEngine.startRecording(to: outputURL) { [weak self] result in
+                routeAEngine.startRecording(
+                    to: outputURL,
+                    orientation: sessionController.orientation
+                ) { [weak self] result in
                     Task { @MainActor in
                         self?.handleFinishedClip(result: result)
                     }
@@ -1409,41 +1508,57 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
         }
 
+        startAccelerometerMonitoringIfNeeded()
+        syncThermalState()
+        syncOrientation()
+    }
+
+    private func startAccelerometerMonitoringIfNeeded() {
         // Physical accelerometer runs on a dedicated background OperationQueue (zero Main Thread jitter);
         // quantizes & distinct-filters in the background, only hopping to @MainActor on real changes.
-        if motionManager.isAccelerometerAvailable {
-            motionManager.accelerometerUpdateInterval = 0.08
-            levelHaptic.prepare()
-            motionManager.startAccelerometerUpdates(to: motionQueue) { [weak self] data, _ in
-                guard let viewModel = self, let accel = data?.acceleration else { return }
-                let g = GravityVector(x: accel.x, y: accel.y, z: accel.z)
-                Task { @MainActor in
-                    viewModel.latestGravity = g
-                    viewModel.syncOrientation(debounced: true)
-                    let raw = HorizonLevelReading.compute(
-                        gravity: g,
-                        orientation: viewModel.sessionController.orientation
-                    )
-                    let quantized = HorizonLevelReading(
-                        rollDegrees: (raw.rollDegrees * 2.0).rounded() / 2.0,
-                        isLevel: raw.isLevel,
-                        isTopDownFlat: raw.isTopDownFlat,
-                        topDownOffsetX: (raw.topDownOffsetX * 50.0).rounded() / 50.0,
-                        topDownOffsetY: (raw.topDownOffsetY * 50.0).rounded() / 50.0
-                    )
-                    if quantized.isLevel && !viewModel.wasPreviouslyLevel && viewModel.viewfinderTools.showHorizonLevel {
-                        viewModel.levelHaptic.impactOccurred()
+        guard motionManager.isAccelerometerAvailable, !motionManager.isAccelerometerActive else { return }
+        motionManager.accelerometerUpdateInterval = 0.08
+        levelHaptic.prepare()
+        motionManager.startAccelerometerUpdates(to: motionQueue) { [weak self] data, _ in
+            guard let viewModel = self, let accel = data?.acceleration else { return }
+            let g = GravityVector(x: accel.x, y: accel.y, z: accel.z)
+            Task { @MainActor in
+                viewModel.latestGravity = g
+                viewModel.syncOrientation(debounced: true)
+                let raw = HorizonLevelReading.compute(
+                    gravity: g,
+                    orientation: viewModel.sessionController.orientation
+                )
+                let quantized = HorizonLevelReading(
+                    rollDegrees: (raw.rollDegrees * 2.0).rounded() / 2.0,
+                    isLevel: raw.isLevel,
+                    isTopDownFlat: raw.isTopDownFlat,
+                    topDownOffsetX: (raw.topDownOffsetX * 50.0).rounded() / 50.0,
+                    topDownOffsetY: (raw.topDownOffsetY * 50.0).rounded() / 50.0
+                )
+                if quantized.isLevel && !viewModel.wasPreviouslyLevel && viewModel.viewfinderTools.showHorizonLevel {
+                    viewModel.levelHaptic.impactOccurred()
+                }
+                viewModel.wasPreviouslyLevel = quantized.isLevel
+                if quantized != viewModel.horizonLevel {
+                    viewModel.horizonLevel = quantized
+                }
+                if abs(g.z) < 0.85 {
+                    let rawTilt = atan2(-g.x, -g.y) * 180.0 / .pi
+                    let clampedTilt = rawTilt.rounded()
+                    let tiltDelta = ((clampedTilt - viewModel.continuousTiltDegrees).truncatingRemainder(dividingBy: 360.0) + 540.0)
+                        .truncatingRemainder(dividingBy: 360.0) - 180.0
+                    if abs(tiltDelta) >= 1.0 {
+                        viewModel.continuousTiltDegrees += tiltDelta
                     }
-                    viewModel.wasPreviouslyLevel = quantized.isLevel
-                    if quantized != viewModel.horizonLevel {
-                        viewModel.horizonLevel = quantized
+                    let rawProximity = min(max(atan2(abs(g.x), abs(g.y)) / (.pi / 2.0), 0.0), 1.0)
+                    let quantizedProximity = (rawProximity * 50.0).rounded() / 50.0
+                    if quantizedProximity != viewModel.spatialLandscapeProximity {
+                        viewModel.spatialLandscapeProximity = quantizedProximity
                     }
                 }
             }
         }
-
-        syncThermalState()
-        syncOrientation()
     }
 
     public func updateViewportSize(_ size: CGSize) {
@@ -1564,6 +1679,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         if let idx = args.firstIndex(of: "-ui-hud-rotate"), idx + 1 < args.count,
            let forced = Double(args[idx + 1]) {
             targetHUDRotation = forced
+            if abs(forced.truncatingRemainder(dividingBy: 180.0)) > 1.0 && !sessionController.orientation.isHorizontalStereoAligned {
+                sessionController.updateOrientation(forced > 0 ? .landscapeLeft : .landscapeRight)
+            }
         }
         #endif
         // Shortest-arc angle unwrapping so rotating e.g. -90° -> 180° glides -90° instead of spinning +270°
@@ -1571,6 +1689,17 @@ public final class SpatialCameraViewModel: ObservableObject {
             .truncatingRemainder(dividingBy: 360.0) - 180.0
         if abs(delta) > 0.5 {
             hudControlRotationDegrees += delta
+        }
+        if latestGravity == nil {
+            let isSimulatedLandscape = abs(targetHUDRotation.truncatingRemainder(dividingBy: 180.0)) > 1.0
+                || resolved.isHorizontalStereoAligned
+            let fallbackProx = isSimulatedLandscape ? 1.0 : 0.0
+            if spatialLandscapeProximity != fallbackProx {
+                spatialLandscapeProximity = fallbackProx
+            }
+            if abs(continuousTiltDegrees - targetHUDRotation) > 0.5 {
+                continuousTiltDegrees = targetHUDRotation
+            }
         }
         // Distinct guard: only touch AVCaptureConnection rotation when angle actually changed!
         if lastAppliedRouteBRotation != previewAngle {

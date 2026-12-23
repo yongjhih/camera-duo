@@ -36,8 +36,10 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     private let ultraWideOutput = AVCaptureVideoDataOutput()
     private let audioOutput = AVCaptureAudioDataOutput()
     private weak var widePreviewPort: AVCaptureInput.Port?
+    private weak var ultraWidePreviewPort: AVCaptureInput.Port?
     private weak var attachedPreviewLayer: AVCaptureVideoPreviewLayer?
     private var previewConnection: AVCaptureConnection?
+    private var isPreviewingUltraWide = false
     private var desiredRotationAngle: CGFloat = 90
     private var isGraphBuilt = false
 
@@ -117,6 +119,8 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             // Never remove connections manually before removing inputs/outputs (prevents KVO double-removal crash).
             previewConnection = nil
             widePreviewPort = nil
+            ultraWidePreviewPort = nil
+            isPreviewingUltraWide = false
             for input in session.inputs { session.removeInput(input) }
             for output in session.outputs { session.removeOutput(output) }
 
@@ -149,6 +153,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             ).first
 
             self.widePreviewPort = widePort
+            self.ultraWidePreviewPort = uwPort
 
             if let widePort {
                 let conn = AVCaptureConnection(inputPorts: [widePort], output: wideOutput)
@@ -396,15 +401,33 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                         }
                     }
 
-                    // 4. Synchronized dual-camera zoom (1.0x - 2.0x)
-                    let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, 2.0)
-                    let targetZoom = max(1.0, min(CGFloat(zoomFactor), maxAllowed))
+                    // 4. Multi-lens zoom (0.5x Ultra-Wide, 1x / 2x / 3x synchronized Wide + Ultra-Wide)
+                    let isUltraWide = device.deviceType == .builtInUltraWideCamera
+                    let rawTarget: CGFloat
+                    if zoomFactor < 1.0 {
+                        rawTarget = isUltraWide ? CGFloat(zoomFactor * 2.0) : 1.0
+                    } else {
+                        rawTarget = CGFloat(zoomFactor)
+                    }
+                    let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, 3.0)
+                    let targetZoom = max(1.0, min(rawTarget, maxAllowed))
                     if abs(device.videoZoomFactor - targetZoom) > 0.01 {
                         device.videoZoomFactor = targetZoom
                     }
                 } catch {
                     // Ignore transient lock failure while session transitions
                 }
+            }
+
+            // Seamlessly swap live viewfinder preview port between Ultra-Wide (0.5x) and Wide (1x-3x)
+            let wantUltraWidePreview = zoomFactor < 0.99
+            if wantUltraWidePreview != self.isPreviewingUltraWide,
+               let previewLayer = self.attachedPreviewLayer,
+               let targetPort = wantUltraWidePreview ? self.ultraWidePreviewPort : self.widePreviewPort {
+                self.session.beginConfiguration()
+                self.connectPreviewLayerOnQueue(previewLayer, to: targetPort)
+                self.session.commitConfiguration()
+                self.isPreviewingUltraWide = wantUltraWidePreview
             }
         }
     }
@@ -446,11 +469,20 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         videoQueue.sync { latestStereoPair }
     }
 
+    public func latestCapturedWideBuffer() -> CVPixelBuffer? {
+        videoQueue.sync { latestWideFrame?.buffer }
+    }
+
+    public func latestCapturedUltraWideBuffer() -> CVPixelBuffer? {
+        videoQueue.sync { latestUltraWideFrame?.buffer }
+    }
+
     public func startRecording(
         to url: URL,
         profile: SpatialCaptureProfile,
         orientation: DeviceOrientation = .landscapeLeft
     ) throws {
+        let isSpatial = orientation.isHorizontalStereoAligned
         let effectiveProfile = SpatialCaptureProfile(
             id: profile.id,
             name: profile.name,
@@ -464,16 +496,21 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             summary: profile.summary
         )
         let descriptor = MVHEVCDescriptor.make(profile: effectiveProfile, calibration: calibration)
-        let transform: CGAffineTransform = orientation == .landscapeRight
-            ? CGAffineTransform(rotationAngle: .pi)
-            : .identity
+        let transform: CGAffineTransform
+        switch orientation {
+        case .landscapeLeft: transform = .identity
+        case .landscapeRight: transform = CGAffineTransform(rotationAngle: .pi)
+        case .portrait: transform = CGAffineTransform(rotationAngle: .pi / 2)
+        case .portraitUpsideDown: transform = CGAffineTransform(rotationAngle: -.pi / 2)
+        }
         let micAuthorized = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
         let newWriter = try MVHEVCSpatialWriter(
             outputURL: url,
             descriptor: descriptor,
             sourcePixelFormat: negotiatedPixelFormat,
             enableAudio: micAuthorized,
-            videoTransform: transform
+            videoTransform: transform,
+            isSpatial3D: isSpatial
         )
         try newWriter.start()
         videoQueue.sync {
@@ -638,9 +675,19 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
         if output === wideOutput {
             wideFramesReceived += 1
             latestWideFrame = (pixelBuffer, pts)
+            // When recording standard 2D Portrait video at >= 1x, append Wide frames directly
+            if let activeWriter = writer, !activeWriter.isSpatial3D, !isPreviewingUltraWide {
+                activeWriter.append2DFrame(pixelBuffer: pixelBuffer, presentationTime: pts)
+                return
+            }
         } else if output === ultraWideOutput {
             ultraWideFramesReceived += 1
             latestUltraWideFrame = (pixelBuffer, pts)
+            // When recording standard 2D Portrait video at 0.5x (< 1x), append Ultra-Wide frames directly
+            if let activeWriter = writer, !activeWriter.isSpatial3D, isPreviewingUltraWide {
+                activeWriter.append2DFrame(pixelBuffer: pixelBuffer, presentationTime: pts)
+                return
+            }
         } else {
             return
         }
