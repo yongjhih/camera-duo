@@ -54,8 +54,8 @@ if [[ "${GENERATE_COVPAGES:-1}" == "1" ]]; then
     COVPAGES_CMD=(npx -y covpages)
   fi
 
-  COMMIT_SHA="$(git rev-parse HEAD 2>/dev/null || echo '0000000')"
-  BRANCH_NAME="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'main')"
+  COMMIT_SHA="$(git rev-parse --verify HEAD 2>/dev/null || echo '0000000')"
+  BRANCH_NAME="$(git symbolic-ref --short HEAD 2>/dev/null || echo 'main')"
   COMMIT_MSG="$(git log -1 --pretty=%s 2>/dev/null || echo 'Initial coverage report')"
 
   echo "Generating docs/covpages report..."

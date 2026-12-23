@@ -1,11 +1,12 @@
 {
   "commit": {
-    "sha": "06993ca2e87b7baee57b8a144c11df9b5a17af40",
-    "shortSha": "06993ca",
+    "sha": "47fc1283d659febbf4cde2ee05583df46e6afe92",
+    "shortSha": "47fc128",
     "message": "feat: initial Spatially iOS spatial video studio, in-app MCP service/pages, covpages, and tag IPA release",
     "author": "Yongjhih Chen",
-    "date": "2026-12-23T17:40:57.000Z",
-    "branch": "main"
+    "date": "2026-12-23T17:41:02.000Z",
+    "branch": "main",
+    "tag": "v1.0.0"
   },
   "summary": {
     "lines": {
@@ -232,11 +233,11 @@
     }
   },
   "artifacts": {
-    "lcov": "objects/06/993ca2e87b7baee57b8a144c11df9b5a17af40.lcov",
+    "lcov": "objects/47/fc1283d659febbf4cde2ee05583df46e6afe92.lcov",
     "sources": [
       {
         "format": "lcov",
-        "path": "objects/06/993ca2e87b7baee57b8a144c11df9b5a17af40.lcov.info"
+        "path": "objects/47/fc1283d659febbf4cde2ee05583df46e6afe92.lcov.info"
       }
     ]
   }
