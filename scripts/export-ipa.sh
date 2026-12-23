@@ -106,6 +106,7 @@ if [[ ! -f "${BUILD_DIR}/Spatially.ipa" ]]; then
       -configuration Release \
       -destination "generic/platform=iOS" \
       -archivePath "${ARCHIVE_PATH}" \
+      DEVELOPMENT_TEAM="" \
       CODE_SIGNING_ALLOWED=NO \
       CODE_SIGNING_REQUIRED=NO \
       CODE_SIGN_IDENTITY=""

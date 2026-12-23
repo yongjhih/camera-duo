@@ -159,23 +159,42 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func configureActiveEngine() {
-        let profile = sessionController.activeProfile
-        do {
-            switch profile.route {
-            case .routeANativeAPI:
-                routeBEngine.stopRunning()
-                try routeAEngine.configure(profile: profile)
-                routeAEngine.startRunning()
-            case .routeBCustomMultiCam:
-                routeAEngine.stopRunning()
-                routeBEngine.calibration = sessionController.calibration
-                routeBEngine.previewMode = previewMode
-                try routeBEngine.configure(profile: profile)
-                routeBEngine.startRunning()
+        Task {
+            let videoStatus = AVCaptureDevice.authorizationStatus(for: .video)
+            let granted: Bool
+            if videoStatus == .notDetermined {
+                granted = await AVCaptureDevice.requestAccess(for: .video)
+            } else {
+                granted = (videoStatus == .authorized)
             }
-            statusMessage = "Ready · \(profile.name) (\(profile.route.shortLabel))"
-        } catch {
-            statusMessage = error.localizedDescription
+
+            guard granted else {
+                statusMessage = "Camera permission is required to preview and record Spatial Video."
+                return
+            }
+
+            if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
+                _ = await AVCaptureDevice.requestAccess(for: .audio)
+            }
+
+            let profile = sessionController.activeProfile
+            do {
+                switch profile.route {
+                case .routeANativeAPI:
+                    routeBEngine.stopRunning()
+                    try routeAEngine.configure(profile: profile)
+                    routeAEngine.startRunning()
+                case .routeBCustomMultiCam:
+                    routeAEngine.stopRunning()
+                    routeBEngine.calibration = sessionController.calibration
+                    routeBEngine.previewMode = previewMode
+                    try routeBEngine.configure(profile: profile)
+                    routeBEngine.startRunning()
+                }
+                statusMessage = "Ready · \(profile.name) (\(profile.route.shortLabel))"
+            } catch {
+                statusMessage = error.localizedDescription
+            }
         }
     }
 

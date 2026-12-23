@@ -4,13 +4,13 @@
   "repoUrl": "https://github.com/yongjhih/spatially",
   "baseUrl": "/spatially/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-23T17:53:43.063Z",
+  "generatedAt": "2026-12-23T18:23:57.648Z",
   "currentCommit": {
     "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
     "shortSha": "91df4f8",
     "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-    "author": "yongjhih",
-    "date": "2026-12-23T17:53:43.042Z",
+    "author": "Yongjhih Chen",
+    "date": "2026-12-23T17:51:55.000Z",
     "branch": "main"
   },
   "previousCommit": {
@@ -22,22 +22,22 @@
     "branch": "main"
   },
   "delta": {
-    "linesPct": 0,
-    "functionsPct": 0,
+    "linesPct": -0.65,
+    "functionsPct": 0.04,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
-      "total": 1948,
-      "covered": 1889,
-      "skipped": 59,
-      "pct": 96.97
+      "total": 1959,
+      "covered": 1887,
+      "skipped": 72,
+      "pct": 96.32
     },
     "functions": {
-      "total": 257,
-      "covered": 232,
+      "total": 258,
+      "covered": 233,
       "skipped": 25,
-      "pct": 90.27
+      "pct": 90.31
     },
     "branches": {
       "total": 0,
@@ -51,16 +51,16 @@
       "path": "",
       "name": "root",
       "lines": {
-        "total": 1948,
-        "covered": 1889,
-        "skipped": 59,
-        "pct": 96.97
+        "total": 1959,
+        "covered": 1887,
+        "skipped": 72,
+        "pct": 96.32
       },
       "functions": {
-        "total": 257,
-        "covered": 232,
+        "total": 258,
+        "covered": 233,
         "skipped": 25,
-        "pct": 90.27
+        "pct": 90.31
       },
       "branches": {
         "total": 0,
@@ -75,16 +75,16 @@
       "path": "Sources",
       "name": "Sources",
       "lines": {
-        "total": 1948,
-        "covered": 1889,
-        "skipped": 59,
-        "pct": 96.97
+        "total": 1959,
+        "covered": 1887,
+        "skipped": 72,
+        "pct": 96.32
       },
       "functions": {
-        "total": 257,
-        "covered": 232,
+        "total": 258,
+        "covered": 233,
         "skipped": 25,
-        "pct": 90.27
+        "pct": 90.31
       },
       "branches": {
         "total": 0,
@@ -99,16 +99,16 @@
       "path": "Sources/SpatiallyCore",
       "name": "SpatiallyCore",
       "lines": {
-        "total": 1948,
-        "covered": 1889,
-        "skipped": 59,
-        "pct": 96.97
+        "total": 1959,
+        "covered": 1887,
+        "skipped": 72,
+        "pct": 96.32
       },
       "functions": {
-        "total": 257,
-        "covered": 232,
+        "total": 258,
+        "covered": 233,
         "skipped": 25,
-        "pct": 90.27
+        "pct": 90.31
       },
       "branches": {
         "total": 0,
@@ -125,9 +125,9 @@
       "path": "Sources/SpatiallyCore/AIChatEngine.swift",
       "lines": {
         "total": 344,
-        "covered": 306,
-        "skipped": 38,
-        "pct": 88.95
+        "covered": 294,
+        "skipped": 50,
+        "pct": 85.47
       },
       "functions": {
         "total": 79,
@@ -272,19 +272,19 @@
           "hits": 1
         },
         "130": {
-          "hits": 4
+          "hits": 3
         },
         "131": {
           "hits": 1
         },
         "132": {
-          "hits": 4
+          "hits": 2
         },
         "133": {
           "hits": 0
         },
         "134": {
-          "hits": 4
+          "hits": 0
         },
         "135": {
           "hits": 4
@@ -302,7 +302,7 @@
           "hits": 1
         },
         "140": {
-          "hits": 4
+          "hits": 1
         },
         "141": {
           "hits": 4
@@ -311,7 +311,7 @@
           "hits": 1
         },
         "143": {
-          "hits": 4
+          "hits": 1
         },
         "144": {
           "hits": 4
@@ -320,7 +320,7 @@
           "hits": 0
         },
         "146": {
-          "hits": 4
+          "hits": 0
         },
         "147": {
           "hits": 4
@@ -329,7 +329,7 @@
           "hits": 0
         },
         "149": {
-          "hits": 4
+          "hits": 0
         },
         "150": {
           "hits": 4
@@ -341,7 +341,7 @@
           "hits": 0
         },
         "153": {
-          "hits": 4
+          "hits": 0
         },
         "154": {
           "hits": 4
@@ -356,7 +356,7 @@
           "hits": 0
         },
         "158": {
-          "hits": 4
+          "hits": 0
         },
         "159": {
           "hits": 4
@@ -365,7 +365,7 @@
           "hits": 0
         },
         "161": {
-          "hits": 4
+          "hits": 0
         },
         "162": {
           "hits": 4
@@ -374,7 +374,7 @@
           "hits": 1
         },
         "164": {
-          "hits": 4
+          "hits": 1
         },
         "165": {
           "hits": 4
@@ -395,7 +395,7 @@
           "hits": 1
         },
         "171": {
-          "hits": 2
+          "hits": 1
         },
         "172": {
           "hits": 2
@@ -404,7 +404,7 @@
           "hits": 0
         },
         "174": {
-          "hits": 2
+          "hits": 0
         },
         "175": {
           "hits": 2
@@ -413,7 +413,7 @@
           "hits": 0
         },
         "177": {
-          "hits": 2
+          "hits": 0
         },
         "178": {
           "hits": 2
@@ -440,7 +440,7 @@
           "hits": 1
         },
         "186": {
-          "hits": 2
+          "hits": 1
         },
         "187": {
           "hits": 2
@@ -464,7 +464,7 @@
           "hits": 1
         },
         "194": {
-          "hits": 2
+          "hits": 1
         },
         "195": {
           "hits": 2
@@ -476,16 +476,16 @@
           "hits": 1
         },
         "198": {
-          "hits": 2
+          "hits": 1
         },
         "199": {
           "hits": 0
         },
         "200": {
-          "hits": 2
+          "hits": 0
         },
         "201": {
-          "hits": 4
+          "hits": 2
         },
         "202": {
           "hits": 4
@@ -500,13 +500,13 @@
           "hits": 1
         },
         "206": {
-          "hits": 4
+          "hits": 3
         },
         "207": {
           "hits": 1
         },
         "208": {
-          "hits": 4
+          "hits": 1
         },
         "209": {
           "hits": 4
@@ -524,7 +524,7 @@
           "hits": 1
         },
         "214": {
-          "hits": 4
+          "hits": 1
         },
         "215": {
           "hits": 4
@@ -533,7 +533,7 @@
           "hits": 0
         },
         "217": {
-          "hits": 4
+          "hits": 0
         },
         "218": {
           "hits": 4
@@ -542,7 +542,7 @@
           "hits": 1
         },
         "220": {
-          "hits": 4
+          "hits": 1
         },
         "221": {
           "hits": 4
@@ -560,7 +560,7 @@
           "hits": 1
         },
         "226": {
-          "hits": 4
+          "hits": 1
         },
         "227": {
           "hits": 4
@@ -608,7 +608,7 @@
           "hits": 0
         },
         "244": {
-          "hits": 12
+          "hits": 0
         },
         "245": {
           "hits": 12
@@ -758,7 +758,7 @@
           "hits": 0
         },
         "296": {
-          "hits": 12
+          "hits": 0
         },
         "297": {
           "hits": 12
@@ -932,7 +932,7 @@
           "hits": 1
         },
         "361": {
-          "hits": 1
+          "hits": 4
         }
       },
       "functionDetails": [
@@ -1337,14 +1337,14 @@
     "Sources/SpatiallyCore/CaptureProfile.swift": {
       "path": "Sources/SpatiallyCore/CaptureProfile.swift",
       "lines": {
-        "total": 129,
-        "covered": 129,
+        "total": 140,
+        "covered": 140,
         "skipped": 0,
         "pct": 100
       },
       "functions": {
-        "total": 22,
-        "covered": 22,
+        "total": 23,
+        "covered": 23,
         "skipped": 0,
         "pct": 100
       },
@@ -1682,61 +1682,94 @@
         "327": {
           "hits": 1
         },
-        "338": {
-          "hits": 49
-        },
-        "339": {
-          "hits": 49
-        },
         "340": {
-          "hits": 49
+          "hits": 5
         },
         "341": {
-          "hits": 49
+          "hits": 5
         },
         "342": {
-          "hits": 49
+          "hits": 4
         },
         "343": {
-          "hits": 49
+          "hits": 4
         },
         "344": {
-          "hits": 49
+          "hits": 4
         },
         "345": {
-          "hits": 49
+          "hits": 4
         },
         "346": {
-          "hits": 1
+          "hits": 4
         },
         "347": {
-          "hits": 49
+          "hits": 3
         },
         "348": {
-          "hits": 48
+          "hits": 3
         },
         "349": {
-          "hits": 49
+          "hits": 1
         },
         "350": {
+          "hits": 5
+        },
+        "361": {
           "hits": 49
         },
-        "351": {
+        "362": {
           "hits": 49
         },
-        "352": {
+        "363": {
           "hits": 49
         },
-        "353": {
+        "364": {
           "hits": 49
         },
-        "354": {
+        "365": {
           "hits": 49
         },
-        "355": {
+        "366": {
           "hits": 49
         },
-        "356": {
+        "367": {
+          "hits": 49
+        },
+        "368": {
+          "hits": 49
+        },
+        "369": {
+          "hits": 1
+        },
+        "370": {
+          "hits": 48
+        },
+        "371": {
+          "hits": 48
+        },
+        "372": {
+          "hits": 48
+        },
+        "373": {
+          "hits": 49
+        },
+        "374": {
+          "hits": 49
+        },
+        "375": {
+          "hits": 49
+        },
+        "376": {
+          "hits": 49
+        },
+        "377": {
+          "hits": 49
+        },
+        "378": {
+          "hits": 49
+        },
+        "379": {
           "hits": 49
         }
       },
@@ -1842,17 +1875,22 @@
           "hits": 1
         },
         {
+          "name": "$s13SpatiallyCore21PixelFormatNegotiatorO06selectD09preferHDR16availableFormatss6UInt32VSgSb_SayAHGtFZ",
+          "line": 340,
+          "hits": 5
+        },
+        {
           "name": "$s13SpatiallyCore16StorageEstimatorO8estimate7profile15durationSeconds09availableC5BytesAA0C8EstimateVAA21SpatialCaptureProfileV_Sds6UInt64VtFZ",
-          "line": 338,
+          "line": 361,
           "hits": 49
         },
         {
           "name": "$s13SpatiallyCore16StorageEstimatorO8estimate7profile15durationSeconds09availableC5BytesAA0C8EstimateVAA21SpatialCaptureProfileV_Sds6UInt64VtFZSbyKXEfu_",
-          "line": 345,
+          "line": 368,
           "hits": 48
         }
       ],
-      "sourceCode": "import Foundation\n\n/// Recording architecture route for Apple Vision Pro spatial video capture.\npublic enum CaptureRoute: String, Codable, CaseIterable, Sendable, Identifiable {\n    /// Route A: Apple iOS 18+ high-level system API (`AVCaptureMovieFileOutput.isSpatialVideoCaptureEnabled`).\n    /// Locked to 1080p 30fps on iPhone 15 Pro, but system handles stereo alignment and MV-HEVC muxing.\n    case routeANativeAPI = \"route-a-native\"\n\n    /// Route B: Custom dual-camera pipeline (`AVCaptureMultiCamSession` + Metal rectification + VideoToolbox MV-HEVC).\n    /// Unlocks 4K 30fps HDR and 1080p 60fps HDR on iPhone 15 Pro / 16 Pro (iOS 17.0+).\n    case routeBCustomMultiCam = \"route-b-multicam\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .routeANativeAPI:\n            return \"Route A · Native Spatial API (iOS 18+)\"\n        case .routeBCustomMultiCam:\n            return \"Route B · Custom Multi-Cam MV-HEVC (iOS 17+)\"\n        }\n    }\n\n    public var shortLabel: String {\n        switch self {\n        case .routeANativeAPI: return \"Route A\"\n        case .routeBCustomMultiCam: return \"Route B\"\n        }\n    }\n}\n\n/// Dynamic range / bit-depth mode for MV-HEVC encoding.\npublic enum HDRMode: String, Codable, CaseIterable, Sendable, Identifiable {\n    case sdr8Bit = \"sdr-8bit\"\n    case hlg10Bit = \"hlg-10bit\"\n    case dolbyVision10Bit = \"dolby-vision-10bit\"\n\n    public var id: String { rawValue }\n\n    public var isHDR: Bool {\n        self != .sdr8Bit\n    }\n\n    public var bitDepth: Int {\n        isHDR ? 10 : 8\n    }\n\n    public var label: String {\n        switch self {\n        case .sdr8Bit: return \"8-bit SDR\"\n        case .hlg10Bit: return \"10-bit HLG HDR\"\n        case .dolbyVision10Bit: return \"10-bit PQ / Dolby HDR\"\n        }\n    }\n}\n\n/// Resolution descriptor for per-eye stereo output.\npublic struct VideoDimensions: Equatable, Hashable, Codable, Sendable {\n    public let width: Int\n    public let height: Int\n\n    public init(width: Int, height: Int) {\n        self.width = max(16, width)\n        self.height = max(16, height)\n    }\n\n    public var aspectRatio: Double {\n        Double(width) / Double(height)\n    }\n\n    public var pixelCount: Int {\n        width * height\n    }\n\n    public var label: String {\n        switch (width, height) {\n        case (3840, 2160): return \"4K UHD\"\n        case (1920, 1080): return \"1080p HD\"\n        case (8160, 7200): return \"8K Immersive\"\n        default: return \"\\(width)×\\(height)\"\n        }\n    }\n}\n\n/// A concrete spatial video recording preset.\npublic struct SpatialCaptureProfile: Equatable, Hashable, Codable, Sendable, Identifiable {\n    public let id: String\n    public let name: String\n    public let route: CaptureRoute\n    public let dimensions: VideoDimensions\n    public let frameRate: Int\n    public let hdrMode: HDRMode\n    /// Combined stereo MV-HEVC bitrate in megabits per second (Mbps).\n    public let targetBitrateMbps: Double\n    public let minIOSMajorVersion: Int\n    public let recommendedMaxClipMinutes: Int\n    public let summary: String\n\n    public init(\n        id: String,\n        name: String,\n        route: CaptureRoute,\n        dimensions: VideoDimensions,\n        frameRate: Int,\n        hdrMode: HDRMode,\n        targetBitrateMbps: Double,\n        minIOSMajorVersion: Int,\n        recommendedMaxClipMinutes: Int,\n        summary: String\n    ) {\n        self.id = id\n        self.name = name\n        self.route = route\n        self.dimensions = dimensions\n        self.frameRate = max(1, frameRate)\n        self.hdrMode = hdrMode\n        self.targetBitrateMbps = max(1.0, targetBitrateMbps)\n        self.minIOSMajorVersion = minIOSMajorVersion\n        self.recommendedMaxClipMinutes = max(1, recommendedMaxClipMinutes)\n        self.summary = summary\n    }\n\n    /// Approximate megabytes written per minute of recording (decimal MB = 1_000_000 bytes).\n    public var megabytesPerMinute: Double {\n        (targetBitrateMbps * 60.0) / 8.0\n    }\n\n    /// Approximate gigabytes written per hour of recording.\n    public var gigabytesPerHour: Double {\n        (megabytesPerMinute * 60.0) / 1000.0\n    }\n\n    /// Approximate bytes per second.\n    public var bytesPerSecond: Double {\n        (targetBitrateMbps * 1_000_000.0) / 8.0\n    }\n\n    /// Create a copy with a user-tuned bitrate clamped to safe bounds for the profile.\n    public func withBitrateMbps(_ mbps: Double) -> SpatialCaptureProfile {\n        let range = bitrateRangeMbps\n        let clamped = min(max(mbps, range.lowerBound), range.upperBound)\n        return SpatialCaptureProfile(\n            id: id,\n            name: name,\n            route: route,\n            dimensions: dimensions,\n            frameRate: frameRate,\n            hdrMode: hdrMode,\n            targetBitrateMbps: clamped,\n            minIOSMajorVersion: minIOSMajorVersion,\n            recommendedMaxClipMinutes: recommendedMaxClipMinutes,\n            summary: summary\n        )\n    }\n\n    /// Safe bitrate tuning range in Mbps for this profile.\n    public var bitrateRangeMbps: ClosedRange<Double> {\n        switch (dimensions.width >= 3840, frameRate >= 60, hdrMode.isHDR) {\n        case (true, _, true): return 35.0...100.0\n        case (true, _, false): return 25.0...80.0\n        case (false, true, true): return 24.0...70.0\n        case (false, true, false): return 18.0...55.0\n        default: return 12.0...40.0\n        }\n    }\n\n    // MARK: - Built-in Presets\n\n    public static let routeB4K30HDR = SpatialCaptureProfile(\n        id: \"route-b-4k30-hdr\",\n        name: \"4K 30fps HDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 3840, height: 2160),\n        frameRate: 30,\n        hdrMode: .hlg10Bit,\n        targetBitrateMbps: 60.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 5,\n        summary: \"Maximum stereo sharpness and 10-bit HLG HDR for Apple Vision Pro Micro-OLED playback.\"\n    )\n\n    public static let routeB1080p60HDR = SpatialCaptureProfile(\n        id: \"route-b-1080p60-hdr\",\n        name: \"1080p 60fps HDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 60,\n        hdrMode: .hlg10Bit,\n        targetBitrateMbps: 40.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 10,\n        summary: \"Smooth 60fps motion with 10-bit HLG HDR for sports, pets, and handheld scenes.\"\n    )\n\n    public static let routeB4K30SDR = SpatialCaptureProfile(\n        id: \"route-b-4k30-sdr\",\n        name: \"4K 30fps SDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 3840, height: 2160),\n        frameRate: 30,\n        hdrMode: .sdr8Bit,\n        targetBitrateMbps: 45.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 8,\n        summary: \"4K spatial detail with lower thermal load and broad compatibility for 3D SBS export.\"\n    )\n\n    public static let routeANative1080p30 = SpatialCaptureProfile(\n        id: \"route-a-1080p30-native\",\n        name: \"Native 1080p 30fps\",\n        route: .routeANativeAPI,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 30,\n        hdrMode: .sdr8Bit,\n        targetBitrateMbps: 22.0,\n        minIOSMajorVersion: 18,\n        recommendedMaxClipMinutes: 30,\n        summary: \"Official iOS 18+ AVCaptureMovieFileOutput spatial capture with automatic Apple optical alignment.\"\n    )\n\n    public static let allPresets: [SpatialCaptureProfile] = [\n        .routeB4K30HDR,\n        .routeB1080p60HDR,\n        .routeB4K30SDR,\n        .routeANative1080p30\n    ]\n}\n\n/// Hardware benchmark entry comparing Apple Immersive / VR180 / iPhone Spatial Video workflows.\npublic struct HardwareBenchmarkTier: Equatable, Codable, Sendable, Identifiable {\n    public let id: String\n    public let name: String\n    public let resolutionPerEye: String\n    public let frameRate: Int\n    public let fovDegrees: Int\n    public let gigabytesPerMinute: Double\n    public let approximateBudgetUSD: Int\n    public let workflowNotes: String\n\n    public init(\n        id: String,\n        name: String,\n        resolutionPerEye: String,\n        frameRate: Int,\n        fovDegrees: Int,\n        gigabytesPerMinute: Double,\n        approximateBudgetUSD: Int,\n        workflowNotes: String\n    ) {\n        self.id = id\n        self.name = name\n        self.resolutionPerEye = resolutionPerEye\n        self.frameRate = frameRate\n        self.fovDegrees = fovDegrees\n        self.gigabytesPerMinute = gigabytesPerMinute\n        self.approximateBudgetUSD = approximateBudgetUSD\n        self.workflowNotes = workflowNotes\n    }\n\n    public static let referenceTiers: [HardwareBenchmarkTier] = [\n        HardwareBenchmarkTier(\n            id: \"ursa-cine-immersive\",\n            name: \"Blackmagic URSA Cine Immersive\",\n            resolutionPerEye: \"8160×7200\",\n            frameRate: 90,\n            fovDegrees: 180,\n            gigabytesPerMinute: 215.0,\n            approximateBudgetUSD: 29995,\n            workflowNotes: \"Native Apple Immersive Video (BRAW -> DaVinci Resolve Studio -> Static Foveation MV-HEVC).\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"canon-r5c-dual-fisheye\",\n            name: \"Canon EOS R5 C + RF 5.2mm Dual Fisheye\",\n            resolutionPerEye: \"4096×4096 (8K single sensor)\",\n            frameRate: 60,\n            fovDegrees: 180,\n            gigabytesPerMinute: 19.5,\n            approximateBudgetUSD: 5800,\n            workflowNotes: \"180° VR stereo RAW via Canon EOS VR Utility -> APMP / MV-HEVC.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"canon-r7-rfs-dual\",\n            name: \"Canon EOS R7 + RF-S 3.9mm Dual Fisheye\",\n            resolutionPerEye: \"2048×2048 (4K single sensor)\",\n            frameRate: 30,\n            fovDegrees: 144,\n            gigabytesPerMinute: 1.35,\n            approximateBudgetUSD: 2200,\n            workflowNotes: \"Autofocus APS-C dual fisheye using standard V60/V90 SD cards.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"spatially-route-b-4k30\",\n            name: \"iPhone 15 Pro + Spatially (Route B 4K30 HDR)\",\n            resolutionPerEye: \"3840×2160\",\n            frameRate: 30,\n            fovDegrees: 63,\n            gigabytesPerMinute: 0.45,\n            approximateBudgetUSD: 0,\n            workflowNotes: \"Custom AVCaptureMultiCamSession + Metal rectification + VideoToolbox 10-bit HLG MV-HEVC.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"iphone-native-1080p30\",\n            name: \"iPhone 15 Pro Native Camera\",\n            resolutionPerEye: \"1920×1080\",\n            frameRate: 30,\n            fovDegrees: 63,\n            gigabytesPerMinute: 0.13,\n            approximateBudgetUSD: 0,\n            workflowNotes: \"Built-in iOS Camera spatial mode (SDR, 1080p 30fps, ~17 Mbps).\"\n        )\n    ]\n}\n\n/// Storage & recording budget estimator.\npublic struct StorageEstimate: Equatable, Sendable {\n    public let durationSeconds: Double\n    public let estimatedBytes: UInt64\n    public let megabytesPerMinute: Double\n    public let maxMinutesForAvailableStorage: Double\n\n    public var estimatedMegabytes: Double {\n        Double(estimatedBytes) / 1_000_000.0\n    }\n\n    public var estimatedGigabytes: Double {\n        Double(estimatedBytes) / 1_000_000_000.0\n    }\n}\n\npublic enum StorageEstimator {\n    /// Reserve headroom (bytes) so iOS never runs completely out of disk space during recording.\n    public static let safetyReserveBytes: UInt64 = 1_500_000_000 // 1.5 GB\n\n    public static func estimate(\n        profile: SpatialCaptureProfile,\n        durationSeconds: Double,\n        availableStorageBytes: UInt64\n    ) -> StorageEstimate {\n        let clampedDuration = max(0.0, durationSeconds)\n        let bytes = UInt64((profile.bytesPerSecond * clampedDuration).rounded())\n        let usableBytes = availableStorageBytes > safetyReserveBytes\n            ? availableStorageBytes - safetyReserveBytes\n            : 0\n        let maxMinutes: Double\n        if usableBytes == 0 || profile.bytesPerSecond <= 0 {\n            maxMinutes = 0\n        } else {\n            maxMinutes = (Double(usableBytes) / profile.bytesPerSecond) / 60.0\n        }\n        return StorageEstimate(\n            durationSeconds: clampedDuration,\n            estimatedBytes: bytes,\n            megabytesPerMinute: profile.megabytesPerMinute,\n            maxMinutesForAvailableStorage: maxMinutes\n        )\n    }\n}\n"
+      "sourceCode": "import Foundation\n\n/// Recording architecture route for Apple Vision Pro spatial video capture.\npublic enum CaptureRoute: String, Codable, CaseIterable, Sendable, Identifiable {\n    /// Route A: Apple iOS 18+ high-level system API (`AVCaptureMovieFileOutput.isSpatialVideoCaptureEnabled`).\n    /// Locked to 1080p 30fps on iPhone 15 Pro, but system handles stereo alignment and MV-HEVC muxing.\n    case routeANativeAPI = \"route-a-native\"\n\n    /// Route B: Custom dual-camera pipeline (`AVCaptureMultiCamSession` + Metal rectification + VideoToolbox MV-HEVC).\n    /// Unlocks 4K 30fps HDR and 1080p 60fps HDR on iPhone 15 Pro / 16 Pro (iOS 17.0+).\n    case routeBCustomMultiCam = \"route-b-multicam\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .routeANativeAPI:\n            return \"Route A · Native Spatial API (iOS 18+)\"\n        case .routeBCustomMultiCam:\n            return \"Route B · Custom Multi-Cam MV-HEVC (iOS 17+)\"\n        }\n    }\n\n    public var shortLabel: String {\n        switch self {\n        case .routeANativeAPI: return \"Route A\"\n        case .routeBCustomMultiCam: return \"Route B\"\n        }\n    }\n}\n\n/// Dynamic range / bit-depth mode for MV-HEVC encoding.\npublic enum HDRMode: String, Codable, CaseIterable, Sendable, Identifiable {\n    case sdr8Bit = \"sdr-8bit\"\n    case hlg10Bit = \"hlg-10bit\"\n    case dolbyVision10Bit = \"dolby-vision-10bit\"\n\n    public var id: String { rawValue }\n\n    public var isHDR: Bool {\n        self != .sdr8Bit\n    }\n\n    public var bitDepth: Int {\n        isHDR ? 10 : 8\n    }\n\n    public var label: String {\n        switch self {\n        case .sdr8Bit: return \"8-bit SDR\"\n        case .hlg10Bit: return \"10-bit HLG HDR\"\n        case .dolbyVision10Bit: return \"10-bit PQ / Dolby HDR\"\n        }\n    }\n}\n\n/// Resolution descriptor for per-eye stereo output.\npublic struct VideoDimensions: Equatable, Hashable, Codable, Sendable {\n    public let width: Int\n    public let height: Int\n\n    public init(width: Int, height: Int) {\n        self.width = max(16, width)\n        self.height = max(16, height)\n    }\n\n    public var aspectRatio: Double {\n        Double(width) / Double(height)\n    }\n\n    public var pixelCount: Int {\n        width * height\n    }\n\n    public var label: String {\n        switch (width, height) {\n        case (3840, 2160): return \"4K UHD\"\n        case (1920, 1080): return \"1080p HD\"\n        case (8160, 7200): return \"8K Immersive\"\n        default: return \"\\(width)×\\(height)\"\n        }\n    }\n}\n\n/// A concrete spatial video recording preset.\npublic struct SpatialCaptureProfile: Equatable, Hashable, Codable, Sendable, Identifiable {\n    public let id: String\n    public let name: String\n    public let route: CaptureRoute\n    public let dimensions: VideoDimensions\n    public let frameRate: Int\n    public let hdrMode: HDRMode\n    /// Combined stereo MV-HEVC bitrate in megabits per second (Mbps).\n    public let targetBitrateMbps: Double\n    public let minIOSMajorVersion: Int\n    public let recommendedMaxClipMinutes: Int\n    public let summary: String\n\n    public init(\n        id: String,\n        name: String,\n        route: CaptureRoute,\n        dimensions: VideoDimensions,\n        frameRate: Int,\n        hdrMode: HDRMode,\n        targetBitrateMbps: Double,\n        minIOSMajorVersion: Int,\n        recommendedMaxClipMinutes: Int,\n        summary: String\n    ) {\n        self.id = id\n        self.name = name\n        self.route = route\n        self.dimensions = dimensions\n        self.frameRate = max(1, frameRate)\n        self.hdrMode = hdrMode\n        self.targetBitrateMbps = max(1.0, targetBitrateMbps)\n        self.minIOSMajorVersion = minIOSMajorVersion\n        self.recommendedMaxClipMinutes = max(1, recommendedMaxClipMinutes)\n        self.summary = summary\n    }\n\n    /// Approximate megabytes written per minute of recording (decimal MB = 1_000_000 bytes).\n    public var megabytesPerMinute: Double {\n        (targetBitrateMbps * 60.0) / 8.0\n    }\n\n    /// Approximate gigabytes written per hour of recording.\n    public var gigabytesPerHour: Double {\n        (megabytesPerMinute * 60.0) / 1000.0\n    }\n\n    /// Approximate bytes per second.\n    public var bytesPerSecond: Double {\n        (targetBitrateMbps * 1_000_000.0) / 8.0\n    }\n\n    /// Create a copy with a user-tuned bitrate clamped to safe bounds for the profile.\n    public func withBitrateMbps(_ mbps: Double) -> SpatialCaptureProfile {\n        let range = bitrateRangeMbps\n        let clamped = min(max(mbps, range.lowerBound), range.upperBound)\n        return SpatialCaptureProfile(\n            id: id,\n            name: name,\n            route: route,\n            dimensions: dimensions,\n            frameRate: frameRate,\n            hdrMode: hdrMode,\n            targetBitrateMbps: clamped,\n            minIOSMajorVersion: minIOSMajorVersion,\n            recommendedMaxClipMinutes: recommendedMaxClipMinutes,\n            summary: summary\n        )\n    }\n\n    /// Safe bitrate tuning range in Mbps for this profile.\n    public var bitrateRangeMbps: ClosedRange<Double> {\n        switch (dimensions.width >= 3840, frameRate >= 60, hdrMode.isHDR) {\n        case (true, _, true): return 35.0...100.0\n        case (true, _, false): return 25.0...80.0\n        case (false, true, true): return 24.0...70.0\n        case (false, true, false): return 18.0...55.0\n        default: return 12.0...40.0\n        }\n    }\n\n    // MARK: - Built-in Presets\n\n    public static let routeB4K30HDR = SpatialCaptureProfile(\n        id: \"route-b-4k30-hdr\",\n        name: \"4K 30fps HDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 3840, height: 2160),\n        frameRate: 30,\n        hdrMode: .hlg10Bit,\n        targetBitrateMbps: 60.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 5,\n        summary: \"Maximum stereo sharpness and 10-bit HLG HDR for Apple Vision Pro Micro-OLED playback.\"\n    )\n\n    public static let routeB1080p60HDR = SpatialCaptureProfile(\n        id: \"route-b-1080p60-hdr\",\n        name: \"1080p 60fps HDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 60,\n        hdrMode: .hlg10Bit,\n        targetBitrateMbps: 40.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 10,\n        summary: \"Smooth 60fps motion with 10-bit HLG HDR for sports, pets, and handheld scenes.\"\n    )\n\n    public static let routeB4K30SDR = SpatialCaptureProfile(\n        id: \"route-b-4k30-sdr\",\n        name: \"4K 30fps SDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 3840, height: 2160),\n        frameRate: 30,\n        hdrMode: .sdr8Bit,\n        targetBitrateMbps: 45.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 8,\n        summary: \"4K spatial detail with lower thermal load and broad compatibility for 3D SBS export.\"\n    )\n\n    public static let routeANative1080p30 = SpatialCaptureProfile(\n        id: \"route-a-1080p30-native\",\n        name: \"Native 1080p 30fps\",\n        route: .routeANativeAPI,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 30,\n        hdrMode: .sdr8Bit,\n        targetBitrateMbps: 22.0,\n        minIOSMajorVersion: 18,\n        recommendedMaxClipMinutes: 30,\n        summary: \"Official iOS 18+ AVCaptureMovieFileOutput spatial capture with automatic Apple optical alignment.\"\n    )\n\n    public static let allPresets: [SpatialCaptureProfile] = [\n        .routeB4K30HDR,\n        .routeB1080p60HDR,\n        .routeB4K30SDR,\n        .routeANative1080p30\n    ]\n}\n\n/// Hardware benchmark entry comparing Apple Immersive / VR180 / iPhone Spatial Video workflows.\npublic struct HardwareBenchmarkTier: Equatable, Codable, Sendable, Identifiable {\n    public let id: String\n    public let name: String\n    public let resolutionPerEye: String\n    public let frameRate: Int\n    public let fovDegrees: Int\n    public let gigabytesPerMinute: Double\n    public let approximateBudgetUSD: Int\n    public let workflowNotes: String\n\n    public init(\n        id: String,\n        name: String,\n        resolutionPerEye: String,\n        frameRate: Int,\n        fovDegrees: Int,\n        gigabytesPerMinute: Double,\n        approximateBudgetUSD: Int,\n        workflowNotes: String\n    ) {\n        self.id = id\n        self.name = name\n        self.resolutionPerEye = resolutionPerEye\n        self.frameRate = frameRate\n        self.fovDegrees = fovDegrees\n        self.gigabytesPerMinute = gigabytesPerMinute\n        self.approximateBudgetUSD = approximateBudgetUSD\n        self.workflowNotes = workflowNotes\n    }\n\n    public static let referenceTiers: [HardwareBenchmarkTier] = [\n        HardwareBenchmarkTier(\n            id: \"ursa-cine-immersive\",\n            name: \"Blackmagic URSA Cine Immersive\",\n            resolutionPerEye: \"8160×7200\",\n            frameRate: 90,\n            fovDegrees: 180,\n            gigabytesPerMinute: 215.0,\n            approximateBudgetUSD: 29995,\n            workflowNotes: \"Native Apple Immersive Video (BRAW -> DaVinci Resolve Studio -> Static Foveation MV-HEVC).\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"canon-r5c-dual-fisheye\",\n            name: \"Canon EOS R5 C + RF 5.2mm Dual Fisheye\",\n            resolutionPerEye: \"4096×4096 (8K single sensor)\",\n            frameRate: 60,\n            fovDegrees: 180,\n            gigabytesPerMinute: 19.5,\n            approximateBudgetUSD: 5800,\n            workflowNotes: \"180° VR stereo RAW via Canon EOS VR Utility -> APMP / MV-HEVC.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"canon-r7-rfs-dual\",\n            name: \"Canon EOS R7 + RF-S 3.9mm Dual Fisheye\",\n            resolutionPerEye: \"2048×2048 (4K single sensor)\",\n            frameRate: 30,\n            fovDegrees: 144,\n            gigabytesPerMinute: 1.35,\n            approximateBudgetUSD: 2200,\n            workflowNotes: \"Autofocus APS-C dual fisheye using standard V60/V90 SD cards.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"spatially-route-b-4k30\",\n            name: \"iPhone 15 Pro + Spatially (Route B 4K30 HDR)\",\n            resolutionPerEye: \"3840×2160\",\n            frameRate: 30,\n            fovDegrees: 63,\n            gigabytesPerMinute: 0.45,\n            approximateBudgetUSD: 0,\n            workflowNotes: \"Custom AVCaptureMultiCamSession + Metal rectification + VideoToolbox 10-bit HLG MV-HEVC.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"iphone-native-1080p30\",\n            name: \"iPhone 15 Pro Native Camera\",\n            resolutionPerEye: \"1920×1080\",\n            frameRate: 30,\n            fovDegrees: 63,\n            gigabytesPerMinute: 0.13,\n            approximateBudgetUSD: 0,\n            workflowNotes: \"Built-in iOS Camera spatial mode (SDR, 1080p 30fps, ~17 Mbps).\"\n        )\n    ]\n}\n\n/// Storage & recording budget estimator.\npublic struct StorageEstimate: Equatable, Sendable {\n    public let durationSeconds: Double\n    public let estimatedBytes: UInt64\n    public let megabytesPerMinute: Double\n    public let maxMinutesForAvailableStorage: Double\n\n    public var estimatedMegabytes: Double {\n        Double(estimatedBytes) / 1_000_000.0\n    }\n\n    public var estimatedGigabytes: Double {\n        Double(estimatedBytes) / 1_000_000_000.0\n    }\n}\n\n/// Negotiates a safe `CVPixelBuffer` format guaranteed to be present in `availableFormats`\n/// (preventing `AVCaptureVideoDataOutput.setVideoSettings:` NSInvalidArgumentException crashes on hardware).\npublic enum PixelFormatNegotiator {\n    public static let yCbCr10BiPlanarVideoRange: UInt32 = 0x78343230 // 'x420'\n    public static let yCbCr8BiPlanarFullRange: UInt32 = 0x34323066   // '420f'\n    public static let yCbCr8BiPlanarVideoRange: UInt32 = 0x34323076  // '420v'\n    public static let bgra32: UInt32 = 0x42475241                    // 'BGRA'\n\n    /// Selects the highest-fidelity pixel format supported by BOTH the desired HDR mode and `availableFormats`.\n    /// Returns `nil` only when `availableFormats` is empty (caller should leave `videoSettings` empty/default).\n    public static func selectFormat(preferHDR: Bool, availableFormats: [UInt32]) -> UInt32? {\n        guard !availableFormats.isEmpty else { return nil }\n        let preferenceOrder: [UInt32] = preferHDR\n            ? [yCbCr10BiPlanarVideoRange, yCbCr8BiPlanarFullRange, yCbCr8BiPlanarVideoRange, bgra32]\n            : [bgra32, yCbCr8BiPlanarFullRange, yCbCr8BiPlanarVideoRange, yCbCr10BiPlanarVideoRange]\n\n        for candidate in preferenceOrder where availableFormats.contains(candidate) {\n            return candidate\n        }\n        return availableFormats.first\n    }\n}\n\npublic enum StorageEstimator {\n    /// Reserve headroom (bytes) so iOS never runs completely out of disk space during recording.\n    public static let safetyReserveBytes: UInt64 = 1_500_000_000 // 1.5 GB\n\n    public static func estimate(\n        profile: SpatialCaptureProfile,\n        durationSeconds: Double,\n        availableStorageBytes: UInt64\n    ) -> StorageEstimate {\n        let clampedDuration = max(0.0, durationSeconds)\n        let bytes = UInt64((profile.bytesPerSecond * clampedDuration).rounded())\n        let usableBytes = availableStorageBytes > safetyReserveBytes\n            ? availableStorageBytes - safetyReserveBytes\n            : 0\n        let maxMinutes: Double\n        if usableBytes == 0 || profile.bytesPerSecond <= 0 {\n            maxMinutes = 0\n        } else {\n            maxMinutes = (Double(usableBytes) / profile.bytesPerSecond) / 60.0\n        }\n        return StorageEstimate(\n            durationSeconds: clampedDuration,\n            estimatedBytes: bytes,\n            megabytesPerMinute: profile.megabytesPerMinute,\n            maxMinutesForAvailableStorage: maxMinutes\n        )\n    }\n}\n"
     },
     "Sources/SpatiallyCore/DockKitControl.swift": {
       "path": "Sources/SpatiallyCore/DockKitControl.swift",
@@ -2053,7 +2091,7 @@
           "hits": 1
         },
         "147": {
-          "hits": 2
+          "hits": 1
         },
         "148": {
           "hits": 2
@@ -2062,7 +2100,7 @@
           "hits": 1
         },
         "150": {
-          "hits": 2
+          "hits": 1
         },
         "151": {
           "hits": 2
@@ -2196,9 +2234,9 @@
       "path": "Sources/SpatiallyCore/MCPProtocol.swift",
       "lines": {
         "total": 773,
-        "covered": 754,
-        "skipped": 19,
-        "pct": 97.54
+        "covered": 753,
+        "skipped": 20,
+        "pct": 97.41
       },
       "functions": {
         "total": 45,
@@ -2313,7 +2351,7 @@
           "hits": 1
         },
         "52": {
-          "hits": 2
+          "hits": 1
         },
         "53": {
           "hits": 2
@@ -2364,7 +2402,7 @@
           "hits": 1
         },
         "69": {
-          "hits": 2
+          "hits": 3
         },
         "71": {
           "hits": 34
@@ -2391,7 +2429,7 @@
           "hits": 1
         },
         "79": {
-          "hits": 2
+          "hits": 34
         },
         "96": {
           "hits": 52
@@ -2478,46 +2516,46 @@
           "hits": 1
         },
         "136": {
-          "hits": 943
+          "hits": 101
         },
         "137": {
           "hits": 101
         },
         "138": {
-          "hits": 943
+          "hits": 101
         },
         "139": {
           "hits": 96
         },
         "140": {
-          "hits": 943
+          "hits": 379
         },
         "141": {
           "hits": 379
         },
         "142": {
-          "hits": 943
+          "hits": 379
         },
         "143": {
           "hits": 57
         },
         "144": {
-          "hits": 943
+          "hits": 309
         },
         "145": {
           "hits": 309
         },
         "146": {
-          "hits": 943
+          "hits": 309
         },
         "147": {
-          "hits": 634
+          "hits": 0
         },
         "148": {
-          "hits": 634
+          "hits": 943
         },
         "149": {
-          "hits": 309
+          "hits": 943
         },
         "151": {
           "hits": 1056
@@ -3525,7 +3563,7 @@
           "hits": 2
         },
         "588": {
-          "hits": 2
+          "hits": 1
         },
         "589": {
           "hits": 28
@@ -3576,25 +3614,25 @@
           "hits": 28
         },
         "605": {
-          "hits": 26
+          "hits": 25
         },
         "606": {
-          "hits": 26
+          "hits": 25
         },
         "607": {
-          "hits": 26
+          "hits": 25
         },
         "608": {
-          "hits": 26
+          "hits": 25
         },
         "609": {
-          "hits": 26
+          "hits": 25
         },
         "610": {
-          "hits": 26
+          "hits": 25
         },
         "611": {
-          "hits": 26
+          "hits": 25
         },
         "612": {
           "hits": 28
@@ -3603,10 +3641,10 @@
           "hits": 2
         },
         "614": {
-          "hits": 18446744073709552000
+          "hits": 2
         },
         "615": {
-          "hits": 18446744073709552000
+          "hits": 28
         },
         "617": {
           "hits": 3
@@ -5281,7 +5319,7 @@
           "hits": 1
         },
         "164": {
-          "hits": 3
+          "hits": 1
         },
         "165": {
           "hits": 3
@@ -5518,7 +5556,7 @@
           "hits": 1
         },
         "258": {
-          "hits": 23
+          "hits": 1
         },
         "259": {
           "hits": 23
@@ -5533,7 +5571,7 @@
           "hits": 2
         },
         "263": {
-          "hits": 22
+          "hits": 2
         },
         "264": {
           "hits": 22
@@ -5542,10 +5580,10 @@
           "hits": 2
         },
         "266": {
-          "hits": 22
+          "hits": 2
         },
         "267": {
-          "hits": 23
+          "hits": 22
         },
         "268": {
           "hits": 23
@@ -5557,7 +5595,7 @@
           "hits": 2
         },
         "271": {
-          "hits": 23
+          "hits": 2
         },
         "272": {
           "hits": 23
@@ -5569,13 +5607,13 @@
           "hits": 1
         },
         "275": {
-          "hits": 23
+          "hits": 22
         },
         "276": {
           "hits": 1
         },
         "277": {
-          "hits": 23
+          "hits": 1
         },
         "278": {
           "hits": 23
@@ -5602,7 +5640,7 @@
           "hits": 1
         },
         "286": {
-          "hits": 23
+          "hits": 1
         },
         "287": {
           "hits": 23
@@ -8002,22 +8040,22 @@
         "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
         "shortSha": "91df4f8",
         "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-        "author": "yongjhih",
-        "date": "2026-12-23T17:53:43.042Z",
+        "author": "Yongjhih Chen",
+        "date": "2026-12-23T17:51:55.000Z",
         "branch": "main"
       },
       "summary": {
         "lines": {
-          "total": 1948,
-          "covered": 1889,
-          "skipped": 59,
-          "pct": 96.97
+          "total": 1959,
+          "covered": 1887,
+          "skipped": 72,
+          "pct": 96.32
         },
         "functions": {
-          "total": 257,
-          "covered": 232,
+          "total": 258,
+          "covered": 233,
           "skipped": 25,
-          "pct": 90.27
+          "pct": 90.31
         },
         "branches": {
           "total": 0,
@@ -8029,16 +8067,16 @@
       "folderSummaries": {
         "": {
           "lines": {
-            "total": 1948,
-            "covered": 1889,
-            "skipped": 59,
-            "pct": 96.97
+            "total": 1959,
+            "covered": 1887,
+            "skipped": 72,
+            "pct": 96.32
           },
           "functions": {
-            "total": 257,
-            "covered": 232,
+            "total": 258,
+            "covered": 233,
             "skipped": 25,
-            "pct": 90.27
+            "pct": 90.31
           },
           "branches": {
             "total": 0,
@@ -8049,16 +8087,16 @@
         },
         "Sources": {
           "lines": {
-            "total": 1948,
-            "covered": 1889,
-            "skipped": 59,
-            "pct": 96.97
+            "total": 1959,
+            "covered": 1887,
+            "skipped": 72,
+            "pct": 96.32
           },
           "functions": {
-            "total": 257,
-            "covered": 232,
+            "total": 258,
+            "covered": 233,
             "skipped": 25,
-            "pct": 90.27
+            "pct": 90.31
           },
           "branches": {
             "total": 0,
@@ -8069,16 +8107,16 @@
         },
         "Sources/SpatiallyCore": {
           "lines": {
-            "total": 1948,
-            "covered": 1889,
-            "skipped": 59,
-            "pct": 96.97
+            "total": 1959,
+            "covered": 1887,
+            "skipped": 72,
+            "pct": 96.32
           },
           "functions": {
-            "total": 257,
-            "covered": 232,
+            "total": 258,
+            "covered": 233,
             "skipped": 25,
-            "pct": 90.27
+            "pct": 90.31
           },
           "branches": {
             "total": 0,
@@ -8092,9 +8130,9 @@
         "Sources/SpatiallyCore/AIChatEngine.swift": {
           "lines": {
             "total": 344,
-            "covered": 306,
-            "skipped": 38,
-            "pct": 88.95
+            "covered": 294,
+            "skipped": 50,
+            "pct": 85.47
           },
           "functions": {
             "total": 79,
@@ -8111,14 +8149,14 @@
         },
         "Sources/SpatiallyCore/CaptureProfile.swift": {
           "lines": {
-            "total": 129,
-            "covered": 129,
+            "total": 140,
+            "covered": 140,
             "skipped": 0,
             "pct": 100
           },
           "functions": {
-            "total": 22,
-            "covered": 22,
+            "total": 23,
+            "covered": 23,
             "skipped": 0,
             "pct": 100
           },
@@ -8152,9 +8190,9 @@
         "Sources/SpatiallyCore/MCPProtocol.swift": {
           "lines": {
             "total": 773,
-            "covered": 754,
-            "skipped": 19,
-            "pct": 97.54
+            "covered": 753,
+            "skipped": 20,
+            "pct": 97.41
           },
           "functions": {
             "total": 45,
@@ -8334,15 +8372,15 @@
       {
         "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
         "shortSha": "91df4f8",
-        "date": "2026-12-23T17:53:43.042Z",
+        "date": "2026-12-23T17:51:55.000Z",
         "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-        "author": "yongjhih",
+        "author": "Yongjhih Chen",
         "branch": "main",
-        "linesPct": 96.97,
-        "functionsPct": 90.27,
+        "linesPct": 96.32,
+        "functionsPct": 90.31,
         "branchesPct": 100,
-        "linesCovered": 1889,
-        "linesTotal": 1948
+        "linesCovered": 1887,
+        "linesTotal": 1959
       }
     ],
     "folders": {
@@ -8390,15 +8428,15 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 96.97,
-          "functionsPct": 90.27,
+          "linesPct": 96.32,
+          "functionsPct": 90.31,
           "branchesPct": 100,
-          "linesCovered": 1889,
-          "linesTotal": 1948
+          "linesCovered": 1887,
+          "linesTotal": 1959
         }
       ],
       "Sources": [
@@ -8445,15 +8483,15 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 96.97,
-          "functionsPct": 90.27,
+          "linesPct": 96.32,
+          "functionsPct": 90.31,
           "branchesPct": 100,
-          "linesCovered": 1889,
-          "linesTotal": 1948
+          "linesCovered": 1887,
+          "linesTotal": 1959
         }
       ],
       "Sources/SpatiallyCore": [
@@ -8500,15 +8538,15 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 96.97,
-          "functionsPct": 90.27,
+          "linesPct": 96.32,
+          "functionsPct": 90.31,
           "branchesPct": 100,
-          "linesCovered": 1889,
-          "linesTotal": 1948
+          "linesCovered": 1887,
+          "linesTotal": 1959
         }
       ]
     },
@@ -8557,15 +8595,15 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
-          "linesCovered": 129,
-          "linesTotal": 129
+          "linesCovered": 140,
+          "linesTotal": 140
         }
       ],
       "Sources/SpatiallyCore/MCPProtocol.swift": [
@@ -8612,14 +8650,14 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 97.54,
+          "linesPct": 97.41,
           "functionsPct": 77.78,
           "branchesPct": 100,
-          "linesCovered": 754,
+          "linesCovered": 753,
           "linesTotal": 773
         }
       ],
@@ -8667,9 +8705,9 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
@@ -8722,9 +8760,9 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
@@ -8777,9 +8815,9 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
@@ -8832,9 +8870,9 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
@@ -8887,9 +8925,9 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
@@ -8928,14 +8966,14 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 88.95,
+          "linesPct": 85.47,
           "functionsPct": 83.54,
           "branchesPct": 100,
-          "linesCovered": 306,
+          "linesCovered": 294,
           "linesTotal": 344
         }
       ],
@@ -8969,9 +9007,9 @@
         {
           "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
           "shortSha": "91df4f8",
-          "date": "2026-12-23T17:53:43.042Z",
+          "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
           "linesPct": 97.53,
           "functionsPct": 86.67,

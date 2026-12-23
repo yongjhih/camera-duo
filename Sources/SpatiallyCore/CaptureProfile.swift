@@ -327,6 +327,29 @@ public struct StorageEstimate: Equatable, Sendable {
     }
 }
 
+/// Negotiates a safe `CVPixelBuffer` format guaranteed to be present in `availableFormats`
+/// (preventing `AVCaptureVideoDataOutput.setVideoSettings:` NSInvalidArgumentException crashes on hardware).
+public enum PixelFormatNegotiator {
+    public static let yCbCr10BiPlanarVideoRange: UInt32 = 0x78343230 // 'x420'
+    public static let yCbCr8BiPlanarFullRange: UInt32 = 0x34323066   // '420f'
+    public static let yCbCr8BiPlanarVideoRange: UInt32 = 0x34323076  // '420v'
+    public static let bgra32: UInt32 = 0x42475241                    // 'BGRA'
+
+    /// Selects the highest-fidelity pixel format supported by BOTH the desired HDR mode and `availableFormats`.
+    /// Returns `nil` only when `availableFormats` is empty (caller should leave `videoSettings` empty/default).
+    public static func selectFormat(preferHDR: Bool, availableFormats: [UInt32]) -> UInt32? {
+        guard !availableFormats.isEmpty else { return nil }
+        let preferenceOrder: [UInt32] = preferHDR
+            ? [yCbCr10BiPlanarVideoRange, yCbCr8BiPlanarFullRange, yCbCr8BiPlanarVideoRange, bgra32]
+            : [bgra32, yCbCr8BiPlanarFullRange, yCbCr8BiPlanarVideoRange, yCbCr10BiPlanarVideoRange]
+
+        for candidate in preferenceOrder where availableFormats.contains(candidate) {
+            return candidate
+        }
+        return availableFormats.first
+    }
+}
+
 public enum StorageEstimator {
     /// Reserve headroom (bytes) so iOS never runs completely out of disk space during recording.
     public static let safetyReserveBytes: UInt64 = 1_500_000_000 // 1.5 GB

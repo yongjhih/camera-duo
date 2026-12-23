@@ -814,22 +814,22 @@
       "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
       "shortSha": "91df4f8",
       "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
-      "author": "yongjhih",
-      "date": "2026-12-23T17:53:43.042Z",
+      "author": "Yongjhih Chen",
+      "date": "2026-12-23T17:51:55.000Z",
       "branch": "main"
     },
     "summary": {
       "lines": {
-        "total": 1948,
-        "covered": 1889,
-        "skipped": 59,
-        "pct": 96.97
+        "total": 1959,
+        "covered": 1887,
+        "skipped": 72,
+        "pct": 96.32
       },
       "functions": {
-        "total": 257,
-        "covered": 232,
+        "total": 258,
+        "covered": 233,
         "skipped": 25,
-        "pct": 90.27
+        "pct": 90.31
       },
       "branches": {
         "total": 0,
@@ -841,16 +841,16 @@
     "folderSummaries": {
       "": {
         "lines": {
-          "total": 1948,
-          "covered": 1889,
-          "skipped": 59,
-          "pct": 96.97
+          "total": 1959,
+          "covered": 1887,
+          "skipped": 72,
+          "pct": 96.32
         },
         "functions": {
-          "total": 257,
-          "covered": 232,
+          "total": 258,
+          "covered": 233,
           "skipped": 25,
-          "pct": 90.27
+          "pct": 90.31
         },
         "branches": {
           "total": 0,
@@ -861,16 +861,16 @@
       },
       "Sources": {
         "lines": {
-          "total": 1948,
-          "covered": 1889,
-          "skipped": 59,
-          "pct": 96.97
+          "total": 1959,
+          "covered": 1887,
+          "skipped": 72,
+          "pct": 96.32
         },
         "functions": {
-          "total": 257,
-          "covered": 232,
+          "total": 258,
+          "covered": 233,
           "skipped": 25,
-          "pct": 90.27
+          "pct": 90.31
         },
         "branches": {
           "total": 0,
@@ -881,16 +881,16 @@
       },
       "Sources/SpatiallyCore": {
         "lines": {
-          "total": 1948,
-          "covered": 1889,
-          "skipped": 59,
-          "pct": 96.97
+          "total": 1959,
+          "covered": 1887,
+          "skipped": 72,
+          "pct": 96.32
         },
         "functions": {
-          "total": 257,
-          "covered": 232,
+          "total": 258,
+          "covered": 233,
           "skipped": 25,
-          "pct": 90.27
+          "pct": 90.31
         },
         "branches": {
           "total": 0,
@@ -904,9 +904,9 @@
       "Sources/SpatiallyCore/AIChatEngine.swift": {
         "lines": {
           "total": 344,
-          "covered": 306,
-          "skipped": 38,
-          "pct": 88.95
+          "covered": 294,
+          "skipped": 50,
+          "pct": 85.47
         },
         "functions": {
           "total": 79,
@@ -923,14 +923,14 @@
       },
       "Sources/SpatiallyCore/CaptureProfile.swift": {
         "lines": {
-          "total": 129,
-          "covered": 129,
+          "total": 140,
+          "covered": 140,
           "skipped": 0,
           "pct": 100
         },
         "functions": {
-          "total": 22,
-          "covered": 22,
+          "total": 23,
+          "covered": 23,
           "skipped": 0,
           "pct": 100
         },
@@ -964,9 +964,9 @@
       "Sources/SpatiallyCore/MCPProtocol.swift": {
         "lines": {
           "total": 773,
-          "covered": 754,
-          "skipped": 19,
-          "pct": 97.54
+          "covered": 753,
+          "skipped": 20,
+          "pct": 97.41
         },
         "functions": {
           "total": 45,

@@ -16,10 +16,18 @@ BIN_PATH="$(swift build --show-bin-path)"
 PROFDATA="${BIN_PATH}/codecov/default.profdata"
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
-  TEST_BIN="${BIN_PATH}/SpatiallyPackageTests.xctest/Contents/MacOS/SpatiallyPackageTests"
+  if [[ -f "${BIN_PATH}/SpatiallyCoreTests.xctest/Contents/MacOS/SpatiallyCoreTests" ]]; then
+    TEST_BIN="${BIN_PATH}/SpatiallyCoreTests.xctest/Contents/MacOS/SpatiallyCoreTests"
+  else
+    TEST_BIN="${BIN_PATH}/SpatiallyPackageTests.xctest/Contents/MacOS/SpatiallyPackageTests"
+  fi
   LLVM_COV=(xcrun llvm-cov)
 else
-  TEST_BIN="${BIN_PATH}/SpatiallyPackageTests.xctest"
+  if [[ -f "${BIN_PATH}/SpatiallyCoreTests.xctest" ]]; then
+    TEST_BIN="${BIN_PATH}/SpatiallyCoreTests.xctest"
+  else
+    TEST_BIN="${BIN_PATH}/SpatiallyPackageTests.xctest"
+  fi
   LLVM_COV=(llvm-cov)
 fi
 

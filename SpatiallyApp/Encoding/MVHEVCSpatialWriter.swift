@@ -40,6 +40,7 @@ public final class MVHEVCSpatialWriter {
     public init(
         outputURL: URL,
         descriptor: MVHEVCDescriptor,
+        sourcePixelFormat: OSType? = nil,
         enableAudio: Bool = true
     ) throws {
         try descriptor.validate()
@@ -102,9 +103,11 @@ public final class MVHEVCSpatialWriter {
         let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
         videoInput.expectsMediaDataInRealTime = true
 
-        let pixelFormat: OSType = descriptor.hdrMode.isHDR
-            ? kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange
-            : kCVPixelFormatType_32BGRA
+        let pixelFormat: OSType = sourcePixelFormat ?? (
+            descriptor.hdrMode.isHDR
+                ? kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange
+                : kCVPixelFormatType_32BGRA
+        )
 
         let sourceAttributes: [String: Any] = [
             kCVPixelBufferPixelFormatTypeKey as String: pixelFormat,

@@ -96,4 +96,22 @@ final class CaptureProfileTests: XCTestCase {
         XCTAssertEqual(HardwareBenchmarkTier.referenceTiers.count, 5)
         XCTAssertEqual(HardwareBenchmarkTier.referenceTiers.first?.id, "ursa-cine-immersive")
     }
+
+    func testPixelFormatNegotiatorPreventsUnsupportedFormatCrash() {
+        let x420 = PixelFormatNegotiator.yCbCr10BiPlanarVideoRange
+        let f420 = PixelFormatNegotiator.yCbCr8BiPlanarFullRange
+        let v420 = PixelFormatNegotiator.yCbCr8BiPlanarVideoRange
+        let bgra = PixelFormatNegotiator.bgra32
+
+        // HDR picks x420 when available
+        XCTAssertEqual(PixelFormatNegotiator.selectFormat(preferHDR: true, availableFormats: [v420, f420, bgra, x420]), x420)
+        // HDR gracefully falls back to 420f when hardware output only offers 8-bit formats (prevents NSInvalidArgumentException!)
+        XCTAssertEqual(PixelFormatNegotiator.selectFormat(preferHDR: true, availableFormats: [v420, f420, bgra]), f420)
+        // SDR prefers BGRA for Metal shader compatibility
+        XCTAssertEqual(PixelFormatNegotiator.selectFormat(preferHDR: false, availableFormats: [v420, f420, bgra]), bgra)
+        // Falls back to first available unknown format rather than returning an unsupported one
+        XCTAssertEqual(PixelFormatNegotiator.selectFormat(preferHDR: true, availableFormats: [0x12345678]), 0x12345678)
+        // Empty returns nil (caller omits kCVPixelBufferPixelFormatTypeKey)
+        XCTAssertNil(PixelFormatNegotiator.selectFormat(preferHDR: true, availableFormats: []))
+    }
 }

@@ -3,18 +3,31 @@ import SpatiallyCore
 import SwiftUI
 
 struct CameraSessionPreviewRepresentable: UIViewRepresentable {
-    let session: AVCaptureSession
+    let route: CaptureRoute
+    let routeASession: AVCaptureSession
+    let routeBEngine: RouteBMultiCamCaptureEngine
 
     func makeUIView(context: Context) -> PreviewContainerView {
         let view = PreviewContainerView()
-        view.previewLayer.session = session
         view.previewLayer.videoGravity = .resizeAspectFill
+        attach(to: view)
         return view
     }
 
     func updateUIView(_ uiView: PreviewContainerView, context: Context) {
-        if uiView.previewLayer.session !== session {
-            uiView.previewLayer.session = session
+        attach(to: uiView)
+    }
+
+    private func attach(to view: PreviewContainerView) {
+        switch route {
+        case .routeANativeAPI:
+            if view.previewLayer.session !== routeASession {
+                view.previewLayer.session = routeASession
+            }
+        case .routeBCustomMultiCam:
+            if view.previewLayer.session !== routeBEngine.session {
+                routeBEngine.attachPreviewLayer(view.previewLayer)
+            }
         }
     }
 
@@ -195,13 +208,12 @@ struct CameraStudioView: View {
                 )
                 .ignoresSafeArea()
                 #else
-                if viewModel.activeProfile.route == .routeANativeAPI {
-                    CameraSessionPreviewRepresentable(session: viewModel.routeAEngine.session)
-                        .ignoresSafeArea()
-                } else {
-                    CameraSessionPreviewRepresentable(session: viewModel.routeBEngine.session)
-                        .ignoresSafeArea()
-                }
+                CameraSessionPreviewRepresentable(
+                    route: viewModel.activeProfile.route,
+                    routeASession: viewModel.routeAEngine.session,
+                    routeBEngine: viewModel.routeBEngine
+                )
+                .ignoresSafeArea()
                 #endif
 
                 if viewModel.viewfinderTools.showHorizonGrid {
