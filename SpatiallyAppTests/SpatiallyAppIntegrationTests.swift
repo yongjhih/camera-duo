@@ -1,0 +1,375 @@
+import AVFoundation
+import CoreVideo
+import SpatiallyCore
+import VideoToolbox
+import XCTest
+@testable import Spatially
+
+final class SpatiallyAppIntegrationTests: XCTestCase {
+
+    // MARK: - 1. Live In-App MCP Server (NWListener TCP) End-to-End Test
+
+    func testLiveInAppMCPServerHTTPAndJSONRPCEndToEnd() async throws {
+        let vm = await MainActor.run { SpatialCameraViewModel() }
+        let bridge = ViewModelMCPBridge(viewModel: vm)
+        let port: UInt16 = 18792
+        let token = "sp_e2e_test_token_12345"
+
+        let server = SpatiallyMCPServer(
+            handler: bridge,
+            port: port,
+            sessionToken: token,
+            allowLAN: false
+        )
+        try server.start()
+        defer { server.stop() }
+
+        // Allow NWListener brief startup moment
+        try await Task.sleep(nanoseconds: 250_000_000)
+
+        let base = "http://127.0.0.1:\(port)"
+
+        // 1) GET /health
+        let (healthData, healthResp) = try await URLSession.shared.data(from: URL(string: "\(base)/health")!)
+        XCTAssertEqual((healthResp as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertTrue(String(data: healthData, encoding: .utf8)?.contains("spatially-ios") == true)
+
+        // 2) GET /mcp.html (In-App MCP Page)
+        let (pageData, pageResp) = try await URLSession.shared.data(from: URL(string: "\(base)/mcp.html")!)
+        XCTAssertEqual((pageResp as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertTrue(String(data: pageData, encoding: .utf8)?.contains("mountMcpPageUi") == true)
+
+        // 3) GET /web/ui.mjs (Vendored WebMCP module served from Spatially.app bundle!)
+        let (webData, webResp) = try await URLSession.shared.data(from: URL(string: "\(base)/web/ui.mjs")!)
+        XCTAssertEqual((webResp as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertFalse(webData.isEmpty)
+
+        // 4) POST /mcp without Bearer token -> 401 Unauthorized
+        var unauthReq = URLRequest(url: URL(string: "\(base)/mcp")!)
+        unauthReq.httpMethod = "POST"
+        unauthReq.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        unauthReq.httpBody = Data(#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#.utf8)
+        let (_, unauthResp) = try await URLSession.shared.data(for: unauthReq)
+        XCTAssertEqual((unauthResp as? HTTPURLResponse)?.statusCode, 401)
+
+        // Helper for authenticated JSON-RPC calls
+        func postMCP(_ body: String) async throws -> [String: MCPJSONValue] {
+            var req = URLRequest(url: URL(string: "\(base)/mcp")!)
+            req.httpMethod = "POST"
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            req.httpBody = Data(body.utf8)
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            XCTAssertEqual((resp as? HTTPURLResponse)?.statusCode, 200)
+            let decoded = try JSONDecoder().decode(MCPJSONValue.self, from: data)
+            return decoded.objectValue ?? [:]
+        }
+
+        // 5) initialize & tools/list (13 tools)
+        let initRes = try await postMCP(#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#)
+        XCTAssertEqual(initRes["result"]?.objectValue?["protocolVersion"]?.stringValue, SpatiallyMCPRouter.protocolVersion)
+
+        let listRes = try await postMCP(#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#)
+        if case .array(let tools)? = listRes["result"]?.objectValue?["tools"] {
+            XCTAssertEqual(tools.count, 13)
+        } else {
+            XCTFail("Expected 13 tools from live NWListener MCP server")
+        }
+
+        // 6) Live camera control via MCP: select 1080p 60fps HDR + EV -0.6 + Zebra + DockKit Left Third
+        _ = try await postMCP(#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"select_capture_profile","arguments":{"profileId":"route-b-1080p60-hdr","bitrateMbps":48}}}"#)
+        _ = try await postMCP(#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":-0.6,"showZebraOverexposure":true}}}"#)
+        _ = try await postMCP(#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"set_dockkit_tracking","arguments":{"trackingMode":"system-tracking","framingPosition":"left"}}}"#)
+        _ = try await postMCP(#"{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"control_dockkit_gimbal","arguments":{"action":"recenter"}}}"#)
+
+        await MainActor.run {
+            XCTAssertEqual(vm.activeProfile.id, SpatialCaptureProfile.routeB1080p60HDR.id)
+            XCTAssertEqual(vm.activeProfile.targetBitrateMbps, 48.0, accuracy: 0.1)
+            XCTAssertEqual(vm.viewfinderTools.exposureBiasEV, -0.6, accuracy: 0.05)
+            XCTAssertTrue(vm.viewfinderTools.showZebraOverexposure)
+            XCTAssertEqual(vm.dockKitState.framingPosition, .left)
+        }
+    }
+
+    // MARK: - 2. Rapid Route A/B Switching & Preview Layer Thread-Safety Regression Test
+
+    @MainActor
+    func testRapidRouteSwitchingAndPreviewLayerLifecycleNeverCrashes() async {
+        let vm = SpatialCameraViewModel()
+        let previewLayer = AVCaptureVideoPreviewLayer()
+
+        for _ in 0..<5 {
+            vm.routeBEngine.attachPreviewLayer(previewLayer)
+            vm.selectProfile(.routeB4K30HDR)
+            vm.selectProfile(.routeANative1080p30)
+            vm.routeBEngine.detachPreviewLayer(previewLayer)
+            vm.selectProfile(.routeB1080p60HDR)
+            vm.routeBEngine.attachPreviewLayer(previewLayer)
+            vm.selectProfile(.routeB4K30SDR)
+            try? await Task.sleep(nanoseconds: 40_000_000)
+        }
+
+        await vm.routeAEngine.stopRunning()
+        await vm.routeBEngine.stopRunning()
+        vm.routeBEngine.detachPreviewLayer(previewLayer)
+    }
+
+    // MARK: - 2b. Landscape Viewport & Orientation Guardrail Unblock Test
+
+    @MainActor
+    func testLandscapeViewportImmediatelyUnblocksRecording() {
+        let vm = SpatialCameraViewModel()
+        vm.sessionController.updateOrientation(.portrait)
+        XCTAssertTrue(vm.sessionController.warnings.contains(.portraitOrientationBlocked))
+        XCTAssertFalse(vm.sessionController.canStartRecording)
+
+        // Simulating physical landscape viewport immediately clears portrait guardrail
+        vm.updateViewportSize(CGSize(width: 852, height: 393))
+        XCTAssertTrue(vm.sessionController.orientation.isHorizontalStereoAligned)
+        XCTAssertFalse(vm.sessionController.warnings.contains(.portraitOrientationBlocked))
+    }
+
+    #if !targetEnvironment(simulator)
+    // MARK: - 2c. Physical iPhone Hardware Dual-Camera Route A & Route B Smoke Test
+
+    func testPhysicalDeviceHardwareRouteBAndRouteAConfigureAndRun() async throws {
+        let auth = AVCaptureDevice.authorizationStatus(for: .video)
+        guard auth == .authorized else {
+            throw XCTSkip("Camera permission not yet granted on physical device")
+        }
+
+        let routeB = RouteBMultiCamCaptureEngine()
+        try await routeB.configure(profile: .routeB4K30HDR)
+        await routeB.startRunning()
+        try await Task.sleep(nanoseconds: 350_000_000)
+        XCTAssertTrue(routeB.session.isRunning)
+        await routeB.stopRunning()
+        XCTAssertFalse(routeB.session.isRunning)
+
+        if RouteASpatialCaptureEngine.isRuntimeSupported {
+            let routeA = RouteASpatialCaptureEngine()
+            try await routeA.configure(profile: .routeANative1080p30)
+            await routeA.startRunning()
+            try await Task.sleep(nanoseconds: 350_000_000)
+            XCTAssertTrue(routeA.session.isRunning)
+            await routeA.stopRunning()
+            XCTAssertFalse(routeA.session.isRunning)
+        }
+    }
+    #endif
+
+    // MARK: - 3. In-App AI Chat Copilot Live State Mutation E2E Test
+
+    func testInAppAIChatControlsLiveViewModelAndDockKitEndToEnd() async throws {
+        let vm = await MainActor.run {
+            let m = SpatialCameraViewModel()
+            m.dockKitController.simulateFlow3ProDocked()
+            return m
+        }
+
+        await MainActor.run {
+            vm.sendChatPrompt("切到 1080p 60fps，EV -0.4，開啟斑馬紋並把 Flow 3 Pro 雲台設為右側構圖")
+        }
+
+        // Wait for async on-device MCP response
+        for _ in 0..<30 {
+            let done = await MainActor.run { !vm.isChatResponding && vm.chatMessages.count >= 3 }
+            if done { break }
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+
+        await MainActor.run {
+            XCTAssertEqual(vm.activeProfile.id, SpatialCaptureProfile.routeB1080p60HDR.id)
+            XCTAssertEqual(vm.viewfinderTools.exposureBiasEV, -0.4, accuracy: 0.05)
+            XCTAssertTrue(vm.viewfinderTools.showZebraOverexposure)
+            XCTAssertEqual(vm.dockKitState.framingPosition, .right)
+            XCTAssertFalse(vm.chatMessages.last?.toolInvocations.isEmpty ?? true)
+        }
+    }
+
+    // MARK: - 4. Real Media File Stereo 3D SBS Export E2E Test
+
+    func testStereo3DExporterConvertsSyntheticMOVToSideBySideMP4() async throws {
+        let tmpDir = FileManager.default.temporaryDirectory
+        let sourceURL = tmpDir.appendingPathComponent("spatially_test_src_\(UUID().uuidString).mov")
+        let destURL = tmpDir.appendingPathComponent("spatially_test_sbs_\(UUID().uuidString).mp4")
+        defer {
+            try? FileManager.default.removeItem(at: sourceURL)
+            try? FileManager.default.removeItem(at: destURL)
+        }
+
+        try await writeSyntheticVideo(to: sourceURL, width: 320, height: 180, frameCount: 4)
+
+        let exporter = Stereo3DExporter()
+        let outURL = try await exporter.exportStereoVideo(
+            sourceURL: sourceURL,
+            destinationURL: destURL,
+            format: .sideBySideFull,
+            swapEyes: false
+        )
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: outURL.path))
+        let asset = AVURLAsset(url: outURL)
+        let tracks = try await asset.loadTracks(withMediaType: .video)
+        XCTAssertEqual(tracks.count, 1)
+        let size = try await tracks[0].load(.naturalSize)
+        XCTAssertEqual(Int(size.width), 640)
+        XCTAssertEqual(Int(size.height), 180)
+    }
+
+    // MARK: - 5. Genuine Apple Spatial Photo (.heic StereoPair) Creation & Verification E2E Test
+
+    func testSpatialPhotoWriterProducesVerifiedAppleStereoHEIC() throws {
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("spatially_test_photo_\(UUID().uuidString).heic")
+        defer { try? FileManager.default.removeItem(at: tmpURL) }
+
+        let left = try makeSyntheticCGImage(width: 640, height: 360, shiftX: -4)
+        let right = try makeSyntheticCGImage(width: 640, height: 360, shiftX: 4)
+
+        let writer = SpatialPhotoWriter()
+        let writtenURL = try writer.writeSpatialPhoto(
+            leftImage: left,
+            rightImage: right,
+            calibration: .iPhone15ProDefault,
+            to: tmpURL
+        )
+
+        let report = try SpatialMediaVerifier.verifySpatialPhoto(at: writtenURL)
+        XCTAssertTrue(report.isValidSpatialMedia, "Expected verified Apple StereoPair Spatial Photo HEIC")
+        XCTAssertTrue(report.hasStereoGroupOrMVHEVC)
+        XCTAssertTrue(report.hasLeftEye)
+        XCTAssertTrue(report.hasRightEye)
+        XCTAssertEqual(report.width, 640)
+        XCTAssertEqual(report.height, 360)
+        XCTAssertEqual(report.baselineMillimeters ?? 0, StereoCalibrationProfile.iPhone15ProDefault.baselineMillimeters, accuracy: 0.2)
+    }
+
+    #if !targetEnvironment(simulator)
+    // MARK: - 6. Real Hardware MV-HEVC Spatial Video Encode & Apple Container Verification Test
+
+    func testHardwareMVHEVCSpatialWriterProducesVerifiedAppleSpatialVideo() async throws {
+        guard VTIsStereoMVHEVCEncodeSupported() else {
+            throw XCTSkip("Hardware MV-HEVC encode unsupported")
+        }
+
+        let tmpURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("spatially_mvhevc_verify_\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: tmpURL) }
+
+        let profile = SpatialCaptureProfile.routeB4K30HDR
+        let descriptor = MVHEVCDescriptor.make(profile: profile, calibration: .iPhone15ProDefault)
+        let writer = try MVHEVCSpatialWriter(
+            outputURL: tmpURL,
+            descriptor: descriptor,
+            sourcePixelFormat: kCVPixelFormatType_32BGRA,
+            enableAudio: false
+        )
+        try writer.start()
+
+        let ioSurfaceAttrs: [String: Any] = [
+            kCVPixelBufferIOSurfacePropertiesKey as String: [:],
+            kCVPixelBufferMetalCompatibilityKey as String: true
+        ]
+        for i in 0..<6 {
+            var leftPB: CVPixelBuffer?
+            var rightPB: CVPixelBuffer?
+            CVPixelBufferCreate(
+                kCFAllocatorDefault,
+                descriptor.dimensions.width,
+                descriptor.dimensions.height,
+                kCVPixelFormatType_32BGRA,
+                ioSurfaceAttrs as CFDictionary,
+                &leftPB
+            )
+            CVPixelBufferCreate(
+                kCFAllocatorDefault,
+                descriptor.dimensions.width,
+                descriptor.dimensions.height,
+                kCVPixelFormatType_32BGRA,
+                ioSurfaceAttrs as CFDictionary,
+                &rightPB
+            )
+            if let l = leftPB, let r = rightPB {
+                let ok = writer.appendStereoFrame(
+                    leftPixelBuffer: l,
+                    rightPixelBuffer: r,
+                    presentationTime: CMTime(value: CMTimeValue(i), timescale: 30)
+                )
+                XCTAssertTrue(ok)
+            }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+
+        let outURL = try await writer.finish()
+        let report = try await SpatialMediaVerifier.verifySpatialVideo(at: outURL)
+
+        XCTAssertTrue(report.isValidSpatialMedia, "Expected valid Apple MV-HEVC Spatial Video: \(report.summaryBadge)")
+        XCTAssertTrue(report.isHEVC)
+        XCTAssertTrue(report.hasLeftEye)
+        XCTAssertTrue(report.hasRightEye)
+        XCTAssertEqual(report.width, 3840)
+        XCTAssertEqual(report.height, 2160)
+        XCTAssertGreaterThan(report.baselineMillimeters ?? 0, 15.0)
+        XCTAssertGreaterThan(report.horizontalFOVDegrees ?? 0, 50.0)
+    }
+    #endif
+
+    private func makeSyntheticCGImage(width: Int, height: Int, shiftX: Int) throws -> CGImage {
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            throw SpatialMediaError.imageCreationFailed
+        }
+        ctx.setFillColor(red: 0.05, green: 0.14, blue: 0.18, alpha: 1.0)
+        ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        ctx.setFillColor(red: 0.22, green: 0.80, blue: 0.86, alpha: 1.0)
+        ctx.fillEllipse(in: CGRect(x: width / 2 - 40 + shiftX, y: height / 2 - 40, width: 80, height: 80))
+        guard let img = ctx.makeImage() else {
+            throw SpatialMediaError.imageCreationFailed
+        }
+        return img
+    }
+
+    private func writeSyntheticVideo(to url: URL, width: Int, height: Int, frameCount: Int) async throws {
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
+        let settings: [String: Any] = [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: width,
+            AVVideoHeightKey: height
+        ]
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: settings)
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(
+            assetWriterInput: input,
+            sourcePixelBufferAttributes: [
+                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+                kCVPixelBufferWidthKey as String: width,
+                kCVPixelBufferHeightKey as String: height
+            ]
+        )
+        writer.add(input)
+        writer.startWriting()
+        writer.startSession(atSourceTime: .zero)
+
+        for i in 0..<frameCount {
+            while !input.isReadyForMoreMediaData {
+                try await Task.sleep(nanoseconds: 5_000_000)
+            }
+            var pb: CVPixelBuffer?
+            CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_32BGRA, nil, &pb)
+            if let pb {
+                adaptor.append(pb, withPresentationTime: CMTime(value: CMTimeValue(i), timescale: 30))
+            }
+        }
+        input.markAsFinished()
+        await writer.finishWriting()
+        if let err = writer.error { throw err }
+    }
+}

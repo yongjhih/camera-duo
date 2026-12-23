@@ -34,7 +34,6 @@ struct AIChatView: View {
                     }
                 }
 
-                Divider()
                 inputBar
             }
             .background(SpatiallyTokens.surfaceGrouped)
@@ -75,20 +74,21 @@ struct AIChatView: View {
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: SpatiallyTokens.Spacing.xs) {
-                    ForEach(SpatiallyAIChatEngine.quickPrompts, id: \.self) { prompt in
-                        Button {
-                            sendPrompt(prompt)
-                        } label: {
-                            Text(prompt)
-                                .font(.caption.weight(.medium))
-                                .lineLimit(1)
-                                .padding(.horizontal, 12)
-                                .frame(minHeight: SpatiallyTokens.minTouchTarget)
-                                .background(SpatiallyTokens.surfaceSecondary, in: Capsule())
-                                .overlay(Capsule().stroke(Color.secondary.opacity(0.22), lineWidth: 1))
+                LiquidGlassCluster(spacing: SpatiallyTokens.Spacing.xs) {
+                    HStack(spacing: SpatiallyTokens.Spacing.xs) {
+                        ForEach(SpatiallyAIChatEngine.quickPrompts, id: \.self) { prompt in
+                            Button {
+                                sendPrompt(prompt)
+                            } label: {
+                                Text(prompt)
+                                    .font(.caption.weight(.medium))
+                                    .lineLimit(1)
+                                    .padding(.horizontal, 12)
+                                    .frame(minHeight: SpatiallyTokens.minTouchTarget)
+                                    .liquidGlassCapsule(interactive: true, fallbackFill: SpatiallyTokens.surfaceSecondary)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -145,9 +145,8 @@ struct AIChatView: View {
             TextField("指令控制相機、Flow 3 Pro 雲台或 3D 匯出…", text: $draftMessage, axis: .vertical)
                 .lineLimit(1...3)
                 .textFieldStyle(.plain)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(SpatiallyTokens.surfaceSecondary, in: RoundedRectangle(cornerRadius: SpatiallyTokens.Radius.control, style: .continuous))
                 .submitLabel(.send)
                 .onSubmit {
                     submitDraft()
@@ -165,9 +164,11 @@ struct AIChatView: View {
             .disabled(draftMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || viewModel.isChatResponding)
             .accessibilityLabel("Send message to AI Copilot")
         }
+        .padding(.horizontal, SpatiallyTokens.Spacing.xs)
+        .padding(.vertical, SpatiallyTokens.Spacing.xxs)
+        .liquidGlassPanel(cornerRadius: SpatiallyTokens.Radius.panel, interactive: true)
         .padding(.horizontal, SpatiallyTokens.Spacing.md)
         .padding(.vertical, SpatiallyTokens.Spacing.xs)
-        .background(.regularMaterial)
     }
 
     private func submitDraft() {

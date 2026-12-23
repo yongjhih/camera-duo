@@ -121,4 +121,136 @@ final class RecordingSessionStateTests: XCTestCase {
             XCTAssertFalse(warning.message.isEmpty)
         }
     }
+
+    func testMultiSensorOrientationResolverHandlesRotationLockAndLandscape() {
+        // 1. Portrait Orientation Lock ON: interface stays portrait, but accelerometer gravity is horizontal
+        let landscapeLeftViaGravity = OrientationResolver.resolve(
+            gravity: GravityVector(x: -0.96, y: 0.05, z: -0.10),
+            interfaceOrientation: .portrait,
+            viewportIsLandscape: false,
+            deviceOrientation: .portrait,
+            previous: .portrait
+        )
+        XCTAssertEqual(landscapeLeftViaGravity, .landscapeLeft)
+        XCTAssertTrue(landscapeLeftViaGravity.isHorizontalStereoAligned)
+        XCTAssertEqual(landscapeLeftViaGravity.backCameraVideoRotationAngle, 0)
+
+        let landscapeRightViaGravity = OrientationResolver.resolve(
+            gravity: GravityVector(x: 0.94, y: -0.08, z: 0.12),
+            interfaceOrientation: .portrait,
+            viewportIsLandscape: false,
+            deviceOrientation: .portrait,
+            previous: .portrait
+        )
+        XCTAssertEqual(landscapeRightViaGravity, .landscapeRight)
+        XCTAssertEqual(landscapeRightViaGravity.backCameraVideoRotationAngle, 180)
+
+        // 2. UI WindowScene already rotated to landscape -> immediate landscape regardless of sensor jitter
+        let viaInterface = OrientationResolver.resolve(
+            gravity: GravityVector(x: 0.0, y: -0.98, z: 0.0),
+            interfaceOrientation: .landscapeLeft,
+            viewportIsLandscape: true,
+            deviceOrientation: nil,
+            previous: .portrait
+        )
+        XCTAssertEqual(viaInterface, .landscapeLeft)
+
+        // 3. SwiftUI viewport is landscape -> resolves to horizontal alignment
+        let viaViewport = OrientationResolver.resolve(
+            gravity: nil,
+            interfaceOrientation: nil,
+            viewportIsLandscape: true,
+            deviceOrientation: .landscapeRight,
+            previous: .portrait
+        )
+        XCTAssertEqual(viaViewport, .landscapeRight)
+
+        // 4. Held flat on table (|z| >= 0.85) preserves previous landscape posture
+        let flatPreserved = OrientationResolver.resolve(
+            gravity: GravityVector(x: 0.02, y: -0.05, z: -0.98),
+            interfaceOrientation: .portrait,
+            viewportIsLandscape: false,
+            deviceOrientation: nil,
+            previous: .landscapeLeft
+        )
+        XCTAssertEqual(flatPreserved, .landscapeLeft)
+
+        // 5. Upright portrait detected accurately
+        let uprightPortrait = OrientationResolver.resolve(
+            gravity: GravityVector(x: 0.03, y: -0.96, z: -0.12),
+            interfaceOrientation: .portrait,
+            viewportIsLandscape: false,
+            deviceOrientation: .portrait,
+            previous: .landscapeLeft
+        )
+        XCTAssertEqual(uprightPortrait, .portrait)
+        XCTAssertEqual(uprightPortrait.backCameraVideoRotationAngle, 90)
+        XCTAssertEqual(DeviceOrientation.portraitUpsideDown.backCameraVideoRotationAngle, 270)
+
+        // 6. UIInterfaceOrientation swaps left/right relative to UIDeviceOrientation:
+        //    UIInterfaceOrientation.landscapeRight -> UIDeviceOrientation.landscapeLeft -> 0° (NOT 180° upside down!)
+        let uiLandscapeRight = OrientationResolver.fromUIInterfaceOrientation(isLandscapeRight: true)
+        XCTAssertEqual(uiLandscapeRight, .landscapeLeft)
+        XCTAssertEqual(uiLandscapeRight?.backCameraVideoRotationAngle, 0)
+
+        let uiLandscapeLeft = OrientationResolver.fromUIInterfaceOrientation(isLandscapeLeft: true)
+        XCTAssertEqual(uiLandscapeLeft, .landscapeRight)
+        XCTAssertEqual(uiLandscapeLeft?.backCameraVideoRotationAngle, 180)
+        XCTAssertEqual(OrientationResolver.fromUIInterfaceOrientation(isPortrait: true)?.backCameraVideoRotationAngle, 90)
+        XCTAssertEqual(OrientationResolver.fromUIInterfaceOrientation(isPortraitUpsideDown: true)?.backCameraVideoRotationAngle, 270)
+
+        // 7. Apple Camera / Spatialify portrait-locked preview HUD rotation angles
+        XCTAssertEqual(DeviceOrientation.portrait.portraitWindowHUDRotationDegrees, 0)
+        XCTAssertEqual(DeviceOrientation.landscapeLeft.portraitWindowHUDRotationDegrees, 90)
+        XCTAssertEqual(DeviceOrientation.landscapeRight.portraitWindowHUDRotationDegrees, -90)
+        XCTAssertEqual(DeviceOrientation.portraitUpsideDown.portraitWindowHUDRotationDegrees, 180)
+    }
+
+    func testPrecisionHorizonLevelAndTopDownFlatCrosshair() {
+        // Perfectly horizontal in landscapeLeft -> 0° & isLevel == true
+        let perfect = HorizonLevelReading.compute(
+            gravity: GravityVector(x: -1.0, y: 0.0, z: 0.0),
+            orientation: .landscapeLeft
+        )
+        XCTAssertTrue(perfect.isLevel)
+        XCTAssertFalse(perfect.isTopDownFlat)
+        XCTAssertEqual(perfect.rollDegrees, 0.0, accuracy: 0.05)
+
+        // Tilted ~14° -> not level
+        let tilted = HorizonLevelReading.compute(
+            gravity: GravityVector(x: -0.97, y: 0.24, z: 0.0),
+            orientation: .landscapeLeft
+        )
+        XCTAssertFalse(tilted.isLevel)
+        XCTAssertGreaterThan(abs(tilted.rollDegrees), 10.0)
+
+        // LandscapeRight & Portrait & PortraitUpsideDown
+        let rightLevel = HorizonLevelReading.compute(
+            gravity: GravityVector(x: 1.0, y: 0.0, z: 0.0),
+            orientation: .landscapeRight
+        )
+        XCTAssertTrue(rightLevel.isLevel)
+
+        let portraitLevel = HorizonLevelReading.compute(
+            gravity: GravityVector(x: 0.0, y: -1.0, z: 0.0),
+            orientation: .portrait
+        )
+        XCTAssertTrue(portraitLevel.isLevel)
+
+        let upsideDownLevel = HorizonLevelReading.compute(
+            gravity: GravityVector(x: 0.0, y: 1.0, z: 0.0),
+            orientation: .portraitUpsideDown
+        )
+        XCTAssertTrue(upsideDownLevel.isLevel)
+
+        // Flat tabletop / overhead shooting -> twin-crosshair mode
+        let topDown = HorizonLevelReading.compute(
+            gravity: GravityVector(x: 0.12, y: -0.08, z: -0.98),
+            orientation: .landscapeLeft
+        )
+        XCTAssertTrue(topDown.isTopDownFlat)
+        XCTAssertFalse(topDown.isLevel)
+        XCTAssertGreaterThan(topDown.topDownOffsetX, 0)
+        XCTAssertLessThan(topDown.topDownOffsetY, 0)
+    }
 }

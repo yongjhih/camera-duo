@@ -86,10 +86,14 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
 
         try dualWide.lockForConfiguration()
         defer { dualWide.unlockForConfiguration() }
+        dualWide.activeVideoMinFrameDuration = .invalid
+        dualWide.activeVideoMaxFrameDuration = .invalid
         dualWide.activeFormat = spatialFormat
         let targetFPS = Float64(profile.frameRate)
-        if spatialFormat.videoSupportedFrameRateRanges.contains(where: { $0.minFrameRate <= targetFPS && targetFPS <= $0.maxFrameRate }) {
-            let duration = CMTime(value: 1, timescale: CMTimeScale(profile.frameRate))
+        if let range = dualWide.activeFormat.videoSupportedFrameRateRanges.first(where: { $0.minFrameRate <= targetFPS && targetFPS <= $0.maxFrameRate }) {
+            let duration = abs(targetFPS - range.maxFrameRate) < 0.01
+                ? range.minFrameDuration
+                : CMTime(value: 1, timescale: CMTimeScale(profile.frameRate))
             dualWide.activeVideoMinFrameDuration = duration
             dualWide.activeVideoMaxFrameDuration = duration
         }
@@ -141,6 +145,85 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                     self.session.stopRunning()
                 }
                 continuation.resume()
+            }
+        }
+    }
+
+    public func updateVideoRotationAngle(_ angle: CGFloat) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            if let connection = self.movieOutput.connection(with: .video),
+               connection.isVideoRotationAngleSupported(angle) {
+                connection.videoRotationAngle = angle
+            }
+        }
+    }
+
+    /// Applies real hardware Focus Lock (manual lens position), AE/AF lock, EV bias, and torch to Dual-Wide camera.
+    public func applyOpticalControls(
+        focusPoint: NormalizedPoint,
+        lockFocus: Bool,
+        manualLensPosition: Double?,
+        lockExposure: Bool,
+        exposureBiasEV: Double,
+        torchMode: TorchAssistMode
+    ) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
+            let cgPoint = CGPoint(x: focusPoint.x, y: focusPoint.y)
+
+            for device in devices {
+                do {
+                    try device.lockForConfiguration()
+                    defer { device.unlockForConfiguration() }
+
+                    if lockFocus {
+                        if let pos = manualLensPosition, device.isLockingFocusWithCustomLensPositionSupported {
+                            let clamped = Float(min(max(pos, 0.0), 1.0))
+                            device.setFocusModeLocked(lensPosition: clamped, completionHandler: nil)
+                        } else if device.isFocusModeSupported(.locked) {
+                            device.focusMode = .locked
+                        }
+                    } else {
+                        if device.isFocusPointOfInterestSupported {
+                            device.focusPointOfInterest = cgPoint
+                        }
+                        if device.isFocusModeSupported(.continuousAutoFocus) {
+                            device.focusMode = .continuousAutoFocus
+                        }
+                    }
+
+                    if lockExposure {
+                        if device.isExposureModeSupported(.locked) {
+                            device.exposureMode = .locked
+                        }
+                    } else {
+                        if device.isExposurePointOfInterestSupported {
+                            device.exposurePointOfInterest = cgPoint
+                        }
+                        if device.isExposureModeSupported(.continuousAutoExposure) {
+                            device.exposureMode = .continuousAutoExposure
+                        }
+                    }
+
+                    let clampedEV = Float(min(max(exposureBiasEV, Double(device.minExposureTargetBias)), Double(device.maxExposureTargetBias)))
+                    device.setExposureTargetBias(clampedEV, completionHandler: nil)
+
+                    if device.hasTorch && device.isTorchAvailable {
+                        let target: AVCaptureDevice.TorchMode
+                        switch torchMode {
+                        case .off: target = .off
+                        case .auto: target = .auto
+                        case .on: target = .on
+                        }
+                        if device.isTorchModeSupported(target) {
+                            device.torchMode = target
+                        }
+                    }
+                } catch {
+                    // Ignore transient lock failure
+                }
             }
         }
     }

@@ -21,7 +21,28 @@ final class ViewfinderControlsTests: XCTestCase {
 
         tools.unlockAEAF()
         XCTAssertFalse(tools.isAEAFLocked)
+        XCTAssertFalse(tools.isFocusLocked)
         XCTAssertEqual(tools.focusPoint, .center)
+
+        // Dedicated Fixed Focus Lock & Manual Lens Position (Tripod / Still-Life Photography)
+        tools.lockFocus(lensPosition: 0.12)
+        XCTAssertTrue(tools.isFocusLocked)
+        XCTAssertFalse(tools.isAEAFLocked)
+        XCTAssertEqual(tools.manualLensPosition, 0.12, accuracy: 0.001)
+        XCTAssertTrue(tools.formattedFocusDistance.hasPrefix("Macro"))
+
+        tools.setManualLensPosition(0.35)
+        XCTAssertTrue(tools.formattedFocusDistance.hasPrefix("Near"))
+        tools.setManualLensPosition(0.60)
+        XCTAssertTrue(tools.formattedFocusDistance.hasPrefix("Mid"))
+        tools.setManualLensPosition(0.85)
+        XCTAssertTrue(tools.formattedFocusDistance.hasPrefix("Far"))
+        tools.setManualLensPosition(1.50) // clamped to 1.00
+        XCTAssertEqual(tools.manualLensPosition, 1.0, accuracy: 0.001)
+        XCTAssertTrue(tools.formattedFocusDistance.hasPrefix("∞"))
+
+        tools.unlockFocus()
+        XCTAssertFalse(tools.isFocusLocked)
 
         XCTAssertEqual(tools.timerOption, .off)
         tools.cycleTimer()
@@ -107,5 +128,32 @@ final class ViewfinderControlsTests: XCTestCase {
             XCTAssertFalse(mode.subtitle.isEmpty)
             XCTAssertEqual(mode.id, mode.rawValue)
         }
+    }
+
+    func testStudioFormFactorClassificationAcrossPhoneDuoIPadAndTouchMac() {
+        // Standard iPhone Portrait & Landscape
+        XCTAssertEqual(
+            StudioFormFactor.classify(width: 393, height: 852, isRegularWidth: false, isRegularHeight: true),
+            .phonePortrait
+        )
+        XCTAssertEqual(
+            StudioFormFactor.classify(width: 852, height: 393, isRegularWidth: true, isRegularHeight: false),
+            .phoneLandscape
+        )
+        // Foldable iPhone Duo unfolded (near-square large inner display)
+        XCTAssertEqual(
+            StudioFormFactor.classify(width: 720, height: 780, isRegularWidth: true, isRegularHeight: true),
+            .foldableUnfolded
+        )
+        // iPad Pro wide canvas
+        XCTAssertEqual(
+            StudioFormFactor.classify(width: 1194, height: 834, isRegularWidth: true, isRegularHeight: true),
+            .tabletOrTouchMac
+        )
+        // Touch MacBook / Apple Silicon Mac
+        XCTAssertEqual(
+            StudioFormFactor.classify(width: 1280, height: 800, isRegularWidth: true, isRegularHeight: true, isMac: true),
+            .tabletOrTouchMac
+        )
     }
 }

@@ -144,8 +144,15 @@ public final class SpatiallyAIChatEngine: Sendable {
         if lower.contains("峰值") || lower.contains("peaking") {
             vfArgs["showFocusPeaking"] = .bool(!(lower.contains("關峰值") || lower.contains("關閉峰值") || lower.contains("disable peaking")))
         }
+        if lower.contains("固定對焦") || lower.contains("鎖定焦距") || lower.contains("手動對焦") || lower.contains("manual focus") || lower.contains("focus lock") {
+            let unlock = lower.contains("解鎖") || lower.contains("解除") || lower.contains("unlock") || lower.contains("自動對焦")
+            vfArgs["lockFocus"] = .bool(!unlock)
+        }
         if lower.contains("鎖定對焦") || lower.contains("鎖定曝光") || lower.contains("ae/af") || lower.contains("lock focus") {
-            vfArgs["lockAEAF"] = .bool(!(lower.contains("解鎖") || lower.contains("unlock")))
+            vfArgs["lockAEAF"] = .bool(!(lower.contains("解鎖") || lower.contains("解除") || lower.contains("unlock")))
+        }
+        if lower.contains("水平線") || lower.contains("level") {
+            vfArgs["showHorizonLevel"] = .bool(!(lower.contains("關水平") || lower.contains("關閉水平") || lower.contains("hide level")))
         }
         if lower.contains("補光") || lower.contains("手電筒") || lower.contains("torch") {
             let off = lower.contains("關補光") || lower.contains("關閉補光") || lower.contains("torch off")
@@ -354,9 +361,22 @@ public final class SpatiallyAIChatEngine: Sendable {
 
     private static func extractEV(from text: String) -> Double? {
         guard text.contains("ev") || text.contains("曝光") else { return nil }
-        let pattern = #"([+-]?\d+(?:\.\d+)?)"#
-        guard let range = text.range(of: pattern, options: .regularExpression) else { return nil }
-        let valueStr = String(text[range])
-        return Double(valueStr)
+        // Match number immediately following "ev" / "曝光" (e.g. "EV -0.4", "曝光調整為 +0.7")
+        let afterKeyword = #"(?:ev|曝光)[^0-9+\-.]{0,8}([+-]?\d+(?:\.\d+)?)"#
+        if let regex = try? NSRegularExpression(pattern: afterKeyword, options: [.caseInsensitive]),
+           let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+           let numRange = Range(match.range(at: 1), in: text),
+           let value = Double(text[numRange]) {
+            return value
+        }
+        // Fallback: number immediately preceding "ev" (e.g. "-0.3 EV")
+        let beforeKeyword = #"([+-]?\d+(?:\.\d+)?)\s*ev\b"#
+        if let regex = try? NSRegularExpression(pattern: beforeKeyword, options: [.caseInsensitive]),
+           let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+           let numRange = Range(match.range(at: 1), in: text),
+           let value = Double(text[numRange]) {
+            return value
+        }
+        return nil
     }
 }

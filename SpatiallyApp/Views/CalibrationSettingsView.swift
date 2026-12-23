@@ -18,6 +18,7 @@ struct CalibrationSettingsView: View {
                         get: { viewModel.mcpServerEnabled },
                         set: { viewModel.setMCPServerEnabled($0) }
                     ))
+                    .accessibilityIdentifier("mcpServiceToggle")
 
                     Toggle("Allow LAN Wi-Fi Access", isOn: Binding(
                         get: { viewModel.mcpAllowLAN },
@@ -63,7 +64,7 @@ struct CalibrationSettingsView: View {
                                 .lineLimit(1)
                                 .fixedSize(horizontal: true, vertical: false)
                         }
-                        .buttonStyle(.bordered)
+                        .liquidGlassButtonStyle(prominent: false)
                         .minimumTouchTarget()
 
                         Button {
@@ -75,7 +76,7 @@ struct CalibrationSettingsView: View {
                                 .lineLimit(1)
                                 .fixedSize(horizontal: true, vertical: false)
                         }
-                        .buttonStyle(.bordered)
+                        .liquidGlassButtonStyle(prominent: false)
                         .minimumTouchTarget()
 
                         Spacer()
@@ -163,7 +164,7 @@ struct CalibrationSettingsView: View {
                             Label("Recenter", systemImage: "scope")
                                 .font(.caption.weight(.semibold))
                         }
-                        .buttonStyle(.bordered)
+                        .liquidGlassButtonStyle(prominent: false)
                         .minimumTouchTarget()
 
                         Button {
@@ -172,7 +173,7 @@ struct CalibrationSettingsView: View {
                             Label("Wakeup Nod", systemImage: "hand.wave")
                                 .font(.caption.weight(.semibold))
                         }
-                        .buttonStyle(.bordered)
+                        .liquidGlassButtonStyle(prominent: false)
                         .minimumTouchTarget()
                     }
                 } header: {

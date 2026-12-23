@@ -100,11 +100,18 @@ Open **Optics → AI Agent Control** inside Spatially on your iPhone to start th
 
 ---
 
-## Unit Tests & `covpages`
+## Unit Tests, E2E Self-Test Gate & `covpages`
 
-Run cross-platform Swift tests, export `coverage/lcov.info`, and regenerate `docs/covpages/` + `docs/badge.svg`:
+Run the full automated self-test gate (**SpatiallyCore** unit + concurrency + orientation/horizon/form-factor tests, **SpatiallyAppTests** live MCP / StereoPair HEIC / MV-HEVC / 3D SBS export integration tests, **SpatiallyUITests** XCUITest E2E, `impeccable detect`, and `ai-proxy doctor`):
 
 ```bash
+# Full Simulator + Coverage + Impeccable + MCP Pages self-test gate
+./scripts/self-test.sh
+
+# Include connected physical iPhone 15 Pro hardware MV-HEVC + dual-camera + E2E pass
+./scripts/self-test.sh --device
+
+# Coverage & covpages only
 ./scripts/coverage.sh
 ```
 

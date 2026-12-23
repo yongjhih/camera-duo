@@ -47,7 +47,7 @@ struct LibraryExportView: View {
                             Button("Open Capture Studio") {
                                 onSwitchToCapture()
                             }
-                            .buttonStyle(.borderedProminent)
+                            .liquidGlassButtonStyle(prominent: true)
                             .minimumTouchTarget()
                         }
                         .listRowBackground(Color.clear)
@@ -121,14 +121,15 @@ struct LibraryExportView: View {
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minHeight: 32)
             }
-            .buttonStyle(.borderedProminent)
+            .liquidGlassButtonStyle(prominent: true)
             .disabled(viewModel.isExporting)
             .minimumTouchTarget()
         }
         .padding(.horizontal, SpatiallyTokens.Spacing.md)
         .padding(.vertical, SpatiallyTokens.Spacing.sm)
-        .background(.regularMaterial)
-        .overlay(alignment: .top) { Divider() }
+        .liquidGlassPanel()
+        .padding(.horizontal, SpatiallyTokens.Spacing.md)
+        .padding(.bottom, SpatiallyTokens.Spacing.xs)
     }
 
     private func clipRow(_ clip: RecordedSpatialClip) -> some View {
@@ -185,7 +186,7 @@ struct LibraryExportView: View {
                                 .fixedSize(horizontal: true, vertical: false)
                                 .frame(minHeight: 30)
                         }
-                        .buttonStyle(.bordered)
+                        .liquidGlassButtonStyle(prominent: false)
                         .minimumTouchTarget()
                         .accessibilityHint("Opens local Parallel, Cross-Eyed, Anaglyph, and Wigglegram 3D viewer")
 
@@ -199,7 +200,7 @@ struct LibraryExportView: View {
                                 .fixedSize(horizontal: true, vertical: false)
                                 .frame(minHeight: 30)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .liquidGlassButtonStyle(prominent: true)
                         .disabled(viewModel.isExporting)
                         .minimumTouchTarget()
                         .accessibilityHint("Exports clip as \(selectedExportFormat.displayName)")

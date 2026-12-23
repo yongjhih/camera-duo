@@ -229,11 +229,14 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
     public let mediaKind: String
     public let exposureBiasEV: Double
     public let isAEAFLocked: Bool
+    public let isFocusLocked: Bool
+    public let manualLensPosition: Double
     public let torchMode: String
     public let timerSeconds: Int
     public let showZebraOverexposure: Bool
     public let showFocusPeaking: Bool
     public let showHorizonGrid: Bool
+    public let showHorizonLevel: Bool
     public let saveDestination: String
     public let previewMode: String
     public let clipCount: Int
@@ -259,11 +262,14 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         self.mediaKind = tools.mediaKind.rawValue
         self.exposureBiasEV = tools.exposureBiasEV
         self.isAEAFLocked = tools.isAEAFLocked
+        self.isFocusLocked = tools.isFocusLocked
+        self.manualLensPosition = tools.manualLensPosition
         self.torchMode = tools.torchMode.rawValue
         self.timerSeconds = tools.timerOption.rawValue
         self.showZebraOverexposure = tools.showZebraOverexposure
         self.showFocusPeaking = tools.showFocusPeaking
         self.showHorizonGrid = tools.showHorizonGrid
+        self.showHorizonLevel = tools.showHorizonLevel
         self.saveDestination = tools.saveDestination.rawValue
         self.previewMode = previewMode.displayName
         self.clipCount = clipCount

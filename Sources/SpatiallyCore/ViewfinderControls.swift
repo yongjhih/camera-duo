@@ -141,31 +141,71 @@ public struct NormalizedPoint: Equatable, Codable, Sendable {
     public static let center = NormalizedPoint(x: 0.5, y: 0.5)
 }
 
-/// Pro camera viewfinder tool state inspired by Spatialify:
+/// Adaptive device form-factor class supporting iPhone, foldable iPhone Duo, iPad, and Touch MacBook.
+public enum StudioFormFactor: String, Codable, CaseIterable, Sendable {
+    case phonePortrait
+    case phoneLandscape
+    case foldableUnfolded
+    case tabletOrTouchMac
+
+    public static func classify(
+        width: Double,
+        height: Double,
+        isRegularWidth: Bool,
+        isRegularHeight: Bool,
+        isMac: Bool = false
+    ) -> StudioFormFactor {
+        if isMac {
+            return .tabletOrTouchMac
+        }
+        let minDim = min(width, height)
+        let maxDim = max(width, height)
+        let aspect = maxDim > 0 ? (width / max(1, height)) : 1.0
+
+        // Unfolded foldable (iPhone Duo / Ultra): wide inner screen with near-square aspect ratio
+        if isRegularWidth && isRegularHeight && minDim >= 520 && aspect >= 0.72 && aspect <= 1.38 && maxDim < 1020 {
+            return .foldableUnfolded
+        }
+        // iPad / Touch MacBook wide canvas
+        if isRegularWidth && isRegularHeight && maxDim >= 740 {
+            return .tabletOrTouchMac
+        }
+        return width > height ? .phoneLandscape : .phonePortrait
+    }
+}
+
+/// Pro camera viewfinder tool state inspired by Spatialify & Apple Camera:
 /// quick EV bias, tap-to-focus / long-press AE/AF lock, zebra overexposure warning,
-/// focus peaking, horizon grid, timer, torch, and save destination.
+/// focus peaking, horizon grid, precision spirit level, timer, torch, and save destination.
 public struct ViewfinderToolsState: Equatable, Codable, Sendable {
     public var mediaKind: CaptureMediaKind = .spatialVideo
     public var exposureBiasEV: Double = 0.0
     public var isAEAFLocked: Bool = false
+    public var isFocusLocked: Bool = false
+    public var manualLensPosition: Double = 0.75
     public var focusPoint: NormalizedPoint = .center
     public var showZebraOverexposure: Bool = false
     public var showFocusPeaking: Bool = false
     public var showHorizonGrid: Bool = true
+    public var showHorizonLevel: Bool = true
     public var timerOption: ShutterTimerOption = .off
     public var torchMode: TorchAssistMode = .off
     public var saveDestination: SaveDestination = .photosLibrary
 
     public static let evRange: ClosedRange<Double> = -2.0...2.0
+    public static let lensPositionRange: ClosedRange<Double> = 0.0...1.0
 
     public init(
         mediaKind: CaptureMediaKind = .spatialVideo,
         exposureBiasEV: Double = 0.0,
         isAEAFLocked: Bool = false,
+        isFocusLocked: Bool = false,
+        manualLensPosition: Double = 0.75,
         focusPoint: NormalizedPoint = .center,
         showZebraOverexposure: Bool = false,
         showFocusPeaking: Bool = false,
         showHorizonGrid: Bool = true,
+        showHorizonLevel: Bool = true,
         timerOption: ShutterTimerOption = .off,
         torchMode: TorchAssistMode = .off,
         saveDestination: SaveDestination = .photosLibrary
@@ -173,10 +213,13 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
         self.mediaKind = mediaKind
         self.exposureBiasEV = Self.clampEV(exposureBiasEV)
         self.isAEAFLocked = isAEAFLocked
+        self.isFocusLocked = isFocusLocked || isAEAFLocked
+        self.manualLensPosition = Self.clampLensPosition(manualLensPosition)
         self.focusPoint = focusPoint
         self.showZebraOverexposure = showZebraOverexposure
         self.showFocusPeaking = showFocusPeaking
         self.showHorizonGrid = showHorizonGrid
+        self.showHorizonLevel = showHorizonLevel
         self.timerOption = timerOption
         self.torchMode = torchMode
         self.saveDestination = saveDestination
@@ -189,11 +232,40 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
     public mutating func focus(at point: NormalizedPoint, lockAEAF: Bool) {
         focusPoint = point
         isAEAFLocked = lockAEAF
+        isFocusLocked = lockAEAF
+    }
+
+    public mutating func lockFocus(lensPosition: Double? = nil) {
+        isFocusLocked = true
+        if let lensPosition {
+            manualLensPosition = Self.clampLensPosition(lensPosition)
+        }
+    }
+
+    public mutating func setManualLensPosition(_ position: Double) {
+        manualLensPosition = Self.clampLensPosition(position)
+        isFocusLocked = true
+    }
+
+    public mutating func unlockFocus() {
+        isFocusLocked = false
+        isAEAFLocked = false
     }
 
     public mutating func unlockAEAF() {
         isAEAFLocked = false
+        isFocusLocked = false
         focusPoint = .center
+    }
+
+    public var formattedFocusDistance: String {
+        switch manualLensPosition {
+        case ..<0.20: return String(format: "Macro %.2f", manualLensPosition)
+        case ..<0.45: return String(format: "Near %.2f", manualLensPosition)
+        case ..<0.75: return String(format: "Mid %.2f", manualLensPosition)
+        case ..<0.93: return String(format: "Far %.2f", manualLensPosition)
+        default: return String(format: "∞ %.2f", manualLensPosition)
+        }
     }
 
     public mutating func cycleTimer() {
@@ -242,5 +314,10 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
     private static func clampEV(_ ev: Double) -> Double {
         let clamped = min(max(ev, evRange.lowerBound), evRange.upperBound)
         return (clamped * 10.0).rounded() / 10.0
+    }
+
+    private static func clampLensPosition(_ pos: Double) -> Double {
+        let clamped = min(max(pos, lensPositionRange.lowerBound), lensPositionRange.upperBound)
+        return (clamped * 100.0).rounded() / 100.0
     }
 }

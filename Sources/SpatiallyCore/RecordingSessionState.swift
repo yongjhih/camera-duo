@@ -11,6 +11,175 @@ public enum DeviceOrientation: String, Codable, Sendable {
     public var isHorizontalStereoAligned: Bool {
         self == .landscapeLeft || self == .landscapeRight
     }
+
+    /// Corresponding `AVCaptureConnection.videoRotationAngle` (degrees clockwise) for back cameras.
+    public var backCameraVideoRotationAngle: Double {
+        switch self {
+        case .landscapeLeft: return 0
+        case .portrait: return 90
+        case .landscapeRight: return 180
+        case .portraitUpsideDown: return 270
+        }
+    }
+
+    /// Smooth SwiftUI HUD control icon rotation angle (degrees) when the iPhone camera preview
+    /// remains locked to a portrait window (Apple Native Camera & Spatialify UX).
+    public var portraitWindowHUDRotationDegrees: Double {
+        switch self {
+        case .portrait: return 0
+        case .landscapeLeft: return 90
+        case .landscapeRight: return -90
+        case .portraitUpsideDown: return 180
+        }
+    }
+}
+
+/// Normalized gravity vector sampled from CoreMotion accelerometer (`g` units).
+public struct GravityVector: Equatable, Sendable {
+    public let x: Double
+    public let y: Double
+    public let z: Double
+
+    public init(x: Double, y: Double, z: Double) {
+        self.x = x
+        self.y = y
+        self.z = z
+    }
+}
+
+/// Deterministic multi-sensor orientation resolver that accurately detects physical landscape
+/// posture even when iOS Portrait Orientation Lock is enabled or the phone is tilted flat.
+public enum OrientationResolver {
+    /// Maps `UIInterfaceOrientation` (which swaps left/right relative to `UIDeviceOrientation` on iOS)
+    /// into physical `DeviceOrientation` so `backCameraVideoRotationAngle` is never inverted 180° upside down.
+    public static func fromUIInterfaceOrientation(
+        isLandscapeLeft: Bool = false,
+        isLandscapeRight: Bool = false,
+        isPortrait: Bool = false,
+        isPortraitUpsideDown: Bool = false
+    ) -> DeviceOrientation? {
+        if isLandscapeRight { return .landscapeLeft }   // Dynamic Island left -> sensor native 0°
+        if isLandscapeLeft { return .landscapeRight }   // Dynamic Island right -> sensor 180°
+        if isPortrait { return .portrait }              // 90°
+        if isPortraitUpsideDown { return .portraitUpsideDown } // 270°
+        return nil
+    }
+
+    public static func resolve(
+        gravity: GravityVector? = nil,
+        interfaceOrientation: DeviceOrientation? = nil,
+        viewportIsLandscape: Bool = false,
+        deviceOrientation: DeviceOrientation? = nil,
+        previous: DeviceOrientation = .landscapeLeft
+    ) -> DeviceOrientation {
+        // 1. If the iOS window scene or SwiftUI viewport is already laid out in landscape,
+        //    trust that immediately so recording is never falsely blocked.
+        if let iface = interfaceOrientation, iface.isHorizontalStereoAligned {
+            return iface
+        }
+        if viewportIsLandscape {
+            if let dev = deviceOrientation, dev.isHorizontalStereoAligned {
+                return dev
+            }
+            return previous.isHorizontalStereoAligned ? previous : .landscapeLeft
+        }
+
+        // 2. Physical accelerometer gravity vector — works even when Portrait Orientation Lock is ON!
+        if let g = gravity {
+            if abs(g.z) < 0.85 {
+                if abs(g.x) >= 0.42 && abs(g.x) >= abs(g.y) {
+                    return g.x < 0 ? .landscapeLeft : .landscapeRight
+                }
+                if abs(g.y) >= 0.55 && abs(g.y) > abs(g.x) {
+                    return g.y > 0 ? .portraitUpsideDown : .portrait
+                }
+            } else {
+                // Held flat (tabletop / overhead): preserve last orientation rather than flipping.
+                return previous
+            }
+        }
+
+        // 3. Explicit UIDeviceOrientation signal (when available and non-flat/non-unknown).
+        if let dev = deviceOrientation {
+            return dev
+        }
+
+        // 4. Interface orientation fallback if known, otherwise preserve previous.
+        return interfaceOrientation ?? previous
+    }
+}
+
+/// Real-time optical spirit-level reading mirroring Apple's native iPhone Camera horizon level.
+public struct HorizonLevelReading: Equatable, Sendable {
+    /// Roll tilt away from true horizontal in degrees (`-45...45`). Zero means perfectly level.
+    public let rollDegrees: Double
+    /// True when within ±1.0° of perfect horizontal alignment (snaps to yellow + haptic tick).
+    public let isLevel: Bool
+    /// True when phone is held flat pointing straight down/up (`|gravity.z| >= 0.85`).
+    public let isTopDownFlat: Bool
+    /// Normalized X/Y offset (`-1...1`) for the twin-crosshair top-down level indicator.
+    public let topDownOffsetX: Double
+    public let topDownOffsetY: Double
+
+    public init(
+        rollDegrees: Double = 0,
+        isLevel: Bool = true,
+        isTopDownFlat: Bool = false,
+        topDownOffsetX: Double = 0,
+        topDownOffsetY: Double = 0
+    ) {
+        self.rollDegrees = rollDegrees
+        self.isLevel = isLevel
+        self.isTopDownFlat = isTopDownFlat
+        self.topDownOffsetX = topDownOffsetX
+        self.topDownOffsetY = topDownOffsetY
+    }
+
+    public static let level = HorizonLevelReading()
+
+    public static func compute(
+        gravity: GravityVector,
+        orientation: DeviceOrientation
+    ) -> HorizonLevelReading {
+        let isFlat = abs(gravity.z) >= 0.85
+        if isFlat {
+            let ox = min(max(gravity.x * 2.5, -1.0), 1.0)
+            let oy = min(max(gravity.y * 2.5, -1.0), 1.0)
+            let flatLevel = hypot(gravity.x, gravity.y) <= 0.035
+            return HorizonLevelReading(
+                rollDegrees: 0,
+                isLevel: flatLevel,
+                isTopDownFlat: true,
+                topDownOffsetX: ox,
+                topDownOffsetY: oy
+            )
+        }
+
+        // Compute roll relative to the active UI/device orientation so 0° is always level.
+        let angleRad: Double
+        switch orientation {
+        case .landscapeLeft:
+            // Gravity points along -x when level in landscapeLeft
+            angleRad = atan2(gravity.y, -gravity.x)
+        case .landscapeRight:
+            // Gravity points along +x when level in landscapeRight
+            angleRad = atan2(-gravity.y, gravity.x)
+        case .portrait:
+            // Gravity points along -y when level in portrait
+            angleRad = atan2(gravity.x, -gravity.y)
+        case .portraitUpsideDown:
+            angleRad = atan2(-gravity.x, gravity.y)
+        }
+
+        let deg = min(max(angleRad * 180.0 / .pi, -45.0), 45.0)
+        return HorizonLevelReading(
+            rollDegrees: deg,
+            isLevel: abs(deg) <= 1.0,
+            isTopDownFlat: false,
+            topDownOffsetX: 0,
+            topDownOffsetY: 0
+        )
+    }
 }
 
 /// Thermal state abstraction mirroring `ProcessInfo.ThermalState`.

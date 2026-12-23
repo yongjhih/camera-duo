@@ -87,17 +87,27 @@ jobs:
           EOF
 
           if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
-            gh release upload "${TAG_NAME}" build/Spatially.ipa build/Spatially.ipa.sha256 --clobber
+            if [[ "${IS_SIGNED}" != "true" ]] && gh release view "${TAG_NAME}" --json assets -q '.assets[].name' | grep -qx "Spatially.ipa.siginfo.txt"; then
+              echo "Preserving existing personally signed Spatially.ipa on ${TAG_NAME} (skipping unsigned overwrite)."
+              exit 0
+            fi
+            gh release upload "${TAG_NAME}" build/Spatially.ipa build/Spatially.ipa.sha256 build/Spatially.ipa.siginfo.txt --clobber
           else
-            gh release create "${TAG_NAME}" build/Spatially.ipa build/Spatially.ipa.sha256 \
+            gh release create "${TAG_NAME}" build/Spatially.ipa build/Spatially.ipa.sha256 build/Spatially.ipa.siginfo.txt \
               --title "Spatially ${TAG_NAME}" \
               --notes-file release-notes.md
           fi
 
       - name: Update AltStore / SideStore Source JSON on main
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+          IS_SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
+          if [[ "${IS_SIGNED}" != "true" ]] && gh release view "${TAG_NAME}" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "Spatially.ipa.siginfo.txt"; then
+            echo "Preserving signed release metadata in docs/source.json."
+            exit 0
+          fi
           SHA256="$(awk '{print $1}' build/Spatially.ipa.sha256)"
           SIZE="$(stat -f%z build/Spatially.ipa)"
           DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${TAG_NAME}/Spatially.ipa"

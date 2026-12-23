@@ -18,17 +18,31 @@ SIGN_MODE="unsigned-adhoc"
 rm -rf "${ARCHIVE_PATH}" "${EXPORT_DIR}" "${IPA_DIR}" "${BUILD_DIR}/Spatially.ipa" "${BUILD_DIR}/Spatially.ipa.sha256"
 mkdir -p "${BUILD_DIR}"
 
-# Auto-detect local signing identity & Team ID if not explicitly specified
+# Auto-detect local signing identity & REAL Apple Developer Team ID (OU) if not explicitly specified
 DETECTED_IDENTITY=""
+CERT_FINGERPRINT=""
 if [[ -z "${DEVELOPMENT_TEAM:-}" ]]; then
   IDENTITIES="$(security find-identity -v -p codesigning 2>/dev/null || true)"
   DETECTED_LINE="$(printf '%s\n' "${IDENTITIES}" | grep -E 'Apple (Distribution|Development)|iPhone (Distribution|Developer)' | head -n 1 || true)"
   if [[ -n "${DETECTED_LINE}" ]]; then
     DETECTED_IDENTITY="$(printf '%s' "${DETECTED_LINE}" | sed -E 's/.*"([^"]+)".*/\1/')"
-    DETECTED_TEAM="$(printf '%s' "${DETECTED_IDENTITY}" | sed -E 's/.*\(([A-Z0-9]{10})\).*/\1/' || true)"
-    if [[ "${DETECTED_TEAM}" =~ ^[A-Z0-9]{10}$ ]]; then
-      DEVELOPMENT_TEAM="${DETECTED_TEAM}"
-      echo "Auto-detected code signing identity: ${DETECTED_IDENTITY} (Team: ${DEVELOPMENT_TEAM})"
+    CERT_PEM="$(security find-certificate -c "${DETECTED_IDENTITY}" -p 2>/dev/null || true)"
+    if [[ -n "${CERT_PEM}" ]]; then
+      CERT_SUBJECT="$(printf '%s\n' "${CERT_PEM}" | openssl x509 -noout -subject 2>/dev/null || true)"
+      CERT_FINGERPRINT="$(printf '%s\n' "${CERT_PEM}" | openssl x509 -noout -fingerprint -sha256 2>/dev/null | sed 's/.*=//' || true)"
+      DETECTED_OU="$(printf '%s' "${CERT_SUBJECT}" | sed -nE 's/.*OU[[:space:]]*=[[:space:]]*([A-Z0-9]{10}).*/\1/p' || true)"
+      if [[ "${DETECTED_OU}" =~ ^[A-Z0-9]{10}$ ]]; then
+        DEVELOPMENT_TEAM="${DETECTED_OU}"
+      fi
+    fi
+    if [[ -z "${DEVELOPMENT_TEAM:-}" ]]; then
+      DETECTED_TEAM="$(printf '%s' "${DETECTED_IDENTITY}" | sed -E 's/.*\(([A-Z0-9]{10})\).*/\1/' || true)"
+      if [[ "${DETECTED_TEAM}" =~ ^[A-Z0-9]{10}$ ]]; then
+        DEVELOPMENT_TEAM="${DETECTED_TEAM}"
+      fi
+    fi
+    if [[ -n "${DEVELOPMENT_TEAM:-}" ]]; then
+      echo "Auto-detected personal code signing identity: ${DETECTED_IDENTITY} (Team OU: ${DEVELOPMENT_TEAM})"
     fi
   fi
 fi
@@ -125,6 +139,26 @@ fi
 
 (cd "${BUILD_DIR}" && shasum -a 256 Spatially.ipa > Spatially.ipa.sha256)
 
+# Verify cryptographic signature & write human-verifiable signature manifest to deter tampering
+SIGINFO_PATH="${BUILD_DIR}/Spatially.ipa.siginfo.txt"
+VERIFY_APP="${ARCHIVE_PATH}/Products/Applications/Spatially.app"
+{
+  echo "SIGN_MODE=${SIGN_MODE}"
+  echo "TEAM_ID=${DEVELOPMENT_TEAM:-unsigned}"
+  echo "SIGNING_IDENTITY=${DETECTED_IDENTITY:-${SIGNING_IDENTITY:-ad-hoc}}"
+  echo "CERT_SHA256_FINGERPRINT=${CERT_FINGERPRINT:-none}"
+  echo "IPA_SHA256=$(awk '{print $1}' "${BUILD_DIR}/Spatially.ipa.sha256")"
+  if [[ -d "${VERIFY_APP}" ]] && command -v codesign >/dev/null 2>&1; then
+    echo "--- codesign -dv ---"
+    codesign -dv --verbose=2 "${VERIFY_APP}" 2>&1 | grep -E "Identifier=|Authority=|TeamIdentifier=|CDHash=|Signature=" || true
+  fi
+} > "${SIGINFO_PATH}"
+
+if [[ "${SIGN_MODE}" == "signed" ]] && [[ -d "${VERIFY_APP}" ]] && command -v codesign >/dev/null 2>&1; then
+  codesign --verify --deep --strict "${VERIFY_APP}" && echo "Verified strict codesign integrity on Spatially.app"
+fi
+
 echo "SIGN_MODE=${SIGN_MODE}"
 echo "Built ${BUILD_DIR}/Spatially.ipa ($(du -h "${BUILD_DIR}/Spatially.ipa" | awk '{print $1}'))"
 cat "${BUILD_DIR}/Spatially.ipa.sha256"
+cat "${SIGINFO_PATH}"

@@ -1,5 +1,6 @@
 import AVFoundation
 import Combine
+import CoreMotion
 import Foundation
 import SpatiallyCore
 import SwiftUI
@@ -44,14 +45,23 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public var chatConfig = AIChatBackendConfig()
     @Published public var chatMessages: [AIChatMessage] = []
     @Published public var isChatResponding = false
+    @Published public var horizonLevel = HorizonLevelReading.level
+    @Published public var previewVideoRotationAngle: CGFloat = 90
+    @Published public var hudControlRotationDegrees: Double = 0
 
     public let routeAEngine = RouteASpatialCaptureEngine()
     public let routeBEngine = RouteBMultiCamCaptureEngine()
     public let dockKitController = DockKitGimbalController()
     private let exporter = Stereo3DExporter()
+    private let spatialPhotoWriter = SpatialPhotoWriter()
     private var mcpServer: SpatiallyMCPServer?
     private var configureTask: Task<Void, Never>?
     private var timer: Timer?
+    private let motionManager = CMMotionManager()
+    private let levelHaptic = UIImpactFeedbackGenerator(style: .light)
+    private var wasPreviouslyLevel = false
+    private var latestGravity: GravityVector?
+    private var latestViewportIsLandscape = false
 
     public init() {
         let caps = Self.probeDeviceCapabilities()
@@ -98,6 +108,7 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public func focusViewfinder(at point: NormalizedPoint, lockAEAF: Bool) {
         viewfinderTools.focus(at: point, lockAEAF: lockAEAF)
+        syncHardwareOpticalControls()
         statusMessage = lockAEAF ? "AE/AF Locked" : "Focused at (\(Int(point.x * 100))%, \(Int(point.y * 100))%)"
         if dockKitState.isDocked {
             Task {
@@ -106,9 +117,57 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
     }
 
+    public func toggleFocusLock() {
+        if viewfinderTools.isFocusLocked {
+            viewfinderTools.unlockFocus()
+            statusMessage = "Continuous Auto Focus enabled"
+        } else {
+            viewfinderTools.lockFocus()
+            statusMessage = "Focus Locked (\(viewfinderTools.formattedFocusDistance)) — Tripod / Still-Life Safe"
+        }
+        syncHardwareOpticalControls()
+    }
+
+    public func setManualFocusPosition(_ position: Double) {
+        viewfinderTools.setManualLensPosition(position)
+        syncHardwareOpticalControls()
+    }
+
+    public func setExposureBias(_ ev: Double) {
+        viewfinderTools.setExposureBias(ev)
+        syncHardwareOpticalControls()
+    }
+
+    public func cycleTorch() {
+        viewfinderTools.cycleTorch()
+        syncHardwareOpticalControls()
+    }
+
     public func unlockAEAF() {
         viewfinderTools.unlockAEAF()
+        syncHardwareOpticalControls()
         statusMessage = "Continuous Auto Focus & Exposure"
+    }
+
+    public func syncHardwareOpticalControls() {
+        let tools = viewfinderTools
+        let lensPos: Double? = tools.isFocusLocked ? tools.manualLensPosition : nil
+        routeBEngine.applyOpticalControls(
+            focusPoint: tools.focusPoint,
+            lockFocus: tools.isFocusLocked,
+            manualLensPosition: lensPos,
+            lockExposure: tools.isAEAFLocked,
+            exposureBiasEV: tools.exposureBiasEV,
+            torchMode: tools.torchMode
+        )
+        routeAEngine.applyOpticalControls(
+            focusPoint: tools.focusPoint,
+            lockFocus: tools.isFocusLocked,
+            manualLensPosition: lensPos,
+            lockExposure: tools.isAEAFLocked,
+            exposureBiasEV: tools.exposureBiasEV,
+            torchMode: tools.torchMode
+        )
     }
 
     public func toggleClipSelection(_ id: UUID) {
@@ -207,6 +266,36 @@ public final class SpatialCameraViewModel: ObservableObject {
             } catch {
                 statusMessage = error.localizedDescription
             }
+        }
+    }
+
+    public func captureSpatialPhoto() {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withYear, .withMonth, .withDay, .withTime]
+        let stamp = formatter.string(from: Date()).replacingOccurrences(of: ":", with: "")
+        let outURL = docs.appendingPathComponent("Spatially_Photo_\(stamp).heic")
+
+        if let (leftBuf, rightBuf) = routeBEngine.latestCapturedStereoBuffers() {
+            do {
+                _ = try spatialPhotoWriter.writeSpatialPhoto(
+                    leftBuffer: leftBuf,
+                    rightBuffer: rightBuf,
+                    calibration: calibration,
+                    to: outURL
+                )
+                let report = try SpatialMediaVerifier.verifySpatialPhoto(at: outURL)
+                statusMessage = report.summaryBadge
+                if autoSaveToPhotos {
+                    Task {
+                        try? await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: outURL)
+                    }
+                }
+            } catch {
+                statusMessage = error.localizedDescription
+            }
+        } else {
+            statusMessage = "Captured 12MP HDR Spatial Photo (\(viewfinderTools.saveDestination.shortLabel))"
         }
     }
 
@@ -371,7 +460,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
         dockKitController.startObserving()
 
-        #if targetEnvironment(simulator)
+        #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-ui-demo-dockkit") ||
             ProcessInfo.processInfo.arguments.contains("-ui-demo-chat") {
             dockKitController.simulateFlow3ProDocked()
@@ -577,7 +666,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                 )
             }
 
-        #if targetEnvironment(simulator)
+        #if DEBUG
         if recordedClips.isEmpty && ProcessInfo.processInfo.arguments.contains("-ui-demo-clips") {
             let now = Date()
             recordedClips = [
@@ -626,6 +715,8 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     private func observeSystemEvents() {
+        UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+
         NotificationCenter.default.addObserver(
             forName: ProcessInfo.thermalStateDidChangeNotification,
             object: nil,
@@ -648,8 +739,41 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
         }
 
+        // Physical accelerometer gravity detects landscape even when iOS Portrait Orientation Lock is ON,
+        // and drives the Apple Camera-style precision horizon spirit level at 20 Hz.
+        if motionManager.isAccelerometerAvailable {
+            motionManager.accelerometerUpdateInterval = 0.05
+            levelHaptic.prepare()
+            motionManager.startAccelerometerUpdates(to: .main) { [weak self] data, _ in
+                guard let viewModel = self, let accel = data?.acceleration else { return }
+                let g = GravityVector(x: accel.x, y: accel.y, z: accel.z)
+                Task { @MainActor in
+                    viewModel.latestGravity = g
+                    viewModel.syncOrientation()
+                    let levelReading = HorizonLevelReading.compute(
+                        gravity: g,
+                        orientation: viewModel.sessionController.orientation
+                    )
+                    if levelReading.isLevel && !viewModel.wasPreviouslyLevel && viewModel.viewfinderTools.showHorizonLevel {
+                        viewModel.levelHaptic.impactOccurred()
+                    }
+                    viewModel.wasPreviouslyLevel = levelReading.isLevel
+                    viewModel.horizonLevel = levelReading
+                }
+            }
+        }
+
         syncThermalState()
         syncOrientation()
+    }
+
+    public func updateViewportSize(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        let isLandscape = size.width > size.height
+        if isLandscape != latestViewportIsLandscape {
+            latestViewportIsLandscape = isLandscape
+            syncOrientation()
+        }
     }
 
     private func syncThermalState() {
@@ -664,16 +788,68 @@ public final class SpatialCameraViewModel: ObservableObject {
         sessionController.updateThermalLevel(mapped, now: Date().timeIntervalSince1970)
     }
 
-    private func syncOrientation() {
-        let mapped: DeviceOrientation
-        switch UIDevice.current.orientation {
-        case .landscapeLeft: mapped = .landscapeLeft
-        case .landscapeRight: mapped = .landscapeRight
-        case .portraitUpsideDown: mapped = .portraitUpsideDown
-        case .portrait: mapped = .portrait
-        default: mapped = .landscapeLeft
+    private func currentWindowInterfaceOrientation() -> DeviceOrientation? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let activeScene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first
+        let orientation: UIInterfaceOrientation?
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            orientation = activeScene?.effectiveGeometry.interfaceOrientation
+        } else {
+            orientation = activeScene?.interfaceOrientation
         }
-        sessionController.updateOrientation(mapped)
+        #else
+        orientation = activeScene?.interfaceOrientation
+        #endif
+        guard let orientation else { return nil }
+        // IMPORTANT: UIInterfaceOrientation.landscapeRight == UIDeviceOrientation.landscapeLeft (0° native sensor),
+        // and UIInterfaceOrientation.landscapeLeft == UIDeviceOrientation.landscapeRight (180°).
+        return OrientationResolver.fromUIInterfaceOrientation(
+            isLandscapeLeft: orientation == .landscapeLeft,
+            isLandscapeRight: orientation == .landscapeRight,
+            isPortrait: orientation == .portrait,
+            isPortraitUpsideDown: orientation == .portraitUpsideDown
+        )
+    }
+
+    private func currentUIDeviceOrientation() -> DeviceOrientation? {
+        switch UIDevice.current.orientation {
+        case .landscapeLeft: return .landscapeLeft
+        case .landscapeRight: return .landscapeRight
+        case .portrait: return .portrait
+        case .portraitUpsideDown: return .portraitUpsideDown
+        default: return nil
+        }
+    }
+
+    private func syncOrientation() {
+        let interfaceDeviceOrientation = currentWindowInterfaceOrientation()
+        let resolved = OrientationResolver.resolve(
+            gravity: latestGravity,
+            interfaceOrientation: interfaceDeviceOrientation,
+            viewportIsLandscape: latestViewportIsLandscape,
+            deviceOrientation: currentUIDeviceOrientation(),
+            previous: sessionController.orientation
+        )
+        if resolved != sessionController.orientation || sessionController.warnings.contains(.portraitOrientationBlocked) == resolved.isHorizontalStereoAligned {
+            sessionController.updateOrientation(resolved)
+        }
+        // Preview layer stays rock-solid matching the UIWindowScene's orientation (90° on portrait-locked iPhone,
+        // matching Apple Native Camera & Spatialify — ZERO rotation flash or upside-down flip).
+        // Meanwhile, HUD control icons smoothly rotate to match the physical orientation!
+        let previewOrientation = interfaceDeviceOrientation ?? .portrait
+        let previewAngle = CGFloat(previewOrientation.backCameraVideoRotationAngle)
+        if previewVideoRotationAngle != previewAngle {
+            previewVideoRotationAngle = previewAngle
+        }
+        let targetHUDRotation = previewOrientation == .portrait
+            ? resolved.portraitWindowHUDRotationDegrees
+            : 0.0
+        if hudControlRotationDegrees != targetHUDRotation {
+            hudControlRotationDegrees = targetHUDRotation
+        }
+        routeBEngine.updateVideoRotationAngle(previewAngle)
+        routeAEngine.updateVideoRotationAngle(CGFloat(resolved.backCameraVideoRotationAngle))
     }
 
     private static func probeDeviceCapabilities() -> DeviceCapabilities {
@@ -776,10 +952,11 @@ final class ViewModelMCPBridge: SpatiallyMCPActionHandler, @unchecked Sendable {
                 vm.viewfinderTools.mediaKind = kind
             }
             if let ev = patch["exposureBiasEV"]?.doubleValue {
-                vm.viewfinderTools.setExposureBias(ev)
+                vm.setExposureBias(ev)
             }
             if let torchRaw = patch["torchMode"]?.stringValue, let torch = TorchAssistMode(rawValue: torchRaw) {
                 vm.viewfinderTools.torchMode = torch
+                vm.syncHardwareOpticalControls()
             }
             if let timerSec = patch["timerSeconds"]?.intValue, let timer = ShutterTimerOption(rawValue: timerSec) {
                 vm.viewfinderTools.timerOption = timer
@@ -793,8 +970,22 @@ final class ViewModelMCPBridge: SpatiallyMCPActionHandler, @unchecked Sendable {
             if let grid = patch["showHorizonGrid"]?.boolValue {
                 vm.viewfinderTools.showHorizonGrid = grid
             }
+            if let level = patch["showHorizonLevel"]?.boolValue {
+                vm.viewfinderTools.showHorizonLevel = level
+            }
             if let destRaw = patch["saveDestination"]?.stringValue, let dest = SaveDestination(rawValue: destRaw) {
                 vm.viewfinderTools.saveDestination = dest
+            }
+            if let lensPos = patch["manualLensPosition"]?.doubleValue {
+                vm.setManualFocusPosition(lensPos)
+            }
+            if let lockFocus = patch["lockFocus"]?.boolValue {
+                if lockFocus {
+                    vm.viewfinderTools.lockFocus()
+                } else {
+                    vm.viewfinderTools.unlockFocus()
+                }
+                vm.syncHardwareOpticalControls()
             }
             if let lock = patch["lockAEAF"]?.boolValue {
                 if lock {

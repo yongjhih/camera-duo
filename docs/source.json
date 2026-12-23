@@ -40,14 +40,24 @@
       },
       "versions": [
         {
+          "version": "1.2.0",
+          "buildVersion": "10200",
+          "date": "2026-12-24",
+          "localizedDescription": "iOS 26 Liquid Glass UI, Spatialify-clean immersive viewfinder with fixed preview + rotating HUD controls, Apple Camera precision ±1° Horizon Level, hardware Focus Lock + manual lens distance slider, verified MV-HEVC & StereoPair HEIC Spatial Photo capture, Foldable iPhone Duo / iPad / Touch MacBook adaptive layouts, new Camera-inspired dual-lens App Icon, and personally signed IPA (Team 47UXND3TWY).",
+          "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.2.0/Spatially.ipa",
+          "size": 6831064,
+          "minOSVersion": "17.4",
+          "sha256": "f20120ab74de28d4dd7f946a420e8180ab4b4077d24d7c2ba889bd22f5a5481e"
+        },
+        {
           "version": "1.1.2",
           "buildVersion": "10102",
           "date": "2026-12-23",
-          "localizedDescription": "Spatially v1.1.2: 4K 30fps / 1080p 60fps 10-bit HLG HDR Spatial Video studio with Metal stereo rectification, Apple DockKit (Flow 3 Pro NFC), in-app AI Chat Copilot, and MCP Service.",
+          "localizedDescription": "Fix Route A/B switching NSRangeException KVO crash on AVCaptureMultiCamSession, move Route A session to background queue, and strictly serialize camera handoff.",
           "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.1.2/Spatially.ipa",
-          "size": 539084,
+          "size": 560428,
           "minOSVersion": "17.4",
-          "sha256": "a6bd4f90c430f46168c1efad55c0fadaf9bb638a487861ab2b17b04e1f3ec1b5"
+          "sha256": "d8821ac494ff666079fdea73dce0c7bc5db429140a3cbc9907ffc74840c3fe6c"
         },
         {
           "version": "1.1.1",
@@ -60,18 +70,28 @@
           "sha256": "b46e4e2868c00e04dabf8913d4fab5566827d7230d5847eb53a5bca50d9b3909"
         }
       ],
-      "version": "1.1.2",
-      "versionDate": "2026-12-23",
-      "versionDescription": "Spatially v1.1.2: 4K 30fps / 1080p 60fps 10-bit HLG HDR Spatial Video studio with Metal stereo rectification, Apple DockKit (Flow 3 Pro NFC), in-app AI Chat Copilot, and MCP Service.",
-      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.1.2/Spatially.ipa",
-      "size": 539084
+      "version": "1.2.0",
+      "versionDate": "2026-12-24",
+      "versionDescription": "iOS 26 Liquid Glass UI, fixed preview + rotating HUD controls, Apple Camera Horizon Level, hardware Focus Lock, verified Spatial Photo & MV-HEVC, iPhone Duo/iPad/Mac layouts, new App Logo & personally signed IPA.",
+      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.2.0/Spatially.ipa",
+      "size": 6831064
     }
   ],
   "news": [
     {
+      "title": "Spatially v1.2.0 Released (Liquid Glass + Focus Lock + Signed)",
+      "identifier": "spatially-v1.2.0",
+      "caption": "Apple iOS 26 Liquid Glass, Precision Horizon Level, hardware Focus Lock, StereoPair HEIC Spatial Photo, iPhone Duo/iPad/Touch MacBook adaptive layout, new Camera-style dual-lens logo, and personally signed IPA (Team 47UXND3TWY).",
+      "date": "2026-12-24",
+      "tintColor": "#08738A",
+      "imageURL": "https://yongjhih.github.io/spatially/assets/app-capture-tools.webp",
+      "appID": "com.github.yongjhih.spatially",
+      "notify": true
+    },
+    {
       "title": "Spatially v1.1.2 Released",
       "identifier": "spatially-v1.1.2",
-      "caption": "Spatially v1.1.2: 4K 30fps / 1080p 60fps 10-bit HLG HDR Spatial Video studio with Metal stereo rectification, Apple DockKit (Flow 3 Pro NFC), in-app AI Chat Copilot, and MCP Service.",
+      "caption": "Fix Route A/B switching NSRangeException KVO crash on AVCaptureMultiCamSession, move Route A session to background queue, and strictly serialize camera handoff.",
       "date": "2026-12-23",
       "tintColor": "#08738A",
       "imageURL": "https://yongjhih.github.io/spatially/assets/app-capture-tools.webp",

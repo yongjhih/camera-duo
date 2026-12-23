@@ -170,6 +170,12 @@ public final class MVHEVCSpatialWriter {
         presentationTime: CMTime
     ) -> Bool {
         guard assetWriter.status == .writing else { return false }
+        // AVAssetWriterInputTaggedPixelBufferGroupAdaptor requires IOSurface-backed buffers.
+        guard CVPixelBufferGetIOSurface(leftPixelBuffer) != nil,
+              CVPixelBufferGetIOSurface(rightPixelBuffer) != nil
+        else {
+            return false
+        }
 
         if !hasStartedSession {
             assetWriter.startSession(atSourceTime: presentationTime)

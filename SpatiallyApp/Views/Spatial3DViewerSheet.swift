@@ -32,24 +32,27 @@ struct Spatial3DViewerSheet: View {
                             .font(.subheadline.weight(.semibold))
 
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: SpatiallyTokens.Spacing.xs) {
-                                ForEach(SpatialPlaybackMode.allCases) { mode in
-                                    let selected = playbackMode == mode
-                                    Button {
-                                        playbackMode = mode
-                                    } label: {
-                                        Text(mode.displayName)
-                                            .font(.caption.weight(.semibold))
-                                            .foregroundStyle(selected ? Color.black : Color.primary)
-                                            .padding(.horizontal, 12)
-                                            .frame(minHeight: SpatiallyTokens.minTouchTarget)
-                                            .background(
-                                                selected ? SpatiallyTokens.accent : Color.secondary.opacity(0.14),
-                                                in: Capsule()
-                                            )
+                            LiquidGlassCluster(spacing: SpatiallyTokens.Spacing.xs) {
+                                HStack(spacing: SpatiallyTokens.Spacing.xs) {
+                                    ForEach(SpatialPlaybackMode.allCases) { mode in
+                                        let selected = playbackMode == mode
+                                        Button {
+                                            playbackMode = mode
+                                        } label: {
+                                            Text(mode.displayName)
+                                                .font(.caption.weight(.semibold))
+                                                .foregroundStyle(selected ? Color.white : Color.primary)
+                                                .padding(.horizontal, 12)
+                                                .frame(minHeight: SpatiallyTokens.minTouchTarget)
+                                                .liquidGlassCapsule(
+                                                    tint: selected ? SpatiallyTokens.accent.opacity(0.65) : nil,
+                                                    interactive: true,
+                                                    fallbackFill: selected ? SpatiallyTokens.accent : Color.secondary.opacity(0.14)
+                                                )
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityAddTraits(selected ? [.isSelected] : [])
                                     }
-                                    .buttonStyle(.plain)
-                                    .accessibilityAddTraits(selected ? [.isSelected] : [])
                                 }
                             }
                         }

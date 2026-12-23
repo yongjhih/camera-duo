@@ -455,14 +455,12 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="index.html">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="7" width="20" height="10" rx="5"></rect>
-          <path d="M9.5 17c.7-1.6 1.6-2.4 2.5-2.4s1.8.8 2.5 2.4"></path>
-        </svg>
+        <img src="assets/icon.png" width="28" height="28" alt="" style="border-radius: 6px; display: block;" />
         <span>Spatially</span>
       </a>
       <nav aria-label="主導覽">
         <a href="#app-showcase">App 畫面</a>
+        <a href="#native-comparison">原廠對比</a>
         <a href="#architecture">技術架構</a>
         <a href="#benchmarks">器材與容量</a>
         <a href="#developer-workflow">建置與整合</a>
@@ -568,21 +566,85 @@
 
       <div class="feature-split">
         <div class="feature-item">
-          <h3>參考 Spatialify 的專業取景器 UX</h3>
-          <p>頂部一鍵切換 <code>4K · 30</code> / <code>1080p · 60</code> 與 <code>HDR</code>、點按對焦與長按 <code>AE/AF LOCK</code>、可收合 EV 曝光補償 / 補光 / 倒數 / 過曝斑馬紋 / 峰值對焦工具列，以及 <code>SPATIAL VIDEO</code> / <code>SPATIAL PHOTO</code> 切換。</p>
+          <h3>iOS 26 Liquid Glass 與 Spatialify 級極簡取景器</h3>
+          <p>全螢幕沈浸式取景（隱藏狀態列與系統干擾指示器），頂部以 Liquid Glass 膠囊一鍵快切 <code>4K · 30</code> / <code>1080p · 60</code> 與 <code>HDR</code>，中央內建原廠相機風格動態輔助水平線（±1° 亮黃吸附與觸覺回饋，俯拍自動切換雙十字）。</p>
         </div>
         <div class="feature-item">
-          <h3>免 Vision Pro 本機 3D 檢視與批次轉檔</h3>
-          <p>內建 3D 播放預覽（平行眼、交叉眼、紅青 Anaglyph、Wigglegram 動態立體與 Cardboard），支援多選批次轉檔為全寬/半寬 SBS 或上下 3D MP4，並可自訂儲存目標（照片庫 / Files / USB-C 外接硬碟）。</p>
+          <h3>硬體級固定對焦（Focus Lock）與手動焦距滑桿</h3>
+          <p>專為桌面擺設、開箱與腳架空間攝影設計：直接鎖定雙鏡頭 <code>setFocusModeLocked(lensPosition:)</code>（0.00 微距至 1.00 無限遠），即使有人或物體走過畫面也不會拉風箱失焦。</p>
         </div>
         <div class="feature-item">
-          <h3>內建 AI Chat + Apple DockKit（Flow 3 Pro NFC 連動）</h3>
-          <p>NFC 輕觸即可透過原生 <code>DockKit</code> 連動 Insta360 Flow 3 Pro 雲台（實體快門錄影、點按鎖定主體追蹤、空間防暈速限），並能直接在 App 內建 AI Chat 或外部 MCP 代理用自然語言操控相機與雲台。</p>
+          <h3>跨裝置預留：折疊機 iPhone Duo、iPad 與觸碰 MacBook</h3>
+          <p>透過 <code>StudioFormFactor</code> 自適應版型引擎與 <code>TARGETED_DEVICE_FAMILY = "1,2"</code>，支援折疊機展開轉軸避讓雙側控制欄、iPad 寬銀幕電影工具列與觸碰 MacBook 鍵盤快捷鍵（Space 快門、F 鎖定對焦、L 水平線、H 切換 HDR）。</p>
         </div>
         <div class="feature-item">
-          <h3>Metal GPU 畸變校正與原生 MV-HEVC</h3>
-          <p><code>StereoRectify.metal</code> 執行 Brown-Conrady 去畸變、視場裁切匹配與垂直視差歸零，透過 <code>AVAssetWriterInputTaggedPixelBufferGroupAdaptor</code> 寫入完整 10-bit HLG 立體中繼資料。</p>
+          <h3>內建 AI Chat + Apple DockKit（Flow 3 Pro NFC）+ 3D 檢視器</h3>
+          <p>NFC 輕觸連動 Insta360 Flow 3 Pro 雲台，內建本機 3D 檢視器（平行眼 / 交叉眼 / 紅青 / Wigglegram / Cardboard）與批次 SBS / Over-Under 3D MP4 轉檔，並支援 13 個 MCP 工具與個人 Apple 憑證防竄改簽章。</p>
         </div>
+      </div>
+    </section>
+
+    <section id="native-comparison" aria-labelledby="compare-title">
+      <h2 id="compare-title">Spatially vs Apple 原廠相機：空間影片與空間照片實測對比</h2>
+      <p>
+        Spatially 內建 <code>SpatialMediaVerifier</code> 並在實體 iPhone 15 Pro 與模擬器上執行自動化格式驗證：實測確認輸出的空間影片（<code>.mov</code>）與空間照片（<code>.heic</code>）皆完全符合 Apple CoreMedia MV-HEVC 與 ImageIO StereoPair 容器標準，可原生存入「照片」並透過 iCloud 同步至 Apple Vision Pro。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>Apple 原廠相機（iPhone 15 Pro）</th>
+              <th>Spatially（Route B 雙鏡頭管線）</th>
+              <th>自動化格式驗證結果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td><strong>空間影片解析度與幀率</strong></td>
+              <td>鎖死 1080p @ 30fps</td>
+              <td><strong>4K (3840 × 2160) @ 30fps</strong> 或 <strong>1080p @ 60fps</strong></td>
+              <td>實機硬體編碼輸出 <code>3840 × 2160</code> 雙層 HEVC 通過</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>動態範圍與色彩空間</strong></td>
+              <td>8-bit SDR（Rec.709）</td>
+              <td><strong>10-bit HLG HDR（ITU-R BT.2020 / BT.2100）</strong></td>
+              <td><code>AVVideoTransferFunction_ITU_R_2100_HLG</code> 驗證通過</td>
+            </tr>
+            <tr>
+              <td><strong>空間影片碼率與細節</strong></td>
+              <td>約 17 Mbps（130 MB/min）</td>
+              <td>可自訂最高 60 至 80 Mbps（約 450 MB/min）</td>
+              <td>Vision Pro 百吋巨幕下大幅降低壓縮塗抹</td>
+            </tr>
+            <tr>
+              <td><strong>MV-HEVC 立體容器標籤</strong></td>
+              <td>雙眼視圖、基線、水平 FOV、視差調整</td>
+              <td>完整寫入 <code>HasLeft/RightStereoEyeView</code>、<code>StereoCameraBaseline</code>（19.2mm）、<code>HorizontalFieldOfView</code></td>
+              <td>與原廠容器完全相容，照片 App 顯示「空間」徽章</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>空間照片（Spatial Photo）</strong></td>
+              <td>12MP StereoPair HEIC（僅自動對焦）</td>
+              <td><strong>StereoPair HEIC + 硬體固定對焦 / 手動焦距鎖定</strong></td>
+              <td><code>kCGImagePropertyGroupTypeStereoPair</code> + 外參基線驗證通過</td>
+            </tr>
+            <tr>
+              <td><strong>擺設 / 腳架防失焦與水平輔助</strong></td>
+              <td>無手動焦距鎖定，僅有基本水平線</td>
+              <td><strong>雙鏡頭硬體 Focus Lock（0.00 至 1.00）+ 原廠級 ±1° 震動水平線</strong></td>
+              <td>XCUITest 驗證焦距滑桿與橫向多感測器（含直向鎖定）通過</td>
+            </tr>
+            <tr>
+              <td><strong>跨平台 3D 分享與 AI / 雲台整合</strong></td>
+              <td>匯出外部平台會被壓扁為 2D</td>
+              <td><strong>內建 5 種本機 3D 預覽、批次 SBS / OU MP4 匯出、Flow 3 Pro DockKit 與 MCP / AI Chat</strong></td>
+              <td>真實合成 <code>.mov</code> 轉 <code>640×180</code> Full SBS MP4 整合測試通過</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 

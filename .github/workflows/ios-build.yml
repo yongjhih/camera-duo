@@ -15,6 +15,17 @@ jobs:
       - name: Run SpatiallyCore Swift Tests
         run: swift test
 
+      - name: Run iOS Simulator Integration & XCUITest E2E Suite
+        run: |
+          SIM_UDID="$(xcrun simctl list devices available | grep -E 'iPhone ' | head -n 1 | sed -E 's/.*\(([0-9A-Fa-f-]+)\).*/\1/')"
+          echo "Running Xcode tests on Simulator UDID: ${SIM_UDID}"
+          xcodebuild test \
+            -project Spatially.xcodeproj \
+            -scheme Spatially \
+            -destination "id=${SIM_UDID}" \
+            -derivedDataPath build/TestDerivedDataSim \
+            CODE_SIGNING_ALLOWED=NO < /dev/null
+
       - name: Build Unsigned Spatially.ipa (SideStore / AltStore Ready)
         run: ./scripts/export-ipa.sh
 

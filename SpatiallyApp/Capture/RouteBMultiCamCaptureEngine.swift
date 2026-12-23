@@ -39,9 +39,11 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     private weak var widePreviewPort: AVCaptureInput.Port?
     private weak var attachedPreviewLayer: AVCaptureVideoPreviewLayer?
     private var previewConnection: AVCaptureConnection?
+    private var desiredRotationAngle: CGFloat = 0
 
     private let rectifier = StereoRectifier()
     private var writer: MVHEVCSpatialWriter?
+    private var latestStereoPair: (CVPixelBuffer, CVPixelBuffer)?
 
     public private(set) var negotiatedPixelFormat: OSType = kCVPixelFormatType_32BGRA
     public private(set) var activeDimensions: VideoDimensions = VideoDimensions(width: 1920, height: 1080)
@@ -229,8 +231,95 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         }
         let conn = AVCaptureConnection(inputPort: port, videoPreviewLayer: previewLayer)
         if session.canAddConnection(conn) {
+            if conn.isVideoRotationAngleSupported(desiredRotationAngle) {
+                conn.videoRotationAngle = desiredRotationAngle
+            }
             session.addConnection(conn)
             previewConnection = conn
+        }
+    }
+
+    public func updateVideoRotationAngle(_ angle: CGFloat) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            self.desiredRotationAngle = angle
+            if let conn = self.previewConnection, conn.isVideoRotationAngleSupported(angle) {
+                conn.videoRotationAngle = angle
+            }
+        }
+    }
+
+    /// Applies real hardware Focus Lock (including fixed manual lens position for tabletop/tripod scenes
+    /// so passing objects never pull autofocus), AE/AF lock, EV bias, and torch mode to BOTH back cameras.
+    public func applyOpticalControls(
+        focusPoint: NormalizedPoint,
+        lockFocus: Bool,
+        manualLensPosition: Double?,
+        lockExposure: Bool,
+        exposureBiasEV: Double,
+        torchMode: TorchAssistMode
+    ) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
+            let cgPoint = CGPoint(x: focusPoint.x, y: focusPoint.y)
+
+            for device in devices {
+                do {
+                    try device.lockForConfiguration()
+                    defer { device.unlockForConfiguration() }
+
+                    // 1. Focus Lock / Fixed Manual Lens Position (prevents focus hunting on tripod/still-life shots)
+                    if lockFocus {
+                        if let pos = manualLensPosition, device.isLockingFocusWithCustomLensPositionSupported {
+                            let clamped = Float(min(max(pos, 0.0), 1.0))
+                            device.setFocusModeLocked(lensPosition: clamped, completionHandler: nil)
+                        } else if device.isFocusModeSupported(.locked) {
+                            device.focusMode = .locked
+                        }
+                    } else {
+                        if device.isFocusPointOfInterestSupported {
+                            device.focusPointOfInterest = cgPoint
+                        }
+                        if device.isFocusModeSupported(.continuousAutoFocus) {
+                            device.focusMode = .continuousAutoFocus
+                        } else if device.isFocusModeSupported(.autoFocus) {
+                            device.focusMode = .autoFocus
+                        }
+                    }
+
+                    // 2. Exposure Lock + EV Compensation
+                    if lockExposure {
+                        if device.isExposureModeSupported(.locked) {
+                            device.exposureMode = .locked
+                        }
+                    } else {
+                        if device.isExposurePointOfInterestSupported {
+                            device.exposurePointOfInterest = cgPoint
+                        }
+                        if device.isExposureModeSupported(.continuousAutoExposure) {
+                            device.exposureMode = .continuousAutoExposure
+                        }
+                    }
+                    let clampedEV = Float(min(max(exposureBiasEV, Double(device.minExposureTargetBias)), Double(device.maxExposureTargetBias)))
+                    device.setExposureTargetBias(clampedEV, completionHandler: nil)
+
+                    // 3. Torch (Wide camera carries the flash LED)
+                    if device.hasTorch && device.isTorchAvailable {
+                        let target: AVCaptureDevice.TorchMode
+                        switch torchMode {
+                        case .off: target = .off
+                        case .auto: target = .auto
+                        case .on: target = .on
+                        }
+                        if device.isTorchModeSupported(target) {
+                            device.torchMode = target
+                        }
+                    }
+                } catch {
+                    // Ignore transient lock failure while session transitions
+                }
+            }
         }
     }
 
@@ -254,6 +343,10 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                 continuation.resume()
             }
         }
+    }
+
+    public func latestCapturedStereoBuffers() -> (CVPixelBuffer, CVPixelBuffer)? {
+        videoQueue.sync { latestStereoPair }
     }
 
     public func startRecording(to url: URL, profile: SpatialCaptureProfile) throws {
@@ -376,10 +469,11 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         try device.lockForConfiguration()
         defer { device.unlockForConfiguration() }
 
+        // Always reset frame durations BEFORE switching format/colorSpace so a stale 60fps duration
+        // never triggers NSInvalidArgumentException on a 30fps-capped format.
+        device.activeVideoMinFrameDuration = .invalid
+        device.activeVideoMaxFrameDuration = .invalid
         device.activeFormat = format
-        let duration = CMTime(value: 1, timescale: CMTimeScale(fps))
-        device.activeVideoMinFrameDuration = duration
-        device.activeVideoMaxFrameDuration = duration
 
         if preferHDR10 && format.supportedColorSpaces.contains(.HLG_BT2020) {
             device.activeColorSpace = .HLG_BT2020
@@ -388,6 +482,23 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             device.isVideoHDREnabled = true
         } else if format.supportedColorSpaces.contains(.sRGB) {
             device.activeColorSpace = .sRGB
+        }
+
+        // Clamp strictly to the ACTIVE format's supported frame-rate range after colorSpace selection.
+        let ranges = device.activeFormat.videoSupportedFrameRateRanges
+        let desiredFPS = Double(fps)
+        if let exactRange = ranges.first(where: { $0.minFrameRate <= desiredFPS && desiredFPS <= $0.maxFrameRate }) {
+            let duration: CMTime
+            if abs(desiredFPS - exactRange.maxFrameRate) < 0.01 {
+                duration = exactRange.minFrameDuration
+            } else {
+                duration = CMTime(value: 1, timescale: CMTimeScale(fps))
+            }
+            device.activeVideoMinFrameDuration = duration
+            device.activeVideoMaxFrameDuration = duration
+        } else if let bestRange = ranges.max(by: { $0.maxFrameRate < $1.maxFrameRate }) {
+            device.activeVideoMinFrameDuration = bestRange.minFrameDuration
+            device.activeVideoMaxFrameDuration = bestRange.minFrameDuration
         }
     }
 }
@@ -431,6 +542,7 @@ extension RouteBMultiCamCaptureEngine: AVCaptureDataOutputSynchronizerDelegate {
             presentationTime: pts
         )
 
+        latestStereoPair = (leftBuffer, rectifiedRight)
         onFramePairCaptured?(leftBuffer, rectifiedRight)
     }
 }

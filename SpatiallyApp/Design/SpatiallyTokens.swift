@@ -1,15 +1,16 @@
 import SwiftUI
 import UIKit
 
-/// Semantic visual tokens for the Spatially native iOS app.
-/// Conforms to Apple HIG & Impeccable iOS standards:
+/// Semantic visual tokens & iOS 26 Liquid Glass helpers for the Spatially native iOS app.
+/// Conforms to Apple iOS 26 Liquid Glass HIG & Impeccable iOS standards:
+/// - Genuine `.glassEffect(_:in:)`, `GlassEffectContainer`, and `.buttonStyle(.glass / .glassProminent)` on iOS 26+.
+/// - Graceful translucent `.regularMaterial` fallback on iOS 17.4–25.
 /// - Adaptive Light & Dark semantic colors for library and settings surfaces.
 /// - Optical dark canvas reserved strictly for the camera viewfinder.
-/// - Single brand accent hue (`opticalTeal`) driving interactive controls.
-/// - Guaranteed >= 44×44 pt minimum hit targets.
+/// - Concentric continuous squircle corner geometry & guaranteed >= 44×44 pt touch targets.
 public enum SpatiallyTokens {
     /// Primary brand accent: deep optical teal in Light Mode (high contrast >= 4.5:1 on light canvas),
-    /// luminous cyan-teal in Dark Mode & over viewfinder materials.
+    /// luminous cyan-teal in Dark Mode & over viewfinder Liquid Glass chrome.
     public static let accent = Color(
         UIColor { traits in
             if traits.userInterfaceStyle == .dark {
@@ -32,7 +33,7 @@ public enum SpatiallyTokens {
     /// Optical viewfinder canvas (always dark so ambient chrome never skews exposure/HDR judgment).
     public static let viewfinderCanvas = Color.black
 
-    /// Semantic surface colors for standard iOS screens (Library, Optics & Calibration).
+    /// Semantic surface colors for standard iOS screens (Library, AI Copilot, Optics & Calibration).
     public static let surfacePrimary = Color(UIColor.systemBackground)
     public static let surfaceGrouped = Color(UIColor.systemGroupedBackground)
     public static let surfaceSecondary = Color(UIColor.secondarySystemGroupedBackground)
@@ -48,10 +49,10 @@ public enum SpatiallyTokens {
         public static let lg: CGFloat = 24
     }
 
-    /// Corner radii aligned with iOS continuous squircle geometry.
+    /// Concentric continuous squircle radii aligned with iOS 26 Liquid Glass geometry.
     public enum Radius {
-        public static let control: CGFloat = 10
-        public static let panel: CGFloat = 16
+        public static let control: CGFloat = 14
+        public static let panel: CGFloat = 24
         public static let pill: CGFloat = 999
     }
 
@@ -59,10 +60,156 @@ public enum SpatiallyTokens {
     public static let minTouchTarget: CGFloat = 44
 }
 
+/// Groups sibling Liquid Glass controls in an iOS 26 `GlassEffectContainer` so adjacent
+/// floating capsules and decks blend and morph smoothly. Falls back cleanly on iOS 17–25.
+struct LiquidGlassCluster<Content: View>: View {
+    let spacing: CGFloat
+    @ViewBuilder let content: () -> Content
+
+    init(spacing: CGFloat = SpatiallyTokens.Spacing.xs, @ViewBuilder content: @escaping () -> Content) {
+        self.spacing = spacing
+        self.content = content
+    }
+
+    var body: some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: spacing) {
+                content()
+            }
+        } else {
+            content()
+        }
+        #else
+        content()
+        #endif
+    }
+}
+
 extension View {
     /// Ensures every interactive control honors Apple HIG's 44×44 pt minimum touch target.
     func minimumTouchTarget() -> some View {
         frame(minWidth: SpatiallyTokens.minTouchTarget, minHeight: SpatiallyTokens.minTouchTarget)
             .contentShape(Rectangle())
+    }
+
+    /// Applies an iOS 26 Liquid Glass capsule surface with automatic `.regularMaterial` fallback.
+    @ViewBuilder
+    func liquidGlassCapsule(
+        tint: Color? = nil,
+        interactive: Bool = true,
+        fallbackFill: Color? = nil
+    ) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            let base: Glass = tint.map { Glass.regular.tint($0) } ?? .regular
+            let styled: Glass = interactive ? base.interactive() : base
+            self.glassEffect(styled, in: Capsule())
+        } else if let fallbackFill {
+            self.background(fallbackFill, in: Capsule())
+        } else {
+            self.background(.regularMaterial, in: Capsule())
+        }
+        #else
+        if let fallbackFill {
+            self.background(fallbackFill, in: Capsule())
+        } else {
+            self.background(.regularMaterial, in: Capsule())
+        }
+        #endif
+    }
+
+    /// Applies an iOS 26 Liquid Glass floating panel with concentric continuous corners.
+    @ViewBuilder
+    func liquidGlassPanel(
+        cornerRadius: CGFloat = SpatiallyTokens.Radius.panel,
+        tint: Color? = nil,
+        interactive: Bool = false
+    ) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            let base: Glass = tint.map { Glass.regular.tint($0) } ?? .regular
+            let styled: Glass = interactive ? base.interactive() : base
+            self.glassEffect(styled, in: shape)
+        } else {
+            self.background(.regularMaterial, in: shape)
+        }
+        #else
+        self.background(.regularMaterial, in: shape)
+        #endif
+    }
+
+    /// Applies an iOS 26 Liquid Glass interactive control tile (pro tool pills, preset chips, menus).
+    @ViewBuilder
+    func liquidGlassControl(
+        cornerRadius: CGFloat = SpatiallyTokens.Radius.control,
+        tint: Color? = nil,
+        active: Bool = false
+    ) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            let glass: Glass = active
+                ? Glass.regular.tint((tint ?? SpatiallyTokens.accent).opacity(0.65)).interactive()
+                : Glass.regular.interactive()
+            self.glassEffect(glass, in: shape)
+        } else {
+            self.background(
+                active ? (tint ?? SpatiallyTokens.accent) : Color.white.opacity(0.12),
+                in: shape
+            )
+        }
+        #else
+        self.background(
+            active ? (tint ?? SpatiallyTokens.accent) : Color.white.opacity(0.12),
+            in: shape
+        )
+        #endif
+    }
+
+    /// Applies Apple iOS 26 native `.glass` / `.glassProminent` button styling with `.bordered` fallback.
+    @ViewBuilder
+    func liquidGlassButtonStyle(prominent: Bool = false) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            if prominent {
+                self.buttonStyle(.glassProminent)
+            } else {
+                self.buttonStyle(.glass)
+            }
+        } else {
+            if prominent {
+                self.buttonStyle(.borderedProminent)
+            } else {
+                self.buttonStyle(.bordered)
+            }
+        }
+        #else
+        if prominent {
+            self.buttonStyle(.borderedProminent)
+        } else {
+            self.buttonStyle(.bordered)
+        }
+        #endif
+    }
+
+    /// Lets iOS 26 render the native floating Liquid Glass tab bar above the dark optical viewfinder,
+    /// while preserving a high-contrast dark translucent tab bar on iOS 17–25.
+    @ViewBuilder
+    func liquidGlassViewfinderTabBar() -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            self.toolbarColorScheme(.dark, for: .tabBar)
+        } else {
+            self
+                .toolbarBackground(.black.opacity(0.85), for: .tabBar)
+                .toolbarColorScheme(.dark, for: .tabBar)
+        }
+        #else
+        self
+            .toolbarBackground(.black.opacity(0.85), for: .tabBar)
+            .toolbarColorScheme(.dark, for: .tabBar)
+        #endif
     }
 }

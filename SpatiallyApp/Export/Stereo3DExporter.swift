@@ -73,12 +73,19 @@ public final class Stereo3DExporter {
         }
 
         let reader = try AVAssetReader(asset: asset)
-        let readerSettings: [String: Any] = [
-            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-            AVVideoDecompressionPropertiesKey: [
+        let formatDescriptions = try await videoTrack.load(.formatDescriptions)
+        let isHEVCSource = formatDescriptions.contains { desc in
+            CMFormatDescriptionGetMediaSubType(desc) == kCMVideoCodecType_HEVC
+        }
+
+        var readerSettings: [String: Any] = [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
+        ]
+        if isHEVCSource {
+            readerSettings[AVVideoDecompressionPropertiesKey] = [
                 kVTDecompressionPropertyKey_RequestedMVHEVCVideoLayerIDs as String: [0, 1] as [NSNumber]
             ]
-        ]
+        }
         let trackOutput = AVAssetReaderTrackOutput(track: videoTrack, outputSettings: readerSettings)
         reader.add(trackOutput)
 
@@ -107,6 +114,7 @@ public final class Stereo3DExporter {
         }
         writer.startSession(atSourceTime: .zero)
 
+        var appendedFrames = 0
         while let sample = trackOutput.copyNextSampleBuffer() {
             while !writerInput.isReadyForMoreMediaData {
                 try await Task.sleep(nanoseconds: 2_000_000)
@@ -121,8 +129,15 @@ public final class Stereo3DExporter {
             if let leftImg, let rightImg {
                 let composed = composeStereoCIImage(left: leftImg, right: rightImg, layout: layout)
                 ciContext.render(composed, to: destinationBuffer)
-                adaptor.append(destinationBuffer, withPresentationTime: pts)
+                if adaptor.append(destinationBuffer, withPresentationTime: pts) {
+                    appendedFrames += 1
+                }
             }
+        }
+
+        guard appendedFrames > 0 else {
+            writer.cancelWriting()
+            throw StereoExportError.exportFailed("No video frames could be decoded from source clip.")
         }
 
         writerInput.markAsFinished()
