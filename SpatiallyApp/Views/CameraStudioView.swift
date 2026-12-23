@@ -376,7 +376,17 @@ struct CameraStudioView: View {
             if args.contains("-ui-thermal-card") {
                 showThermalForecastCard = true
             }
-            if args.contains("-ui-tools-open") {
+            if args.contains("-ui-cinema-open") {
+                showProToolsDrawer = true
+                showCinemaToolsPage = true
+                viewModel.cinemaControls.shutterAngle = .deg180
+                viewModel.cinemaControls.setManualISO(400)
+                viewModel.cinemaControls.whiteBalancePreset = .daylight5600K
+                viewModel.cinemaControls.whiteBalanceKelvin = 5600
+                viewModel.cinemaControls.colorSpace = .appleLog
+                viewModel.cinemaControls.frameGuide = .scope239
+                viewModel.cinemaControls.showCinemaHUD = true
+            } else if args.contains("-ui-tools-open") {
                 showProToolsDrawer = true
                 showFocusReticle = true
                 viewModel.viewfinderTools.showZebraOverexposure = true
@@ -385,18 +395,32 @@ struct CameraStudioView: View {
                 viewModel.focusViewfinder(at: NormalizedPoint(x: 0.5, y: 0.44), lockAEAF: true)
             } else if args.contains("-ui-demo-tour") {
                 Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 1_400_000_000)
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
                     withAnimation(.easeOut(duration: 0.25)) {
+                        viewModel.setZoomFactor(2.0)
+                    }
+                    try? await Task.sleep(nanoseconds: 900_000_000)
+                    withAnimation(.easeOut(duration: 0.25)) {
+                        viewModel.setZoomFactor(1.0)
                         showProToolsDrawer = true
+                        showCinemaToolsPage = false
                         showFocusReticle = true
-                        viewModel.viewfinderTools.showZebraOverexposure = true
-                        viewModel.viewfinderTools.showFocusPeaking = true
                         viewModel.viewfinderTools.setExposureBias(-0.3)
                         viewModel.focusViewfinder(at: NormalizedPoint(x: 0.5, y: 0.44), lockAEAF: true)
                     }
+                    try? await Task.sleep(nanoseconds: 1_800_000_000)
+                    withAnimation(.easeOut(duration: 0.25)) {
+                        showCinemaToolsPage = true
+                        showFocusReticle = false
+                        viewModel.cinemaControls.shutterAngle = .deg180
+                        viewModel.cinemaControls.setManualISO(400)
+                        viewModel.cinemaControls.whiteBalancePreset = .daylight5600K
+                        viewModel.cinemaControls.colorSpace = .appleLog
+                        viewModel.cinemaControls.frameGuide = .scope239
+                        viewModel.cinemaControls.showCinemaHUD = true
+                    }
                     try? await Task.sleep(nanoseconds: 2_000_000_000)
                     withAnimation(.easeOut(duration: 0.2)) {
-                        viewModel.selectProfile(.routeB1080p60HDR)
                         showProToolsDrawer = false
                     }
                 }

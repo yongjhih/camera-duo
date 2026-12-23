@@ -52,11 +52,15 @@ struct ContentView: View {
             #if targetEnvironment(simulator)
             if ProcessInfo.processInfo.arguments.contains("-ui-demo-tour") {
                 Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 4_800_000_000)
+                    try? await Task.sleep(nanoseconds: 6_800_000_000)
                     withAnimation(.easeInOut(duration: 0.25)) {
                         selectedTab = .library
                     }
-                    try? await Task.sleep(nanoseconds: 4_200_000_000)
+                    try? await Task.sleep(nanoseconds: 2_200_000_000)
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        selectedTab = .chat
+                    }
+                    try? await Task.sleep(nanoseconds: 2_200_000_000)
                     withAnimation(.easeInOut(duration: 0.25)) {
                         selectedTab = .optics
                     }

@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>Spatially | iOS 空間影片錄製工作室與 MV-HEVC 技術架構</title>
-  <meta name="description" content="開源 SwiftUI iOS 空間影片錄製 App，支援 iOS 18+ Route A 原生 API 與 Route B 雙鏡頭 Metal 光學校正 + VideoToolbox 10-bit HLG MV-HEVC 4K 30fps / 1080p 60fps 錄製與 3D SBS 轉檔。" />
+  <title>Spatially | Apple 原廠手感 × Blackmagic 電影控制的 iOS 空間影片工作室</title>
+  <meta name="description" content="開源 SwiftUI iOS 空間影片與空間照片工作室：1:1 原廠 iOS 26 相機手感、直拿 2D / 橫拿 3D 自動切換、.5/1/2/3 零卡頓多焦段、Blackmagic Cinema 電影控制（180° 快門 / ISO / Kelvin / Apple Log）、4K 30fps / 1080p 60fps 10-bit HLG MV-HEVC 與 DockKit / AI MCP。" />
   <style>
     :root {
       color-scheme: light dark;
@@ -482,14 +482,14 @@
           </div>
           <h1 id="hero-title">為 Apple Vision Pro 打造的開源 iOS 空間影片錄影工作室</h1>
           <p class="lead">
-            突破 iPhone 15 Pro 原生相機 1080p 30fps SDR 的限制。Spatially 以原生 SwiftUI 打造，同時實作
-            <strong>Route A（iOS 18+ 官方空間 API）</strong>與 <strong>Route B（雙鏡頭同步擷取 + Metal 畸變校正 + VideoToolbox 10-bit HLG MV-HEVC）</strong>，
-            解鎖 4K 30fps HDR 與 1080p 60fps HDR 立體空間錄製，並內建 Side-by-Side / Over-Under 3D 轉檔。
+            保留 <strong>1:1 Apple 原廠 iOS 26 相機直覺手感</strong>，同時突破 iPhone 15 Pro 原生空間錄影 1080p 30fps SDR 限制。
+            直拿自動拍一般 2D 照片與影片，轉橫即自動啟動 <strong>4K 30fps / 1080p 60fps 10-bit HLG HDR MV-HEVC</strong> 空間錄製與 StereoPair 空間照片；
+            展開工具列更內建 <strong>Blackmagic Camera 級電影控制（180° 快門、手動 ISO、Kelvin 白平衡、Apple Log 與 2.39:1 框線）</strong>。
           </p>
           <div class="actions">
             <a class="btn primary" href="sidestore://source?url=https://yongjhih.github.io/spatially/source.json">加入 SideStore 一鍵安裝</a>
             <a class="btn" href="altstore://source?url=https://yongjhih.github.io/spatially/source.json">加入 AltStore</a>
-            <a class="btn" href="https://github.com/yongjhih/spatially/releases/latest">下載最新 .ipa</a>
+            <a class="btn" href="https://github.com/yongjhih/spatially/releases/latest">下載最新 v1.5.0 .ipa</a>
             <a class="btn" href="covpages/index.html">覆蓋率報告</a>
             <a class="btn" href="mcp.html">MCP Page</a>
           </div>
@@ -497,96 +497,111 @@
 
         <figure class="device-figure">
           <div class="device-bezel">
-            <video id="hero-demo-video" autoplay muted loop playsinline controls poster="assets/app-capture-dark.webp" width="480" height="1042" aria-label="Spatially iPhone 15 Pro Simulator 實機操作錄屏：展示 4K HDR 取景器、Pro Tools 抽屜、本機 3D 檢視器與光學校準">
+            <video id="hero-demo-video" autoplay muted loop playsinline controls poster="assets/app-capture-dark.webp" width="480" height="1042" aria-label="Spatially v1.5.0 iPhone 15 Pro Simulator 實機操作錄屏：展示 .5/1/2/3 多焦段變焦、對焦 EV 滑桿、Blackmagic CINE 電影面板（180° 快門、ISO 400、Apple Log、2.39:1 框線）、空間媒體庫、AI Copilot 與光學設定">
               <source src="assets/app-demo.mp4" type="video/mp4" />
               <img src="assets/app-capture-dark.webp" width="600" height="1302" alt="Spatially Capture Studio 在 iPhone 15 Pro 上的暗底光學取景介面" />
             </video>
           </div>
-          <figcaption>iPhone 15 Pro Simulator 實機錄屏：Capture Studio → Pro Tools → Spatial Library → 本機 3D 檢視器 → Optics</figcaption>
+          <figcaption>v1.5.0 實機 Simulator 錄屏：原廠手感變焦 → 對焦 EV → Blackmagic CINE 電影面板 → 空間圖庫 → AI Copilot → 光學設定</figcaption>
         </figure>
       </div>
     </section>
 
     <section id="app-showcase" aria-labelledby="showcase-title">
-      <h2 id="showcase-title">遵循 Impeccable 與 Apple HIG 的原生 SwiftUI 體驗</h2>
+      <h2 id="showcase-title">原廠 iOS 26 相機直覺手感 × Blackmagic 電影級核心</h2>
       <p>
-        Spatially 依照 <code>PRODUCT.md</code> 與 <code>DESIGN.md</code> 的光學儀器設計系統建置：僅在即時相機取景器鎖定純黑光學底色以維持 HDR 曝光判斷，其餘媒體庫、3D 匯出與光學校正頁面完整支援系統 Light / Dark 雙外觀、Dynamic Type、44pt 最小觸控區、VoiceOver 與 Reduce Motion，並在橫向拍攝時透過 <code>verticalSizeClass</code> 切換為雙側控制欄。
+        Spatially 遵循 <code>PRODUCT.md</code> 與 <code>DESIGN.md</code> 的光學儀器設計規範：最外層刻意維持與 Apple 原廠相機幾乎一致的極簡操作（左右滑切換模式、捏合或拖曳 <code>.5 · 1 · 2 · 3</code> 變焦、音量鍵快門、長按照片進入持續錄影），將進階的 <strong>Blackmagic Cinema 手動電影控制</strong>收整於 <code>[:::] → CINE</code> 原地覆蓋面板內，不讓專業參數干擾日常構圖。
       </p>
 
       <div class="gallery-grid">
         <figure class="device-figure">
           <div class="device-bezel">
-            <img src="assets/app-capture-dark.webp" width="600" height="1302" alt="Spatially Capture Studio 主取景介面，顯示智慧自動 AUTO 4K HDR 圓形按鈕、精簡高溫續航膠囊 9-12m 與固定高度快門區" loading="lazy" />
+            <img src="assets/app-capture-portrait.webp" width="600" height="1302" alt="Spatially 直拿 2D 模式取景介面：頂部顯示閃光燈、2D 4K、HDR、實心白 Vision Pro 虛線圓框與溫控 11-15m，底部顯示 .5 1x 2 3 焦段與影片照片模式膠囊" loading="lazy" />
           </div>
-          <figcaption>Capture Studio：智慧自動 AUTO HDR、點亮／熄滅 HDR 圓鈕、精簡溫控 9-12m 與固定高度快門區</figcaption>
+          <figcaption>直拿自動 2D 原廠手感：.5 · 1× · 2 · 3 完整四焦段、實心 Vision Pro 虛線提醒，不擋快門隨手即拍</figcaption>
         </figure>
 
         <figure class="device-figure">
           <div class="device-bezel">
-            <img src="assets/app-capture-tools.webp" width="600" height="1302" alt="Spatially 橫持 +90 度旋轉 HUD 實測：對焦框旁太陽 EV 滑桿、一鍵焦段鎖定按鈕，以及原地覆蓋底部面板的 1:1 圓形 Pro Tools 工具列" loading="lazy" />
+            <img src="assets/app-capture-dark.webp" width="600" height="1302" alt="Spatially 橫持 +90 度 3D 空間模式：Vision Pro 實心圖示旋轉並亮起青色光暈，頂部自動切為 AUTO 4K，底部顯示 1x 2 3 立體變焦與空間影片、空間照片膠囊" loading="lazy" />
           </div>
-          <figcaption>+90° 旋轉零破圖：對焦框 EV 滑桿＋一鍵鎖焦鈕，以及原地覆蓋 160pt 的 iOS 26 Liquid Glass 工具列</figcaption>
+          <figcaption>橫拿自動 3D 空間模式：Vision Pro 圖示隨傾斜旋轉發光，切換 AUTO 4K HDR 與空間影片／空間照片</figcaption>
+        </figure>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-cinema-tools.webp" width="600" height="1302" alt="Spatially Blackmagic CINE 電影面板展開畫面：顯示 180 度快門角度、5600K 白平衡、Apple Log 色彩、2.39:1 電影框線、手動 ISO 400 滑桿與頂部選配電影資訊條及即時音訊 dB 表" loading="lazy" />
+          </div>
+          <figcaption>Blackmagic CINE 電影面板：180° 快門、ISO 400、5600K、Apple Log、2.39:1 框線與選配頂部資訊條＋音訊表</figcaption>
+        </figure>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-capture-tools.webp" width="600" height="1302" alt="Spatially 橫持 +90 度旋轉 HUD 實測：對焦框旁太陽 EV 滑桿、一鍵鎖焦不跳糊按鈕，以及原地覆蓋底部面板的 1:1 圓形 PRO 工具列" loading="lazy" />
+          </div>
+          <figcaption>+90° 旋轉零破圖與銳利鎖焦：對焦框 EV 滑桿＋凍結當下焦距的鎖焦鈕，原地覆蓋 160pt 的 PRO 工具列</figcaption>
+        </figure>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-paused-photo.webp" width="600" height="1302" alt="Spatially 空間錄影暫停中介面：頂部正中央固定顯示旋轉後的暫停計時 00:14，底部 TabBar 自動鎖定隱藏，提供左側繼續錄影、中央停止與右側臨時拍照三鍵" loading="lazy" />
+          </div>
+          <figcaption>暫停／續錄＋暫停中臨時拍照：頂部中置旋轉計時不跳位，暫停 4 秒自動漸暗 OLED 降溫且續錄零風險</figcaption>
         </figure>
 
         <figure class="device-figure">
           <div class="device-bezel">
             <img src="assets/app-thermal-seekbar.webp" width="600" height="1302" alt="Spatially 高溫預測與剩餘拍攝時間浮動卡片，內建單一品質與低耗能 Seekbar 滑桿及自動 HDR 開關" loading="lazy" />
           </div>
-          <figcaption>高溫預測與品質 ↔ 低耗能 Seekbar：即時估算多久後高溫與剩餘可拍時間，自動熱降載至 1K 30fps HDR</figcaption>
-        </figure>
-
-        <figure class="device-figure">
-          <div class="device-bezel">
-            <img src="assets/app-paused-photo.webp" width="600" height="1302" alt="Spatially 空間錄影暫停中介面：底部 TabBar 自動鎖定隱藏，提供左側繼續錄影、中央停止與右側不中斷空間拍照三鍵" loading="lazy" />
-          </div>
-          <figcaption>暫停／繼續空間錄影＋暫停中空間拍照：無縫時間戳接續錄製，暫停期間仍可一鍵拍出 StereoPair HEIC</figcaption>
-        </figure>
-
-        <figure class="device-figure">
-          <div class="device-bezel">
-            <img src="assets/app-optics-dark.webp" width="600" height="1302" alt="Spatially 支援中英日韓四語系即時切換（圖示為日本語），包含發熱電力評估、MCP Service 與 DockKit 設定" loading="lazy" />
-          </div>
-          <figcaption>中 / 英 / 日 / 韓四語系 i18n（圖為日本語）：即時切換語系、高溫續航遙測與 MCP / DockKit 設定</figcaption>
+          <figcaption>高溫預測與品質 ↔ 低耗能 Seekbar：4K 30fps 主動降溫策略，估算多久高溫與剩餘可拍時間</figcaption>
         </figure>
 
         <figure class="device-figure">
           <div class="device-bezel">
             <img src="assets/app-ai-chat.webp" width="600" height="1302" alt="Spatially 內建 AI Copilot 對話頁，透過 MCP 工具即時切換 4K HDR 並控制 Flow 3 Pro 雲台追蹤" loading="lazy" />
           </div>
-          <figcaption>內建 AI Chat Copilot：離線 MCP 指令或 OpenAI / ai-proxy 端點直控相機、查詢高溫續航與控制雲台</figcaption>
+          <figcaption>內建 AI Chat Copilot：離線 MCP 指令或 OpenAI / ai-proxy 端點直控 13 個相機工具與 Flow 3 Pro 雲台</figcaption>
         </figure>
 
         <figure class="device-figure">
           <div class="device-bezel">
             <img src="assets/app-3d-viewer.webp" width="600" height="1302" alt="Spatially 本機 3D 空間媒體檢視器，支援平行眼、交叉眼、紅青立體、Wigglegram 與 MV-HEVC 中繼資料展開" loading="lazy" />
           </div>
-          <figcaption>本機 3D 檢視器：Parallel / Cross-Eyed / Anaglyph / Wigglegram 與 MV-HEVC Metadata</figcaption>
+          <figcaption>本機 3D 檢視器：Parallel / Cross-Eyed / Anaglyph / Wigglegram 與 MV-HEVC Metadata 即時驗證</figcaption>
         </figure>
 
         <figure class="device-figure">
           <div class="device-bezel">
-            <img src="assets/app-library-dark.webp" width="600" height="1302" alt="Spatially 空間影片庫於深色模式下的介面，按鈕具高對比度並可開啟本機 3D 檢視與批次轉檔" loading="lazy" />
+            <img src="assets/app-optics-dark.webp" width="600" height="1302" alt="Spatially 支援中英日韓四語系即時切換（圖示為日本語），包含 4K 降溫開關、MCP Service 與 DockKit 設定" loading="lazy" />
           </div>
-          <figcaption>Spatial Library：批次轉檔為 SBS / Over-Under MP4、儲存目的地切換與一鍵 3D 檢視</figcaption>
+          <figcaption>中 / 英 / 日 / 韓四語系 i18n（圖為日本語）：即時語系切換、切分頁自動關鏡頭省電與 MCP / DockKit 設定</figcaption>
         </figure>
       </div>
 
       <div class="feature-split">
         <div class="feature-item">
-          <h3>iOS 26 Liquid Glass 與 Spatialify 級極簡取景器</h3>
-          <p>全螢幕沈浸式取景（隱藏狀態列與系統干擾指示器），頂部以 Liquid Glass 膠囊一鍵快切 <code>4K · 30</code> / <code>1080p · 60</code> 與 <code>HDR</code>，中央內建原廠相機風格動態輔助水平線（±1° 亮黃吸附與觸覺回饋，俯拍自動切換雙十字）。</p>
+          <h3>原廠 iOS 26 相機 1:1 手感與直橫雙態自動切換</h3>
+          <p>觀景窗左右滑動即可切換模式，支援實體音量鍵快門（<code>AVCaptureEventInteraction</code>）、3s/10s 置中倒數與長按照片進入持續正式錄影（鬆手不停且立即可暫停／臨時拍照）。直拿自動拍 2D、轉橫時頂部實心 Vision Pro 圖示漸亮進入 3D 空間拍攝。</p>
         </div>
         <div class="feature-item">
-          <h3>硬體級固定對焦（Focus Lock）與手動焦距滑桿</h3>
-          <p>專為桌面擺設、開箱與腳架空間攝影設計：直接鎖定雙鏡頭 <code>setFocusModeLocked(lensPosition:)</code>（0.00 微距至 1.00 無限遠），即使有人或物體走過畫面也不會拉風箱失焦。</p>
+          <h3>三層常駐獨立預覽：.5 / 1 / 2 / 3 零卡頓變焦＋銳利鎖焦</h3>
+          <p>以三組常駐 <code>AVCaptureVideoPreviewLayer</code> 分離 Wide 與 Ultra-Wide 預覽，切換 <code>.5 · 1 · 2 · 3</code> 與雙指捏合／單指拖曳變焦僅切換 <code>isHidden</code>，徹底杜絕多鏡重建當機。鎖焦直接凍結於當下清晰焦距，絕不跳糊。</p>
         </div>
         <div class="feature-item">
-          <h3>跨裝置預留：折疊機 iPhone Duo、iPad 與觸碰 MacBook</h3>
-          <p>透過 <code>StudioFormFactor</code> 自適應版型引擎與 <code>TARGETED_DEVICE_FAMILY = "1,2"</code>，支援折疊機展開轉軸避讓雙側控制欄、iPad 寬銀幕電影工具列與觸碰 MacBook 鍵盤快捷鍵（Space 快門、F 鎖定對焦、L 水平線、H 切換 HDR）。</p>
+          <h3>Blackmagic Camera 級電影控制（收於 CINE 面板零雜訊）</h3>
+          <p>點開 <code>[:::] → CINE</code> 即可調整雙鏡同步 <code>180° / 90° / 270° / 360°</code> 快門角度、手動 ISO（50–3200）、Kelvin 色溫鎖定、<code>Apple Log</code> 色彩空間、<code>2.39:1</code> 電影幅面框線，以及可選的頂部電影資訊條與即時立體聲 dB 音訊表。</p>
         </div>
         <div class="feature-item">
-          <h3>內建 AI Chat + Apple DockKit（Flow 3 Pro NFC）+ 3D 檢視器</h3>
-          <p>NFC 輕觸連動 Insta360 Flow 3 Pro 雲台，內建本機 3D 檢視器（平行眼 / 交叉眼 / 紅青 / Wigglegram / Cardboard）與批次 SBS / Over-Under 3D MP4 轉檔，並支援 13 個 MCP 工具與個人 Apple 憑證防竄改簽章。</p>
+          <h3>4K 30fps 主動降溫策略＋切分頁自動關閉雙鏡頭省電</h3>
+          <p>錄影 12 秒自動漸暗 OLED、雲台／鎖焦／微熱自動停用雙鏡 EIS、Fair 溫度優先平滑降碼率保住 4K HDR、暫停 4 秒漸暗觀景窗休眠（續錄不斷流）；切至圖庫／AI／設定分頁或退至背景立即停用雙鏡頭與加速度計零耗電。</p>
+        </div>
+        <div class="feature-item">
+          <h3>跨裝置預留：折疊機 iPhone Duo / Fold、iPad 與觸控 MacBook</h3>
+          <p>透過 <code>StudioFormFactor</code> 自適應引擎與 <code>TARGETED_DEVICE_FAMILY = "1,2"</code>，折疊機展開自動保留 ≥ 56pt 中央鉸鏈無遮擋區並左右分工操控；iPad 與觸控 MacBook 提供 210pt 右側電影操控條與完整鍵盤快捷鍵。</p>
+        </div>
+        <div class="feature-item">
+          <h3>內建 AI Chat + Apple DockKit（Flow 3 Pro）+ 3D 檢視與轉檔</h3>
+          <p>NFC 輕觸連動 Insta360 Flow 3 Pro 雲台，內建 5 種本機 3D 預覽、批次 SBS / Over-Under 3D MP4 轉檔、13 個本機 MCP 工具，並以個人 Apple 開發者憑證嚴格簽章附帶 SHA-256 校驗。</p>
         </div>
       </div>
     </section>
@@ -639,10 +654,16 @@
               <td><code>kCGImagePropertyGroupTypeStereoPair</code> + 外參基線驗證通過</td>
             </tr>
             <tr>
-              <td><strong>擺設 / 腳架防失焦與水平輔助</strong></td>
-              <td>無手動焦距鎖定，僅有基本水平線</td>
-              <td><strong>雙鏡頭硬體 Focus Lock（0.00 至 1.00）+ 原廠級 ±1° 震動水平線</strong></td>
-              <td>XCUITest 驗證焦距滑桿與橫向多感測器（含直向鎖定）通過</td>
+              <td><strong>擺設 / 腳架防失焦與 Blackmagic 電影控制</strong></td>
+              <td>僅基本自動對焦，無手動快門角度 / ISO / Kelvin / Log</td>
+              <td><strong>當下焦距無跳動鎖焦 + 180° 快門、手動 ISO、Kelvin 白平衡、Apple Log 與 2.39:1 框線</strong></td>
+              <td>單元與 E2E 驗證 Cinema 控制與雙鏡頭同步鎖定通過</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>暫停續錄、直立拍攝與多焦段變焦</strong></td>
+              <td>空間模式直拿無法錄製；暫停中不支援拍照</td>
+              <td><strong>直拿自動拍 2D、橫拿自動拍 3D；.5/1/2/3 多焦段零卡頓切換；暫停中仍可拍空間照片</strong></td>
+              <td>30 次連切 .5/1/2/3 壓力整合測試與暫停中拍照 E2E 通過</td>
             </tr>
             <tr>
               <td><strong>跨平台 3D 分享與 AI / 雲台整合</strong></td>
@@ -920,19 +941,19 @@ ai-proxy doctor --dir docs</code></pre>
         code: [
           'stateDiagram-v2',
           '  [*] --> Idle',
-          '  Idle --> GuardrailBlocked: 直向握持 / 空間不足 / 不支援硬體編碼',
-          '  GuardrailBlocked --> Idle: 轉為橫向或釋放儲存空間',
-          '  Idle --> RouteNegotiation: 點擊錄影快門',
-          '  RouteNegotiation --> RecordingRouteA: iOS 18+ 且選用原生 API',
-          '  RouteNegotiation --> RecordingRouteB: iOS 17+ Multi-Cam 或自動降級',
-          '  RecordingRouteA --> Finishing: 使用者停止',
-          '  RecordingRouteB --> ThermalWarning: ThermalState == .serious',
-          '  ThermalWarning --> RecordingRouteB: 溫度回穩',
-          '  ThermalWarning --> Finishing: ThermalState == .critical 自動安全停錄',
-          '  RecordingRouteB --> Finishing: 使用者停止',
-          '  Finishing --> Idle: 封裝 .mov 完成並寫入媒體庫',
-          '  Finishing --> Failed: 編碼器或 I/O 異常',
-          '  Failed --> Idle: resetAfterError()'
+          '  Idle --> Recording2D: 直拿握持（自動 2D 4K/60 HDR，不阻擋快門）',
+          '  Idle --> RecordingSpatial3D: 橫拿握持（Vision Pro 圖示高亮，MV-HEVC 3D）',
+          '  Recording2D --> PausedCooling: 暫停（4 秒後漸暗 OLED 降溫）',
+          '  RecordingSpatial3D --> PausedCooling: 暫停（支援暫停中拍空間照片）',
+          '  PausedCooling --> RecordingSpatial3D: 繼續錄影（PTS 精準扣除暫停空隙）',
+          '  RecordingSpatial3D --> ThermalStepDown: ThermalState == .fair（降碼率 + 關 EIS 保 4K HDR）',
+          '  ThermalStepDown --> Finishing: ThermalState == .critical 自動安全停錄',
+          '  Recording2D --> Finishing: 使用者停止',
+          '  RecordingSpatial3D --> Finishing: 使用者停止',
+          '  PausedCooling --> Finishing: 暫停中直接結束',
+          '  Finishing --> Idle: 封裝 .mov 並自動寫入照片 / iCloud',
+          '  Idle --> CameraSleep: 切換至圖庫 / AI / 設定分頁或退回背景（雙鏡頭斷電）',
+          '  CameraSleep --> Idle: 切回拍攝分頁即時喚醒'
         ].join('\n')
       }
     ];
