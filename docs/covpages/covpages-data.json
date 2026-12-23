@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/spatially",
   "baseUrl": "/spatially/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-23T18:23:57.648Z",
+  "generatedAt": "2026-12-23T18:28:24.636Z",
   "currentCommit": {
+    "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+    "shortSha": "70d8691",
+    "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+    "author": "yongjhih",
+    "date": "2026-12-23T18:28:24.613Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
     "shortSha": "91df4f8",
     "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
@@ -13,25 +21,17 @@
     "date": "2026-12-23T17:51:55.000Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "d74cc28514cb387a90a349ec906817678ed3daec",
-    "shortSha": "d74cc28",
-    "message": "feat: add in-app AI Chat Copilot, Apple DockKit (Flow 3 Pro NFC) gimbal linking, and fix covpages Actions Pages deploy",
-    "author": "yongjhih",
-    "date": "2026-12-23T17:50:57.541Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": -0.65,
-    "functionsPct": 0.04,
+    "linesPct": 0.67,
+    "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 1959,
-      "covered": 1887,
-      "skipped": 72,
-      "pct": 96.32
+      "covered": 1900,
+      "skipped": 59,
+      "pct": 96.99
     },
     "functions": {
       "total": 258,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 1959,
-        "covered": 1887,
-        "skipped": 72,
-        "pct": 96.32
+        "covered": 1900,
+        "skipped": 59,
+        "pct": 96.99
       },
       "functions": {
         "total": 258,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 1959,
-        "covered": 1887,
-        "skipped": 72,
-        "pct": 96.32
+        "covered": 1900,
+        "skipped": 59,
+        "pct": 96.99
       },
       "functions": {
         "total": 258,
@@ -100,9 +100,9 @@
       "name": "SpatiallyCore",
       "lines": {
         "total": 1959,
-        "covered": 1887,
-        "skipped": 72,
-        "pct": 96.32
+        "covered": 1900,
+        "skipped": 59,
+        "pct": 96.99
       },
       "functions": {
         "total": 258,
@@ -125,9 +125,9 @@
       "path": "Sources/SpatiallyCore/AIChatEngine.swift",
       "lines": {
         "total": 344,
-        "covered": 294,
-        "skipped": 50,
-        "pct": 85.47
+        "covered": 306,
+        "skipped": 38,
+        "pct": 88.95
       },
       "functions": {
         "total": 79,
@@ -272,19 +272,19 @@
           "hits": 1
         },
         "130": {
-          "hits": 3
+          "hits": 4
         },
         "131": {
           "hits": 1
         },
         "132": {
-          "hits": 2
+          "hits": 4
         },
         "133": {
           "hits": 0
         },
         "134": {
-          "hits": 0
+          "hits": 4
         },
         "135": {
           "hits": 4
@@ -302,7 +302,7 @@
           "hits": 1
         },
         "140": {
-          "hits": 1
+          "hits": 4
         },
         "141": {
           "hits": 4
@@ -311,7 +311,7 @@
           "hits": 1
         },
         "143": {
-          "hits": 1
+          "hits": 4
         },
         "144": {
           "hits": 4
@@ -320,7 +320,7 @@
           "hits": 0
         },
         "146": {
-          "hits": 0
+          "hits": 4
         },
         "147": {
           "hits": 4
@@ -329,7 +329,7 @@
           "hits": 0
         },
         "149": {
-          "hits": 0
+          "hits": 4
         },
         "150": {
           "hits": 4
@@ -341,7 +341,7 @@
           "hits": 0
         },
         "153": {
-          "hits": 0
+          "hits": 4
         },
         "154": {
           "hits": 4
@@ -356,7 +356,7 @@
           "hits": 0
         },
         "158": {
-          "hits": 0
+          "hits": 4
         },
         "159": {
           "hits": 4
@@ -365,7 +365,7 @@
           "hits": 0
         },
         "161": {
-          "hits": 0
+          "hits": 4
         },
         "162": {
           "hits": 4
@@ -374,7 +374,7 @@
           "hits": 1
         },
         "164": {
-          "hits": 1
+          "hits": 4
         },
         "165": {
           "hits": 4
@@ -395,7 +395,7 @@
           "hits": 1
         },
         "171": {
-          "hits": 1
+          "hits": 2
         },
         "172": {
           "hits": 2
@@ -404,7 +404,7 @@
           "hits": 0
         },
         "174": {
-          "hits": 0
+          "hits": 2
         },
         "175": {
           "hits": 2
@@ -413,7 +413,7 @@
           "hits": 0
         },
         "177": {
-          "hits": 0
+          "hits": 2
         },
         "178": {
           "hits": 2
@@ -440,7 +440,7 @@
           "hits": 1
         },
         "186": {
-          "hits": 1
+          "hits": 2
         },
         "187": {
           "hits": 2
@@ -464,7 +464,7 @@
           "hits": 1
         },
         "194": {
-          "hits": 1
+          "hits": 2
         },
         "195": {
           "hits": 2
@@ -476,16 +476,16 @@
           "hits": 1
         },
         "198": {
-          "hits": 1
+          "hits": 2
         },
         "199": {
           "hits": 0
         },
         "200": {
-          "hits": 0
+          "hits": 2
         },
         "201": {
-          "hits": 2
+          "hits": 4
         },
         "202": {
           "hits": 4
@@ -500,13 +500,13 @@
           "hits": 1
         },
         "206": {
-          "hits": 3
+          "hits": 4
         },
         "207": {
           "hits": 1
         },
         "208": {
-          "hits": 1
+          "hits": 4
         },
         "209": {
           "hits": 4
@@ -524,7 +524,7 @@
           "hits": 1
         },
         "214": {
-          "hits": 1
+          "hits": 4
         },
         "215": {
           "hits": 4
@@ -533,7 +533,7 @@
           "hits": 0
         },
         "217": {
-          "hits": 0
+          "hits": 4
         },
         "218": {
           "hits": 4
@@ -542,7 +542,7 @@
           "hits": 1
         },
         "220": {
-          "hits": 1
+          "hits": 4
         },
         "221": {
           "hits": 4
@@ -560,7 +560,7 @@
           "hits": 1
         },
         "226": {
-          "hits": 1
+          "hits": 4
         },
         "227": {
           "hits": 4
@@ -608,7 +608,7 @@
           "hits": 0
         },
         "244": {
-          "hits": 0
+          "hits": 12
         },
         "245": {
           "hits": 12
@@ -758,7 +758,7 @@
           "hits": 0
         },
         "296": {
-          "hits": 0
+          "hits": 12
         },
         "297": {
           "hits": 12
@@ -932,7 +932,7 @@
           "hits": 1
         },
         "361": {
-          "hits": 4
+          "hits": 1
         }
       },
       "functionDetails": [
@@ -1701,19 +1701,19 @@
           "hits": 4
         },
         "346": {
-          "hits": 4
+          "hits": 8
         },
         "347": {
-          "hits": 3
+          "hits": 8
         },
         "348": {
-          "hits": 3
+          "hits": 18446744073709552000
         },
         "349": {
-          "hits": 1
+          "hits": 18446744073709552000
         },
         "350": {
-          "hits": 5
+          "hits": 4
         },
         "361": {
           "hits": 49
@@ -1743,13 +1743,13 @@
           "hits": 1
         },
         "370": {
-          "hits": 48
+          "hits": 49
         },
         "371": {
           "hits": 48
         },
         "372": {
-          "hits": 48
+          "hits": 49
         },
         "373": {
           "hits": 49
@@ -2091,7 +2091,7 @@
           "hits": 1
         },
         "147": {
-          "hits": 1
+          "hits": 2
         },
         "148": {
           "hits": 2
@@ -2100,7 +2100,7 @@
           "hits": 1
         },
         "150": {
-          "hits": 1
+          "hits": 2
         },
         "151": {
           "hits": 2
@@ -2234,9 +2234,9 @@
       "path": "Sources/SpatiallyCore/MCPProtocol.swift",
       "lines": {
         "total": 773,
-        "covered": 753,
-        "skipped": 20,
-        "pct": 97.41
+        "covered": 754,
+        "skipped": 19,
+        "pct": 97.54
       },
       "functions": {
         "total": 45,
@@ -2351,7 +2351,7 @@
           "hits": 1
         },
         "52": {
-          "hits": 1
+          "hits": 2
         },
         "53": {
           "hits": 2
@@ -2402,7 +2402,7 @@
           "hits": 1
         },
         "69": {
-          "hits": 3
+          "hits": 2
         },
         "71": {
           "hits": 34
@@ -2429,7 +2429,7 @@
           "hits": 1
         },
         "79": {
-          "hits": 34
+          "hits": 2
         },
         "96": {
           "hits": 52
@@ -2516,46 +2516,46 @@
           "hits": 1
         },
         "136": {
-          "hits": 101
+          "hits": 943
         },
         "137": {
           "hits": 101
         },
         "138": {
-          "hits": 101
+          "hits": 943
         },
         "139": {
           "hits": 96
         },
         "140": {
-          "hits": 379
+          "hits": 943
         },
         "141": {
           "hits": 379
         },
         "142": {
-          "hits": 379
+          "hits": 943
         },
         "143": {
           "hits": 57
         },
         "144": {
-          "hits": 309
+          "hits": 943
         },
         "145": {
           "hits": 309
         },
         "146": {
-          "hits": 309
+          "hits": 943
         },
         "147": {
-          "hits": 0
+          "hits": 634
         },
         "148": {
-          "hits": 943
+          "hits": 634
         },
         "149": {
-          "hits": 943
+          "hits": 309
         },
         "151": {
           "hits": 1056
@@ -3563,7 +3563,7 @@
           "hits": 2
         },
         "588": {
-          "hits": 1
+          "hits": 2
         },
         "589": {
           "hits": 28
@@ -3614,25 +3614,25 @@
           "hits": 28
         },
         "605": {
-          "hits": 25
+          "hits": 26
         },
         "606": {
-          "hits": 25
+          "hits": 26
         },
         "607": {
-          "hits": 25
+          "hits": 26
         },
         "608": {
-          "hits": 25
+          "hits": 26
         },
         "609": {
-          "hits": 25
+          "hits": 26
         },
         "610": {
-          "hits": 25
+          "hits": 26
         },
         "611": {
-          "hits": 25
+          "hits": 26
         },
         "612": {
           "hits": 28
@@ -3641,10 +3641,10 @@
           "hits": 2
         },
         "614": {
-          "hits": 2
+          "hits": 18446744073709552000
         },
         "615": {
-          "hits": 28
+          "hits": 18446744073709552000
         },
         "617": {
           "hits": 3
@@ -5319,7 +5319,7 @@
           "hits": 1
         },
         "164": {
-          "hits": 1
+          "hits": 3
         },
         "165": {
           "hits": 3
@@ -5556,7 +5556,7 @@
           "hits": 1
         },
         "258": {
-          "hits": 1
+          "hits": 23
         },
         "259": {
           "hits": 23
@@ -5571,7 +5571,7 @@
           "hits": 2
         },
         "263": {
-          "hits": 2
+          "hits": 22
         },
         "264": {
           "hits": 22
@@ -5580,10 +5580,10 @@
           "hits": 2
         },
         "266": {
-          "hits": 2
+          "hits": 22
         },
         "267": {
-          "hits": 22
+          "hits": 23
         },
         "268": {
           "hits": 23
@@ -5595,7 +5595,7 @@
           "hits": 2
         },
         "271": {
-          "hits": 2
+          "hits": 23
         },
         "272": {
           "hits": 23
@@ -5607,13 +5607,13 @@
           "hits": 1
         },
         "275": {
-          "hits": 22
+          "hits": 23
         },
         "276": {
           "hits": 1
         },
         "277": {
-          "hits": 1
+          "hits": 23
         },
         "278": {
           "hits": 23
@@ -5640,7 +5640,7 @@
           "hits": 1
         },
         "286": {
-          "hits": 1
+          "hits": 23
         },
         "287": {
           "hits": 23
@@ -8317,11 +8317,294 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+        "shortSha": "70d8691",
+        "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+        "author": "yongjhih",
+        "date": "2026-12-23T18:28:24.613Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 1959,
+          "covered": 1900,
+          "skipped": 59,
+          "pct": 96.99
+        },
+        "functions": {
+          "total": 258,
+          "covered": 233,
+          "skipped": 25,
+          "pct": 90.31
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 1959,
+            "covered": 1900,
+            "skipped": 59,
+            "pct": 96.99
+          },
+          "functions": {
+            "total": 258,
+            "covered": 233,
+            "skipped": 25,
+            "pct": 90.31
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 1959,
+            "covered": 1900,
+            "skipped": 59,
+            "pct": 96.99
+          },
+          "functions": {
+            "total": 258,
+            "covered": 233,
+            "skipped": 25,
+            "pct": 90.31
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore": {
+          "lines": {
+            "total": 1959,
+            "covered": 1900,
+            "skipped": 59,
+            "pct": 96.99
+          },
+          "functions": {
+            "total": 258,
+            "covered": 233,
+            "skipped": 25,
+            "pct": 90.31
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/SpatiallyCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 344,
+            "covered": 306,
+            "skipped": 38,
+            "pct": 88.95
+          },
+          "functions": {
+            "total": 79,
+            "covered": 66,
+            "skipped": 13,
+            "pct": 83.54
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 140,
+            "covered": 140,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 23,
+            "covered": 23,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/DockKitControl.swift": {
+          "lines": {
+            "total": 81,
+            "covered": 79,
+            "skipped": 2,
+            "pct": 97.53
+          },
+          "functions": {
+            "total": 15,
+            "covered": 13,
+            "skipped": 2,
+            "pct": 86.67
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 773,
+            "covered": 754,
+            "skipped": 19,
+            "pct": 97.54
+          },
+          "functions": {
+            "total": 45,
+            "covered": 35,
+            "skipped": 10,
+            "pct": 77.78
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 188,
+            "covered": 188,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 32,
+            "covered": 32,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 113,
+            "covered": 113,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 155,
+            "covered": 155,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 37,
+            "covered": 37,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/70/d8691c12ab65f92c3e3c136384d9201c9492e5.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/70/d8691c12ab65f92c3e3c136384d9201c9492e5.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "91df4f809093ebd660f7bd085d2ee1481b6c86c8"
+      "main": "70d8691c12ab65f92c3e3c136384d9201c9492e5"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92"
@@ -8381,6 +8664,19 @@
         "branchesPct": 100,
         "linesCovered": 1887,
         "linesTotal": 1959
+      },
+      {
+        "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+        "shortSha": "70d8691",
+        "date": "2026-12-23T18:28:24.613Z",
+        "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 96.99,
+        "functionsPct": 90.31,
+        "branchesPct": 100,
+        "linesCovered": 1900,
+        "linesTotal": 1959
       }
     ],
     "folders": {
@@ -8437,6 +8733,19 @@
           "branchesPct": 100,
           "linesCovered": 1887,
           "linesTotal": 1959
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 96.99,
+          "functionsPct": 90.31,
+          "branchesPct": 100,
+          "linesCovered": 1900,
+          "linesTotal": 1959
         }
       ],
       "Sources": [
@@ -8491,6 +8800,19 @@
           "functionsPct": 90.31,
           "branchesPct": 100,
           "linesCovered": 1887,
+          "linesTotal": 1959
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 96.99,
+          "functionsPct": 90.31,
+          "branchesPct": 100,
+          "linesCovered": 1900,
           "linesTotal": 1959
         }
       ],
@@ -8547,6 +8869,19 @@
           "branchesPct": 100,
           "linesCovered": 1887,
           "linesTotal": 1959
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 96.99,
+          "functionsPct": 90.31,
+          "branchesPct": 100,
+          "linesCovered": 1900,
+          "linesTotal": 1959
         }
       ]
     },
@@ -8598,6 +8933,19 @@
           "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
           "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 140,
+          "linesTotal": 140
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
@@ -8659,6 +9007,19 @@
           "branchesPct": 100,
           "linesCovered": 753,
           "linesTotal": 773
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.54,
+          "functionsPct": 77.78,
+          "branchesPct": 100,
+          "linesCovered": 754,
+          "linesTotal": 773
         }
       ],
       "Sources/SpatiallyCore/MVHEVCMetadata.swift": [
@@ -8708,6 +9069,19 @@
           "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
           "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
@@ -8769,6 +9143,19 @@
           "branchesPct": 100,
           "linesCovered": 188,
           "linesTotal": 188
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 188,
+          "linesTotal": 188
         }
       ],
       "Sources/SpatiallyCore/StereoCalibration.swift": [
@@ -8818,6 +9205,19 @@
           "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
           "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 113,
+          "linesTotal": 113
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
@@ -8879,6 +9279,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/SpatiallyCore/ViewfinderControls.swift": [
@@ -8934,6 +9347,19 @@
           "branchesPct": 100,
           "linesCovered": 155,
           "linesTotal": 155
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 155,
+          "linesTotal": 155
         }
       ],
       "Sources/SpatiallyCore/AIChatEngine.swift": [
@@ -8975,6 +9401,19 @@
           "branchesPct": 100,
           "linesCovered": 294,
           "linesTotal": 344
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.95,
+          "functionsPct": 83.54,
+          "branchesPct": 100,
+          "linesCovered": 306,
+          "linesTotal": 344
         }
       ],
       "Sources/SpatiallyCore/DockKitControl.swift": [
@@ -9010,6 +9449,19 @@
           "date": "2026-12-23T17:51:55.000Z",
           "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
           "author": "Yongjhih Chen",
+          "branch": "main",
+          "linesPct": 97.53,
+          "functionsPct": 86.67,
+          "branchesPct": 100,
+          "linesCovered": 79,
+          "linesTotal": 81
+        },
+        {
+          "sha": "70d8691c12ab65f92c3e3c136384d9201c9492e5",
+          "shortSha": "70d8691",
+          "date": "2026-12-23T18:28:24.613Z",
+          "message": "fix(camera): negotiate supported MultiCam pixel format, explicit preview connection, and camera permission request",
+          "author": "yongjhih",
           "branch": "main",
           "linesPct": 97.53,
           "functionsPct": 86.67,
