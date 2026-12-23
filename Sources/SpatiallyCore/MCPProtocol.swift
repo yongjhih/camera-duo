@@ -281,6 +281,9 @@ public protocol SpatiallyMCPActionHandler: Sendable {
     func startRecording() async throws -> MCPAppStateSnapshot
     func stopRecording() async throws -> MCPAppStateSnapshot
     func exportClip3D(clipId: String, format: StereoExportFormat, swapEyes: Bool) async throws -> String
+    func getDockKitState() async -> DockKitGimbalState
+    func configureDockKit(_ patch: [String: MCPJSONValue]) async throws -> DockKitGimbalState
+    func controlDockKitGimbal(action: String, arguments: [String: MCPJSONValue]) async throws -> DockKitGimbalState
 }
 
 /// Errors returned cleanly as MCP JSON-RPC tool errors.
@@ -462,6 +465,11 @@ public final class SpatiallyMCPRouter: Sendable {
                         "uri": .string("spatially://clips"),
                         "name": .string("Recorded Spatial Clips"),
                         "mimeType": .string("application/json")
+                    ]),
+                    .object([
+                        "uri": .string("spatially://dockkit"),
+                        "name": .string("Apple DockKit Gimbal Status (Flow 3 Pro)"),
+                        "mimeType": .string("application/json")
                     ])
                 ])
             ])
@@ -497,6 +505,8 @@ public final class SpatiallyMCPRouter: Sendable {
             jsonText = encodeToString(SpatialCaptureProfile.allPresets)
         case "spatially://clips":
             jsonText = encodeToString(await handler.listClips())
+        case "spatially://dockkit":
+            jsonText = encodeToString(await handler.getDockKitState())
         default:
             return MCPHTTPResponse(
                 statusCode: 200,
@@ -576,6 +586,18 @@ public final class SpatiallyMCPRouter: Sendable {
                 let swap = arguments["swapEyes"]?.boolValue ?? false
                 let outPath = try await handler.exportClip3D(clipId: clipId, format: format, swapEyes: swap)
                 text = String(data: encodeJSON(["exportedPath": .string(outPath), "format": .string(format.rawValue)]), encoding: .utf8) ?? "{}"
+
+            case "get_dockkit_status":
+                text = encodeToString(await handler.getDockKitState())
+
+            case "set_dockkit_tracking":
+                text = encodeToString(try await handler.configureDockKit(arguments))
+
+            case "control_dockkit_gimbal":
+                guard let action = arguments["action"]?.stringValue else {
+                    throw SpatiallyMCPError.invalidParameter("Missing required string parameter 'action'.")
+                }
+                text = encodeToString(try await handler.controlDockKitGimbal(action: action, arguments: arguments))
 
             default:
                 return toolErrorResult("Unknown tool: \(name)")
@@ -744,6 +766,39 @@ public final class SpatiallyMCPRouter: Sendable {
                 "swapEyes": .object(["type": .string("boolean")])
             ],
             required: ["clipId"],
+            readOnly: false
+        ),
+        toolSchema(
+            name: "get_dockkit_status",
+            title: "Get Apple DockKit Gimbal Status",
+            description: "Inspect NFC-connected Apple DockKit gimbal status (e.g. Insta360 Flow 3 Pro), tracking mode, framing position, stereo-safe velocity limits, and live yaw/pitch/roll angles.",
+            properties: [:],
+            required: [],
+            readOnly: true
+        ),
+        toolSchema(
+            name: "set_dockkit_tracking",
+            title: "Configure Apple DockKit Tracking & Framing",
+            description: "Set tracking mode (system-tracking, custom-stereo-tracking, manual-locked), framing position (automatic, center, left, right), or stereo-safe speed limits on a DockKit gimbal like Flow 3 Pro. Only invoke when explicitly requested by the human user.",
+            properties: [
+                "trackingMode": .object(["type": .string("string"), "enum": .array([.string("system-tracking"), .string("custom-stereo-tracking"), .string("manual-locked")])]),
+                "framingPosition": .object(["type": .string("string"), "enum": .array([.string("automatic"), .string("center"), .string("left"), .string("right")])]),
+                "stereoSafeSpeedLimitEnabled": .object(["type": .string("boolean")])
+            ],
+            required: [],
+            readOnly: false
+        ),
+        toolSchema(
+            name: "control_dockkit_gimbal",
+            title: "Control Apple DockKit Gimbal Motion",
+            description: "Send a physical command to the connected DockKit gimbal (recenter, animate yes/no/wakeup/kapow, or set pan/tilt velocity). Only invoke when explicitly requested by the human user.",
+            properties: [
+                "action": .object(["type": .string("string"), "enum": .array([.string("recenter"), .string("animate"), .string("velocity")])]),
+                "animation": .object(["type": .string("string"), "enum": .array([.string("wakeup"), .string("yes"), .string("no"), .string("kapow")])]),
+                "yawSpeedRadPerSec": .object(["type": .string("number")]),
+                "pitchSpeedRadPerSec": .object(["type": .string("number")])
+            ],
+            required: ["action"],
             readOnly: false
         )
     ]
@@ -957,6 +1012,45 @@ public final class SpatiallyMCPRouter: Sendable {
                 },
                 annotations: { title: 'Export Clip to 3D', ...mutating },
                 execute: (args, ctx) => callTool('export_clip_3d', args, ctx)
+              },
+              {
+                name: 'get_dockkit_status',
+                description: 'Inspect connected Apple DockKit NFC gimbal (e.g. Insta360 Flow 3 Pro) tracking mode, framing, and angles.',
+                inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+                annotations: { title: 'Get DockKit Gimbal Status', ...readOnly },
+                execute: (_args, ctx) => callTool('get_dockkit_status', {}, ctx)
+              },
+              {
+                name: 'set_dockkit_tracking',
+                description: 'Configure DockKit tracking mode and framing position on Flow 3 Pro. Only invoke when explicitly requested by the human user.',
+                inputSchema: {
+                  type: 'object',
+                  properties: {
+                    trackingMode: { type: 'string', enum: ['system-tracking', 'custom-stereo-tracking', 'manual-locked'] },
+                    framingPosition: { type: 'string', enum: ['automatic', 'center', 'left', 'right'] },
+                    stereoSafeSpeedLimitEnabled: { type: 'boolean' }
+                  },
+                  additionalProperties: false
+                },
+                annotations: { title: 'Set DockKit Tracking', ...mutating },
+                execute: (args, ctx) => callTool('set_dockkit_tracking', args, ctx)
+              },
+              {
+                name: 'control_dockkit_gimbal',
+                description: 'Recenter, animate, or move the connected DockKit gimbal. Only invoke when explicitly requested by the human user.',
+                inputSchema: {
+                  type: 'object',
+                  properties: {
+                    action: { type: 'string', enum: ['recenter', 'animate', 'velocity'] },
+                    animation: { type: 'string', enum: ['wakeup', 'yes', 'no', 'kapow'] },
+                    yawSpeedRadPerSec: { type: 'number' },
+                    pitchSpeedRadPerSec: { type: 'number' }
+                  },
+                  required: ['action'],
+                  additionalProperties: false
+                },
+                annotations: { title: 'Control DockKit Gimbal', ...mutating },
+                execute: (args, ctx) => callTool('control_dockkit_gimbal', args, ctx)
               }
             ];
 

@@ -84,9 +84,18 @@ Open **Optics → AI Agent Control** inside Spatially on your iPhone to start th
 
 - **MCP Streamable HTTP Service**: `POST http://<iphone-ip>:8790/mcp` (JSON-RPC 2.0, protocol `2025-03-26`, Bearer token protected)
 - **In-App MCP Page**: `GET http://<iphone-ip>:8790/mcp.html` (serves vendored WebMCP modules from the `.app` bundle; connect with `npx ai-proxy add http://<iphone-ip>:8790/mcp.html`)
-- **Live AI Control Tools (10 Tools + 4 Resources)**:
-  - Read-only: `get_camera_state`, `list_capture_profiles`, `list_recorded_clips`, `get_calibration`
-  - Live Control: `select_capture_profile`, `set_viewfinder_controls` (EV / Torch / Timer / Zebra / Focus Peaking / AE-AF Lock / Save Destination), `update_stereo_calibration`, `start_recording`, `stop_recording`, `export_clip_3d`
+- **Live AI Control Tools (13 Tools + 5 Resources)**:
+  - Read-only: `get_camera_state`, `list_capture_profiles`, `list_recorded_clips`, `get_calibration`, `get_dockkit_status`
+  - Live Control: `select_capture_profile`, `set_viewfinder_controls` (EV / Torch / Timer / Zebra / Focus Peaking / AE-AF Lock / Save Destination), `update_stereo_calibration`, `start_recording`, `stop_recording`, `export_clip_3d`, `set_dockkit_tracking`, `control_dockkit_gimbal`
+
+## In-App AI Chat & Apple DockKit (Insta360 Flow 3 Pro NFC)
+
+- **AI Copilot Tab (`AIChatView`)**: Chat directly inside the iOS app in Chinese or English to switch 4K HDR presets, adjust EV/calibration, control DockKit gimbal tracking, or start/stop recording—works **100% offline** via the built-in MCP engine or connects to any OpenAI-compatible / `ai-proxy` `/v1/chat/completions` endpoint.
+- **Apple DockKit Protocol (`DockKitGimbalController`)**: Tap iPhone onto an NFC DockKit gimbal such as **Insta360 Flow 3 Pro** to link:
+  - Physical gimbal shutter button → Start / Stop 4K HDR Spatial Video recording
+  - Tap-to-focus on viewfinder → Lock DockKit subject tracking (`selectSubject(at:)`)
+  - Framing presets (`Auto`, `Center`, `Left Third`, `Right Third`) & Recenter / Wakeup animations
+  - Stereo-safe angular velocity caps (`setLimits`) preventing excessive pan speed for comfortable Apple Vision Pro viewing
 
 ---
 

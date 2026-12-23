@@ -22,6 +22,8 @@
 		A100000E0000000000000001 /* SpatiallyTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000E0000000000000001 /* SpatiallyTokens.swift */; };
 		A100000F0000000000000001 /* Spatial3DViewerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000F0000000000000001 /* Spatial3DViewerSheet.swift */; };
 		A10000100000000000000001 /* SpatiallyMCPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000100000000000000001 /* SpatiallyMCPServer.swift */; };
+		A10000120000000000000001 /* DockKitGimbalController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000120000000000000001 /* DockKitGimbalController.swift */; };
+		A10000130000000000000001 /* AIChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000130000000000000001 /* AIChatView.swift */; };
 		A10000110000000000000001 /* web in Resources */ = {isa = PBXBuildFile; fileRef = A20000110000000000000001 /* web */; };
 		A100000D0000000000000001 /* SpatiallyCore in Frameworks */ = {isa = PBXBuildFile; productRef = A70000010000000000000001 /* SpatiallyCore */; };
 /* End PBXBuildFile section */
@@ -43,6 +45,8 @@
 		A200000E0000000000000001 /* SpatiallyTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatiallyApp/Design/SpatiallyTokens.swift; sourceTree = "<group>"; };
 		A200000F0000000000000001 /* Spatial3DViewerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatiallyApp/Views/Spatial3DViewerSheet.swift; sourceTree = "<group>"; };
 		A20000100000000000000001 /* SpatiallyMCPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatiallyApp/MCP/SpatiallyMCPServer.swift; sourceTree = "<group>"; };
+		A20000120000000000000001 /* DockKitGimbalController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatiallyApp/DockKit/DockKitGimbalController.swift; sourceTree = "<group>"; };
+		A20000130000000000000001 /* AIChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatiallyApp/Views/AIChatView.swift; sourceTree = "<group>"; };
 		A20000110000000000000001 /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = SpatiallyApp/Resources/web; sourceTree = "<group>"; };
 		A200000D0000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = SpatiallyApp/Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -85,6 +89,8 @@
 				A200000C0000000000000001 /* StereoRectify.metal */,
 				A200000E0000000000000001 /* SpatiallyTokens.swift */,
 				A20000100000000000000001 /* SpatiallyMCPServer.swift */,
+				A20000120000000000000001 /* DockKitGimbalController.swift */,
+				A20000130000000000000001 /* AIChatView.swift */,
 				A20000110000000000000001 /* web */,
 				A200000D0000000000000001 /* Info.plist */,
 			);
@@ -184,6 +190,8 @@
 				A100000E0000000000000001 /* SpatiallyTokens.swift in Sources */,
 				A100000F0000000000000001 /* Spatial3DViewerSheet.swift in Sources */,
 				A10000100000000000000001 /* SpatiallyMCPServer.swift in Sources */,
+				A10000120000000000000001 /* DockKitGimbalController.swift in Sources */,
+				A10000130000000000000001 /* AIChatView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

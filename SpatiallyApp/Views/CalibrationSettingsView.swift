@@ -115,6 +115,73 @@ struct CalibrationSettingsView: View {
                 }
 
                 Section {
+                    LabeledContent("Dock Status") {
+                        Text(viewModel.dockKitState.isDocked ? viewModel.dockKitState.accessoryName : "Waiting for NFC Tap (Flow 3 Pro)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(viewModel.dockKitState.isDocked ? SpatiallyTokens.accent : .secondary)
+                    }
+
+                    Picker("Tracking Mode", selection: Binding(
+                        get: { viewModel.dockKitState.trackingMode },
+                        set: { viewModel.setDockKitTrackingMode($0) }
+                    )) {
+                        ForEach(DockKitTrackingMode.allCases) { mode in
+                            Text(mode.displayName).tag(mode)
+                        }
+                    }
+
+                    Picker("Framing Position", selection: Binding(
+                        get: { viewModel.dockKitState.framingPosition },
+                        set: { viewModel.setDockKitFraming($0) }
+                    )) {
+                        ForEach(DockKitFramingPosition.allCases) { pos in
+                            Text(pos.displayName).tag(pos)
+                        }
+                    }
+
+                    Toggle("Stereo-Safe Pan/Tilt Speed Limit", isOn: Binding(
+                        get: { viewModel.dockKitState.stereoSafeSpeedLimitEnabled },
+                        set: { viewModel.setDockKitStereoSafeLimit($0) }
+                    ))
+
+                    if viewModel.dockKitState.isDocked {
+                        LabeledContent("Live Gimbal Angles") {
+                            Text(String(
+                                format: "Yaw %.1f° · Pitch %.1f°",
+                                viewModel.dockKitState.yawDegrees,
+                                viewModel.dockKitState.pitchDegrees
+                            ))
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    HStack(spacing: SpatiallyTokens.Spacing.xs) {
+                        Button {
+                            viewModel.recenterDockKitGimbal()
+                        } label: {
+                            Label("Recenter", systemImage: "scope")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .buttonStyle(.bordered)
+                        .minimumTouchTarget()
+
+                        Button {
+                            viewModel.animateDockKitGimbal(.wakeup)
+                        } label: {
+                            Label("Wakeup Nod", systemImage: "hand.wave")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .buttonStyle(.bordered)
+                        .minimumTouchTarget()
+                    }
+                } header: {
+                    Text("Apple DockKit Gimbal (Insta360 Flow 3 Pro NFC)")
+                } footer: {
+                    Text("Tap iPhone onto a DockKit-certified NFC gimbal (such as Insta360 Flow 3 Pro) to automatically link subject tracking, physical shutter recording, and stereo-safe cinema speed limits.")
+                }
+
+                Section {
                     let range = viewModel.activeProfile.bitrateRangeMbps
                     VStack(alignment: .leading, spacing: SpatiallyTokens.Spacing.xs) {
                         HStack {

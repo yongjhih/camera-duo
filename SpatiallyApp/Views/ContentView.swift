@@ -3,6 +3,7 @@ import SwiftUI
 enum SpatiallyTab: String, Hashable {
     case capture
     case library
+    case chat
     case optics
 }
 
@@ -22,6 +23,12 @@ struct ContentView: View {
                 .tag(SpatiallyTab.library)
                 .tabItem {
                     Label("Library", systemImage: "film.stack")
+                }
+
+            AIChatView()
+                .tag(SpatiallyTab.chat)
+                .tabItem {
+                    Label("AI Chat", systemImage: "sparkles")
                 }
 
             CalibrationSettingsView()

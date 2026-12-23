@@ -40,9 +40,14 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public var mcpPort: UInt16 = 8790
     @Published public var mcpSessionToken: String = SpatiallyMCPServer.generateSessionToken()
     @Published public var mcpRecentLogs: [String] = []
+    @Published public var dockKitState = DockKitGimbalState()
+    @Published public var chatConfig = AIChatBackendConfig()
+    @Published public var chatMessages: [AIChatMessage] = []
+    @Published public var isChatResponding = false
 
     public let routeAEngine = RouteASpatialCaptureEngine()
     public let routeBEngine = RouteBMultiCamCaptureEngine()
+    public let dockKitController = DockKitGimbalController()
     private let exporter = Stereo3DExporter()
     private var mcpServer: SpatiallyMCPServer?
     private var timer: Timer?
@@ -57,6 +62,8 @@ public final class SpatialCameraViewModel: ObservableObject {
         )
         self.bitrateMbps = initialProfile.targetBitrateMbps
         observeSystemEvents()
+        setupDockKit()
+        seedWelcomeChat()
         refreshClipLibrary()
     }
 
@@ -91,6 +98,11 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func focusViewfinder(at point: NormalizedPoint, lockAEAF: Bool) {
         viewfinderTools.focus(at: point, lockAEAF: lockAEAF)
         statusMessage = lockAEAF ? "AE/AF Locked" : "Focused at (\(Int(point.x * 100))%, \(Int(point.y * 100))%)"
+        if dockKitState.isDocked {
+            Task {
+                await dockKitController.selectSubject(at: point)
+            }
+        }
     }
 
     public func unlockAEAF() {
@@ -247,6 +259,165 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public var mcpPageEndpointURL: String {
         "\(mcpBaseURLString)/mcp.html"
+    }
+
+    public func setDockKitTrackingMode(_ mode: DockKitTrackingMode) {
+        Task {
+            await dockKitController.setTrackingMode(mode)
+        }
+    }
+
+    public func setDockKitFraming(_ position: DockKitFramingPosition) {
+        Task {
+            await dockKitController.setFramingPosition(position)
+        }
+    }
+
+    public func recenterDockKitGimbal() {
+        Task {
+            await dockKitController.recenter()
+        }
+    }
+
+    public func animateDockKitGimbal(_ preset: DockKitAnimationPreset) {
+        Task {
+            await dockKitController.animate(preset)
+        }
+    }
+
+    public func setDockKitStereoSafeLimit(_ enabled: Bool) {
+        dockKitController.applyStereoSafeLimits(enabled: enabled)
+    }
+
+    public func sendChatPrompt(_ prompt: String) {
+        let userMsg = AIChatMessage(role: .user, text: prompt, timestamp: Date().timeIntervalSince1970)
+        chatMessages.append(userMsg)
+        isChatResponding = true
+
+        Task {
+            defer { isChatResponding = false }
+            let bridge = ViewModelMCPBridge(viewModel: self)
+            let router = SpatiallyMCPRouter(handler: bridge)
+            let engine = SpatiallyAIChatEngine(router: router)
+
+            if chatConfig.mode == .openAICompatible, let url = URL(string: chatConfig.endpointURL) {
+                let remoteReply = await callRemoteOpenAIChat(url: url, prompt: prompt, engine: engine)
+                chatMessages.append(remoteReply)
+            } else {
+                let reply = await engine.respondOnDevice(to: prompt, timestamp: Date().timeIntervalSince1970)
+                chatMessages.append(reply)
+            }
+        }
+    }
+
+    public func resetChatConversation() {
+        chatMessages.removeAll()
+        seedWelcomeChat()
+    }
+
+    private func setupDockKit() {
+        dockKitController.onStateUpdated = { [weak self] updated in
+            self?.dockKitState = updated
+        }
+        dockKitController.onHardwareAction = { [weak self] action, value in
+            guard let self else { return }
+            switch action {
+            case .shutterPressed:
+                self.toggleRecording()
+            case .cameraFlipPressed:
+                let all = StereoPreviewMode.allCases
+                if let idx = all.firstIndex(of: self.previewMode) {
+                    self.previewMode = all[(idx + 1) % all.count]
+                }
+            case .zoomWheelChanged:
+                if let factor = value {
+                    self.calibration.convergenceShiftNormalized = min(max((factor - 1.0) * 0.02, -0.05), 0.05)
+                }
+            case .trackingButtonToggled, .customButtonPressed:
+                let next: DockKitTrackingMode = self.dockKitState.trackingMode == .manualLocked ? .systemTracking : .manualLocked
+                self.setDockKitTrackingMode(next)
+            }
+        }
+        dockKitController.startObserving()
+
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-ui-demo-dockkit") ||
+            ProcessInfo.processInfo.arguments.contains("-ui-demo-chat") {
+            dockKitController.simulateFlow3ProDocked()
+        }
+        #endif
+    }
+
+    private func seedWelcomeChat() {
+        chatMessages = [
+            AIChatMessage(
+                role: .assistant,
+                text: "你好！我是 Spatially 內建 AI Copilot，已直連 13 個 MCP 工具與 Apple DockKit（支援 Insta360 Flow 3 Pro NFC 雲台連動）。你可以直接輸入指令切換 4K HDR、調整 EV / 畸變校準、控制雲台追蹤或啟動錄影。",
+                timestamp: Date().timeIntervalSince1970
+            )
+        ]
+
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-ui-demo-chat") {
+            let now = Date().timeIntervalSince1970
+            chatMessages.append(AIChatMessage(
+                role: .user,
+                text: "切到 4K 30fps HDR，開啟 Flow 3 Pro 雲台追蹤並設為置中構圖",
+                timestamp: now + 1
+            ))
+            chatMessages.append(AIChatMessage(
+                role: .assistant,
+                text: "已透過內建 MCP Service 完成 2 項操作：\n• `select_capture_profile` 已執行完成\n• `set_dockkit_tracking` 已執行完成",
+                timestamp: now + 2,
+                toolInvocations: [
+                    AIChatToolInvocation(
+                        toolName: "select_capture_profile",
+                        argumentsJSON: "{\"profileId\":\"route-b-4k30-hdr\"}",
+                        resultPreview: "{\"activeProfileName\":\"4K 30fps HDR\",\"bitrateMbps\":60,\"hdrMode\":\"hlg-10bit\"}",
+                        succeeded: true
+                    ),
+                    AIChatToolInvocation(
+                        toolName: "set_dockkit_tracking",
+                        argumentsJSON: "{\"framingPosition\":\"center\",\"trackingMode\":\"system-tracking\"}",
+                        resultPreview: "{\"accessoryName\":\"Insta360 Flow 3 Pro\",\"isDocked\":true,\"trackingMode\":\"system-tracking\"}",
+                        succeeded: true
+                    )
+                ]
+            ))
+        }
+        #endif
+    }
+
+    private func callRemoteOpenAIChat(url: URL, prompt: String, engine: SpatiallyAIChatEngine) async -> AIChatMessage {
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if !chatConfig.apiKey.isEmpty {
+            req.setValue("Bearer \(chatConfig.apiKey)", forHTTPHeaderField: "Authorization")
+        }
+        req.httpBody = SpatiallyAIChatEngine.makeOpenAICompatiblePayload(
+            model: chatConfig.model,
+            history: chatMessages,
+            userPrompt: prompt
+        )
+        do {
+            let (data, _) = try await URLSession.shared.data(for: req)
+            if let root = try? JSONDecoder().decode(MCPJSONValue.self, from: data).objectValue,
+               case .array(let choices)? = root["choices"],
+               let msg = choices.first?.objectValue?["message"]?.objectValue,
+               let content = msg["content"]?.stringValue, !content.isEmpty {
+                return AIChatMessage(role: .assistant, text: content, timestamp: Date().timeIntervalSince1970)
+            }
+            return await engine.respondOnDevice(to: prompt, timestamp: Date().timeIntervalSince1970)
+        } catch {
+            let fallback = await engine.respondOnDevice(to: prompt, timestamp: Date().timeIntervalSince1970)
+            return AIChatMessage(
+                role: .assistant,
+                text: "（遠端端點無法連線，已自動切換為離線 On-Device MCP 執行）\n" + fallback.text,
+                timestamp: Date().timeIntervalSince1970,
+                toolInvocations: fallback.toolInvocations
+            )
+        }
     }
 
     public func setMCPServerEnabled(_ enabled: Bool) {
@@ -681,5 +852,50 @@ final class ViewModelMCPBridge: SpatiallyMCPActionHandler, @unchecked Sendable {
                 .appendingPathExtension("\(format.rawValue).\(format.fileExtension)")
                 .lastPathComponent
         }
+    }
+
+    func getDockKitState() async -> DockKitGimbalState {
+        await MainActor.run {
+            viewModel?.dockKitState ?? DockKitGimbalState()
+        }
+    }
+
+    func configureDockKit(_ patch: [String: MCPJSONValue]) async throws -> DockKitGimbalState {
+        guard let vm = viewModel else {
+            throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+        }
+        if let raw = patch["trackingMode"]?.stringValue, let mode = DockKitTrackingMode(rawValue: raw) {
+            await vm.dockKitController.setTrackingMode(mode)
+        }
+        if let raw = patch["framingPosition"]?.stringValue, let pos = DockKitFramingPosition(rawValue: raw) {
+            await vm.dockKitController.setFramingPosition(pos)
+        }
+        if let safe = patch["stereoSafeSpeedLimitEnabled"]?.boolValue {
+            await MainActor.run { vm.dockKitController.applyStereoSafeLimits(enabled: safe) }
+        }
+        return await MainActor.run { vm.dockKitState }
+    }
+
+    func controlDockKitGimbal(action: String, arguments: [String: MCPJSONValue]) async throws -> DockKitGimbalState {
+        guard let vm = viewModel else {
+            throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+        }
+        switch action {
+        case "recenter":
+            await vm.dockKitController.recenter()
+        case "animate":
+            let raw = arguments["animation"]?.stringValue ?? DockKitAnimationPreset.wakeup.rawValue
+            guard let preset = DockKitAnimationPreset(rawValue: raw) else {
+                throw SpatiallyMCPError.invalidParameter("Unknown DockKit animation: \(raw)")
+            }
+            await vm.dockKitController.animate(preset)
+        case "velocity":
+            let yaw = arguments["yawSpeedRadPerSec"]?.doubleValue ?? 0
+            let pitch = arguments["pitchSpeedRadPerSec"]?.doubleValue ?? 0
+            await vm.dockKitController.setVelocity(yaw: yaw, pitch: pitch)
+        default:
+            throw SpatiallyMCPError.invalidParameter("Unsupported DockKit gimbal action: \(action)")
+        }
+        return await MainActor.run { vm.dockKitState }
     }
 }

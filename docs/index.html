@@ -526,9 +526,16 @@
 
         <figure class="device-figure">
           <div class="device-bezel">
-            <img src="assets/app-capture-tools.webp" width="600" height="1302" alt="Spatially 展開 Pro Tools 抽屜並啟用 AE/AF LOCK、Zebra、Peaking 與 EV 曝光補償" loading="lazy" />
+            <img src="assets/app-ai-chat.webp" width="600" height="1302" alt="Spatially 內建 AI Copilot 對話頁，透過 MCP 工具即時切換 4K HDR 並控制 Flow 3 Pro 雲台追蹤" loading="lazy" />
           </div>
-          <figcaption>Pro Tools 抽屜：長按 AE/AF LOCK、補光、倒數、過曝斑馬紋、峰值對焦與 EV 調整</figcaption>
+          <figcaption>內建 AI Chat Copilot：離線 MCP 指令或 OpenAI / ai-proxy 端點直控相機與 Flow 3 Pro 雲台</figcaption>
+        </figure>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-capture-tools.webp" width="600" height="1302" alt="Spatially 展開 Pro Tools 抽屜並顯示 NFC 連線的 Insta360 Flow 3 Pro Apple DockKit 雲台追蹤與 AE/AF LOCK" loading="lazy" />
+          </div>
+          <figcaption>Pro Tools + Apple DockKit（Flow 3 Pro NFC）：雲台追蹤、實體快門連動、AE/AF LOCK 與 EV 調整</figcaption>
         </figure>
 
         <figure class="device-figure">
@@ -568,6 +575,10 @@
         <div class="feature-item">
           <h3>免 Vision Pro 本機 3D 檢視與批次轉檔</h3>
           <p>內建 3D 播放預覽（平行眼、交叉眼、紅青 Anaglyph、Wigglegram 動態立體與 Cardboard），支援多選批次轉檔為全寬/半寬 SBS 或上下 3D MP4，並可自訂儲存目標（照片庫 / Files / USB-C 外接硬碟）。</p>
+        </div>
+        <div class="feature-item">
+          <h3>內建 AI Chat + Apple DockKit（Flow 3 Pro NFC 連動）</h3>
+          <p>NFC 輕觸即可透過原生 <code>DockKit</code> 連動 Insta360 Flow 3 Pro 雲台（實體快門錄影、點按鎖定主體追蹤、空間防暈速限），並能直接在 App 內建 AI Chat 或外部 MCP 代理用自然語言操控相機與雲台。</p>
         </div>
         <div class="feature-item">
           <h3>Metal GPU 畸變校正與原生 MV-HEVC</h3>
@@ -814,22 +825,25 @@ ai-proxy doctor --dir docs</code></pre>
         id: 'diagram-mcp',
         code: [
           'flowchart LR',
-          '  subgraph Agents["外部 AI 代理與瀏覽器"]',
+          '  subgraph Agents["內建 AI Chat 與外部 AI 代理"]',
+          '    CHAT["In-App AI Copilot\\n(離線 MCP / OpenAI / ai-proxy)"]',
           '    AI["Claude / Cursor / Antigravity\\n(Streamable HTTP MCP Client)"]',
           '    PROXY["ai-proxy Local Relay\\n(WebMCP Browser Bridge)"]',
           '  end',
           '  subgraph iPhone["Spatially iOS App (NWListener :8790)"]',
-          '    HTTP["SpatiallyMCPServer\\nBearer Token / X-MCP-Key 驗證"]',
-          '    RPC["POST /mcp\\nJSON-RPC 2.0 (10 Tools + 4 Resources)"]',
+          '    RPC["SpatiallyMCPRouter\\n13 Tools + 5 Resources"]',
           '    PAGE["GET /mcp.html + /web/*.mjs\\n內建合規 WebMCP 頁面"]',
-          '    VM["@MainActor SpatialCameraViewModel\\n切換 4K HDR / EV / 校準 / 開始與停止錄影 / 3D 匯出"]',
+          '    VM["@MainActor SpatialCameraViewModel\\n4K HDR / EV / 校準 / 錄影 / 3D 匯出"]',
+          '    DOCK["DockKitGimbalController\\nApple DockKit (Flow 3 Pro NFC)"]',
           '  end',
-          '  AI -->|Authorization: Bearer sp_...| HTTP',
-          '  PROXY -->|載入 /mcp.html| HTTP',
-          '  HTTP --> RPC',
-          '  HTTP --> PAGE',
+          '  GIMBAL["Insta360 Flow 3 Pro 雲台\\n實體快門 · 主體追蹤 · 防暈速限"]',
+          '  CHAT --> RPC',
+          '  AI -->|POST /mcp| RPC',
+          '  PROXY -->|GET /mcp.html| PAGE',
           '  PAGE -->|fetch ./mcp| RPC',
-          '  RPC --> VM'
+          '  RPC --> VM',
+          '  VM <--> DOCK',
+          '  DOCK <-->|NFC / DockKit| GIMBAL'
         ].join('\n')
       },
       {

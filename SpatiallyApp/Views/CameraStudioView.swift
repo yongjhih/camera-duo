@@ -97,7 +97,7 @@ struct CameraStudioView: View {
         VStack(spacing: SpatiallyTokens.Spacing.sm) {
             topQuickBar
 
-            if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.showZebraOverexposure || viewModel.viewfinderTools.showFocusPeaking {
+            if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.showZebraOverexposure || viewModel.viewfinderTools.showFocusPeaking || viewModel.dockKitState.isDocked {
                 monitoringBadgesRow
             }
 
@@ -350,41 +350,82 @@ struct CameraStudioView: View {
     }
 
     private var monitoringBadgesRow: some View {
-        HStack(spacing: SpatiallyTokens.Spacing.xs) {
-            if viewModel.viewfinderTools.isAEAFLocked {
-                Button {
-                    viewModel.unlockAEAF()
-                    showFocusReticle = false
-                } label: {
-                    Text("AE/AF LOCK")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Color.yellow, in: Capsule())
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: SpatiallyTokens.Spacing.xs) {
+                if viewModel.viewfinderTools.isAEAFLocked {
+                    Button {
+                        viewModel.unlockAEAF()
+                        showFocusReticle = false
+                    } label: {
+                        Text("AE/AF LOCK")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.black)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Color.yellow, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Tap to unlock focus and exposure")
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Tap to unlock focus and exposure")
-            }
 
-            if viewModel.viewfinderTools.showZebraOverexposure {
-                Label("Zebra", systemImage: "sun.max.trianglebadge.exclamationmark")
-                    .font(.caption2.weight(.semibold))
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(.regularMaterial, in: Capsule())
-            }
+                if viewModel.dockKitState.isDocked {
+                    Menu {
+                        Picker("Tracking", selection: Binding(
+                            get: { viewModel.dockKitState.trackingMode },
+                            set: { viewModel.setDockKitTrackingMode($0) }
+                        )) {
+                            ForEach(DockKitTrackingMode.allCases) { mode in
+                                Text(mode.displayName).tag(mode)
+                            }
+                        }
+                        Picker("Framing", selection: Binding(
+                            get: { viewModel.dockKitState.framingPosition },
+                            set: { viewModel.setDockKitFraming($0) }
+                        )) {
+                            ForEach(DockKitFramingPosition.allCases) { pos in
+                                Text(pos.displayName).tag(pos)
+                            }
+                        }
+                        Divider()
+                        Button("Recenter Gimbal", systemImage: "scope") {
+                            viewModel.recenterDockKitGimbal()
+                        }
+                    } label: {
+                        Label(viewModel.dockKitState.statusBadgeText, systemImage: "gyroscope")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(SpatiallyTokens.accent)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(.regularMaterial, in: Capsule())
+                    }
+                    .accessibilityLabel("Apple DockKit Gimbal: \(viewModel.dockKitState.statusBadgeText)")
+                }
 
-            if viewModel.viewfinderTools.showFocusPeaking {
-                Label("Peaking", systemImage: "viewfinder.circle")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(SpatiallyTokens.accent)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 5)
-                    .background(.regularMaterial, in: Capsule())
-            }
+                if viewModel.viewfinderTools.showZebraOverexposure {
+                    Label("Zebra", systemImage: "sun.max.trianglebadge.exclamationmark")
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(.regularMaterial, in: Capsule())
+                }
 
-            Spacer()
+                if viewModel.viewfinderTools.showFocusPeaking {
+                    Label("Peaking", systemImage: "viewfinder.circle")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(SpatiallyTokens.accent)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(.regularMaterial, in: Capsule())
+                }
+            }
         }
     }
 

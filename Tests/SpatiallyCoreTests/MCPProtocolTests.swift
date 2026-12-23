@@ -4,6 +4,7 @@ import XCTest
 private actor MockMCPHandler: SpatiallyMCPActionHandler {
     var controller = RecordingSessionController(profile: .routeB4K30HDR, capabilities: .iPhone15ProIOS18)
     var tools = ViewfinderToolsState()
+    var dockKit = DockKitGimbalState()
     var previewMode: StereoPreviewMode = .sideBySide
     var clips: [MCPClipSummary] = [
         MCPClipSummary(
@@ -90,6 +91,42 @@ private actor MockMCPHandler: SpatiallyMCPActionHandler {
             throw SpatiallyMCPError.clipNotFound(clipId)
         }
         return "/Documents/\(clipId).\(format.rawValue).\(format.fileExtension)"
+    }
+
+    func getDockKitState() async -> DockKitGimbalState {
+        dockKit
+    }
+
+    func configureDockKit(_ patch: [String: MCPJSONValue]) async throws -> DockKitGimbalState {
+        if let raw = patch["trackingMode"]?.stringValue, let mode = DockKitTrackingMode(rawValue: raw) {
+            dockKit.trackingMode = mode
+        }
+        if let raw = patch["framingPosition"]?.stringValue, let pos = DockKitFramingPosition(rawValue: raw) {
+            dockKit.framingPosition = pos
+        }
+        if let safe = patch["stereoSafeSpeedLimitEnabled"]?.boolValue {
+            dockKit.setStereoSafeLimits(enabled: safe)
+        }
+        return dockKit
+    }
+
+    func controlDockKitGimbal(action: String, arguments: [String: MCPJSONValue]) async throws -> DockKitGimbalState {
+        switch action {
+        case "recenter":
+            dockKit.updateAngles(yawRadians: 0, pitchRadians: 0, rollRadians: 0)
+            dockKit.lastHardwareEvent = "Recentered"
+        case "animate":
+            let anim = arguments["animation"]?.stringValue ?? "wakeup"
+            dockKit.lastHardwareEvent = "Animated \(anim)"
+        case "velocity":
+            let yaw = arguments["yawSpeedRadPerSec"]?.doubleValue ?? 0
+            let pitch = arguments["pitchSpeedRadPerSec"]?.doubleValue ?? 0
+            let clamped = dockKit.clampedVelocity(yaw: yaw, pitch: pitch)
+            dockKit.lastHardwareEvent = "Velocity (\(clamped.yaw), \(clamped.pitch))"
+        default:
+            throw SpatiallyMCPError.invalidParameter("Unsupported gimbal action: \(action)")
+        }
+        return dockKit
     }
 }
 
@@ -179,13 +216,13 @@ final class MCPProtocolTests: XCTestCase {
 
         let (_, listBody) = await rpc(#"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#)
         if case .array(let tools)? = listBody?["result"]?.objectValue?["tools"] {
-            XCTAssertEqual(tools.count, 10)
+            XCTAssertEqual(tools.count, 13)
         } else {
             XCTFail("Expected tools array")
         }
 
         // Read tools
-        for toolName in ["get_camera_state", "list_capture_profiles", "list_recorded_clips", "get_calibration"] {
+        for toolName in ["get_camera_state", "list_capture_profiles", "list_recorded_clips", "get_calibration", "get_dockkit_status"] {
             let (_, callBody) = await rpc(#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"\#(toolName)","arguments":{}}}"#)
             XCTAssertEqual(callBody?["result"]?.objectValue?["isError"]?.boolValue, false)
         }
@@ -209,10 +246,16 @@ final class MCPProtocolTests: XCTestCase {
         let (_, exportBody) = await rpc(#"{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"export_clip_3d","arguments":{"clipId":"clip-1","format":"sbs-full","swapEyes":false}}}"#)
         XCTAssertEqual(exportBody?["result"]?.objectValue?["isError"]?.boolValue, false)
 
+        let (_, dockTrack) = await rpc(#"{"jsonrpc":"2.0","id":20,"method":"tools/call","params":{"name":"set_dockkit_tracking","arguments":{"trackingMode":"system-tracking","framingPosition":"left","stereoSafeSpeedLimitEnabled":true}}}"#)
+        XCTAssertEqual(dockTrack?["result"]?.objectValue?["isError"]?.boolValue, false)
+
+        let (_, dockCtrl) = await rpc(#"{"jsonrpc":"2.0","id":21,"method":"tools/call","params":{"name":"control_dockkit_gimbal","arguments":{"action":"recenter"}}}"#)
+        XCTAssertEqual(dockCtrl?["result"]?.objectValue?["isError"]?.boolValue, false)
+
         // Resources
         let (_, resList) = await rpc(#"{"jsonrpc":"2.0","id":11,"method":"resources/list"}"#)
         XCTAssertNotNil(resList?["result"]?.objectValue?["resources"])
-        for uri in ["spatially://state", "spatially://calibration", "spatially://profiles", "spatially://clips"] {
+        for uri in ["spatially://state", "spatially://calibration", "spatially://profiles", "spatially://clips", "spatially://dockkit"] {
             let (_, resRead) = await rpc(#"{"jsonrpc":"2.0","id":12,"method":"resources/read","params":{"uri":"\#(uri)"}}"#)
             XCTAssertNotNil(resRead?["result"]?.objectValue?["contents"])
         }
