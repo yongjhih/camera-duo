@@ -4167,5 +4167,348 @@
         }
       ]
     }
+  },
+  {
+    "commit": {
+      "sha": "0afb36fcd7527765c3f4a0223f962c564143997a",
+      "shortSha": "0afb36f",
+      "message": "feat: zero-stall .5/1/2/3 dual preview layers, sharp Focus Lock, Blackmagic Cinema controls & Duo/iPad parity (v1.5.0)",
+      "author": "yongjhih",
+      "date": "2026-12-23T20:51:19.355Z",
+      "branch": "main"
+    },
+    "summary": {
+      "lines": {
+        "total": 2924,
+        "covered": 2727,
+        "skipped": 197,
+        "pct": 93.26
+      },
+      "functions": {
+        "total": 439,
+        "covered": 386,
+        "skipped": 53,
+        "pct": 87.93
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "folderSummaries": {
+      "": {
+        "lines": {
+          "total": 2924,
+          "covered": 2727,
+          "skipped": 197,
+          "pct": 93.26
+        },
+        "functions": {
+          "total": 439,
+          "covered": 386,
+          "skipped": 53,
+          "pct": 87.93
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources": {
+        "lines": {
+          "total": 2924,
+          "covered": 2727,
+          "skipped": 197,
+          "pct": 93.26
+        },
+        "functions": {
+          "total": 439,
+          "covered": 386,
+          "skipped": 53,
+          "pct": 87.93
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore": {
+        "lines": {
+          "total": 2924,
+          "covered": 2727,
+          "skipped": 197,
+          "pct": 93.26
+        },
+        "functions": {
+          "total": 439,
+          "covered": 386,
+          "skipped": 53,
+          "pct": 87.93
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    },
+    "fileSummaries": {
+      "Sources/SpatiallyCore/AIChatEngine.swift": {
+        "lines": {
+          "total": 394,
+          "covered": 352,
+          "skipped": 42,
+          "pct": 89.34
+        },
+        "functions": {
+          "total": 106,
+          "covered": 91,
+          "skipped": 15,
+          "pct": 85.85
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/CaptureProfile.swift": {
+        "lines": {
+          "total": 177,
+          "covered": 164,
+          "skipped": 13,
+          "pct": 92.66
+        },
+        "functions": {
+          "total": 30,
+          "covered": 28,
+          "skipped": 2,
+          "pct": 93.33
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/CinemaProControls.swift": {
+        "lines": {
+          "total": 208,
+          "covered": 157,
+          "skipped": 51,
+          "pct": 75.48
+        },
+        "functions": {
+          "total": 48,
+          "covered": 38,
+          "skipped": 10,
+          "pct": 79.17
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/DockKitControl.swift": {
+        "lines": {
+          "total": 81,
+          "covered": 79,
+          "skipped": 2,
+          "pct": 97.53
+        },
+        "functions": {
+          "total": 15,
+          "covered": 13,
+          "skipped": 2,
+          "pct": 86.67
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/MCPProtocol.swift": {
+        "lines": {
+          "total": 785,
+          "covered": 766,
+          "skipped": 19,
+          "pct": 97.58
+        },
+        "functions": {
+          "total": 45,
+          "covered": 35,
+          "skipped": 10,
+          "pct": 77.78
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/MVHEVCMetadata.swift": {
+        "lines": {
+          "total": 93,
+          "covered": 93,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/RecordingSessionState.swift": {
+        "lines": {
+          "total": 350,
+          "covered": 335,
+          "skipped": 15,
+          "pct": 95.71
+        },
+        "functions": {
+          "total": 54,
+          "covered": 51,
+          "skipped": 3,
+          "pct": 94.44
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/SpatiallyL10n.swift": {
+        "lines": {
+          "total": 76,
+          "covered": 67,
+          "skipped": 9,
+          "pct": 88.16
+        },
+        "functions": {
+          "total": 17,
+          "covered": 9,
+          "skipped": 8,
+          "pct": 52.94
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/StereoCalibration.swift": {
+        "lines": {
+          "total": 113,
+          "covered": 113,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 15,
+          "covered": 15,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/StereoExportConfig.swift": {
+        "lines": {
+          "total": 72,
+          "covered": 72,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/ThermalEndurancePredictor.swift": {
+        "lines": {
+          "total": 312,
+          "covered": 268,
+          "skipped": 44,
+          "pct": 85.9
+        },
+        "functions": {
+          "total": 32,
+          "covered": 29,
+          "skipped": 3,
+          "pct": 90.63
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/ViewfinderControls.swift": {
+        "lines": {
+          "total": 263,
+          "covered": 261,
+          "skipped": 2,
+          "pct": 99.24
+        },
+        "functions": {
+          "total": 65,
+          "covered": 65,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    },
+    "artifacts": {
+      "lcov": "objects/0a/fb36fcd7527765c3f4a0223f962c564143997a.lcov",
+      "sources": [
+        {
+          "format": "lcov",
+          "path": "objects/0a/fb36fcd7527765c3f4a0223f962c564143997a.lcov.info"
+        }
+      ]
+    }
   }
 ]
