@@ -4,21 +4,21 @@
   "repoUrl": "https://github.com/yongjhih/spatially",
   "baseUrl": "/spatially/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-23T17:50:57.562Z",
+  "generatedAt": "2026-12-23T17:53:43.063Z",
   "currentCommit": {
+    "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+    "shortSha": "91df4f8",
+    "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
+    "author": "yongjhih",
+    "date": "2026-12-23T17:53:43.042Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "d74cc28514cb387a90a349ec906817678ed3daec",
     "shortSha": "d74cc28",
     "message": "feat: add in-app AI Chat Copilot, Apple DockKit (Flow 3 Pro NFC) gimbal linking, and fix covpages Actions Pages deploy",
     "author": "yongjhih",
     "date": "2026-12-23T17:50:57.541Z",
-    "branch": "main"
-  },
-  "previousCommit": {
-    "sha": "cf01abf2af4cf89e21515381adf347d4b95ca50e",
-    "shortSha": "cf01abf",
-    "message": "ci(pages): deploy ./docs via official actions/deploy-pages workflow",
-    "author": "Yongjhih Chen",
-    "date": "2026-12-23T17:42:41.000Z",
     "branch": "main"
   },
   "delta": {
@@ -7996,11 +7996,294 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+        "shortSha": "91df4f8",
+        "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
+        "author": "yongjhih",
+        "date": "2026-12-23T17:53:43.042Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 1948,
+          "covered": 1889,
+          "skipped": 59,
+          "pct": 96.97
+        },
+        "functions": {
+          "total": 257,
+          "covered": 232,
+          "skipped": 25,
+          "pct": 90.27
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 1948,
+            "covered": 1889,
+            "skipped": 59,
+            "pct": 96.97
+          },
+          "functions": {
+            "total": 257,
+            "covered": 232,
+            "skipped": 25,
+            "pct": 90.27
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 1948,
+            "covered": 1889,
+            "skipped": 59,
+            "pct": 96.97
+          },
+          "functions": {
+            "total": 257,
+            "covered": 232,
+            "skipped": 25,
+            "pct": 90.27
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore": {
+          "lines": {
+            "total": 1948,
+            "covered": 1889,
+            "skipped": 59,
+            "pct": 96.97
+          },
+          "functions": {
+            "total": 257,
+            "covered": 232,
+            "skipped": 25,
+            "pct": 90.27
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/SpatiallyCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 344,
+            "covered": 306,
+            "skipped": 38,
+            "pct": 88.95
+          },
+          "functions": {
+            "total": 79,
+            "covered": 66,
+            "skipped": 13,
+            "pct": 83.54
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 129,
+            "covered": 129,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 22,
+            "covered": 22,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/DockKitControl.swift": {
+          "lines": {
+            "total": 81,
+            "covered": 79,
+            "skipped": 2,
+            "pct": 97.53
+          },
+          "functions": {
+            "total": 15,
+            "covered": 13,
+            "skipped": 2,
+            "pct": 86.67
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 773,
+            "covered": 754,
+            "skipped": 19,
+            "pct": 97.54
+          },
+          "functions": {
+            "total": 45,
+            "covered": 35,
+            "skipped": 10,
+            "pct": 77.78
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 188,
+            "covered": 188,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 32,
+            "covered": 32,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 113,
+            "covered": 113,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 155,
+            "covered": 155,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 37,
+            "covered": 37,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/91/df4f809093ebd660f7bd085d2ee1481b6c86c8.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/91/df4f809093ebd660f7bd085d2ee1481b6c86c8.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "d74cc28514cb387a90a349ec906817678ed3daec"
+      "main": "91df4f809093ebd660f7bd085d2ee1481b6c86c8"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92"
@@ -8040,6 +8323,19 @@
         "shortSha": "d74cc28",
         "date": "2026-12-23T17:50:57.541Z",
         "message": "feat: add in-app AI Chat Copilot, Apple DockKit (Flow 3 Pro NFC) gimbal linking, and fix covpages Actions Pages deploy",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 96.97,
+        "functionsPct": 90.27,
+        "branchesPct": 100,
+        "linesCovered": 1889,
+        "linesTotal": 1948
+      },
+      {
+        "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+        "shortSha": "91df4f8",
+        "date": "2026-12-23T17:53:43.042Z",
+        "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
         "author": "yongjhih",
         "branch": "main",
         "linesPct": 96.97,
@@ -8090,6 +8386,19 @@
           "branchesPct": 100,
           "linesCovered": 1889,
           "linesTotal": 1948
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 96.97,
+          "functionsPct": 90.27,
+          "branchesPct": 100,
+          "linesCovered": 1889,
+          "linesTotal": 1948
         }
       ],
       "Sources": [
@@ -8132,6 +8441,19 @@
           "branchesPct": 100,
           "linesCovered": 1889,
           "linesTotal": 1948
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 96.97,
+          "functionsPct": 90.27,
+          "branchesPct": 100,
+          "linesCovered": 1889,
+          "linesTotal": 1948
         }
       ],
       "Sources/SpatiallyCore": [
@@ -8167,6 +8489,19 @@
           "shortSha": "d74cc28",
           "date": "2026-12-23T17:50:57.541Z",
           "message": "feat: add in-app AI Chat Copilot, Apple DockKit (Flow 3 Pro NFC) gimbal linking, and fix covpages Actions Pages deploy",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 96.97,
+          "functionsPct": 90.27,
+          "branchesPct": 100,
+          "linesCovered": 1889,
+          "linesTotal": 1948
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 96.97,
@@ -8218,6 +8553,19 @@
           "branchesPct": 100,
           "linesCovered": 129,
           "linesTotal": 129
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 129,
+          "linesTotal": 129
         }
       ],
       "Sources/SpatiallyCore/MCPProtocol.swift": [
@@ -8253,6 +8601,19 @@
           "shortSha": "d74cc28",
           "date": "2026-12-23T17:50:57.541Z",
           "message": "feat: add in-app AI Chat Copilot, Apple DockKit (Flow 3 Pro NFC) gimbal linking, and fix covpages Actions Pages deploy",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.54,
+          "functionsPct": 77.78,
+          "branchesPct": 100,
+          "linesCovered": 754,
+          "linesTotal": 773
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 97.54,
@@ -8302,6 +8663,19 @@
           "branchesPct": 100,
           "linesCovered": 93,
           "linesTotal": 93
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
         }
       ],
       "Sources/SpatiallyCore/RecordingSessionState.swift": [
@@ -8337,6 +8711,19 @@
           "shortSha": "d74cc28",
           "date": "2026-12-23T17:50:57.541Z",
           "message": "feat: add in-app AI Chat Copilot, Apple DockKit (Flow 3 Pro NFC) gimbal linking, and fix covpages Actions Pages deploy",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 188,
+          "linesTotal": 188
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -8386,6 +8773,19 @@
           "branchesPct": 100,
           "linesCovered": 113,
           "linesTotal": 113
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 113,
+          "linesTotal": 113
         }
       ],
       "Sources/SpatiallyCore/StereoExportConfig.swift": [
@@ -8421,6 +8821,19 @@
           "shortSha": "d74cc28",
           "date": "2026-12-23T17:50:57.541Z",
           "message": "feat: add in-app AI Chat Copilot, Apple DockKit (Flow 3 Pro NFC) gimbal linking, and fix covpages Actions Pages deploy",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -8470,6 +8883,19 @@
           "branchesPct": 100,
           "linesCovered": 155,
           "linesTotal": 155
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 155,
+          "linesTotal": 155
         }
       ],
       "Sources/SpatiallyCore/AIChatEngine.swift": [
@@ -8498,6 +8924,19 @@
           "branchesPct": 100,
           "linesCovered": 306,
           "linesTotal": 344
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.95,
+          "functionsPct": 83.54,
+          "branchesPct": 100,
+          "linesCovered": 306,
+          "linesTotal": 344
         }
       ],
       "Sources/SpatiallyCore/DockKitControl.swift": [
@@ -8519,6 +8958,19 @@
           "shortSha": "d74cc28",
           "date": "2026-12-23T17:50:57.541Z",
           "message": "feat: add in-app AI Chat Copilot, Apple DockKit (Flow 3 Pro NFC) gimbal linking, and fix covpages Actions Pages deploy",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.53,
+          "functionsPct": 86.67,
+          "branchesPct": 100,
+          "linesCovered": 79,
+          "linesTotal": 81
+        },
+        {
+          "sha": "91df4f809093ebd660f7bd085d2ee1481b6c86c8",
+          "shortSha": "91df4f8",
+          "date": "2026-12-23T17:53:43.042Z",
+          "message": "ci: upgrade actions/checkout to v5 (Node 24 compatible)",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 97.53,
