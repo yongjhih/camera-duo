@@ -4,15 +4,14 @@
   "repoUrl": "https://github.com/yongjhih/spatially",
   "baseUrl": "/spatially/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-23T20:07:50.498Z",
+  "generatedAt": "2026-12-23T20:11:10.226Z",
   "currentCommit": {
-    "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
-    "shortSha": "d749ee1",
-    "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
-    "author": "Yongjhih Chen",
-    "date": "2026-12-23T20:03:20.000Z",
-    "branch": "main",
-    "tag": "v1.3.0"
+    "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+    "shortSha": "bca036c",
+    "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+    "author": "yongjhih",
+    "date": "2026-12-23T20:11:10.182Z",
+    "branch": "main"
   },
   "previousCommit": {
     "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
@@ -24,16 +23,16 @@
     "tag": "v1.3.0"
   },
   "delta": {
-    "linesPct": 0,
+    "linesPct": 0.3,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 2675,
-      "covered": 2526,
-      "skipped": 149,
-      "pct": 94.43
+      "covered": 2534,
+      "skipped": 141,
+      "pct": 94.73
     },
     "functions": {
       "total": 380,
@@ -54,9 +53,9 @@
       "name": "root",
       "lines": {
         "total": 2675,
-        "covered": 2526,
-        "skipped": 149,
-        "pct": 94.43
+        "covered": 2534,
+        "skipped": 141,
+        "pct": 94.73
       },
       "functions": {
         "total": 380,
@@ -78,9 +77,9 @@
       "name": "Sources",
       "lines": {
         "total": 2675,
-        "covered": 2526,
-        "skipped": 149,
-        "pct": 94.43
+        "covered": 2534,
+        "skipped": 141,
+        "pct": 94.73
       },
       "functions": {
         "total": 380,
@@ -102,9 +101,9 @@
       "name": "SpatiallyCore",
       "lines": {
         "total": 2675,
-        "covered": 2526,
-        "skipped": 149,
-        "pct": 94.43
+        "covered": 2534,
+        "skipped": 141,
+        "pct": 94.73
       },
       "functions": {
         "total": 380,
@@ -127,9 +126,9 @@
       "path": "Sources/SpatiallyCore/AIChatEngine.swift",
       "lines": {
         "total": 394,
-        "covered": 344,
-        "skipped": 50,
-        "pct": 87.31
+        "covered": 352,
+        "skipped": 42,
+        "pct": 89.34
       },
       "functions": {
         "total": 106,
@@ -268,25 +267,25 @@
           "hits": 1
         },
         "128": {
-          "hits": 7
+          "hits": 8
         },
         "129": {
           "hits": 1
         },
         "130": {
-          "hits": 6
+          "hits": 8
         },
         "131": {
           "hits": 2
         },
         "132": {
-          "hits": 4
+          "hits": 8
         },
         "133": {
           "hits": 1
         },
         "134": {
-          "hits": 1
+          "hits": 8
         },
         "135": {
           "hits": 8
@@ -304,7 +303,7 @@
           "hits": 2
         },
         "140": {
-          "hits": 2
+          "hits": 8
         },
         "141": {
           "hits": 8
@@ -313,7 +312,7 @@
           "hits": 3
         },
         "143": {
-          "hits": 3
+          "hits": 8
         },
         "144": {
           "hits": 8
@@ -322,7 +321,7 @@
           "hits": 0
         },
         "146": {
-          "hits": 0
+          "hits": 8
         },
         "147": {
           "hits": 8
@@ -334,7 +333,7 @@
           "hits": 0
         },
         "150": {
-          "hits": 0
+          "hits": 8
         },
         "151": {
           "hits": 8
@@ -343,7 +342,7 @@
           "hits": 1
         },
         "153": {
-          "hits": 1
+          "hits": 8
         },
         "154": {
           "hits": 8
@@ -352,7 +351,7 @@
           "hits": 0
         },
         "156": {
-          "hits": 0
+          "hits": 8
         },
         "157": {
           "hits": 8
@@ -361,7 +360,7 @@
           "hits": 0
         },
         "159": {
-          "hits": 0
+          "hits": 8
         },
         "160": {
           "hits": 8
@@ -373,7 +372,7 @@
           "hits": 1
         },
         "163": {
-          "hits": 1
+          "hits": 8
         },
         "164": {
           "hits": 8
@@ -382,13 +381,13 @@
           "hits": 1
         },
         "166": {
-          "hits": 7
+          "hits": 8
         },
         "167": {
           "hits": 0
         },
         "168": {
-          "hits": 0
+          "hits": 8
         },
         "169": {
           "hits": 8
@@ -397,7 +396,7 @@
           "hits": 1
         },
         "171": {
-          "hits": 1
+          "hits": 8
         },
         "172": {
           "hits": 8
@@ -406,7 +405,7 @@
           "hits": 4
         },
         "174": {
-          "hits": 4
+          "hits": 8
         },
         "175": {
           "hits": 8
@@ -427,7 +426,7 @@
           "hits": 1
         },
         "181": {
-          "hits": 1
+          "hits": 4
         },
         "182": {
           "hits": 4
@@ -436,7 +435,7 @@
           "hits": 1
         },
         "184": {
-          "hits": 1
+          "hits": 4
         },
         "185": {
           "hits": 4
@@ -445,7 +444,7 @@
           "hits": 1
         },
         "187": {
-          "hits": 1
+          "hits": 4
         },
         "188": {
           "hits": 4
@@ -460,19 +459,19 @@
           "hits": 1
         },
         "192": {
-          "hits": 3
+          "hits": 4
         },
         "193": {
           "hits": 0
         },
         "194": {
-          "hits": 3
+          "hits": 4
         },
         "195": {
           "hits": 1
         },
         "196": {
-          "hits": 1
+          "hits": 4
         },
         "197": {
           "hits": 4
@@ -484,19 +483,19 @@
           "hits": 1
         },
         "200": {
-          "hits": 3
+          "hits": 4
         },
         "201": {
           "hits": 1
         },
         "202": {
-          "hits": 2
+          "hits": 4
         },
         "203": {
           "hits": 1
         },
         "204": {
-          "hits": 1
+          "hits": 4
         },
         "205": {
           "hits": 4
@@ -508,16 +507,16 @@
           "hits": 3
         },
         "208": {
-          "hits": 3
+          "hits": 4
         },
         "209": {
           "hits": 0
         },
         "210": {
-          "hits": 0
+          "hits": 4
         },
         "211": {
-          "hits": 4
+          "hits": 8
         },
         "212": {
           "hits": 8
@@ -532,13 +531,13 @@
           "hits": 1
         },
         "216": {
-          "hits": 7
+          "hits": 8
         },
         "217": {
           "hits": 1
         },
         "218": {
-          "hits": 1
+          "hits": 8
         },
         "219": {
           "hits": 8
@@ -556,7 +555,7 @@
           "hits": 1
         },
         "224": {
-          "hits": 1
+          "hits": 8
         },
         "225": {
           "hits": 8
@@ -565,7 +564,7 @@
           "hits": 0
         },
         "227": {
-          "hits": 0
+          "hits": 8
         },
         "228": {
           "hits": 8
@@ -574,7 +573,7 @@
           "hits": 1
         },
         "230": {
-          "hits": 1
+          "hits": 8
         },
         "231": {
           "hits": 8
@@ -592,7 +591,7 @@
           "hits": 1
         },
         "236": {
-          "hits": 1
+          "hits": 8
         },
         "237": {
           "hits": 8
@@ -640,7 +639,7 @@
           "hits": 0
         },
         "254": {
-          "hits": 0
+          "hits": 22
         },
         "255": {
           "hits": 22
@@ -790,7 +789,7 @@
           "hits": 0
         },
         "306": {
-          "hits": 0
+          "hits": 22
         },
         "307": {
           "hits": 22
@@ -1003,7 +1002,7 @@
           "hits": 0
         },
         "384": {
-          "hits": 8
+          "hits": 0
         }
       },
       "functionDetails": [
@@ -1544,9 +1543,9 @@
       "path": "Sources/SpatiallyCore/CaptureProfile.swift",
       "lines": {
         "total": 177,
-        "covered": 165,
-        "skipped": 12,
-        "pct": 93.22
+        "covered": 164,
+        "skipped": 13,
+        "pct": 92.66
       },
       "functions": {
         "total": 30,
@@ -1610,13 +1609,13 @@
           "hits": 1
         },
         "40": {
-          "hits": 92
+          "hits": 93
         },
         "41": {
-          "hits": 92
+          "hits": 93
         },
         "42": {
-          "hits": 92
+          "hits": 93
         },
         "44": {
           "hits": 2
@@ -1853,7 +1852,7 @@
           "hits": 1
         },
         "269": {
-          "hits": 3
+          "hits": 2
         },
         "282": {
           "hits": 2
@@ -1880,7 +1879,7 @@
           "hits": 0
         },
         "290": {
-          "hits": 2
+          "hits": 0
         },
         "292": {
           "hits": 6
@@ -2015,19 +2014,19 @@
           "hits": 16
         },
         "444": {
-          "hits": 16
+          "hits": 33
         },
         "445": {
-          "hits": 15
+          "hits": 33
         },
         "446": {
-          "hits": 15
+          "hits": 18446744073709552000
         },
         "447": {
-          "hits": 1
+          "hits": 18446744073709552000
         },
         "448": {
-          "hits": 17
+          "hits": 16
         },
         "459": {
           "hits": 227
@@ -2057,13 +2056,13 @@
           "hits": 2
         },
         "468": {
-          "hits": 225
+          "hits": 227
         },
         "469": {
           "hits": 225
         },
         "470": {
-          "hits": 225
+          "hits": 227
         },
         "471": {
           "hits": 227
@@ -2111,7 +2110,7 @@
         {
           "name": "$s13SpatiallyCore7HDRModeO5isHDRSbvg",
           "line": 40,
-          "hits": 92
+          "hits": 93
         },
         {
           "name": "$s13SpatiallyCore7HDRModeO8bitDepthSivg",
@@ -2440,7 +2439,7 @@
           "hits": 1
         },
         "147": {
-          "hits": 1
+          "hits": 2
         },
         "148": {
           "hits": 2
@@ -2449,7 +2448,7 @@
           "hits": 1
         },
         "150": {
-          "hits": 1
+          "hits": 2
         },
         "151": {
           "hits": 2
@@ -2583,9 +2582,9 @@
       "path": "Sources/SpatiallyCore/MCPProtocol.swift",
       "lines": {
         "total": 785,
-        "covered": 765,
-        "skipped": 20,
-        "pct": 97.45
+        "covered": 767,
+        "skipped": 18,
+        "pct": 97.71
       },
       "functions": {
         "total": 45,
@@ -2700,7 +2699,7 @@
           "hits": 1
         },
         "52": {
-          "hits": 1
+          "hits": 2
         },
         "53": {
           "hits": 2
@@ -2751,7 +2750,7 @@
           "hits": 1
         },
         "69": {
-          "hits": 3
+          "hits": 2
         },
         "71": {
           "hits": 74
@@ -2778,7 +2777,7 @@
           "hits": 1
         },
         "79": {
-          "hits": 74
+          "hits": 2
         },
         "96": {
           "hits": 102
@@ -2853,58 +2852,58 @@
           "hits": 1
         },
         "132": {
-          "hits": 1440
+          "hits": 1439
         },
         "133": {
-          "hits": 1440
+          "hits": 1439
         },
         "134": {
-          "hits": 1440
+          "hits": 1439
         },
         "135": {
           "hits": 1
         },
         "136": {
-          "hits": 114
+          "hits": 1439
         },
         "137": {
           "hits": 114
         },
         "138": {
-          "hits": 157
+          "hits": 1439
         },
         "139": {
           "hits": 157
         },
         "140": {
-          "hits": 612
+          "hits": 1439
         },
         "141": {
           "hits": 612
         },
         "142": {
-          "hits": 612
+          "hits": 1439
         },
         "143": {
           "hits": 67
         },
         "144": {
-          "hits": 489
+          "hits": 1439
         },
         "145": {
-          "hits": 489
+          "hits": 487
         },
         "146": {
-          "hits": 489
+          "hits": 1439
         },
         "147": {
-          "hits": 0
+          "hits": 952
         },
         "148": {
-          "hits": 1440
+          "hits": 952
         },
         "149": {
-          "hits": 1440
+          "hits": 487
         },
         "151": {
           "hits": 1620
@@ -2940,16 +2939,16 @@
           "hits": 1620
         },
         "163": {
-          "hits": 260
+          "hits": 255
         },
         "164": {
-          "hits": 260
+          "hits": 255
         },
         "165": {
           "hits": 0
         },
         "166": {
-          "hits": 260
+          "hits": 255
         },
         "168": {
           "hits": 5
@@ -2988,16 +2987,16 @@
           "hits": 4
         },
         "183": {
-          "hits": 393
+          "hits": 390
         },
         "184": {
-          "hits": 393
+          "hits": 18446744073709552000
         },
         "185": {
-          "hits": 0
+          "hits": 18446744073709552000
         },
         "186": {
-          "hits": 393
+          "hits": 390
         },
         "205": {
           "hits": 2
@@ -3378,16 +3377,16 @@
           "hits": 78
         },
         "414": {
-          "hits": 92
+          "hits": 93
         },
         "415": {
-          "hits": 92
+          "hits": 93
         },
         "416": {
-          "hits": 92
+          "hits": 93
         },
         "417": {
-          "hits": 92
+          "hits": 93
         },
         "418": {
           "hits": 1
@@ -3396,43 +3395,43 @@
           "hits": 1
         },
         "420": {
-          "hits": 91
+          "hits": 92
         },
         "421": {
-          "hits": 91
+          "hits": 92
         },
         "422": {
-          "hits": 91
+          "hits": 92
         },
         "423": {
-          "hits": 91
+          "hits": 92
         },
         "424": {
-          "hits": 91
+          "hits": 92
         },
         "425": {
-          "hits": 91
+          "hits": 92
         },
         "426": {
-          "hits": 91
+          "hits": 92
         },
         "427": {
           "hits": 1
         },
         "428": {
-          "hits": 91
+          "hits": 92
         },
         "429": {
-          "hits": 91
+          "hits": 92
         },
         "430": {
           "hits": 1
         },
         "431": {
-          "hits": 91
+          "hits": 92
         },
         "432": {
-          "hits": 91
+          "hits": 92
         },
         "433": {
           "hits": 1
@@ -3471,10 +3470,10 @@
           "hits": 1
         },
         "445": {
-          "hits": 91
+          "hits": 92
         },
         "446": {
-          "hits": 91
+          "hits": 92
         },
         "447": {
           "hits": 1
@@ -3489,10 +3488,10 @@
           "hits": 1
         },
         "451": {
-          "hits": 91
+          "hits": 92
         },
         "452": {
-          "hits": 91
+          "hits": 92
         },
         "453": {
           "hits": 79
@@ -3525,10 +3524,10 @@
           "hits": 78
         },
         "463": {
-          "hits": 91
+          "hits": 92
         },
         "464": {
-          "hits": 91
+          "hits": 92
         },
         "465": {
           "hits": 1
@@ -3621,10 +3620,10 @@
           "hits": 1
         },
         "495": {
-          "hits": 91
+          "hits": 92
         },
         "496": {
-          "hits": 91
+          "hits": 92
         },
         "497": {
           "hits": 7
@@ -3651,10 +3650,10 @@
           "hits": 6
         },
         "505": {
-          "hits": 91
+          "hits": 92
         },
         "506": {
-          "hits": 91
+          "hits": 92
         },
         "507": {
           "hits": 1
@@ -3672,10 +3671,10 @@
           "hits": 1
         },
         "512": {
-          "hits": 91
+          "hits": 92
         },
         "513": {
-          "hits": 91
+          "hits": 92
         },
         "515": {
           "hits": 6
@@ -3948,7 +3947,7 @@
           "hits": 2
         },
         "606": {
-          "hits": 1
+          "hits": 2
         },
         "607": {
           "hits": 78
@@ -3999,25 +3998,25 @@
           "hits": 78
         },
         "623": {
-          "hits": 75
+          "hits": 76
         },
         "624": {
-          "hits": 75
+          "hits": 76
         },
         "625": {
-          "hits": 75
+          "hits": 76
         },
         "626": {
-          "hits": 75
+          "hits": 76
         },
         "627": {
-          "hits": 75
+          "hits": 76
         },
         "628": {
-          "hits": 75
+          "hits": 76
         },
         "629": {
-          "hits": 75
+          "hits": 76
         },
         "630": {
           "hits": 78
@@ -4026,10 +4025,10 @@
           "hits": 2
         },
         "632": {
-          "hits": 2
+          "hits": 18446744073709552000
         },
         "633": {
-          "hits": 78
+          "hits": 18446744073709552000
         },
         "635": {
           "hits": 3
@@ -4946,7 +4945,7 @@
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 132,
-          "hits": 1440
+          "hits": 1439
         },
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
@@ -4956,7 +4955,7 @@
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 163,
-          "hits": 260
+          "hits": 255
         },
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -4976,7 +4975,7 @@
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 183,
-          "hits": 393
+          "hits": 390
         },
         {
           "name": "$s13SpatiallyCore14MCPClipSummaryV2id8filename9profileId0G4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -5021,7 +5020,7 @@
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC13handleJSONRPC4bodyAA15MCPHTTPResponseV10Foundation4DataV_tYaF",
           "line": 414,
-          "hits": 92
+          "hits": 93
         },
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC13handleJSONRPC4bodyAA15MCPHTTPResponseV10Foundation4DataV_tYaFAA12MCPJSONValueOyKXEfu_",
@@ -5467,9 +5466,9 @@
       "path": "Sources/SpatiallyCore/RecordingSessionState.swift",
       "lines": {
         "total": 336,
-        "covered": 324,
-        "skipped": 12,
-        "pct": 96.43
+        "covered": 323,
+        "skipped": 13,
+        "pct": 96.13
       },
       "functions": {
         "total": 48,
@@ -5575,7 +5574,7 @@
           "hits": 0
         },
         "66": {
-          "hits": 4
+          "hits": 1
         },
         "74": {
           "hits": 6
@@ -5683,7 +5682,7 @@
           "hits": 0
         },
         "109": {
-          "hits": 6
+          "hits": 0
         },
         "130": {
           "hits": 6
@@ -5824,7 +5823,7 @@
           "hits": 5
         },
         "182": {
-          "hits": 6
+          "hits": 5
         },
         "192": {
           "hits": 80
@@ -6061,7 +6060,7 @@
           "hits": 1
         },
         "345": {
-          "hits": 1
+          "hits": 3
         },
         "346": {
           "hits": 3
@@ -6136,13 +6135,13 @@
           "hits": 71
         },
         "373": {
-          "hits": 14
+          "hits": 13
         },
         "374": {
           "hits": 71
         },
         "375": {
-          "hits": 57
+          "hits": 58
         },
         "376": {
           "hits": 71
@@ -6373,7 +6372,7 @@
           "hits": 1
         },
         "470": {
-          "hits": 1
+          "hits": 71
         },
         "471": {
           "hits": 71
@@ -6388,7 +6387,7 @@
           "hits": 2
         },
         "475": {
-          "hits": 2
+          "hits": 59
         },
         "476": {
           "hits": 59
@@ -6397,10 +6396,10 @@
           "hits": 2
         },
         "478": {
-          "hits": 2
+          "hits": 59
         },
         "479": {
-          "hits": 59
+          "hits": 71
         },
         "480": {
           "hits": 71
@@ -6412,7 +6411,7 @@
           "hits": 2
         },
         "483": {
-          "hits": 2
+          "hits": 71
         },
         "484": {
           "hits": 71
@@ -6424,13 +6423,13 @@
           "hits": 1
         },
         "487": {
-          "hits": 70
+          "hits": 71
         },
         "488": {
           "hits": 1
         },
         "489": {
-          "hits": 1
+          "hits": 71
         },
         "490": {
           "hits": 71
@@ -6457,7 +6456,7 @@
           "hits": 1
         },
         "498": {
-          "hits": 1
+          "hits": 71
         },
         "499": {
           "hits": 71
@@ -6632,12 +6631,12 @@
         {
           "name": "$s13SpatiallyCore26RecordingSessionControllerV08canStartC0SbvgSbyKXEfu_",
           "line": 373,
-          "hits": 14
+          "hits": 13
         },
         {
           "name": "$s13SpatiallyCore26RecordingSessionControllerV08canStartC0SbvgSbyKXEfu0_",
           "line": 375,
-          "hits": 56
+          "hits": 57
         },
         {
           "name": "$s13SpatiallyCore26RecordingSessionControllerV05startC02atSbSd_tF",
@@ -7786,19 +7785,19 @@
           "hits": 50
         },
         "44": {
-          "hits": 16
+          "hits": 17
         },
         "45": {
-          "hits": 16
+          "hits": 17
         },
         "46": {
-          "hits": 15
+          "hits": 14
         },
         "47": {
-          "hits": 15
+          "hits": 14
         },
         "48": {
-          "hits": 81
+          "hits": 14
         },
         "50": {
           "hits": 0
@@ -8080,31 +8079,31 @@
           "hits": 81
         },
         "209": {
-          "hits": 15
+          "hits": 14
         },
         "210": {
           "hits": 81
         },
         "211": {
-          "hits": 66
+          "hits": 67
         },
         "212": {
-          "hits": 39
+          "hits": 40
         },
         "213": {
-          "hits": 39
+          "hits": 67
         },
         "214": {
           "hits": 26
         },
         "215": {
-          "hits": 26
+          "hits": 67
         },
         "216": {
-          "hits": 1
+          "hits": 41
         },
         "217": {
-          "hits": 1
+          "hits": 81
         },
         "218": {
           "hits": 81
@@ -8116,7 +8115,7 @@
           "hits": 1
         },
         "221": {
-          "hits": 1
+          "hits": 81
         },
         "222": {
           "hits": 81
@@ -8251,25 +8250,25 @@
           "hits": 2
         },
         "275": {
-          "hits": 79
+          "hits": 81
         },
         "276": {
           "hits": 2
         },
         "277": {
-          "hits": 77
+          "hits": 81
         },
         "278": {
           "hits": 2
         },
         "279": {
-          "hits": 75
+          "hits": 81
         },
         "280": {
-          "hits": 75
+          "hits": 79
         },
         "281": {
-          "hits": 75
+          "hits": 81
         },
         "282": {
           "hits": 81
@@ -8359,7 +8358,7 @@
           "hits": 0
         },
         "317": {
-          "hits": 81
+          "hits": 1
         },
         "334": {
           "hits": 2
@@ -8380,7 +8379,7 @@
           "hits": 0
         },
         "340": {
-          "hits": 2
+          "hits": 1
         },
         "350": {
           "hits": 8
@@ -8560,7 +8559,7 @@
           "hits": 1
         },
         "430": {
-          "hits": 4
+          "hits": 2
         },
         "444": {
           "hits": 5
@@ -9142,7 +9141,7 @@
           "hits": 2
         },
         "174": {
-          "hits": 5
+          "hits": 3
         },
         "181": {
           "hits": 7
@@ -13377,11 +13376,334 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+        "shortSha": "bca036c",
+        "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+        "author": "yongjhih",
+        "date": "2026-12-23T20:11:10.182Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 2675,
+          "covered": 2534,
+          "skipped": 141,
+          "pct": 94.73
+        },
+        "functions": {
+          "total": 380,
+          "covered": 339,
+          "skipped": 41,
+          "pct": 89.21
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 2675,
+            "covered": 2534,
+            "skipped": 141,
+            "pct": 94.73
+          },
+          "functions": {
+            "total": 380,
+            "covered": 339,
+            "skipped": 41,
+            "pct": 89.21
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 2675,
+            "covered": 2534,
+            "skipped": 141,
+            "pct": 94.73
+          },
+          "functions": {
+            "total": 380,
+            "covered": 339,
+            "skipped": 41,
+            "pct": 89.21
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore": {
+          "lines": {
+            "total": 2675,
+            "covered": 2534,
+            "skipped": 141,
+            "pct": 94.73
+          },
+          "functions": {
+            "total": 380,
+            "covered": 339,
+            "skipped": 41,
+            "pct": 89.21
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/SpatiallyCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 394,
+            "covered": 352,
+            "skipped": 42,
+            "pct": 89.34
+          },
+          "functions": {
+            "total": 106,
+            "covered": 91,
+            "skipped": 15,
+            "pct": 85.85
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/DockKitControl.swift": {
+          "lines": {
+            "total": 81,
+            "covered": 79,
+            "skipped": 2,
+            "pct": 97.53
+          },
+          "functions": {
+            "total": 15,
+            "covered": 13,
+            "skipped": 2,
+            "pct": 86.67
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 785,
+            "covered": 767,
+            "skipped": 18,
+            "pct": 97.71
+          },
+          "functions": {
+            "total": 45,
+            "covered": 35,
+            "skipped": 10,
+            "pct": 77.78
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 336,
+            "covered": 323,
+            "skipped": 13,
+            "pct": 96.13
+          },
+          "functions": {
+            "total": 48,
+            "covered": 47,
+            "skipped": 1,
+            "pct": 97.92
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/SpatiallyL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 113,
+            "covered": 113,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 312,
+            "covered": 268,
+            "skipped": 44,
+            "pct": 85.9
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 236,
+            "covered": 236,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 60,
+            "covered": 60,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/bc/a036c3a746e0fefcd4ae2534ece89003a2fe46.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/bc/a036c3a746e0fefcd4ae2534ece89003a2fe46.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "d749ee1d169e428abae13e801899d29cb29efed2"
+      "main": "bca036c3a746e0fefcd4ae2534ece89003a2fe46"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -13554,6 +13876,19 @@
         "branchesPct": 100,
         "linesCovered": 2526,
         "linesTotal": 2675
+      },
+      {
+        "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+        "shortSha": "bca036c",
+        "date": "2026-12-23T20:11:10.182Z",
+        "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 94.73,
+        "functionsPct": 89.21,
+        "branchesPct": 100,
+        "linesCovered": 2534,
+        "linesTotal": 2675
       }
     ],
     "folders": {
@@ -13719,6 +14054,19 @@
           "branchesPct": 100,
           "linesCovered": 2526,
           "linesTotal": 2675
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.73,
+          "functionsPct": 89.21,
+          "branchesPct": 100,
+          "linesCovered": 2534,
+          "linesTotal": 2675
         }
       ],
       "Sources": [
@@ -13883,6 +14231,19 @@
           "branchesPct": 100,
           "linesCovered": 2526,
           "linesTotal": 2675
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.73,
+          "functionsPct": 89.21,
+          "branchesPct": 100,
+          "linesCovered": 2534,
+          "linesTotal": 2675
         }
       ],
       "Sources/SpatiallyCore": [
@@ -14046,6 +14407,19 @@
           "functionsPct": 89.21,
           "branchesPct": 100,
           "linesCovered": 2526,
+          "linesTotal": 2675
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.73,
+          "functionsPct": 89.21,
+          "branchesPct": 100,
+          "linesCovered": 2534,
           "linesTotal": 2675
         }
       ]
@@ -14213,6 +14587,19 @@
           "branchesPct": 100,
           "linesCovered": 165,
           "linesTotal": 177
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/SpatiallyCore/MCPProtocol.swift": [
@@ -14377,6 +14764,19 @@
           "branchesPct": 100,
           "linesCovered": 765,
           "linesTotal": 785
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.71,
+          "functionsPct": 77.78,
+          "branchesPct": 100,
+          "linesCovered": 767,
+          "linesTotal": 785
         }
       ],
       "Sources/SpatiallyCore/MVHEVCMetadata.swift": [
@@ -14536,6 +14936,19 @@
           "author": "Yongjhih Chen",
           "branch": "main",
           "tag": "v1.3.0",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -14705,6 +15118,19 @@
           "branchesPct": 100,
           "linesCovered": 324,
           "linesTotal": 336
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 96.13,
+          "functionsPct": 97.92,
+          "branchesPct": 100,
+          "linesCovered": 323,
+          "linesTotal": 336
         }
       ],
       "Sources/SpatiallyCore/StereoCalibration.swift": [
@@ -14864,6 +15290,19 @@
           "author": "Yongjhih Chen",
           "branch": "main",
           "tag": "v1.3.0",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 113,
+          "linesTotal": 113
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -15033,6 +15472,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/SpatiallyCore/ViewfinderControls.swift": [
@@ -15197,6 +15649,19 @@
           "branchesPct": 100,
           "linesCovered": 236,
           "linesTotal": 236
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 236,
+          "linesTotal": 236
         }
       ],
       "Sources/SpatiallyCore/AIChatEngine.swift": [
@@ -15346,6 +15811,19 @@
           "functionsPct": 85.85,
           "branchesPct": 100,
           "linesCovered": 344,
+          "linesTotal": 394
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.34,
+          "functionsPct": 85.85,
+          "branchesPct": 100,
+          "linesCovered": 352,
           "linesTotal": 394
         }
       ],
@@ -15497,6 +15975,19 @@
           "branchesPct": 100,
           "linesCovered": 79,
           "linesTotal": 81
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.53,
+          "functionsPct": 86.67,
+          "branchesPct": 100,
+          "linesCovered": 79,
+          "linesTotal": 81
         }
       ],
       "Sources/SpatiallyCore/SpatiallyL10n.swift": [
@@ -15554,6 +16045,19 @@
           "branchesPct": 100,
           "linesCovered": 67,
           "linesTotal": 76
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
         }
       ],
       "Sources/SpatiallyCore/ThermalEndurancePredictor.swift": [
@@ -15606,6 +16110,19 @@
           "author": "Yongjhih Chen",
           "branch": "main",
           "tag": "v1.3.0",
+          "linesPct": 85.9,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 268,
+          "linesTotal": 312
+        },
+        {
+          "sha": "bca036c3a746e0fefcd4ae2534ece89003a2fe46",
+          "shortSha": "bca036c",
+          "date": "2026-12-23T20:11:10.182Z",
+          "message": "feat(cooling): 4K30 software cooling engine & 3-phase smooth-fade paused viewfinder OLED sleep",
+          "author": "yongjhih",
+          "branch": "main",
           "linesPct": 85.9,
           "functionsPct": 90.63,
           "branchesPct": 100,
