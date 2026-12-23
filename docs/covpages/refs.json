@@ -1,12 +1,13 @@
 {
   "branches": {
-    "main": "bca036c3a746e0fefcd4ae2534ece89003a2fe46"
+    "main": "05ebee0794f85f6944ae641b8b1ed70542ea1ce5"
   },
   "tags": {
     "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
     "v1.1.2": "35fd921a9f5fd2285d0c35079ff345bc04770acd",
     "v1.2.0": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
     "v1.2.1": "5af8db23ff02a51cfb41b16e77c992665aa9cd8f",
-    "v1.3.0": "d749ee1d169e428abae13e801899d29cb29efed2"
+    "v1.3.0": "d749ee1d169e428abae13e801899d29cb29efed2",
+    "v1.3.1": "bca036c3a746e0fefcd4ae2534ece89003a2fe46"
   }
 }
