@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/spatially",
   "baseUrl": "/spatially/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-23T20:51:19.385Z",
+  "generatedAt": "2026-12-23T20:56:39.091Z",
   "currentCommit": {
+    "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+    "shortSha": "314004c",
+    "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+    "author": "yongjhih",
+    "date": "2026-12-23T20:56:39.051Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "0afb36fcd7527765c3f4a0223f962c564143997a",
     "shortSha": "0afb36f",
     "message": "feat: zero-stall .5/1/2/3 dual preview layers, sharp Focus Lock, Blackmagic Cinema controls & Duo/iPad parity (v1.5.0)",
@@ -13,25 +21,17 @@
     "date": "2026-12-23T20:51:19.355Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "05ebee0794f85f6944ae641b8b1ed70542ea1ce5",
-    "shortSha": "05ebee0",
-    "message": "feat: native iOS 26 Camera parity (.5/1/2/3 zoom, portrait 2D auto-fallback, Vision Pro indicator, tab camera sleep, hold-to-record)",
-    "author": "yongjhih",
-    "date": "2026-12-23T20:40:48.277Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": -1.49,
-    "functionsPct": -1.04,
+    "linesPct": -0.03,
+    "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 2924,
-      "covered": 2727,
-      "skipped": 197,
-      "pct": 93.26
+      "covered": 2726,
+      "skipped": 198,
+      "pct": 93.23
     },
     "functions": {
       "total": 439,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 2924,
-        "covered": 2727,
-        "skipped": 197,
-        "pct": 93.26
+        "covered": 2726,
+        "skipped": 198,
+        "pct": 93.23
       },
       "functions": {
         "total": 439,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 2924,
-        "covered": 2727,
-        "skipped": 197,
-        "pct": 93.26
+        "covered": 2726,
+        "skipped": 198,
+        "pct": 93.23
       },
       "functions": {
         "total": 439,
@@ -100,9 +100,9 @@
       "name": "SpatiallyCore",
       "lines": {
         "total": 2924,
-        "covered": 2727,
-        "skipped": 197,
-        "pct": 93.26
+        "covered": 2726,
+        "skipped": 198,
+        "pct": 93.23
       },
       "functions": {
         "total": 439,
@@ -3459,9 +3459,9 @@
       "path": "Sources/SpatiallyCore/MCPProtocol.swift",
       "lines": {
         "total": 785,
-        "covered": 766,
-        "skipped": 19,
-        "pct": 97.58
+        "covered": 765,
+        "skipped": 20,
+        "pct": 97.45
       },
       "functions": {
         "total": 45,
@@ -3477,25 +3477,25 @@
       },
       "lineDetails": {
         "17": {
-          "hits": 81
+          "hits": 80
         },
         "18": {
-          "hits": 81
+          "hits": 80
         },
         "19": {
-          "hits": 81
+          "hits": 80
         },
         "20": {
-          "hits": 81
+          "hits": 80
         },
         "21": {
-          "hits": 81
+          "hits": 80
         },
         "22": {
-          "hits": 81
+          "hits": 80
         },
         "23": {
-          "hits": 81
+          "hits": 80
         },
         "26": {
           "hits": 3
@@ -3630,10 +3630,10 @@
           "hits": 2
         },
         "71": {
-          "hits": 72
+          "hits": 73
         },
         "72": {
-          "hits": 72
+          "hits": 73
         },
         "73": {
           "hits": 72
@@ -3648,34 +3648,34 @@
           "hits": 1
         },
         "77": {
-          "hits": 18446744073709552000
+          "hits": 1
         },
         "78": {
-          "hits": 18446744073709552000
-        },
-        "79": {
           "hits": 0
         },
+        "79": {
+          "hits": 1
+        },
         "96": {
-          "hits": 102
+          "hits": 100
         },
         "97": {
-          "hits": 102
+          "hits": 100
         },
         "98": {
-          "hits": 102
+          "hits": 100
         },
         "99": {
-          "hits": 102
+          "hits": 100
         },
         "100": {
-          "hits": 102
+          "hits": 100
         },
         "101": {
-          "hits": 102
+          "hits": 100
         },
         "102": {
-          "hits": 102
+          "hits": 100
         },
         "104": {
           "hits": 1
@@ -3729,85 +3729,85 @@
           "hits": 1
         },
         "132": {
-          "hits": 1440
+          "hits": 1438
         },
         "133": {
-          "hits": 1440
+          "hits": 1438
         },
         "134": {
-          "hits": 1440
+          "hits": 1438
         },
         "135": {
           "hits": 1
         },
         "136": {
-          "hits": 1440
+          "hits": 1438
         },
         "137": {
           "hits": 114
         },
         "138": {
-          "hits": 1440
+          "hits": 1438
         },
         "139": {
           "hits": 157
         },
         "140": {
-          "hits": 1440
+          "hits": 1438
         },
         "141": {
-          "hits": 612
+          "hits": 611
         },
         "142": {
-          "hits": 1440
+          "hits": 1438
         },
         "143": {
           "hits": 67
         },
         "144": {
-          "hits": 1440
+          "hits": 1438
         },
         "145": {
           "hits": 489
         },
         "146": {
-          "hits": 1440
+          "hits": 1438
         },
         "147": {
-          "hits": 951
+          "hits": 949
         },
         "148": {
-          "hits": 951
+          "hits": 949
         },
         "149": {
           "hits": 489
         },
         "151": {
-          "hits": 1619
+          "hits": 1620
         },
         "152": {
-          "hits": 1619
+          "hits": 1620
         },
         "153": {
-          "hits": 1619
+          "hits": 1620
         },
         "154": {
-          "hits": 1619
+          "hits": 1620
         },
         "155": {
-          "hits": 1619
+          "hits": 1620
         },
         "156": {
-          "hits": 1619
+          "hits": 1620
         },
         "157": {
-          "hits": 1619
+          "hits": 1620
         },
         "158": {
-          "hits": 1619
+          "hits": 1620
         },
         "159": {
-          "hits": 1619
+          "hits": 1620
         },
         "160": {
           "hits": 1620
@@ -3822,7 +3822,7 @@
           "hits": 260
         },
         "165": {
-          "hits": 2
+          "hits": 0
         },
         "166": {
           "hits": 260
@@ -4047,25 +4047,25 @@
           "hits": 5
         },
         "343": {
-          "hits": 78
+          "hits": 77
         },
         "344": {
-          "hits": 78
+          "hits": 77
         },
         "345": {
           "hits": 1
         },
         "346": {
-          "hits": 77
+          "hits": 76
         },
         "347": {
-          "hits": 77
+          "hits": 76
         },
         "348": {
-          "hits": 77
+          "hits": 76
         },
         "349": {
-          "hits": 77
+          "hits": 76
         },
         "350": {
           "hits": 1
@@ -4104,10 +4104,10 @@
           "hits": 1
         },
         "362": {
-          "hits": 77
+          "hits": 76
         },
         "363": {
-          "hits": 77
+          "hits": 76
         },
         "364": {
           "hits": 1
@@ -4119,10 +4119,10 @@
           "hits": 1
         },
         "367": {
-          "hits": 77
+          "hits": 76
         },
         "368": {
-          "hits": 77
+          "hits": 76
         },
         "369": {
           "hits": 1
@@ -4146,10 +4146,10 @@
           "hits": 1
         },
         "376": {
-          "hits": 77
+          "hits": 76
         },
         "377": {
-          "hits": 77
+          "hits": 76
         },
         "378": {
           "hits": 2
@@ -4197,10 +4197,10 @@
           "hits": 1
         },
         "393": {
-          "hits": 77
+          "hits": 76
         },
         "394": {
-          "hits": 77
+          "hits": 76
         },
         "395": {
           "hits": 72
@@ -4227,10 +4227,10 @@
           "hits": 71
         },
         "403": {
-          "hits": 77
+          "hits": 76
         },
         "404": {
-          "hits": 77
+          "hits": 76
         },
         "405": {
           "hits": 1
@@ -4248,22 +4248,22 @@
           "hits": 1
         },
         "410": {
-          "hits": 77
+          "hits": 76
         },
         "411": {
-          "hits": 77
+          "hits": 76
         },
         "414": {
-          "hits": 93
+          "hits": 92
         },
         "415": {
-          "hits": 93
+          "hits": 92
         },
         "416": {
-          "hits": 93
+          "hits": 92
         },
         "417": {
-          "hits": 93
+          "hits": 92
         },
         "418": {
           "hits": 1
@@ -4272,43 +4272,43 @@
           "hits": 1
         },
         "420": {
-          "hits": 92
+          "hits": 91
         },
         "421": {
-          "hits": 92
+          "hits": 91
         },
         "422": {
-          "hits": 92
+          "hits": 91
         },
         "423": {
-          "hits": 92
+          "hits": 91
         },
         "424": {
-          "hits": 92
+          "hits": 91
         },
         "425": {
-          "hits": 92
+          "hits": 91
         },
         "426": {
-          "hits": 92
+          "hits": 91
         },
         "427": {
           "hits": 1
         },
         "428": {
-          "hits": 92
+          "hits": 91
         },
         "429": {
-          "hits": 92
+          "hits": 91
         },
         "430": {
           "hits": 1
         },
         "431": {
-          "hits": 92
+          "hits": 91
         },
         "432": {
-          "hits": 92
+          "hits": 91
         },
         "433": {
           "hits": 1
@@ -4347,10 +4347,10 @@
           "hits": 1
         },
         "445": {
-          "hits": 92
+          "hits": 91
         },
         "446": {
-          "hits": 92
+          "hits": 91
         },
         "447": {
           "hits": 1
@@ -4365,10 +4365,10 @@
           "hits": 1
         },
         "451": {
-          "hits": 92
+          "hits": 91
         },
         "452": {
-          "hits": 92
+          "hits": 91
         },
         "453": {
           "hits": 79
@@ -4401,10 +4401,10 @@
           "hits": 78
         },
         "463": {
-          "hits": 92
+          "hits": 91
         },
         "464": {
-          "hits": 92
+          "hits": 91
         },
         "465": {
           "hits": 1
@@ -4497,10 +4497,10 @@
           "hits": 1
         },
         "495": {
-          "hits": 92
+          "hits": 91
         },
         "496": {
-          "hits": 92
+          "hits": 91
         },
         "497": {
           "hits": 7
@@ -4527,10 +4527,10 @@
           "hits": 6
         },
         "505": {
-          "hits": 92
+          "hits": 91
         },
         "506": {
-          "hits": 92
+          "hits": 91
         },
         "507": {
           "hits": 1
@@ -4548,10 +4548,10 @@
           "hits": 1
         },
         "512": {
-          "hits": 92
+          "hits": 91
         },
         "513": {
-          "hits": 92
+          "hits": 91
         },
         "515": {
           "hits": 6
@@ -5782,7 +5782,7 @@
         {
           "name": "$s13SpatiallyCore14MCPHTTPRequestV6method4path5query7headers4bodyACSS_SSSDyS2SGAI10Foundation4DataVtcfC",
           "line": 17,
-          "hits": 81
+          "hits": 80
         },
         {
           "name": "$s13SpatiallyCore14MCPHTTPRequestV5parseyACSg10Foundation4DataVFZ",
@@ -5802,12 +5802,12 @@
         {
           "name": "$s13SpatiallyCore14MCPHTTPRequestV11bearerTokenSSSgvg",
           "line": 71,
-          "hits": 72
+          "hits": 73
         },
         {
           "name": "$s13SpatiallyCore15MCPHTTPResponseV10statusCode12reasonPhrase11contentType4body12extraHeadersACSi_S2S10Foundation4DataVSDyS2SGtcfC",
           "line": 96,
-          "hits": 102
+          "hits": 100
         },
         {
           "name": "$s13SpatiallyCore15MCPHTTPResponseV9serialize10Foundation4DataVyF",
@@ -5822,12 +5822,12 @@
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 132,
-          "hits": 1440
+          "hits": 1438
         },
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 151,
-          "hits": 1619
+          "hits": 1620
         },
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO11stringValueSSSgvg",
@@ -5882,7 +5882,7 @@
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF",
           "line": 343,
-          "hits": 78
+          "hits": 77
         },
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF10Foundation4DataVyKXEfu_",
@@ -5897,7 +5897,7 @@
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC13handleJSONRPC4bodyAA15MCPHTTPResponseV10Foundation4DataV_tYaF",
           "line": 414,
-          "hits": 93
+          "hits": 92
         },
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC13handleJSONRPC4bodyAA15MCPHTTPResponseV10Foundation4DataV_tYaFAA12MCPJSONValueOyKXEfu_",
@@ -15407,11 +15407,354 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+        "shortSha": "314004c",
+        "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+        "author": "yongjhih",
+        "date": "2026-12-23T20:56:39.051Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 2924,
+          "covered": 2726,
+          "skipped": 198,
+          "pct": 93.23
+        },
+        "functions": {
+          "total": 439,
+          "covered": 386,
+          "skipped": 53,
+          "pct": 87.93
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 2924,
+            "covered": 2726,
+            "skipped": 198,
+            "pct": 93.23
+          },
+          "functions": {
+            "total": 439,
+            "covered": 386,
+            "skipped": 53,
+            "pct": 87.93
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 2924,
+            "covered": 2726,
+            "skipped": 198,
+            "pct": 93.23
+          },
+          "functions": {
+            "total": 439,
+            "covered": 386,
+            "skipped": 53,
+            "pct": 87.93
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore": {
+          "lines": {
+            "total": 2924,
+            "covered": 2726,
+            "skipped": 198,
+            "pct": 93.23
+          },
+          "functions": {
+            "total": 439,
+            "covered": 386,
+            "skipped": 53,
+            "pct": 87.93
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/SpatiallyCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 394,
+            "covered": 352,
+            "skipped": 42,
+            "pct": 89.34
+          },
+          "functions": {
+            "total": 106,
+            "covered": 91,
+            "skipped": 15,
+            "pct": 85.85
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/DockKitControl.swift": {
+          "lines": {
+            "total": 81,
+            "covered": 79,
+            "skipped": 2,
+            "pct": 97.53
+          },
+          "functions": {
+            "total": 15,
+            "covered": 13,
+            "skipped": 2,
+            "pct": 86.67
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 785,
+            "covered": 765,
+            "skipped": 20,
+            "pct": 97.45
+          },
+          "functions": {
+            "total": 45,
+            "covered": 35,
+            "skipped": 10,
+            "pct": 77.78
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 350,
+            "covered": 335,
+            "skipped": 15,
+            "pct": 95.71
+          },
+          "functions": {
+            "total": 54,
+            "covered": 51,
+            "skipped": 3,
+            "pct": 94.44
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/SpatiallyL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 113,
+            "covered": 113,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 312,
+            "covered": 268,
+            "skipped": 44,
+            "pct": 85.9
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/31/4004cab54d2ea8b0165cc6522139adaa8e0a9d.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/31/4004cab54d2ea8b0165cc6522139adaa8e0a9d.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "0afb36fcd7527765c3f4a0223f962c564143997a"
+      "main": "314004cab54d2ea8b0165cc6522139adaa8e0a9d"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -15625,6 +15968,19 @@
         "branchesPct": 100,
         "linesCovered": 2727,
         "linesTotal": 2924
+      },
+      {
+        "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+        "shortSha": "314004c",
+        "date": "2026-12-23T20:56:39.051Z",
+        "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 93.23,
+        "functionsPct": 87.93,
+        "branchesPct": 100,
+        "linesCovered": 2726,
+        "linesTotal": 2924
       }
     ],
     "folders": {
@@ -15830,6 +16186,19 @@
           "branchesPct": 100,
           "linesCovered": 2727,
           "linesTotal": 2924
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 93.23,
+          "functionsPct": 87.93,
+          "branchesPct": 100,
+          "linesCovered": 2726,
+          "linesTotal": 2924
         }
       ],
       "Sources": [
@@ -16033,6 +16402,19 @@
           "functionsPct": 87.93,
           "branchesPct": 100,
           "linesCovered": 2727,
+          "linesTotal": 2924
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 93.23,
+          "functionsPct": 87.93,
+          "branchesPct": 100,
+          "linesCovered": 2726,
           "linesTotal": 2924
         }
       ],
@@ -16238,6 +16620,19 @@
           "branchesPct": 100,
           "linesCovered": 2727,
           "linesTotal": 2924
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 93.23,
+          "functionsPct": 87.93,
+          "branchesPct": 100,
+          "linesCovered": 2726,
+          "linesTotal": 2924
         }
       ]
     },
@@ -16437,6 +16832,19 @@
           "shortSha": "0afb36f",
           "date": "2026-12-23T20:51:19.355Z",
           "message": "feat: zero-stall .5/1/2/3 dual preview layers, sharp Focus Lock, Blackmagic Cinema controls & Duo/iPad parity (v1.5.0)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 92.66,
@@ -16648,6 +17056,19 @@
           "branchesPct": 100,
           "linesCovered": 766,
           "linesTotal": 785
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.45,
+          "functionsPct": 77.78,
+          "branchesPct": 100,
+          "linesCovered": 765,
+          "linesTotal": 785
         }
       ],
       "Sources/SpatiallyCore/MVHEVCMetadata.swift": [
@@ -16845,6 +17266,19 @@
           "shortSha": "0afb36f",
           "date": "2026-12-23T20:51:19.355Z",
           "message": "feat: zero-stall .5/1/2/3 dual preview layers, sharp Focus Lock, Blackmagic Cinema controls & Duo/iPad parity (v1.5.0)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -17056,6 +17490,19 @@
           "branchesPct": 100,
           "linesCovered": 335,
           "linesTotal": 350
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 95.71,
+          "functionsPct": 94.44,
+          "branchesPct": 100,
+          "linesCovered": 335,
+          "linesTotal": 350
         }
       ],
       "Sources/SpatiallyCore/StereoCalibration.swift": [
@@ -17253,6 +17700,19 @@
           "shortSha": "0afb36f",
           "date": "2026-12-23T20:51:19.355Z",
           "message": "feat: zero-stall .5/1/2/3 dual preview layers, sharp Focus Lock, Blackmagic Cinema controls & Duo/iPad parity (v1.5.0)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 113,
+          "linesTotal": 113
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -17464,6 +17924,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/SpatiallyCore/ViewfinderControls.swift": [
@@ -17668,6 +18141,19 @@
           "branchesPct": 100,
           "linesCovered": 261,
           "linesTotal": 263
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
         }
       ],
       "Sources/SpatiallyCore/AIChatEngine.swift": [
@@ -17851,6 +18337,19 @@
           "shortSha": "0afb36f",
           "date": "2026-12-23T20:51:19.355Z",
           "message": "feat: zero-stall .5/1/2/3 dual preview layers, sharp Focus Lock, Blackmagic Cinema controls & Duo/iPad parity (v1.5.0)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.34,
+          "functionsPct": 85.85,
+          "branchesPct": 100,
+          "linesCovered": 352,
+          "linesTotal": 394
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 89.34,
@@ -18048,6 +18547,19 @@
           "branchesPct": 100,
           "linesCovered": 79,
           "linesTotal": 81
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.53,
+          "functionsPct": 86.67,
+          "branchesPct": 100,
+          "linesCovered": 79,
+          "linesTotal": 81
         }
       ],
       "Sources/SpatiallyCore/SpatiallyL10n.swift": [
@@ -18138,6 +18650,19 @@
           "shortSha": "0afb36f",
           "date": "2026-12-23T20:51:19.355Z",
           "message": "feat: zero-stall .5/1/2/3 dual preview layers, sharp Focus Lock, Blackmagic Cinema controls & Duo/iPad parity (v1.5.0)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -18242,6 +18767,19 @@
           "branchesPct": 100,
           "linesCovered": 268,
           "linesTotal": 312
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 85.9,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 268,
+          "linesTotal": 312
         }
       ],
       "Sources/SpatiallyCore/CinemaProControls.swift": [
@@ -18250,6 +18788,19 @@
           "shortSha": "0afb36f",
           "date": "2026-12-23T20:51:19.355Z",
           "message": "feat: zero-stall .5/1/2/3 dual preview layers, sharp Focus Lock, Blackmagic Cinema controls & Duo/iPad parity (v1.5.0)",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "314004cab54d2ea8b0165cc6522139adaa8e0a9d",
+          "shortSha": "314004c",
+          "date": "2026-12-23T20:56:39.051Z",
+          "message": "docs: update GitHub Pages with v1.5.0 demo screen recording, 9 illustrated screenshots & Cinema feature showcase",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
