@@ -1941,5 +1941,288 @@
         }
       ]
     }
+  },
+  {
+    "commit": {
+      "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
+      "shortSha": "fd9a4e9",
+      "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
+      "author": "yongjhih",
+      "date": "2026-12-23T19:07:39.608Z",
+      "branch": "main"
+    },
+    "summary": {
+      "lines": {
+        "total": 2168,
+        "covered": 2094,
+        "skipped": 74,
+        "pct": 96.59
+      },
+      "functions": {
+        "total": 296,
+        "covered": 268,
+        "skipped": 28,
+        "pct": 90.54
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "folderSummaries": {
+      "": {
+        "lines": {
+          "total": 2168,
+          "covered": 2094,
+          "skipped": 74,
+          "pct": 96.59
+        },
+        "functions": {
+          "total": 296,
+          "covered": 268,
+          "skipped": 28,
+          "pct": 90.54
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources": {
+        "lines": {
+          "total": 2168,
+          "covered": 2094,
+          "skipped": 74,
+          "pct": 96.59
+        },
+        "functions": {
+          "total": 296,
+          "covered": 268,
+          "skipped": 28,
+          "pct": 90.54
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore": {
+        "lines": {
+          "total": 2168,
+          "covered": 2094,
+          "skipped": 74,
+          "pct": 96.59
+        },
+        "functions": {
+          "total": 296,
+          "covered": 268,
+          "skipped": 28,
+          "pct": 90.54
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    },
+    "fileSummaries": {
+      "Sources/SpatiallyCore/AIChatEngine.swift": {
+        "lines": {
+          "total": 375,
+          "covered": 334,
+          "skipped": 41,
+          "pct": 89.07
+        },
+        "functions": {
+          "total": 90,
+          "covered": 75,
+          "skipped": 15,
+          "pct": 83.33
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/CaptureProfile.swift": {
+        "lines": {
+          "total": 140,
+          "covered": 140,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 23,
+          "covered": 23,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/DockKitControl.swift": {
+        "lines": {
+          "total": 81,
+          "covered": 79,
+          "skipped": 2,
+          "pct": 97.53
+        },
+        "functions": {
+          "total": 15,
+          "covered": 13,
+          "skipped": 2,
+          "pct": 86.67
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/MCPProtocol.swift": {
+        "lines": {
+          "total": 776,
+          "covered": 758,
+          "skipped": 18,
+          "pct": 97.68
+        },
+        "functions": {
+          "total": 45,
+          "covered": 35,
+          "skipped": 10,
+          "pct": 77.78
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/MVHEVCMetadata.swift": {
+        "lines": {
+          "total": 93,
+          "covered": 93,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/RecordingSessionState.swift": {
+        "lines": {
+          "total": 302,
+          "covered": 289,
+          "skipped": 13,
+          "pct": 95.7
+        },
+        "functions": {
+          "total": 42,
+          "covered": 41,
+          "skipped": 1,
+          "pct": 97.62
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/StereoCalibration.swift": {
+        "lines": {
+          "total": 113,
+          "covered": 113,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 15,
+          "covered": 15,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/StereoExportConfig.swift": {
+        "lines": {
+          "total": 72,
+          "covered": 72,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/ViewfinderControls.swift": {
+        "lines": {
+          "total": 216,
+          "covered": 216,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 54,
+          "covered": 54,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    },
+    "artifacts": {
+      "lcov": "objects/fd/9a4e96f6b3fcc139416466bd7689652bfa3896.lcov",
+      "sources": [
+        {
+          "format": "lcov",
+          "path": "objects/fd/9a4e96f6b3fcc139416466bd7689652bfa3896.lcov.info"
+        }
+      ]
+    }
   }
 ]
