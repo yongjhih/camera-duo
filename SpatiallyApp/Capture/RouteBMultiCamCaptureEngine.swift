@@ -24,9 +24,9 @@ public enum RouteBCaptureError: Error, LocalizedError {
 }
 
 /// Route B: Custom synchronized dual-camera capture pipeline unlocking 4K 30fps HDR and 1080p 60fps HDR.
-/// Pipeline: AVCaptureMultiCamSession (Wide + Ultra-Wide) -> AVCaptureDataOutputSynchronizer ->
-/// Metal StereoRectifier -> MVHEVCSpatialWriter (VideoToolbox MV-HEVC + Spatial Metadata).
-public final class RouteBMultiCamCaptureEngine: NSObject {
+/// All `AVCaptureMultiCamSession` mutations run strictly serialized on `sessionQueue` so KVO observers
+/// on `AVCaptureConnection` are never removed twice or raced across threads.
+public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     public let session = AVCaptureMultiCamSession()
 
     private let sessionQueue = DispatchQueue(label: "dev.spatially.multicam.session")
@@ -49,7 +49,24 @@ public final class RouteBMultiCamCaptureEngine: NSObject {
     public var previewMode: StereoPreviewMode = .sideBySide
     public var onFramePairCaptured: ((CVPixelBuffer, CVPixelBuffer) -> Void)?
 
-    public func configure(profile: SpatialCaptureProfile) throws {
+    public func configure(profile: SpatialCaptureProfile) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            sessionQueue.async { [weak self] in
+                guard let self else {
+                    continuation.resume()
+                    return
+                }
+                do {
+                    try self.configureOnQueue(profile: profile)
+                    continuation.resume()
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    private func configureOnQueue(profile: SpatialCaptureProfile) throws {
         guard AVCaptureMultiCamSession.isMultiCamSupported else {
             throw RouteBCaptureError.multiCamNotSupported
         }
@@ -63,10 +80,12 @@ public final class RouteBMultiCamCaptureEngine: NSObject {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
 
-        for connection in session.connections { session.removeConnection(connection) }
+        // Removing inputs & outputs automatically cleans up all associated connections safely.
+        // Never remove connections manually before removing inputs/outputs (prevents KVO double-removal crash).
+        previewConnection = nil
+        widePreviewPort = nil
         for input in session.inputs { session.removeInput(input) }
         for output in session.outputs { session.removeOutput(output) }
-        previewConnection = nil
 
         let wideInput = try AVCaptureDeviceInput(device: wideCamera)
         let ultraWideInput = try AVCaptureDeviceInput(device: ultraWideCamera)
@@ -76,7 +95,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject {
         session.addInputWithNoConnections(wideInput)
         session.addInputWithNoConnections(ultraWideInput)
 
-        // Add outputs & connections BEFORE negotiating availableVideoCVPixelFormatTypes
+        // Add outputs & connections BEFORE querying availableVideoPixelFormatTypes
         wideOutput.alwaysDiscardsLateVideoFrames = true
         ultraWideOutput.alwaysDiscardsLateVideoFrames = true
 
@@ -108,12 +127,12 @@ public final class RouteBMultiCamCaptureEngine: NSObject {
             if session.canAddConnection(conn) { session.addConnection(conn) }
         }
 
-        // Re-attach live preview layer if already mounted (required by AVCaptureMultiCamSession)
+        // Re-attach live preview layer if mounted
         if let previewLayer = attachedPreviewLayer, let widePort {
-            connectPreviewLayerLocked(previewLayer, to: widePort)
+            connectPreviewLayerOnQueue(previewLayer, to: widePort)
         }
 
-        // Configure matching Multi-Cam formats; gracefully step down if dual 4K exceeds hardwareCost > 1.0
+        // Configure matching Multi-Cam formats with hardwareCost <= 1.0 protection
         let chosenDims = try configureCamerasWithCostGuard(
             wideCamera: wideCamera,
             ultraWideCamera: ultraWideCamera,
@@ -122,7 +141,6 @@ public final class RouteBMultiCamCaptureEngine: NSObject {
         self.activeDimensions = chosenDims
 
         // Negotiate pixel format strictly from the hardware output's supported list
-        // (avoids NSInvalidArgumentException: Unsupported pixel format type)
         let wideSupported = wideOutput.availableVideoPixelFormatTypes
         let uwSupported = ultraWideOutput.availableVideoPixelFormatTypes
         let commonSupported = wideSupported.filter { uwSupported.contains($0) }
@@ -168,25 +186,47 @@ public final class RouteBMultiCamCaptureEngine: NSObject {
         self.synchronizer = sync
     }
 
-    /// Connects an `AVCaptureVideoPreviewLayer` explicitly to the Wide camera port as required by `AVCaptureMultiCamSession`.
+    /// Connects an `AVCaptureVideoPreviewLayer` explicitly to the Wide camera port on `sessionQueue`.
     public func attachPreviewLayer(_ previewLayer: AVCaptureVideoPreviewLayer) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
             self.attachedPreviewLayer = previewLayer
-            previewLayer.setSessionWithNoConnection(self.session)
+            if previewLayer.session !== self.session {
+                previewLayer.setSessionWithNoConnection(self.session)
+            }
             guard let port = self.widePreviewPort else { return }
             self.session.beginConfiguration()
-            self.connectPreviewLayerLocked(previewLayer, to: port)
+            self.connectPreviewLayerOnQueue(previewLayer, to: port)
             self.session.commitConfiguration()
         }
     }
 
-    private func connectPreviewLayerLocked(_ previewLayer: AVCaptureVideoPreviewLayer, to port: AVCaptureInput.Port) {
+    /// Safely detaches the preview layer before switching to Route A (`AVCaptureSession`).
+    public func detachPreviewLayer(_ previewLayer: AVCaptureVideoPreviewLayer) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            if self.attachedPreviewLayer === previewLayer {
+                self.attachedPreviewLayer = nil
+            }
+            if let existing = self.previewConnection, self.session.connections.contains(existing) {
+                self.session.beginConfiguration()
+                self.session.removeConnection(existing)
+                self.session.commitConfiguration()
+            }
+            self.previewConnection = nil
+        }
+    }
+
+    private func connectPreviewLayerOnQueue(_ previewLayer: AVCaptureVideoPreviewLayer, to port: AVCaptureInput.Port) {
         if let existing = previewConnection {
-            session.removeConnection(existing)
+            if session.connections.contains(existing) {
+                session.removeConnection(existing)
+            }
             previewConnection = nil
         }
-        previewLayer.setSessionWithNoConnection(session)
+        if previewLayer.session !== session {
+            previewLayer.setSessionWithNoConnection(session)
+        }
         let conn = AVCaptureConnection(inputPort: port, videoPreviewLayer: previewLayer)
         if session.canAddConnection(conn) {
             session.addConnection(conn)
@@ -194,17 +234,25 @@ public final class RouteBMultiCamCaptureEngine: NSObject {
         }
     }
 
-    public func startRunning() {
-        sessionQueue.async { [weak self] in
-            guard let self, !self.session.isRunning else { return }
-            self.session.startRunning()
+    public func startRunning() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            sessionQueue.async { [weak self] in
+                if let self, !self.session.isRunning {
+                    self.session.startRunning()
+                }
+                continuation.resume()
+            }
         }
     }
 
-    public func stopRunning() {
-        sessionQueue.async { [weak self] in
-            guard let self, self.session.isRunning else { return }
-            self.session.stopRunning()
+    public func stopRunning() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            sessionQueue.async { [weak self] in
+                if let self, self.session.isRunning {
+                    self.session.stopRunning()
+                }
+                continuation.resume()
+            }
         }
     }
 
@@ -296,7 +344,6 @@ public final class RouteBMultiCamCaptureEngine: NSObject {
         }
 
         if preferHDR10 {
-            // Prefer genuine 10-bit HLG BT.2020 formats ('x420') first
             if let hlg10 = matching.first(where: { format in
                 let subType = CMFormatDescriptionGetMediaSubType(format.formatDescription)
                 return subType == kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange
@@ -309,7 +356,6 @@ public final class RouteBMultiCamCaptureEngine: NSObject {
             }
         }
 
-        // Prefer 8-bit 420f/420v formats for SDR / low thermal load
         if let standard8Bit = matching.first(where: { format in
             let subType = CMFormatDescriptionGetMediaSubType(format.formatDescription)
             return subType == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange

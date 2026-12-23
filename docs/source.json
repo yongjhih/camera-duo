@@ -40,6 +40,16 @@
       },
       "versions": [
         {
+          "version": "1.1.2",
+          "buildVersion": "10102",
+          "date": "2026-12-23",
+          "localizedDescription": "Fix Route A/B switching NSRangeException KVO crash on AVCaptureMultiCamSession, move Route A session to background queue, and strictly serialize camera handoff.",
+          "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.1.2/Spatially.ipa",
+          "size": 560428,
+          "minOSVersion": "17.4",
+          "sha256": "d8821ac494ff666079fdea73dce0c7bc5db429140a3cbc9907ffc74840c3fe6c"
+        },
+        {
           "version": "1.1.1",
           "buildVersion": "10101",
           "date": "2026-12-23",
@@ -50,14 +60,24 @@
           "sha256": "b46e4e2868c00e04dabf8913d4fab5566827d7230d5847eb53a5bca50d9b3909"
         }
       ],
-      "version": "1.1.1",
+      "version": "1.1.2",
       "versionDate": "2026-12-23",
-      "versionDescription": "Fix iPhone 15 Pro AVCaptureMultiCamSession pixel format crash & live preview; includes In-App AI Chat Copilot, Apple DockKit (Insta360 Flow 3 Pro NFC), and 13-tool MCP Service.",
-      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.1.1/Spatially.ipa",
-      "size": 553950
+      "versionDescription": "Fix Route A/B switching NSRangeException KVO crash on AVCaptureMultiCamSession, move Route A session to background queue, and strictly serialize camera handoff.",
+      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.1.2/Spatially.ipa",
+      "size": 560428
     }
   ],
   "news": [
+    {
+      "title": "Spatially v1.1.2 Released",
+      "identifier": "spatially-v1.1.2",
+      "caption": "Fix Route A/B switching NSRangeException KVO crash on AVCaptureMultiCamSession, move Route A session to background queue, and strictly serialize camera handoff.",
+      "date": "2026-12-23",
+      "tintColor": "#08738A",
+      "imageURL": "https://yongjhih.github.io/spatially/assets/app-capture-tools.webp",
+      "appID": "com.github.yongjhih.spatially",
+      "notify": true
+    },
     {
       "title": "Spatially v1.1.1 Released",
       "identifier": "spatially-v1.1.1",

@@ -22,6 +22,7 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
         switch route {
         case .routeANativeAPI:
             if view.previewLayer.session !== routeASession {
+                routeBEngine.detachPreviewLayer(view.previewLayer)
                 view.previewLayer.session = routeASession
             }
         case .routeBCustomMultiCam:

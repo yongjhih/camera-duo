@@ -50,6 +50,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     public let dockKitController = DockKitGimbalController()
     private let exporter = Stereo3DExporter()
     private var mcpServer: SpatiallyMCPServer?
+    private var configureTask: Task<Void, Never>?
     private var timer: Timer?
 
     public init() {
@@ -159,7 +160,11 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func configureActiveEngine() {
-        Task {
+        configureTask?.cancel()
+        let profile = sessionController.activeProfile
+        configureTask = Task { [weak self] in
+            guard let self else { return }
+
             let videoStatus = AVCaptureDevice.authorizationStatus(for: .video)
             let granted: Bool
             if videoStatus == .notDetermined {
@@ -168,6 +173,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                 granted = (videoStatus == .authorized)
             }
 
+            guard !Task.isCancelled else { return }
             guard granted else {
                 statusMessage = "Camera permission is required to preview and record Spatial Video."
                 return
@@ -177,19 +183,25 @@ public final class SpatialCameraViewModel: ObservableObject {
                 _ = await AVCaptureDevice.requestAccess(for: .audio)
             }
 
-            let profile = sessionController.activeProfile
+            guard !Task.isCancelled else { return }
             do {
                 switch profile.route {
                 case .routeANativeAPI:
-                    routeBEngine.stopRunning()
-                    try routeAEngine.configure(profile: profile)
-                    routeAEngine.startRunning()
+                    // Always finish stopping Multi-Cam BEFORE acquiring Dual Wide hardware for Route A
+                    await routeBEngine.stopRunning()
+                    guard !Task.isCancelled else { return }
+                    try await routeAEngine.configure(profile: profile)
+                    guard !Task.isCancelled else { return }
+                    await routeAEngine.startRunning()
                 case .routeBCustomMultiCam:
-                    routeAEngine.stopRunning()
+                    // Always finish stopping Route A BEFORE acquiring Multi-Cam hardware for Route B
+                    await routeAEngine.stopRunning()
+                    guard !Task.isCancelled else { return }
                     routeBEngine.calibration = sessionController.calibration
                     routeBEngine.previewMode = previewMode
-                    try routeBEngine.configure(profile: profile)
-                    routeBEngine.startRunning()
+                    try await routeBEngine.configure(profile: profile)
+                    guard !Task.isCancelled else { return }
+                    await routeBEngine.startRunning()
                 }
                 statusMessage = "Ready · \(profile.name) (\(profile.route.shortLabel))"
             } catch {

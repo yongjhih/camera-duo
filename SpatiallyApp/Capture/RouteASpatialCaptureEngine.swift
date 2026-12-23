@@ -20,10 +20,11 @@ public enum RouteACaptureError: Error, LocalizedError {
 }
 
 /// Route A: Apple iOS 18+ official high-level spatial video capture (`AVCaptureMovieFileOutput`).
-/// System handles dual-lens optical alignment, distortion correction, and MV-HEVC muxing automatically.
-/// Compiles cleanly under both Xcode 15.3 (iOS 17.4 SDK) and Xcode 16+ (iOS 18 SDK).
-public final class RouteASpatialCaptureEngine: NSObject {
+/// All `AVCaptureSession` operations run strictly on a dedicated background serial queue
+/// (zero main-thread blocking or Thread Performance Checker warnings).
+public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     public let session = AVCaptureSession()
+    private let sessionQueue = DispatchQueue(label: "dev.spatially.routea.session")
     private let movieOutput = AVCaptureMovieFileOutput()
     private var completionHandler: ((Result<URL, Error>) -> Void)?
 
@@ -36,7 +37,24 @@ public final class RouteASpatialCaptureEngine: NSObject {
         return false
     }
 
-    public func configure(profile: SpatialCaptureProfile) throws {
+    public func configure(profile: SpatialCaptureProfile) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            sessionQueue.async { [weak self] in
+                guard let self else {
+                    continuation.resume()
+                    return
+                }
+                do {
+                    try self.configureOnQueue(profile: profile)
+                    continuation.resume()
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    private func configureOnQueue(profile: SpatialCaptureProfile) throws {
         #if compiler(>=6.0)
         guard #available(iOS 18.0, *) else {
             throw RouteACaptureError.requiresIOS18
@@ -58,16 +76,23 @@ public final class RouteASpatialCaptureEngine: NSObject {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
 
+        for input in session.inputs { session.removeInput(input) }
+        for output in session.outputs { session.removeOutput(output) }
+
         let videoInput = try AVCaptureDeviceInput(device: dualWide)
         if session.canAddInput(videoInput) {
             session.addInput(videoInput)
         }
 
         try dualWide.lockForConfiguration()
+        defer { dualWide.unlockForConfiguration() }
         dualWide.activeFormat = spatialFormat
-        dualWide.activeVideoMinFrameDuration = CMTime(value: 1, timescale: CMTimeScale(profile.frameRate))
-        dualWide.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: CMTimeScale(profile.frameRate))
-        dualWide.unlockForConfiguration()
+        let targetFPS = Float64(profile.frameRate)
+        if spatialFormat.videoSupportedFrameRateRanges.contains(where: { $0.minFrameRate <= targetFPS && targetFPS <= $0.maxFrameRate }) {
+            let duration = CMTime(value: 1, timescale: CMTimeScale(profile.frameRate))
+            dualWide.activeVideoMinFrameDuration = duration
+            dualWide.activeVideoMaxFrameDuration = duration
+        }
 
         if let audioDevice = AVCaptureDevice.default(for: .audio),
            let audioInput = try? AVCaptureDeviceInput(device: audioDevice),
@@ -83,7 +108,8 @@ public final class RouteASpatialCaptureEngine: NSObject {
             movieOutput.isSpatialVideoCaptureEnabled = true
         }
 
-        if let connection = movieOutput.connection(with: .video) {
+        if let connection = movieOutput.connection(with: .video),
+           movieOutput.availableVideoCodecTypes.contains(.hevc) {
             let customSettings: [String: Any] = [
                 AVVideoCodecKey: AVVideoCodecType.hevc,
                 AVVideoCompressionPropertiesKey: [
@@ -97,26 +123,40 @@ public final class RouteASpatialCaptureEngine: NSObject {
         #endif
     }
 
-    public func startRunning() {
-        if !session.isRunning {
-            session.startRunning()
+    public func startRunning() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            sessionQueue.async { [weak self] in
+                if let self, !self.session.isRunning {
+                    self.session.startRunning()
+                }
+                continuation.resume()
+            }
         }
     }
 
-    public func stopRunning() {
-        if session.isRunning {
-            session.stopRunning()
+    public func stopRunning() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            sessionQueue.async { [weak self] in
+                if let self, self.session.isRunning {
+                    self.session.stopRunning()
+                }
+                continuation.resume()
+            }
         }
     }
 
     public func startRecording(to outputURL: URL, completion: @escaping (Result<URL, Error>) -> Void) {
-        completionHandler = completion
-        movieOutput.startRecording(to: outputURL, recordingDelegate: self)
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            self.completionHandler = completion
+            self.movieOutput.startRecording(to: outputURL, recordingDelegate: self)
+        }
     }
 
     public func stopRecording() {
-        if movieOutput.isRecording {
-            movieOutput.stopRecording()
+        sessionQueue.async { [weak self] in
+            guard let self, self.movieOutput.isRecording else { return }
+            self.movieOutput.stopRecording()
         }
     }
 }
