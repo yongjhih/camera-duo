@@ -4,41 +4,42 @@
   "repoUrl": "https://github.com/yongjhih/spatially",
   "baseUrl": "/spatially/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-23T20:02:45.345Z",
+  "generatedAt": "2026-12-23T20:07:50.498Z",
   "currentCommit": {
-    "sha": "cf50e4a3125f240b37637a53358b9570431ed050",
-    "shortSha": "cf50e4a",
-    "message": "polish(hud): breathing recording shutter pulse, top-HUD timer, gravity-rotating 44x44 thermal circle & silent photo save",
-    "author": "yongjhih",
-    "date": "2026-12-23T20:02:45.305Z",
-    "branch": "main"
+    "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+    "shortSha": "d749ee1",
+    "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+    "author": "Yongjhih Chen",
+    "date": "2026-12-23T20:03:20.000Z",
+    "branch": "main",
+    "tag": "v1.3.0"
   },
   "previousCommit": {
-    "sha": "05fce556495628f30f39215664906f84cc8e169a",
-    "shortSha": "05fce55",
-    "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
+    "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+    "shortSha": "d749ee1",
+    "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
     "author": "Yongjhih Chen",
-    "date": "2026-12-23T19:56:00.000Z",
+    "date": "2026-12-23T20:03:20.000Z",
     "branch": "main",
     "tag": "v1.3.0"
   },
   "delta": {
-    "linesPct": 0.23,
+    "linesPct": 0,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
-      "total": 2639,
-      "covered": 2493,
-      "skipped": 146,
-      "pct": 94.47
+      "total": 2675,
+      "covered": 2526,
+      "skipped": 149,
+      "pct": 94.43
     },
     "functions": {
-      "total": 374,
-      "covered": 333,
+      "total": 380,
+      "covered": 339,
       "skipped": 41,
-      "pct": 89.04
+      "pct": 89.21
     },
     "branches": {
       "total": 0,
@@ -52,16 +53,16 @@
       "path": "",
       "name": "root",
       "lines": {
-        "total": 2639,
-        "covered": 2493,
-        "skipped": 146,
-        "pct": 94.47
+        "total": 2675,
+        "covered": 2526,
+        "skipped": 149,
+        "pct": 94.43
       },
       "functions": {
-        "total": 374,
-        "covered": 333,
+        "total": 380,
+        "covered": 339,
         "skipped": 41,
-        "pct": 89.04
+        "pct": 89.21
       },
       "branches": {
         "total": 0,
@@ -76,16 +77,16 @@
       "path": "Sources",
       "name": "Sources",
       "lines": {
-        "total": 2639,
-        "covered": 2493,
-        "skipped": 146,
-        "pct": 94.47
+        "total": 2675,
+        "covered": 2526,
+        "skipped": 149,
+        "pct": 94.43
       },
       "functions": {
-        "total": 374,
-        "covered": 333,
+        "total": 380,
+        "covered": 339,
         "skipped": 41,
-        "pct": 89.04
+        "pct": 89.21
       },
       "branches": {
         "total": 0,
@@ -100,16 +101,16 @@
       "path": "Sources/SpatiallyCore",
       "name": "SpatiallyCore",
       "lines": {
-        "total": 2639,
-        "covered": 2493,
-        "skipped": 146,
-        "pct": 94.47
+        "total": 2675,
+        "covered": 2526,
+        "skipped": 149,
+        "pct": 94.43
       },
       "functions": {
-        "total": 374,
-        "covered": 333,
+        "total": 380,
+        "covered": 339,
         "skipped": 41,
-        "pct": 89.04
+        "pct": 89.21
       },
       "branches": {
         "total": 0,
@@ -126,9 +127,9 @@
       "path": "Sources/SpatiallyCore/AIChatEngine.swift",
       "lines": {
         "total": 394,
-        "covered": 352,
-        "skipped": 42,
-        "pct": 89.34
+        "covered": 344,
+        "skipped": 50,
+        "pct": 87.31
       },
       "functions": {
         "total": 106,
@@ -267,25 +268,25 @@
           "hits": 1
         },
         "128": {
-          "hits": 8
+          "hits": 7
         },
         "129": {
           "hits": 1
         },
         "130": {
-          "hits": 8
+          "hits": 6
         },
         "131": {
           "hits": 2
         },
         "132": {
-          "hits": 8
+          "hits": 4
         },
         "133": {
           "hits": 1
         },
         "134": {
-          "hits": 8
+          "hits": 1
         },
         "135": {
           "hits": 8
@@ -303,7 +304,7 @@
           "hits": 2
         },
         "140": {
-          "hits": 8
+          "hits": 2
         },
         "141": {
           "hits": 8
@@ -312,7 +313,7 @@
           "hits": 3
         },
         "143": {
-          "hits": 8
+          "hits": 3
         },
         "144": {
           "hits": 8
@@ -321,7 +322,7 @@
           "hits": 0
         },
         "146": {
-          "hits": 8
+          "hits": 0
         },
         "147": {
           "hits": 8
@@ -333,7 +334,7 @@
           "hits": 0
         },
         "150": {
-          "hits": 8
+          "hits": 0
         },
         "151": {
           "hits": 8
@@ -342,7 +343,7 @@
           "hits": 1
         },
         "153": {
-          "hits": 8
+          "hits": 1
         },
         "154": {
           "hits": 8
@@ -351,7 +352,7 @@
           "hits": 0
         },
         "156": {
-          "hits": 8
+          "hits": 0
         },
         "157": {
           "hits": 8
@@ -360,7 +361,7 @@
           "hits": 0
         },
         "159": {
-          "hits": 8
+          "hits": 0
         },
         "160": {
           "hits": 8
@@ -372,7 +373,7 @@
           "hits": 1
         },
         "163": {
-          "hits": 8
+          "hits": 1
         },
         "164": {
           "hits": 8
@@ -381,13 +382,13 @@
           "hits": 1
         },
         "166": {
-          "hits": 8
+          "hits": 7
         },
         "167": {
           "hits": 0
         },
         "168": {
-          "hits": 8
+          "hits": 0
         },
         "169": {
           "hits": 8
@@ -396,7 +397,7 @@
           "hits": 1
         },
         "171": {
-          "hits": 8
+          "hits": 1
         },
         "172": {
           "hits": 8
@@ -405,7 +406,7 @@
           "hits": 4
         },
         "174": {
-          "hits": 8
+          "hits": 4
         },
         "175": {
           "hits": 8
@@ -426,7 +427,7 @@
           "hits": 1
         },
         "181": {
-          "hits": 4
+          "hits": 1
         },
         "182": {
           "hits": 4
@@ -435,7 +436,7 @@
           "hits": 1
         },
         "184": {
-          "hits": 4
+          "hits": 1
         },
         "185": {
           "hits": 4
@@ -444,7 +445,7 @@
           "hits": 1
         },
         "187": {
-          "hits": 4
+          "hits": 1
         },
         "188": {
           "hits": 4
@@ -459,19 +460,19 @@
           "hits": 1
         },
         "192": {
-          "hits": 4
+          "hits": 3
         },
         "193": {
           "hits": 0
         },
         "194": {
-          "hits": 4
+          "hits": 3
         },
         "195": {
           "hits": 1
         },
         "196": {
-          "hits": 4
+          "hits": 1
         },
         "197": {
           "hits": 4
@@ -483,19 +484,19 @@
           "hits": 1
         },
         "200": {
-          "hits": 4
+          "hits": 3
         },
         "201": {
           "hits": 1
         },
         "202": {
-          "hits": 4
+          "hits": 2
         },
         "203": {
           "hits": 1
         },
         "204": {
-          "hits": 4
+          "hits": 1
         },
         "205": {
           "hits": 4
@@ -507,16 +508,16 @@
           "hits": 3
         },
         "208": {
-          "hits": 4
+          "hits": 3
         },
         "209": {
           "hits": 0
         },
         "210": {
-          "hits": 4
+          "hits": 0
         },
         "211": {
-          "hits": 8
+          "hits": 4
         },
         "212": {
           "hits": 8
@@ -531,13 +532,13 @@
           "hits": 1
         },
         "216": {
-          "hits": 8
+          "hits": 7
         },
         "217": {
           "hits": 1
         },
         "218": {
-          "hits": 8
+          "hits": 1
         },
         "219": {
           "hits": 8
@@ -555,7 +556,7 @@
           "hits": 1
         },
         "224": {
-          "hits": 8
+          "hits": 1
         },
         "225": {
           "hits": 8
@@ -564,7 +565,7 @@
           "hits": 0
         },
         "227": {
-          "hits": 8
+          "hits": 0
         },
         "228": {
           "hits": 8
@@ -573,7 +574,7 @@
           "hits": 1
         },
         "230": {
-          "hits": 8
+          "hits": 1
         },
         "231": {
           "hits": 8
@@ -591,7 +592,7 @@
           "hits": 1
         },
         "236": {
-          "hits": 8
+          "hits": 1
         },
         "237": {
           "hits": 8
@@ -639,7 +640,7 @@
           "hits": 0
         },
         "254": {
-          "hits": 22
+          "hits": 0
         },
         "255": {
           "hits": 22
@@ -789,7 +790,7 @@
           "hits": 0
         },
         "306": {
-          "hits": 22
+          "hits": 0
         },
         "307": {
           "hits": 22
@@ -1002,7 +1003,7 @@
           "hits": 0
         },
         "384": {
-          "hits": 0
+          "hits": 8
         }
       },
       "functionDetails": [
@@ -1543,9 +1544,9 @@
       "path": "Sources/SpatiallyCore/CaptureProfile.swift",
       "lines": {
         "total": 177,
-        "covered": 164,
-        "skipped": 13,
-        "pct": 92.66
+        "covered": 165,
+        "skipped": 12,
+        "pct": 93.22
       },
       "functions": {
         "total": 30,
@@ -1609,13 +1610,13 @@
           "hits": 1
         },
         "40": {
-          "hits": 84
+          "hits": 92
         },
         "41": {
-          "hits": 84
+          "hits": 92
         },
         "42": {
-          "hits": 84
+          "hits": 92
         },
         "44": {
           "hits": 2
@@ -1702,49 +1703,49 @@
           "hits": 4
         },
         "110": {
-          "hits": 15
+          "hits": 18
         },
         "111": {
-          "hits": 15
+          "hits": 18
         },
         "112": {
-          "hits": 15
+          "hits": 18
         },
         "113": {
-          "hits": 15
+          "hits": 18
         },
         "114": {
-          "hits": 15
+          "hits": 18
         },
         "115": {
-          "hits": 15
+          "hits": 18
         },
         "116": {
-          "hits": 15
+          "hits": 18
         },
         "117": {
-          "hits": 15
+          "hits": 18
         },
         "118": {
-          "hits": 15
+          "hits": 18
         },
         "119": {
-          "hits": 15
+          "hits": 18
         },
         "120": {
-          "hits": 15
+          "hits": 18
         },
         "121": {
-          "hits": 15
+          "hits": 18
         },
         "124": {
-          "hits": 228
+          "hits": 230
         },
         "125": {
-          "hits": 228
+          "hits": 230
         },
         "126": {
-          "hits": 228
+          "hits": 230
         },
         "129": {
           "hits": 1
@@ -1756,88 +1757,88 @@
           "hits": 1
         },
         "134": {
-          "hits": 671
+          "hits": 677
         },
         "135": {
-          "hits": 671
+          "hits": 677
         },
         "136": {
-          "hits": 671
+          "hits": 677
         },
         "139": {
-          "hits": 7
+          "hits": 10
         },
         "140": {
-          "hits": 7
+          "hits": 10
         },
         "141": {
-          "hits": 7
+          "hits": 10
         },
         "142": {
-          "hits": 7
+          "hits": 10
         },
         "143": {
-          "hits": 7
+          "hits": 10
         },
         "144": {
-          "hits": 7
+          "hits": 10
         },
         "145": {
-          "hits": 7
+          "hits": 10
         },
         "146": {
-          "hits": 7
+          "hits": 10
         },
         "147": {
-          "hits": 7
+          "hits": 10
         },
         "148": {
-          "hits": 7
+          "hits": 10
         },
         "149": {
-          "hits": 7
+          "hits": 10
         },
         "150": {
-          "hits": 7
+          "hits": 10
         },
         "151": {
-          "hits": 7
+          "hits": 10
         },
         "152": {
-          "hits": 7
+          "hits": 10
         },
         "153": {
-          "hits": 7
+          "hits": 10
         },
         "154": {
-          "hits": 7
+          "hits": 10
         },
         "157": {
-          "hits": 7
+          "hits": 10
         },
         "158": {
-          "hits": 7
+          "hits": 10
         },
         "159": {
-          "hits": 7
+          "hits": 10
         },
         "160": {
-          "hits": 7
+          "hits": 10
         },
         "161": {
-          "hits": 7
+          "hits": 10
         },
         "162": {
-          "hits": 7
+          "hits": 10
         },
         "163": {
-          "hits": 7
+          "hits": 10
         },
         "164": {
-          "hits": 7
+          "hits": 10
         },
         "165": {
-          "hits": 7
+          "hits": 10
         },
         "265": {
           "hits": 3
@@ -1852,7 +1853,7 @@
           "hits": 1
         },
         "269": {
-          "hits": 2
+          "hits": 3
         },
         "282": {
           "hits": 2
@@ -1879,7 +1880,7 @@
           "hits": 0
         },
         "290": {
-          "hits": 0
+          "hits": 2
         },
         "292": {
           "hits": 6
@@ -2014,43 +2015,43 @@
           "hits": 16
         },
         "444": {
-          "hits": 33
-        },
-        "445": {
-          "hits": 33
-        },
-        "446": {
-          "hits": 18446744073709552000
-        },
-        "447": {
-          "hits": 18446744073709552000
-        },
-        "448": {
           "hits": 16
         },
+        "445": {
+          "hits": 15
+        },
+        "446": {
+          "hits": 15
+        },
+        "447": {
+          "hits": 1
+        },
+        "448": {
+          "hits": 17
+        },
         "459": {
-          "hits": 225
+          "hits": 227
         },
         "460": {
-          "hits": 225
+          "hits": 227
         },
         "461": {
-          "hits": 225
+          "hits": 227
         },
         "462": {
-          "hits": 225
+          "hits": 227
         },
         "463": {
-          "hits": 225
+          "hits": 227
         },
         "464": {
-          "hits": 225
+          "hits": 227
         },
         "465": {
-          "hits": 225
+          "hits": 227
         },
         "466": {
-          "hits": 225
+          "hits": 227
         },
         "467": {
           "hits": 2
@@ -2059,31 +2060,31 @@
           "hits": 225
         },
         "469": {
-          "hits": 223
+          "hits": 225
         },
         "470": {
           "hits": 225
         },
         "471": {
-          "hits": 225
+          "hits": 227
         },
         "472": {
-          "hits": 225
+          "hits": 227
         },
         "473": {
-          "hits": 225
+          "hits": 227
         },
         "474": {
-          "hits": 225
+          "hits": 227
         },
         "475": {
-          "hits": 225
+          "hits": 227
         },
         "476": {
-          "hits": 225
+          "hits": 227
         },
         "477": {
-          "hits": 225
+          "hits": 227
         }
       },
       "functionDetails": [
@@ -2110,7 +2111,7 @@
         {
           "name": "$s13SpatiallyCore7HDRModeO5isHDRSbvg",
           "line": 40,
-          "hits": 84
+          "hits": 92
         },
         {
           "name": "$s13SpatiallyCore7HDRModeO8bitDepthSivg",
@@ -2145,12 +2146,12 @@
         {
           "name": "$s13SpatiallyCore21SpatialCaptureProfileV2id4name5route10dimensions9frameRate7hdrMode17targetBitrateMbps18minIOSMajorVersion25recommendedMaxClipMinutes7summaryACSS_SSAA0D5RouteOAA15VideoDimensionsVSiAA7HDRModeOSdS2iSStcfC",
           "line": 110,
-          "hits": 15
+          "hits": 18
         },
         {
           "name": "$s13SpatiallyCore21SpatialCaptureProfileV18megabytesPerMinuteSdvg",
           "line": 124,
-          "hits": 228
+          "hits": 230
         },
         {
           "name": "$s13SpatiallyCore21SpatialCaptureProfileV16gigabytesPerHourSdvg",
@@ -2160,17 +2161,17 @@
         {
           "name": "$s13SpatiallyCore21SpatialCaptureProfileV14bytesPerSecondSdvg",
           "line": 134,
-          "hits": 671
+          "hits": 677
         },
         {
           "name": "$s13SpatiallyCore21SpatialCaptureProfileV15withBitrateMbpsyACSdF",
           "line": 139,
-          "hits": 7
+          "hits": 10
         },
         {
           "name": "$s13SpatiallyCore21SpatialCaptureProfileV16bitrateRangeMbpsSNySdGvg",
           "line": 157,
-          "hits": 7
+          "hits": 10
         },
         {
           "name": "$s13SpatiallyCore21SpatialCaptureProfileV11qualityTierAA0c7QualityG0Ovg",
@@ -2230,12 +2231,12 @@
         {
           "name": "$s13SpatiallyCore16StorageEstimatorO8estimate7profile15durationSeconds09availableC5BytesAA0C8EstimateVAA21SpatialCaptureProfileV_Sds6UInt64VtFZ",
           "line": 459,
-          "hits": 225
+          "hits": 227
         },
         {
           "name": "$s13SpatiallyCore16StorageEstimatorO8estimate7profile15durationSeconds09availableC5BytesAA0C8EstimateVAA21SpatialCaptureProfileV_Sds6UInt64VtFZSbyKXEfu_",
           "line": 466,
-          "hits": 223
+          "hits": 225
         }
       ],
       "sourceCode": "import Foundation\n\n/// Recording architecture route for Apple Vision Pro spatial video capture.\npublic enum CaptureRoute: String, Codable, CaseIterable, Sendable, Identifiable {\n    /// Route A: Apple iOS 18+ high-level system API (`AVCaptureMovieFileOutput.isSpatialVideoCaptureEnabled`).\n    /// Locked to 1080p 30fps on iPhone 15 Pro, but system handles stereo alignment and MV-HEVC muxing.\n    case routeANativeAPI = \"route-a-native\"\n\n    /// Route B: Custom dual-camera pipeline (`AVCaptureMultiCamSession` + Metal rectification + VideoToolbox MV-HEVC).\n    /// Unlocks 4K 30fps HDR and 1080p 60fps HDR on iPhone 15 Pro / 16 Pro (iOS 17.0+).\n    case routeBCustomMultiCam = \"route-b-multicam\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .routeANativeAPI:\n            return \"Route A · Native Spatial API (iOS 18+)\"\n        case .routeBCustomMultiCam:\n            return \"Route B · Custom Multi-Cam MV-HEVC (iOS 17+)\"\n        }\n    }\n\n    public var shortLabel: String {\n        switch self {\n        case .routeANativeAPI: return \"Route A\"\n        case .routeBCustomMultiCam: return \"Route B\"\n        }\n    }\n}\n\n/// Dynamic range / bit-depth mode for MV-HEVC encoding.\npublic enum HDRMode: String, Codable, CaseIterable, Sendable, Identifiable {\n    case sdr8Bit = \"sdr-8bit\"\n    case hlg10Bit = \"hlg-10bit\"\n    case dolbyVision10Bit = \"dolby-vision-10bit\"\n\n    public var id: String { rawValue }\n\n    public var isHDR: Bool {\n        self != .sdr8Bit\n    }\n\n    public var bitDepth: Int {\n        isHDR ? 10 : 8\n    }\n\n    public var label: String {\n        switch self {\n        case .sdr8Bit: return \"8-bit SDR\"\n        case .hlg10Bit: return \"10-bit HLG HDR\"\n        case .dolbyVision10Bit: return \"10-bit PQ / Dolby HDR\"\n        }\n    }\n}\n\n/// Resolution descriptor for per-eye stereo output.\npublic struct VideoDimensions: Equatable, Hashable, Codable, Sendable {\n    public let width: Int\n    public let height: Int\n\n    public init(width: Int, height: Int) {\n        self.width = max(16, width)\n        self.height = max(16, height)\n    }\n\n    public var aspectRatio: Double {\n        Double(width) / Double(height)\n    }\n\n    public var pixelCount: Int {\n        width * height\n    }\n\n    public var label: String {\n        switch (width, height) {\n        case (3840, 2160): return \"4K UHD\"\n        case (1920, 1080): return \"1080p HD\"\n        case (8160, 7200): return \"8K Immersive\"\n        default: return \"\\(width)×\\(height)\"\n        }\n    }\n}\n\n/// A concrete spatial video recording preset.\npublic struct SpatialCaptureProfile: Equatable, Hashable, Codable, Sendable, Identifiable {\n    public let id: String\n    public let name: String\n    public let route: CaptureRoute\n    public let dimensions: VideoDimensions\n    public let frameRate: Int\n    public let hdrMode: HDRMode\n    /// Combined stereo MV-HEVC bitrate in megabits per second (Mbps).\n    public let targetBitrateMbps: Double\n    public let minIOSMajorVersion: Int\n    public let recommendedMaxClipMinutes: Int\n    public let summary: String\n\n    public init(\n        id: String,\n        name: String,\n        route: CaptureRoute,\n        dimensions: VideoDimensions,\n        frameRate: Int,\n        hdrMode: HDRMode,\n        targetBitrateMbps: Double,\n        minIOSMajorVersion: Int,\n        recommendedMaxClipMinutes: Int,\n        summary: String\n    ) {\n        self.id = id\n        self.name = name\n        self.route = route\n        self.dimensions = dimensions\n        self.frameRate = max(1, frameRate)\n        self.hdrMode = hdrMode\n        self.targetBitrateMbps = max(1.0, targetBitrateMbps)\n        self.minIOSMajorVersion = minIOSMajorVersion\n        self.recommendedMaxClipMinutes = max(1, recommendedMaxClipMinutes)\n        self.summary = summary\n    }\n\n    /// Approximate megabytes written per minute of recording (decimal MB = 1_000_000 bytes).\n    public var megabytesPerMinute: Double {\n        (targetBitrateMbps * 60.0) / 8.0\n    }\n\n    /// Approximate gigabytes written per hour of recording.\n    public var gigabytesPerHour: Double {\n        (megabytesPerMinute * 60.0) / 1000.0\n    }\n\n    /// Approximate bytes per second.\n    public var bytesPerSecond: Double {\n        (targetBitrateMbps * 1_000_000.0) / 8.0\n    }\n\n    /// Create a copy with a user-tuned bitrate clamped to safe bounds for the profile.\n    public func withBitrateMbps(_ mbps: Double) -> SpatialCaptureProfile {\n        let range = bitrateRangeMbps\n        let clamped = min(max(mbps, range.lowerBound), range.upperBound)\n        return SpatialCaptureProfile(\n            id: id,\n            name: name,\n            route: route,\n            dimensions: dimensions,\n            frameRate: frameRate,\n            hdrMode: hdrMode,\n            targetBitrateMbps: clamped,\n            minIOSMajorVersion: minIOSMajorVersion,\n            recommendedMaxClipMinutes: recommendedMaxClipMinutes,\n            summary: summary\n        )\n    }\n\n    /// Safe bitrate tuning range in Mbps for this profile.\n    public var bitrateRangeMbps: ClosedRange<Double> {\n        switch (dimensions.width >= 3840, frameRate >= 60, hdrMode.isHDR) {\n        case (true, _, true): return 35.0...100.0\n        case (true, _, false): return 25.0...80.0\n        case (false, true, true): return 24.0...70.0\n        case (false, true, false): return 18.0...55.0\n        default: return 12.0...40.0\n        }\n    }\n\n    // MARK: - Built-in Presets\n\n    public static let routeB4K30HDR = SpatialCaptureProfile(\n        id: \"route-b-4k30-hdr\",\n        name: \"4K 30fps HDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 3840, height: 2160),\n        frameRate: 30,\n        hdrMode: .hlg10Bit,\n        targetBitrateMbps: 60.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 5,\n        summary: \"Maximum stereo sharpness and 10-bit HLG HDR for Apple Vision Pro Micro-OLED playback.\"\n    )\n\n    public static let routeB1080p60HDR = SpatialCaptureProfile(\n        id: \"route-b-1080p60-hdr\",\n        name: \"1080p 60fps HDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 60,\n        hdrMode: .hlg10Bit,\n        targetBitrateMbps: 40.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 10,\n        summary: \"Smooth 60fps motion with 10-bit HLG HDR for sports, pets, and handheld scenes.\"\n    )\n\n    public static let routeB4K30SDR = SpatialCaptureProfile(\n        id: \"route-b-4k30-sdr\",\n        name: \"4K 30fps SDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 3840, height: 2160),\n        frameRate: 30,\n        hdrMode: .sdr8Bit,\n        targetBitrateMbps: 45.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 8,\n        summary: \"4K spatial detail with lower thermal load and broad compatibility for 3D SBS export.\"\n    )\n\n    public static let routeB1080p60SDR = SpatialCaptureProfile(\n        id: \"route-b-1080p60-sdr\",\n        name: \"1080p 60fps SDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 60,\n        hdrMode: .sdr8Bit,\n        targetBitrateMbps: 32.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 15,\n        summary: \"Balanced 60fps motion in 8-bit SDR for cooler continuous recording.\"\n    )\n\n    public static let routeB1080p30HDR = SpatialCaptureProfile(\n        id: \"route-b-1080p30-hdr\",\n        name: \"1080p 30fps HDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 30,\n        hdrMode: .hlg10Bit,\n        targetBitrateMbps: 28.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 18,\n        summary: \"Balanced 1080p 30fps with 10-bit HLG HDR dynamic range and gentle thermal footprint.\"\n    )\n\n    public static let routeANative1080p30 = SpatialCaptureProfile(\n        id: \"route-a-1080p30-native\",\n        name: \"Native 1080p 30fps\",\n        route: .routeANativeAPI,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 30,\n        hdrMode: .sdr8Bit,\n        targetBitrateMbps: 22.0,\n        minIOSMajorVersion: 18,\n        recommendedMaxClipMinutes: 30,\n        summary: \"Official iOS 18+ AVCaptureMovieFileOutput spatial capture with automatic Apple optical alignment.\"\n    )\n\n    public static let allPresets: [SpatialCaptureProfile] = [\n        .routeB4K30HDR,\n        .routeB1080p60HDR,\n        .routeB4K30SDR,\n        .routeANative1080p30\n    ]\n\n    /// Complete 3 × 2 matrix: (4K | 60fps | Standard) × (HDR | !HDR).\n    public static let allMatrixPresets: [SpatialCaptureProfile] = [\n        .routeB4K30HDR,\n        .routeB4K30SDR,\n        .routeB1080p60HDR,\n        .routeB1080p60SDR,\n        .routeB1080p30HDR,\n        .routeANative1080p30\n    ]\n\n    /// Condensed 3-tier resolution/FPS classification (`4K`, `60fps`, `Standard`).\n    public var qualityTier: SpatialQualityTier {\n        if dimensions.width >= 3840 { return .uhd4K }\n        if frameRate >= 60 { return .smooth60fps }\n        return .standard\n    }\n\n    /// Ordered 5-stop Quality ↔ Low-Heat ladder for the single-seekbar controller:\n    /// `0` (Coolest / Low Power) -> `4` (Maximum Quality 4K HDR).\n    public static let qualityHeatLadder: [SpatialCaptureProfile] = [\n        .routeANative1080p30, // 0: 保守低溫 1K 30fps\n        .routeB1080p30HDR,    // 1: 低溫 1K 30fps HDR\n        .routeB1080p60SDR,    // 2: 均衡 60fps SDR\n        .routeB1080p60HDR,    // 3: 高流暢 60fps HDR\n        .routeB4K30HDR        // 4: 最高畫質 4K 30fps HDR\n    ]\n\n    /// Maps this profile to its nearest stop (`0...4`) on the Quality ↔ Low-Heat seekbar.\n    public var qualityLadderIndex: Int {\n        if let exact = Self.qualityHeatLadder.firstIndex(where: { $0.id == id }) {\n            return exact\n        }\n        // 4K SDR sits between 60fps SDR (2) and 60fps HDR (3)\n        if dimensions.width >= 3840 { return hdrMode.isHDR ? 4 : 3 }\n        if frameRate >= 60 { return hdrMode.isHDR ? 3 : 2 }\n        return hdrMode.isHDR ? 1 : 0\n    }\n\n    public static func forQualityLadderIndex(_ index: Int) -> SpatialCaptureProfile {\n        let clamped = min(max(index, 0), qualityHeatLadder.count - 1)\n        return qualityHeatLadder[clamped]\n    }\n\n    /// Maps `(4K | 60fps | Standard) × (HDR | !HDR)` directly to the matching capture profile.\n    public static func forTier(_ tier: SpatialQualityTier, hdr: Bool) -> SpatialCaptureProfile {\n        switch (tier, hdr) {\n        case (.uhd4K, true): return .routeB4K30HDR\n        case (.uhd4K, false): return .routeB4K30SDR\n        case (.smooth60fps, true): return .routeB1080p60HDR\n        case (.smooth60fps, false): return .routeB1080p60SDR\n        case (.standard, true): return .routeB1080p30HDR\n        case (.standard, false): return .routeANative1080p30\n        }\n    }\n}\n\n/// Condensed 3-option resolution/FPS selector orthogonal to HDR / !HDR.\npublic enum SpatialQualityTier: String, CaseIterable, Identifiable, Codable, Sendable {\n    case uhd4K\n    case smooth60fps\n    case standard\n\n    public var id: String { rawValue }\n\n    public var next: SpatialQualityTier {\n        switch self {\n        case .uhd4K: return .smooth60fps\n        case .smooth60fps: return .standard\n        case .standard: return .uhd4K\n        }\n    }\n}\n\n/// Hardware benchmark entry comparing Apple Immersive / VR180 / iPhone Spatial Video workflows.\npublic struct HardwareBenchmarkTier: Equatable, Codable, Sendable, Identifiable {\n    public let id: String\n    public let name: String\n    public let resolutionPerEye: String\n    public let frameRate: Int\n    public let fovDegrees: Int\n    public let gigabytesPerMinute: Double\n    public let approximateBudgetUSD: Int\n    public let workflowNotes: String\n\n    public init(\n        id: String,\n        name: String,\n        resolutionPerEye: String,\n        frameRate: Int,\n        fovDegrees: Int,\n        gigabytesPerMinute: Double,\n        approximateBudgetUSD: Int,\n        workflowNotes: String\n    ) {\n        self.id = id\n        self.name = name\n        self.resolutionPerEye = resolutionPerEye\n        self.frameRate = frameRate\n        self.fovDegrees = fovDegrees\n        self.gigabytesPerMinute = gigabytesPerMinute\n        self.approximateBudgetUSD = approximateBudgetUSD\n        self.workflowNotes = workflowNotes\n    }\n\n    public static let referenceTiers: [HardwareBenchmarkTier] = [\n        HardwareBenchmarkTier(\n            id: \"ursa-cine-immersive\",\n            name: \"Blackmagic URSA Cine Immersive\",\n            resolutionPerEye: \"8160×7200\",\n            frameRate: 90,\n            fovDegrees: 180,\n            gigabytesPerMinute: 215.0,\n            approximateBudgetUSD: 29995,\n            workflowNotes: \"Native Apple Immersive Video (BRAW -> DaVinci Resolve Studio -> Static Foveation MV-HEVC).\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"canon-r5c-dual-fisheye\",\n            name: \"Canon EOS R5 C + RF 5.2mm Dual Fisheye\",\n            resolutionPerEye: \"4096×4096 (8K single sensor)\",\n            frameRate: 60,\n            fovDegrees: 180,\n            gigabytesPerMinute: 19.5,\n            approximateBudgetUSD: 5800,\n            workflowNotes: \"180° VR stereo RAW via Canon EOS VR Utility -> APMP / MV-HEVC.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"canon-r7-rfs-dual\",\n            name: \"Canon EOS R7 + RF-S 3.9mm Dual Fisheye\",\n            resolutionPerEye: \"2048×2048 (4K single sensor)\",\n            frameRate: 30,\n            fovDegrees: 144,\n            gigabytesPerMinute: 1.35,\n            approximateBudgetUSD: 2200,\n            workflowNotes: \"Autofocus APS-C dual fisheye using standard V60/V90 SD cards.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"spatially-route-b-4k30\",\n            name: \"iPhone 15 Pro + Spatially (Route B 4K30 HDR)\",\n            resolutionPerEye: \"3840×2160\",\n            frameRate: 30,\n            fovDegrees: 63,\n            gigabytesPerMinute: 0.45,\n            approximateBudgetUSD: 0,\n            workflowNotes: \"Custom AVCaptureMultiCamSession + Metal rectification + VideoToolbox 10-bit HLG MV-HEVC.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"iphone-native-1080p30\",\n            name: \"iPhone 15 Pro Native Camera\",\n            resolutionPerEye: \"1920×1080\",\n            frameRate: 30,\n            fovDegrees: 63,\n            gigabytesPerMinute: 0.13,\n            approximateBudgetUSD: 0,\n            workflowNotes: \"Built-in iOS Camera spatial mode (SDR, 1080p 30fps, ~17 Mbps).\"\n        )\n    ]\n}\n\n/// Storage & recording budget estimator.\npublic struct StorageEstimate: Equatable, Sendable {\n    public let durationSeconds: Double\n    public let estimatedBytes: UInt64\n    public let megabytesPerMinute: Double\n    public let maxMinutesForAvailableStorage: Double\n\n    public var estimatedMegabytes: Double {\n        Double(estimatedBytes) / 1_000_000.0\n    }\n\n    public var estimatedGigabytes: Double {\n        Double(estimatedBytes) / 1_000_000_000.0\n    }\n}\n\n/// Negotiates a safe `CVPixelBuffer` format guaranteed to be present in `availableFormats`\n/// (preventing `AVCaptureVideoDataOutput.setVideoSettings:` NSInvalidArgumentException crashes on hardware).\npublic enum PixelFormatNegotiator {\n    public static let yCbCr10BiPlanarVideoRange: UInt32 = 0x78343230 // 'x420'\n    public static let yCbCr8BiPlanarFullRange: UInt32 = 0x34323066   // '420f'\n    public static let yCbCr8BiPlanarVideoRange: UInt32 = 0x34323076  // '420v'\n    public static let bgra32: UInt32 = 0x42475241                    // 'BGRA'\n\n    /// Selects the highest-fidelity pixel format supported by BOTH the desired HDR mode and `availableFormats`.\n    /// Returns `nil` only when `availableFormats` is empty (caller should leave `videoSettings` empty/default).\n    public static func selectFormat(preferHDR: Bool, availableFormats: [UInt32]) -> UInt32? {\n        guard !availableFormats.isEmpty else { return nil }\n        let preferenceOrder: [UInt32] = preferHDR\n            ? [yCbCr10BiPlanarVideoRange, yCbCr8BiPlanarFullRange, yCbCr8BiPlanarVideoRange, bgra32]\n            : [bgra32, yCbCr8BiPlanarFullRange, yCbCr8BiPlanarVideoRange, yCbCr10BiPlanarVideoRange]\n\n        for candidate in preferenceOrder where availableFormats.contains(candidate) {\n            return candidate\n        }\n        return availableFormats.first\n    }\n}\n\npublic enum StorageEstimator {\n    /// Reserve headroom (bytes) so iOS never runs completely out of disk space during recording.\n    public static let safetyReserveBytes: UInt64 = 1_500_000_000 // 1.5 GB\n\n    public static func estimate(\n        profile: SpatialCaptureProfile,\n        durationSeconds: Double,\n        availableStorageBytes: UInt64\n    ) -> StorageEstimate {\n        let clampedDuration = max(0.0, durationSeconds)\n        let bytes = UInt64((profile.bytesPerSecond * clampedDuration).rounded())\n        let usableBytes = availableStorageBytes > safetyReserveBytes\n            ? availableStorageBytes - safetyReserveBytes\n            : 0\n        let maxMinutes: Double\n        if usableBytes == 0 || profile.bytesPerSecond <= 0 {\n            maxMinutes = 0\n        } else {\n            maxMinutes = (Double(usableBytes) / profile.bytesPerSecond) / 60.0\n        }\n        return StorageEstimate(\n            durationSeconds: clampedDuration,\n            estimatedBytes: bytes,\n            megabytesPerMinute: profile.megabytesPerMinute,\n            maxMinutesForAvailableStorage: maxMinutes\n        )\n    }\n}\n"
@@ -2439,7 +2440,7 @@
           "hits": 1
         },
         "147": {
-          "hits": 2
+          "hits": 1
         },
         "148": {
           "hits": 2
@@ -2448,7 +2449,7 @@
           "hits": 1
         },
         "150": {
-          "hits": 2
+          "hits": 1
         },
         "151": {
           "hits": 2
@@ -2600,25 +2601,25 @@
       },
       "lineDetails": {
         "17": {
-          "hits": 80
+          "hits": 81
         },
         "18": {
-          "hits": 80
+          "hits": 81
         },
         "19": {
-          "hits": 80
+          "hits": 81
         },
         "20": {
-          "hits": 80
+          "hits": 81
         },
         "21": {
-          "hits": 80
+          "hits": 81
         },
         "22": {
-          "hits": 80
+          "hits": 81
         },
         "23": {
-          "hits": 80
+          "hits": 81
         },
         "26": {
           "hits": 3
@@ -2699,7 +2700,7 @@
           "hits": 1
         },
         "52": {
-          "hits": 2
+          "hits": 1
         },
         "53": {
           "hits": 2
@@ -2750,13 +2751,13 @@
           "hits": 1
         },
         "69": {
-          "hits": 2
+          "hits": 3
         },
         "71": {
-          "hits": 73
+          "hits": 74
         },
         "72": {
-          "hits": 73
+          "hits": 74
         },
         "73": {
           "hits": 72
@@ -2765,7 +2766,7 @@
           "hits": 72
         },
         "75": {
-          "hits": 1
+          "hits": 2
         },
         "76": {
           "hits": 1
@@ -2774,10 +2775,10 @@
           "hits": 1
         },
         "78": {
-          "hits": 0
+          "hits": 1
         },
         "79": {
-          "hits": 1
+          "hits": 74
         },
         "96": {
           "hits": 102
@@ -2852,58 +2853,58 @@
           "hits": 1
         },
         "132": {
-          "hits": 1439
+          "hits": 1440
         },
         "133": {
-          "hits": 1439
+          "hits": 1440
         },
         "134": {
-          "hits": 1439
+          "hits": 1440
         },
         "135": {
           "hits": 1
         },
         "136": {
-          "hits": 1439
+          "hits": 114
         },
         "137": {
           "hits": 114
         },
         "138": {
-          "hits": 1439
+          "hits": 157
         },
         "139": {
           "hits": 157
         },
         "140": {
-          "hits": 1439
+          "hits": 612
         },
         "141": {
           "hits": 612
         },
         "142": {
-          "hits": 1439
+          "hits": 612
         },
         "143": {
           "hits": 67
         },
         "144": {
-          "hits": 1439
+          "hits": 489
         },
         "145": {
-          "hits": 488
+          "hits": 489
         },
         "146": {
-          "hits": 1439
+          "hits": 489
         },
         "147": {
-          "hits": 951
+          "hits": 0
         },
         "148": {
-          "hits": 951
+          "hits": 1440
         },
         "149": {
-          "hits": 488
+          "hits": 1440
         },
         "151": {
           "hits": 1620
@@ -3326,7 +3327,7 @@
           "hits": 78
         },
         "395": {
-          "hits": 71
+          "hits": 72
         },
         "396": {
           "hits": 1
@@ -3344,10 +3345,10 @@
           "hits": 1
         },
         "401": {
-          "hits": 70
+          "hits": 71
         },
         "402": {
-          "hits": 70
+          "hits": 71
         },
         "403": {
           "hits": 78
@@ -3377,16 +3378,16 @@
           "hits": 78
         },
         "414": {
-          "hits": 93
+          "hits": 92
         },
         "415": {
-          "hits": 93
+          "hits": 92
         },
         "416": {
-          "hits": 93
+          "hits": 92
         },
         "417": {
-          "hits": 93
+          "hits": 92
         },
         "418": {
           "hits": 1
@@ -3395,43 +3396,43 @@
           "hits": 1
         },
         "420": {
-          "hits": 92
+          "hits": 91
         },
         "421": {
-          "hits": 92
+          "hits": 91
         },
         "422": {
-          "hits": 92
+          "hits": 91
         },
         "423": {
-          "hits": 92
+          "hits": 91
         },
         "424": {
-          "hits": 92
+          "hits": 91
         },
         "425": {
-          "hits": 92
+          "hits": 91
         },
         "426": {
-          "hits": 92
+          "hits": 91
         },
         "427": {
           "hits": 1
         },
         "428": {
-          "hits": 92
+          "hits": 91
         },
         "429": {
-          "hits": 92
+          "hits": 91
         },
         "430": {
           "hits": 1
         },
         "431": {
-          "hits": 92
+          "hits": 91
         },
         "432": {
-          "hits": 92
+          "hits": 91
         },
         "433": {
           "hits": 1
@@ -3470,10 +3471,10 @@
           "hits": 1
         },
         "445": {
-          "hits": 92
+          "hits": 91
         },
         "446": {
-          "hits": 92
+          "hits": 91
         },
         "447": {
           "hits": 1
@@ -3488,13 +3489,13 @@
           "hits": 1
         },
         "451": {
-          "hits": 92
+          "hits": 91
         },
         "452": {
-          "hits": 92
+          "hits": 91
         },
         "453": {
-          "hits": 78
+          "hits": 79
         },
         "454": {
           "hits": 1
@@ -3512,22 +3513,22 @@
           "hits": 1
         },
         "459": {
-          "hits": 77
+          "hits": 78
         },
         "460": {
-          "hits": 77
+          "hits": 78
         },
         "461": {
-          "hits": 77
+          "hits": 78
         },
         "462": {
-          "hits": 77
+          "hits": 78
         },
         "463": {
-          "hits": 92
+          "hits": 91
         },
         "464": {
-          "hits": 92
+          "hits": 91
         },
         "465": {
           "hits": 1
@@ -3620,10 +3621,10 @@
           "hits": 1
         },
         "495": {
-          "hits": 92
+          "hits": 91
         },
         "496": {
-          "hits": 92
+          "hits": 91
         },
         "497": {
           "hits": 7
@@ -3650,10 +3651,10 @@
           "hits": 6
         },
         "505": {
-          "hits": 92
+          "hits": 91
         },
         "506": {
-          "hits": 92
+          "hits": 91
         },
         "507": {
           "hits": 1
@@ -3671,10 +3672,10 @@
           "hits": 1
         },
         "512": {
-          "hits": 92
+          "hits": 91
         },
         "513": {
-          "hits": 92
+          "hits": 91
         },
         "515": {
           "hits": 6
@@ -3947,7 +3948,7 @@
           "hits": 2
         },
         "606": {
-          "hits": 2
+          "hits": 1
         },
         "607": {
           "hits": 78
@@ -3998,25 +3999,25 @@
           "hits": 78
         },
         "623": {
-          "hits": 76
+          "hits": 75
         },
         "624": {
-          "hits": 76
+          "hits": 75
         },
         "625": {
-          "hits": 76
+          "hits": 75
         },
         "626": {
-          "hits": 76
+          "hits": 75
         },
         "627": {
-          "hits": 76
+          "hits": 75
         },
         "628": {
-          "hits": 76
+          "hits": 75
         },
         "629": {
-          "hits": 76
+          "hits": 75
         },
         "630": {
           "hits": 78
@@ -4025,10 +4026,10 @@
           "hits": 2
         },
         "632": {
-          "hits": 18446744073709552000
+          "hits": 2
         },
         "633": {
-          "hits": 18446744073709552000
+          "hits": 78
         },
         "635": {
           "hits": 3
@@ -4905,7 +4906,7 @@
         {
           "name": "$s13SpatiallyCore14MCPHTTPRequestV6method4path5query7headers4bodyACSS_SSSDyS2SGAI10Foundation4DataVtcfC",
           "line": 17,
-          "hits": 80
+          "hits": 81
         },
         {
           "name": "$s13SpatiallyCore14MCPHTTPRequestV5parseyACSg10Foundation4DataVFZ",
@@ -4925,7 +4926,7 @@
         {
           "name": "$s13SpatiallyCore14MCPHTTPRequestV11bearerTokenSSSgvg",
           "line": 71,
-          "hits": 73
+          "hits": 74
         },
         {
           "name": "$s13SpatiallyCore15MCPHTTPResponseV10statusCode12reasonPhrase11contentType4body12extraHeadersACSi_S2S10Foundation4DataVSDyS2SGtcfC",
@@ -4945,7 +4946,7 @@
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 132,
-          "hits": 1439
+          "hits": 1440
         },
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
@@ -5020,7 +5021,7 @@
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC13handleJSONRPC4bodyAA15MCPHTTPResponseV10Foundation4DataV_tYaF",
           "line": 414,
-          "hits": 93
+          "hits": 92
         },
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC13handleJSONRPC4bodyAA15MCPHTTPResponseV10Foundation4DataV_tYaFAA12MCPJSONValueOyKXEfu_",
@@ -5466,9 +5467,9 @@
       "path": "Sources/SpatiallyCore/RecordingSessionState.swift",
       "lines": {
         "total": 336,
-        "covered": 323,
-        "skipped": 13,
-        "pct": 96.13
+        "covered": 324,
+        "skipped": 12,
+        "pct": 96.43
       },
       "functions": {
         "total": 48,
@@ -5574,7 +5575,7 @@
           "hits": 0
         },
         "66": {
-          "hits": 1
+          "hits": 4
         },
         "74": {
           "hits": 6
@@ -5682,7 +5683,7 @@
           "hits": 0
         },
         "109": {
-          "hits": 0
+          "hits": 6
         },
         "130": {
           "hits": 6
@@ -5823,16 +5824,16 @@
           "hits": 5
         },
         "182": {
-          "hits": 5
+          "hits": 6
         },
         "192": {
-          "hits": 78
+          "hits": 80
         },
         "193": {
-          "hits": 78
+          "hits": 80
         },
         "194": {
-          "hits": 78
+          "hits": 80
         },
         "196": {
           "hits": 68
@@ -6060,7 +6061,7 @@
           "hits": 1
         },
         "345": {
-          "hits": 3
+          "hits": 1
         },
         "346": {
           "hits": 3
@@ -6372,7 +6373,7 @@
           "hits": 1
         },
         "470": {
-          "hits": 71
+          "hits": 1
         },
         "471": {
           "hits": 71
@@ -6387,7 +6388,7 @@
           "hits": 2
         },
         "475": {
-          "hits": 59
+          "hits": 2
         },
         "476": {
           "hits": 59
@@ -6396,10 +6397,10 @@
           "hits": 2
         },
         "478": {
-          "hits": 59
+          "hits": 2
         },
         "479": {
-          "hits": 71
+          "hits": 59
         },
         "480": {
           "hits": 71
@@ -6411,7 +6412,7 @@
           "hits": 2
         },
         "483": {
-          "hits": 71
+          "hits": 2
         },
         "484": {
           "hits": 71
@@ -6423,13 +6424,13 @@
           "hits": 1
         },
         "487": {
-          "hits": 71
+          "hits": 70
         },
         "488": {
           "hits": 1
         },
         "489": {
-          "hits": 71
+          "hits": 1
         },
         "490": {
           "hits": 71
@@ -6456,7 +6457,7 @@
           "hits": 1
         },
         "498": {
-          "hits": 71
+          "hits": 1
         },
         "499": {
           "hits": 71
@@ -6526,7 +6527,7 @@
         {
           "name": "$s13SpatiallyCore12ThermalLevelO1loiySbAC_ACtFZ",
           "line": 192,
-          "hits": 78
+          "hits": 80
         },
         {
           "name": "$s13SpatiallyCore12ThermalLevelO5labelSSvg",
@@ -6758,16 +6759,16 @@
           "hits": 4
         },
         "25": {
-          "hits": 408
+          "hits": 428
         },
         "26": {
-          "hits": 408
+          "hits": 428
         },
         "27": {
           "hits": 0
         },
         "28": {
-          "hits": 408
+          "hits": 428
         },
         "30": {
           "hits": 5
@@ -6853,85 +6854,85 @@
         "60": {
           "hits": 8
         },
-        "172": {
-          "hits": 396
-        },
-        "173": {
-          "hits": 396
-        },
-        "174": {
-          "hits": 396
-        },
-        "175": {
-          "hits": 396
-        },
-        "176": {
-          "hits": 396
-        },
         "177": {
-          "hits": 396
+          "hits": 416
         },
         "178": {
-          "hits": 396
+          "hits": 416
         },
         "179": {
-          "hits": 396
+          "hits": 416
         },
-        "579": {
+        "180": {
+          "hits": 416
+        },
+        "181": {
+          "hits": 416
+        },
+        "182": {
+          "hits": 416
+        },
+        "183": {
+          "hits": 416
+        },
+        "184": {
+          "hits": 416
+        },
+        "604": {
           "hits": 4
         },
-        "580": {
+        "605": {
           "hits": 4
         },
-        "581": {
+        "606": {
           "hits": 4
         },
-        "582": {
+        "607": {
           "hits": 4
         },
-        "583": {
+        "608": {
           "hits": 4
         },
-        "584": {
+        "609": {
           "hits": 4
         },
-        "585": {
+        "610": {
           "hits": 4
         },
-        "586": {
+        "611": {
           "hits": 4
         },
-        "590": {
+        "615": {
           "hits": 4
         },
-        "591": {
+        "616": {
           "hits": 4
         },
-        "592": {
+        "617": {
           "hits": 4
         },
-        "593": {
+        "618": {
           "hits": 4
         },
-        "594": {
+        "619": {
           "hits": 4
         },
-        "595": {
+        "620": {
           "hits": 4
         },
-        "596": {
+        "621": {
           "hits": 4
         },
-        "597": {
+        "622": {
           "hits": 4
         },
-        "598": {
+        "623": {
           "hits": 4
         },
-        "599": {
+        "624": {
           "hits": 4
         },
-        "600": {
+        "625": {
           "hits": 4
         }
       },
@@ -6949,7 +6950,7 @@
         {
           "name": "$s13SpatiallyCore0A8LanguageO8resolvedACvg",
           "line": 25,
-          "hits": 408
+          "hits": 428
         },
         {
           "name": "$s13SpatiallyCore0A8LanguageO7resolve18preferredLanguagesACSaySSG_tFZ",
@@ -6973,56 +6974,56 @@
         },
         {
           "name": "$s13SpatiallyCore0A4L10nO6string_8languageSSAA0C3KeyO_AA0A8LanguageOtFZ",
-          "line": 172,
-          "hits": 396
+          "line": 177,
+          "hits": 416
         },
         {
           "name": "$s13SpatiallyCore0A4L10nO6string_8languageSSAA0C3KeyO_AA0A8LanguageOtFZSSyKXEfu_",
-          "line": 174,
+          "line": 179,
           "hits": 0
         },
         {
           "name": "$s13SpatiallyCore0A4L10nO6string_8languageSSAA0C3KeyO_AA0A8LanguageOtFZSSyKXEfu_SSyKXEfu0_",
-          "line": 174,
+          "line": 179,
           "hits": 0
         },
         {
           "name": "$s13SpatiallyCore0A4L10nO6string_8languageSSAA0C3KeyO_AA0A8LanguageOtFZSSyKXEfu1_",
-          "line": 175,
+          "line": 180,
           "hits": 0
         },
         {
           "name": "$s13SpatiallyCore0A4L10nO6string_8languageSSAA0C3KeyO_AA0A8LanguageOtFZSSyKXEfu1_SSyKXEfu2_",
-          "line": 175,
+          "line": 180,
           "hits": 0
         },
         {
           "name": "$s13SpatiallyCore0A4L10nO6string_8languageSSAA0C3KeyO_AA0A8LanguageOtFZSSyKXEfu3_",
-          "line": 176,
+          "line": 181,
           "hits": 0
         },
         {
           "name": "$s13SpatiallyCore0A4L10nO6string_8languageSSAA0C3KeyO_AA0A8LanguageOtFZSSyKXEfu3_SSyKXEfu4_",
-          "line": 176,
+          "line": 181,
           "hits": 0
         },
         {
           "name": "$s13SpatiallyCore0A4L10nO6string_8languageSSAA0C3KeyO_AA0A8LanguageOtFZSSyKXEfu5_",
-          "line": 177,
+          "line": 182,
           "hits": 0
         },
         {
           "name": "$s13SpatiallyCore12ThermalLevelO14localizedLabel2inSSAA0A8LanguageO_tF",
-          "line": 579,
+          "line": 604,
           "hits": 4
         },
         {
           "name": "$s13SpatiallyCore25RecordingGuardrailWarningO16localizedMessage2inSSAA0A8LanguageO_tF",
-          "line": 590,
+          "line": 615,
           "hits": 4
         }
       ],
-      "sourceCode": "import Foundation\n\n/// Supported UI languages for Spatially (Traditional Chinese, English, Japanese, Korean + System Auto).\npublic enum SpatiallyLanguage: String, CaseIterable, Identifiable, Codable, Sendable {\n    case system = \"system\"\n    case zhHant = \"zh-Hant\"\n    case en = \"en\"\n    case ja = \"ja\"\n    case ko = \"ko\"\n\n    public var id: String { rawValue }\n\n    /// Native display name shown in the Language picker regardless of active locale.\n    public var nativeDisplayName: String {\n        switch self {\n        case .system: return \"Auto / 跟隨系統\"\n        case .zhHant: return \"繁體中文\"\n        case .en: return \"English\"\n        case .ja: return \"日本語\"\n        case .ko: return \"한국어\"\n        }\n    }\n\n    /// Concrete language (never `.system`), resolved from `Locale.preferredLanguages` when `.system`.\n    public var resolved: SpatiallyLanguage {\n        if self != .system { return self }\n        return Self.resolve(preferredLanguages: Locale.preferredLanguages)\n    }\n\n    public static func resolve(preferredLanguages: [String]) -> SpatiallyLanguage {\n        for raw in preferredLanguages {\n            let code = raw.lowercased()\n            if code.hasPrefix(\"zh\") { return .zhHant }\n            if code.hasPrefix(\"ja\") { return .ja }\n            if code.hasPrefix(\"ko\") { return .ko }\n            if code.hasPrefix(\"en\") { return .en }\n        }\n        return .en\n    }\n\n    public static func fromCode(_ code: String) -> SpatiallyLanguage? {\n        let normalized = code.lowercased()\n        switch normalized {\n        case \"system\", \"auto\": return .system\n        case \"zh\", \"zh-hant\", \"zh-tw\", \"zh-hk\", \"zh-hans\", \"zh-cn\": return .zhHant\n        case \"en\", \"en-us\", \"en-gb\": return .en\n        case \"ja\", \"ja-jp\", \"jp\": return .ja\n        case \"ko\", \"ko-kr\", \"kr\": return .ko\n        default: return nil\n        }\n    }\n\n    public func string(_ key: L10nKey) -> String {\n        SpatiallyL10n.string(key, language: self)\n    }\n\n    public func format(_ key: L10nKey, _ args: CVarArg...) -> String {\n        let template = SpatiallyL10n.string(key, language: self)\n        return String(format: template, arguments: args)\n    }\n}\n\n/// Complete localized string keys across Capture, Thermal Forecast, Library, AI Copilot, and Optics.\npublic enum L10nKey: String, CaseIterable, Sendable {\n    // Tabs\n    case tabCapture\n    case tabLibrary\n    case tabAIChat\n    case tabOptics\n\n    // Capture Studio HUD\n    case modeSpatialVideo\n    case modeSpatialPhoto\n    case hintPhotoQuickTake\n    case hintTapFocusSlideEV\n    case hintQuickTakeRelease\n    case hintRecordingActive\n    case hintRecordingPaused\n    case pausedBadgeLabel\n    case toolFocus\n    case toolMFLock\n    case toolTorch\n    case toolTimer\n    case toolZebra\n    case toolPeaking\n    case doneButton\n    case selectButton\n    case previewEmptyStatus\n    case previewVideoTitle\n    case previewPhotoTitle\n    case saveToPhotos\n    case view3D\n    case previewLoadFailed\n\n    // Thermal & Remaining Endurance Prediction\n    case thermalNominal\n    case thermalWarm\n    case thermalHot\n    case thermalCritical\n    case thermalHotInFormat\n    case thermalRemainingFormat\n    case thermalCurrentlyHot\n    case thermalLimitReached\n    case thermalStopShort\n    case thermalForecastTitle\n    case thermalLimitByHeat\n    case thermalLimitByStorage\n    case thermalCurrentStateLabel\n    case thermalHotPredictionLabel\n    case thermalRemainingLabel\n    case thermalBottleneckLabel\n    case thermalStorageRateLabel\n    case qualityStandardShort\n    case powerTierLabel\n    case powerTierHigh\n    case powerTierBalanced\n    case powerTierCool\n    case autoModeShort\n    case autoReasonBright60fps\n    case autoReasonLowLight4K\n    case autoReasonWarmStepDown\n    case autoReasonHot1KHDR\n\n    // Library & 3D Export\n    case libraryTitle\n    case exportLayout\n    case saveDestination\n    case swapEyes\n    case conversionSectionHeader\n    case conversionSectionFooter\n    case recordedClipsFormat\n    case noClipsTitle\n    case noClipsDescription\n    case openCaptureStudio\n    case selectedCountFormat\n    case batchConvert\n\n    // AI Chat Copilot\n    case aiCopilotTitle\n    case aiOnDeviceAssistant\n    case aiDockKitReady\n    case aiBackendButton\n    case aiInputPlaceholder\n    case aiQuickPrompt1\n    case aiQuickPrompt2\n    case aiQuickPrompt3\n    case aiQuickPrompt4\n\n    // Optics, MCP, DockKit & Language Settings\n    case opticsTitle\n    case languageSectionHeader\n    case languagePickerLabel\n    case languageSectionFooter\n    case thermalSectionHeader\n    case mcpSectionHeader\n    case dockKitSectionHeader\n    case calibrationSectionHeader\n    case benchmarksSectionHeader\n\n    // Guardrail Warnings\n    case warnPortraitBlocked\n    case warnThermalWarning\n    case warnThermalCriticalStop\n    case warnLowStorage\n    case warnRouteAFallback\n    case warnMVHEVCUnsupported\n    case warnMultiCamUnsupported\n}\n\n/// Zero-dependency multi-language catalog supporting 繁體中文, English, 日本語, and 한국어.\npublic enum SpatiallyL10n {\n    public static func string(_ key: L10nKey, language: SpatiallyLanguage) -> String {\n        switch language.resolved {\n        case .zhHant: return zhHantTable[key] ?? enTable[key] ?? key.rawValue\n        case .ja: return jaTable[key] ?? enTable[key] ?? key.rawValue\n        case .ko: return koTable[key] ?? enTable[key] ?? key.rawValue\n        case .en, .system: return enTable[key] ?? key.rawValue\n        }\n    }\n\n    private static let enTable: [L10nKey: String] = [\n        .tabCapture: \"Capture\",\n        .tabLibrary: \"Library\",\n        .tabAIChat: \"AI Chat\",\n        .tabOptics: \"Optics\",\n\n        .modeSpatialVideo: \"SPATIAL VIDEO\",\n        .modeSpatialPhoto: \"SPATIAL PHOTO\",\n        .hintPhotoQuickTake: \"Tap for Spatial Photo · Hold for QuickTake Video\",\n        .hintTapFocusSlideEV: \"Tap to focus · Slide up/down for EV\",\n        .hintQuickTakeRelease: \"Release to finish QuickTake Spatial Video\",\n        .hintRecordingActive: \"Recording · Pause left · Spatial Photo right\",\n        .hintRecordingPaused: \"Paused · Resume left · Spatial Photo right\",\n        .pausedBadgeLabel: \"PAUSED\",\n        .toolFocus: \"Focus\",\n        .toolMFLock: \"MF\",\n        .toolTorch: \"Torch\",\n        .toolTimer: \"Timer\",\n        .toolZebra: \"Zebra\",\n        .toolPeaking: \"Peaking\",\n        .doneButton: \"Done\",\n        .selectButton: \"Select\",\n        .previewEmptyStatus: \"No spatial photos or videos captured yet\",\n        .previewVideoTitle: \"Spatial Video Preview\",\n        .previewPhotoTitle: \"Spatial Photo Preview\",\n        .saveToPhotos: \"Save to Photos\",\n        .view3D: \"3D View\",\n        .previewLoadFailed: \"Unable to load preview\",\n\n        .thermalNominal: \"Nominal\",\n        .thermalWarm: \"Warm\",\n        .thermalHot: \"Hot\",\n        .thermalCritical: \"Overheated\",\n        .thermalHotInFormat: \"Hot in ~%@\",\n        .thermalRemainingFormat: \"~%@ left\",\n        .thermalCurrentlyHot: \"Device is hot — throttling soon\",\n        .thermalLimitReached: \"Thermal limit reached\",\n        .thermalStopShort: \"Cool down\",\n        .thermalForecastTitle: \"Thermal & Recording Forecast\",\n        .thermalLimitByHeat: \"Thermal Headroom\",\n        .thermalLimitByStorage: \"Free Storage\",\n        .thermalCurrentStateLabel: \"Thermal State\",\n        .thermalHotPredictionLabel: \"Est. Time to High Temp\",\n        .thermalRemainingLabel: \"Est. Safe Recording Left\",\n        .thermalBottleneckLabel: \"Limiting Factor\",\n        .thermalStorageRateLabel: \"Bitrate / Free Space\",\n        .qualityStandardShort: \"STD\",\n        .powerTierLabel: \"Power / Thermal Mode\",\n        .powerTierHigh: \"High\",\n        .powerTierBalanced: \"Balanced\",\n        .powerTierCool: \"Cool\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"Auto HDR · Bright light → 60fps HDR\",\n        .autoReasonLowLight4K: \"Auto HDR · Low/indoor light → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"Auto HDR · Warming up → gentler HDR load\",\n        .autoReasonHot1KHDR: \"Auto HDR · Hot → 1K 30fps Standard HDR\",\n\n        .libraryTitle: \"Spatial Library\",\n        .exportLayout: \"Export Layout\",\n        .saveDestination: \"Save Destination\",\n        .swapEyes: \"Swap Left / Right Eyes\",\n        .conversionSectionHeader: \"3D Conversion & Destination\",\n        .conversionSectionFooter: \"Convert Apple MV-HEVC clips into Full/Half Side-by-Side or Over-Under MP4 for Meta Quest and YouTube 3D, or route recordings directly to Photos / USB-C external storage.\",\n        .recordedClipsFormat: \"Recorded Clips (%d)\",\n        .noClipsTitle: \"No Spatial Clips Yet\",\n        .noClipsDescription: \"Record a 4K HDR or 1080p 60fps spatial video in Capture to preview in 3D or batch-export to SBS / Over-Under.\",\n        .openCaptureStudio: \"Open Capture Studio\",\n        .selectedCountFormat: \"%d Selected\",\n        .batchConvert: \"Batch Convert\",\n\n        .aiCopilotTitle: \"AI Copilot\",\n        .aiOnDeviceAssistant: \"On-Device MCP Assistant\",\n        .aiDockKitReady: \"DockKit Ready\",\n        .aiBackendButton: \"Backend\",\n        .aiInputPlaceholder: \"Ask AI to control camera, EV, DockKit…\",\n        .aiQuickPrompt1: \"Switch to 4K 30fps HDR and enable Zebra\",\n        .aiQuickPrompt2: \"Check thermal forecast and remaining recording time\",\n        .aiQuickPrompt3: \"Start DockKit tracking on Flow 3 Pro\",\n        .aiQuickPrompt4: \"Set exposure to -0.3 EV and lock focus\",\n\n        .opticsTitle: \"Optics & Calibration\",\n        .languageSectionHeader: \"Language (中 / EN / 日 / 한)\",\n        .languagePickerLabel: \"App Language\",\n        .languageSectionFooter: \"Switch instantly between Traditional Chinese, English, Japanese, and Korean, or follow iOS system language.\",\n        .thermalSectionHeader: \"Thermal Overheat & Recording Endurance\",\n        .mcpSectionHeader: \"AI Agent Control (MCP Service & MCP Pages)\",\n        .dockKitSectionHeader: \"Apple DockKit Motorized Gimbal (Flow 3 Pro NFC)\",\n        .calibrationSectionHeader: \"Stereo Optical Calibration\",\n        .benchmarksSectionHeader: \"Storage & Hardware Benchmarks\",\n\n        .warnPortraitBlocked: \"Rotate iPhone to landscape for horizontal stereo baseline.\",\n        .warnThermalWarning: \"Device is hot. Keep 4K HDR clips brief to avoid thermal stop.\",\n        .warnThermalCriticalStop: \"Thermal limit reached — recording stopped to protect hardware.\",\n        .warnLowStorage: \"Less than 2 minutes of recording storage remaining.\",\n        .warnRouteAFallback: \"Route A requires iOS 18+. Switched automatically to Route B Multi-Cam.\",\n        .warnMVHEVCUnsupported: \"Hardware MV-HEVC encoding is unavailable on this device.\",\n        .warnMultiCamUnsupported: \"Simultaneous dual-camera capture is unavailable on this device.\"\n    ]\n\n    private static let zhHantTable: [L10nKey: String] = [\n        .tabCapture: \"拍攝\",\n        .tabLibrary: \"圖庫\",\n        .tabAIChat: \"AI 助手\",\n        .tabOptics: \"光學設定\",\n\n        .modeSpatialVideo: \"空間影片\",\n        .modeSpatialPhoto: \"空間照片\",\n        .hintPhotoQuickTake: \"輕點拍空間照片 · 長按自動轉空間錄影\",\n        .hintTapFocusSlideEV: \"點擊對焦 · 上下滑動調曝光 EV\",\n        .hintQuickTakeRelease: \"放開結束 QuickTake 空間錄影\",\n        .hintRecordingActive: \"錄影中 · 左側暫停 · 右側拍空間照片\",\n        .hintRecordingPaused: \"已暫停 · 左側繼續錄影 · 右側拍空間照片\",\n        .pausedBadgeLabel: \"暫停中\",\n        .toolFocus: \"對焦\",\n        .toolMFLock: \"鎖焦\",\n        .toolTorch: \"補光\",\n        .toolTimer: \"計時\",\n        .toolZebra: \"斑馬紋\",\n        .toolPeaking: \"峰值\",\n        .doneButton: \"完成\",\n        .selectButton: \"選取\",\n        .previewEmptyStatus: \"尚無已拍攝的空間照片或影片\",\n        .previewVideoTitle: \"空間影片預覽\",\n        .previewPhotoTitle: \"空間照片預覽\",\n        .saveToPhotos: \"存入照片\",\n        .view3D: \"3D 檢視\",\n        .previewLoadFailed: \"無法載入預覽\",\n\n        .thermalNominal: \"溫度正常\",\n        .thermalWarm: \"機身微溫\",\n        .thermalHot: \"機身高溫\",\n        .thermalCritical: \"過熱保護\",\n        .thermalHotInFormat: \"預計 %@後高溫\",\n        .thermalRemainingFormat: \"剩餘可拍 ~%@\",\n        .thermalCurrentlyHot: \"機身已達高溫，建議分段拍攝\",\n        .thermalLimitReached: \"已達過熱上限，請先散熱\",\n        .thermalStopShort: \"需散熱\",\n        .thermalForecastTitle: \"高溫預測與剩餘拍攝時間\",\n        .thermalLimitByHeat: \"機身散熱\",\n        .thermalLimitByStorage: \"儲存空間\",\n        .thermalCurrentStateLabel: \"目前機身溫度\",\n        .thermalHotPredictionLabel: \"預測多久後高溫\",\n        .thermalRemainingLabel: \"預估剩餘可拍攝\",\n        .thermalBottleneckLabel: \"主要受限因素\",\n        .thermalStorageRateLabel: \"碼率 / 可用容量\",\n        .qualityStandardShort: \"標準\",\n        .powerTierLabel: \"耗能與溫控評估\",\n        .powerTierHigh: \"高耗能\",\n        .powerTierBalanced: \"均衡\",\n        .powerTierCool: \"保守低溫\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"智慧自動 · 光源充足 → 60fps HDR\",\n        .autoReasonLowLight4K: \"智慧自動 · 一般光源 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"智慧自動 · 機身變溫 → 自動降載維持 HDR\",\n        .autoReasonHot1KHDR: \"智慧自動 · 機身過熱 → 1K 30fps 標準 HDR\",\n\n        .libraryTitle: \"空間圖庫\",\n        .exportLayout: \"匯出 3D 版面\",\n        .saveDestination: \"儲存目的地\",\n        .swapEyes: \"交換左右眼\",\n        .conversionSectionHeader: \"3D 轉檔與儲存位置\",\n        .conversionSectionFooter: \"將 Apple MV-HEVC 空間影片轉為並排（Full/Half SBS）或上下 3D MP4 供 Meta Quest / YouTube 觀看，或直接存至照片 / USB-C 外接硬碟。\",\n        .recordedClipsFormat: \"已拍攝片段（%d）\",\n        .noClipsTitle: \"尚無空間影片\",\n        .noClipsDescription: \"前往「拍攝」錄製 4K HDR 或 1080p 60fps 空間影片，即可在此 3D 預覽或批次轉檔。\",\n        .openCaptureStudio: \"前往拍攝工作台\",\n        .selectedCountFormat: \"已選取 %d 項\",\n        .batchConvert: \"批次轉檔\",\n\n        .aiCopilotTitle: \"AI 拍攝助手\",\n        .aiOnDeviceAssistant: \"本機 MCP 智慧助手\",\n        .aiDockKitReady: \"DockKit 就緒\",\n        .aiBackendButton: \"模型設定\",\n        .aiInputPlaceholder: \"輸入指令控制畫質、曝光 EV、雲台或查詢過熱…\",\n        .aiQuickPrompt1: \"切到 4K 30fps HDR 並開啟過曝斑馬紋\",\n        .aiQuickPrompt2: \"查詢目前高溫預測與剩餘可拍攝時間\",\n        .aiQuickPrompt3: \"啟動 Flow 3 Pro 雲台主體追蹤\",\n        .aiQuickPrompt4: \"把曝光 EV 調成 -0.3 並鎖定對焦\",\n\n        .opticsTitle: \"光學與校正\",\n        .languageSectionHeader: \"介面語言（中 / EN / 日 / 韓）\",\n        .languagePickerLabel: \"App 語言\",\n        .languageSectionFooter: \"支援繁體中文、English、日本語、한국어 即時切換，或自動跟隨 iOS 系統語言。\",\n        .thermalSectionHeader: \"高溫預測與續航估算\",\n        .mcpSectionHeader: \"AI Agent 控制（MCP Service 與 MCP Pages）\",\n        .dockKitSectionHeader: \"Apple DockKit 電動雲台（Flow 3 Pro NFC）\",\n        .calibrationSectionHeader: \"雙鏡頭立體光學校正\",\n        .benchmarksSectionHeader: \"容量與硬體規格基準\",\n\n        .warnPortraitBlocked: \"請將 iPhone 橫持以對齊左右雙鏡頭水平立體基線。\",\n        .warnThermalWarning: \"機身溫度偏高，建議單段 4K HDR 錄影控制在數分鐘內。\",\n        .warnThermalCriticalStop: \"已達高溫保護上限，已自動停止錄影以保護硬體。\",\n        .warnLowStorage: \"剩餘儲存空間不足 2 分鐘錄影容量。\",\n        .warnRouteAFallback: \"Route A 需 iOS 18+，已自動切換至 Route B 雙鏡頭管線。\",\n        .warnMVHEVCUnsupported: \"此裝置不支援硬體 MV-HEVC 空間編碼。\",\n        .warnMultiCamUnsupported: \"此裝置不支援雙鏡頭同步擷取。\"\n    ]\n\n    private static let jaTable: [L10nKey: String] = [\n        .tabCapture: \"撮影\",\n        .tabLibrary: \"ライブラリ\",\n        .tabAIChat: \"AI チャット\",\n        .tabOptics: \"光学設定\",\n\n        .modeSpatialVideo: \"空間ビデオ\",\n        .modeSpatialPhoto: \"空間写真\",\n        .hintPhotoQuickTake: \"タップで空間写真 · 長押しで QuickTake 録画\",\n        .hintTapFocusSlideEV: \"タップでピント · 上下スライドで露出 EV\",\n        .hintQuickTakeRelease: \"指を離すと QuickTake 録画を終了\",\n        .hintRecordingActive: \"録画中 · 左で一時停止 · 右で空間写真\",\n        .hintRecordingPaused: \"一時停止中 · 左で再開 · 右で空間写真\",\n        .pausedBadgeLabel: \"一時停止\",\n        .toolFocus: \"ピント\",\n        .toolMFLock: \"MF固定\",\n        .toolTorch: \"ライト\",\n        .toolTimer: \"タイマー\",\n        .toolZebra: \"ゼブラ\",\n        .toolPeaking: \"ピーキング\",\n        .doneButton: \"完了\",\n        .selectButton: \"選択\",\n        .previewEmptyStatus: \"撮影済みの空間写真・ビデオがありません\",\n        .previewVideoTitle: \"空間ビデオプレビュー\",\n        .previewPhotoTitle: \"空間写真プレビュー\",\n        .saveToPhotos: \"写真に保存\",\n        .view3D: \"3D 表示\",\n        .previewLoadFailed: \"プレビューを読み込めません\",\n\n        .thermalNominal: \"正常\",\n        .thermalWarm: \"やや高温\",\n        .thermalHot: \"高温注意\",\n        .thermalCritical: \"過熱停止\",\n        .thermalHotInFormat: \"約%@で高温\",\n        .thermalRemainingFormat: \"残り撮影 約%@\",\n        .thermalCurrentlyHot: \"本体が高温です。短時間での撮影を推奨\",\n        .thermalLimitReached: \"温度上限に到達しました。冷却してください\",\n        .thermalStopShort: \"冷却中\",\n        .thermalForecastTitle: \"高温予測と残り撮影時間\",\n        .thermalLimitByHeat: \"本体発熱\",\n        .thermalLimitByStorage: \"空き容量\",\n        .thermalCurrentStateLabel: \"現在の温度状態\",\n        .thermalHotPredictionLabel: \"高温までの予測\",\n        .thermalRemainingLabel: \"残り撮影可能時間\",\n        .thermalBottleneckLabel: \"制限要因\",\n        .thermalStorageRateLabel: \"ビットレート / 空き容量\",\n        .qualityStandardShort: \"標準\",\n        .powerTierLabel: \"発熱・電力バランス\",\n        .powerTierHigh: \"高負荷\",\n        .powerTierBalanced: \"バランス\",\n        .powerTierCool: \"低温省電\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"自動 HDR · 明るい環境 → 60fps HDR\",\n        .autoReasonLowLight4K: \"自動 HDR · 室内/暗所 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"自動 HDR · 温度上昇 → 負荷軽減 HDR\",\n        .autoReasonHot1KHDR: \"自動 HDR · 高温保護 → 1K 30fps 標準 HDR\",\n\n        .libraryTitle: \"空間ライブラリ\",\n        .exportLayout: \"3D 書き出し形式\",\n        .saveDestination: \"保存先\",\n        .swapEyes: \"左右の目を入れ替え\",\n        .conversionSectionHeader: \"3D 変換と保存先\",\n        .conversionSectionFooter: \"MV-HEVC 空間ビデオを Meta Quest / YouTube 3D 向けの SBS・上下 3D MP4 に変換、または写真 / USB-C 外部ストレージへ直接保存します。\",\n        .recordedClipsFormat: \"録画済みクリップ（%d）\",\n        .noClipsTitle: \"空間クリップがありません\",\n        .noClipsDescription: \"「撮影」タブで 4K HDR または 1080p 60fps の空間ビデオを撮影すると、ここで 3D プレビューや一括変換ができます。\",\n        .openCaptureStudio: \"撮影スタジオを開く\",\n        .selectedCountFormat: \"%d 件を選択中\",\n        .batchConvert: \"一括変換\",\n\n        .aiCopilotTitle: \"AI コパイロット\",\n        .aiOnDeviceAssistant: \"オンデバイス MCP アシスタント\",\n        .aiDockKitReady: \"DockKit 待機中\",\n        .aiBackendButton: \"バックエンド\",\n        .aiInputPlaceholder: \"画質・EV・ジンバル操作や温度予測を指示…\",\n        .aiQuickPrompt1: \"4K 30fps HDR に切替えてゼブラをオン\",\n        .aiQuickPrompt2: \"高温予測と残り撮影可能時間を確認\",\n        .aiQuickPrompt3: \"Flow 3 Pro の DockKit トラッキングを開始\",\n        .aiQuickPrompt4: \"露出を -0.3 EV に設定してピント固定\",\n\n        .opticsTitle: \"光学・キャリブレーション\",\n        .languageSectionHeader: \"言語（中 / EN / 日 / 한）\",\n        .languagePickerLabel: \"アプリ言語\",\n        .languageSectionFooter: \"繁体字中国語・英語・日本語・韓国語を即座に切り替え、または iOS システム言語に従います。\",\n        .thermalSectionHeader: \"高温予測と連続撮影可能時間\",\n        .mcpSectionHeader: \"AI エージェント連携（MCP Service / MCP Pages）\",\n        .dockKitSectionHeader: \"Apple DockKit 電動ジンバル（Flow 3 Pro NFC）\",\n        .calibrationSectionHeader: \"ステレオ光学キャリブレーション\",\n        .benchmarksSectionHeader: \"容量・ハードウェア基準\",\n\n        .warnPortraitBlocked: \"水平ステレオ基線を合わせるため、iPhone を横向きにしてください。\",\n        .warnThermalWarning: \"本体温度が上昇しています。4K HDR 録画は短めに区切ることを推奨します。\",\n        .warnThermalCriticalStop: \"温度保護上限に達したため、録画を自動停止しました。\",\n        .warnLowStorage: \"空き容量が残り 2 分未満です。\",\n        .warnRouteAFallback: \"Route A には iOS 18 以降が必要です。Route B へ自動切替しました。\",\n        .warnMVHEVCUnsupported: \"このデバイスではハードウェア MV-HEVC に対応していません。\",\n        .warnMultiCamUnsupported: \"このデバイスではデュアルカメラ同時撮影に対応していません。\"\n    ]\n\n    private static let koTable: [L10nKey: String] = [\n        .tabCapture: \"촬영\",\n        .tabLibrary: \"보관함\",\n        .tabAIChat: \"AI 챗\",\n        .tabOptics: \"광학 설정\",\n\n        .modeSpatialVideo: \"공간 비디오\",\n        .modeSpatialPhoto: \"공간 사진\",\n        .hintPhotoQuickTake: \"탭하여 공간 사진 · 길게 눌러 QuickTake 녹화\",\n        .hintTapFocusSlideEV: \"탭하여 초점 · 위아래 슬라이드로 노출 EV 조절\",\n        .hintQuickTakeRelease: \"손을 떼면 QuickTake 공간 녹화를 종료합니다\",\n        .hintRecordingActive: \"녹화 중 · 왼쪽 일시정지 · 오른쪽 공간 사진\",\n        .hintRecordingPaused: \"일시정지 · 왼쪽 재개 · 오른쪽 공간 사진\",\n        .pausedBadgeLabel: \"일시정지\",\n        .toolFocus: \"초점\",\n        .toolMFLock: \"초점고정\",\n        .toolTorch: \"조명\",\n        .toolTimer: \"타이머\",\n        .toolZebra: \"지브라\",\n        .toolPeaking: \"피킹\",\n        .doneButton: \"완료\",\n        .selectButton: \"선택\",\n        .previewEmptyStatus: \"촬영된 공간 사진이나 비디오가 아직 없습니다\",\n        .previewVideoTitle: \"공간 비디오 미리보기\",\n        .previewPhotoTitle: \"공간 사진 미리보기\",\n        .saveToPhotos: \"사진 앱에 저장\",\n        .view3D: \"3D 보기\",\n        .previewLoadFailed: \"미리보기를 불러올 수 없습니다\",\n\n        .thermalNominal: \"정상\",\n        .thermalWarm: \"약간 따뜻함\",\n        .thermalHot: \"고온 주의\",\n        .thermalCritical: \"과열 보호\",\n        .thermalHotInFormat: \"약 %@ 후 고온\",\n        .thermalRemainingFormat: \"남은 촬영 약 %@\",\n        .thermalCurrentlyHot: \"기기가 뜨겁습니다. 짧은 클립 촬영을 권장합니다\",\n        .thermalLimitReached: \"발열 한계 도달 — 식힌 후 다시 촬영하세요\",\n        .thermalStopShort: \"냉각 필요\",\n        .thermalForecastTitle: \"발열 예측 및 남은 촬영 시간\",\n        .thermalLimitByHeat: \"기기 발열\",\n        .thermalLimitByStorage: \"저장 공간\",\n        .thermalCurrentStateLabel: \"현재 온도 상태\",\n        .thermalHotPredictionLabel: \"고온 도달 예상\",\n        .thermalRemainingLabel: \"남은 안전 촬영 시간\",\n        .thermalBottleneckLabel: \"주요 제한 요인\",\n        .thermalStorageRateLabel: \"비트레이트 / 여유 공간\",\n        .qualityStandardShort: \"표준\",\n        .powerTierLabel: \"전력·발열 평가\",\n        .powerTierHigh: \"고전력\",\n        .powerTierBalanced: \"균형\",\n        .powerTierCool: \"저발열\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"자동 HDR · 밝은 환경 → 60fps HDR\",\n        .autoReasonLowLight4K: \"자동 HDR · 실내/저조도 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"자동 HDR · 발열 상승 → 부하 완화 HDR\",\n        .autoReasonHot1KHDR: \"자동 HDR · 고온 보호 → 1K 30fps 표준 HDR\",\n\n        .libraryTitle: \"공간 보관함\",\n        .exportLayout: \"3D 내보내기 레이아웃\",\n        .saveDestination: \"저장 위치\",\n        .swapEyes: \"좌/우안 전환\",\n        .conversionSectionHeader: \"3D 변환 및 저장 위치\",\n        .conversionSectionFooter: \"MV-HEVC 공간 비디오를 Meta Quest / YouTube 3D용 Full/Half SBS 또는 상하 3D MP4로 변환하거나 사진 / USB-C 외장 스토리지에 직접 저장합니다.\",\n        .recordedClipsFormat: \"녹화된 클립 (%d)\",\n        .noClipsTitle: \"아직 공간 클립이 없습니다\",\n        .noClipsDescription: \"촬영 탭에서 4K HDR 또는 1080p 60fps 공간 비디오를 녹화하면 3D 미리보기 및 일괄 변환을 사용할 수 있습니다.\",\n        .openCaptureStudio: \"촬영 스튜디오 열기\",\n        .selectedCountFormat: \"%d개 선택됨\",\n        .batchConvert: \"일괄 변환\",\n\n        .aiCopilotTitle: \"AI 코파일럿\",\n        .aiOnDeviceAssistant: \"온디바이스 MCP 어시스턴트\",\n        .aiDockKitReady: \"DockKit 준비됨\",\n        .aiBackendButton: \"백엔드\",\n        .aiInputPlaceholder: \"화질, 노출 EV, 짐벌 제어 또는 발열 예측 문의…\",\n        .aiQuickPrompt1: \"4K 30fps HDR로 전환하고 지브라 켜기\",\n        .aiQuickPrompt2: \"현재 발열 예측과 남은 촬영 시간 확인\",\n        .aiQuickPrompt3: \"Flow 3 Pro DockKit 추적 시작\",\n        .aiQuickPrompt4: \"노출을 -0.3 EV로 맞추고 초점 고정\",\n\n        .opticsTitle: \"광학 및 캘리브레이션\",\n        .languageSectionHeader: \"언어 (중 / EN / 일 / 한)\",\n        .languagePickerLabel: \"앱 언어\",\n        .languageSectionFooter: \"번체 중국어, 영어, 일본어, 한국어를 즉시 전환하거나 iOS 시스템 언어를 따릅니다.\",\n        .thermalSectionHeader: \"고온 예측 및 촬영 가능 시간\",\n        .mcpSectionHeader: \"AI 에이전트 제어 (MCP Service & MCP Pages)\",\n        .dockKitSectionHeader: \"Apple DockKit 전동 짐벌 (Flow 3 Pro NFC)\",\n        .calibrationSectionHeader: \"스테레오 광학 캘리브레이션\",\n        .benchmarksSectionHeader: \"저장 용량 및 하드웨어 기준\",\n\n        .warnPortraitBlocked: \"수평 스테레오 기준선을 맞추려면 iPhone을 가로로 돌리세요.\",\n        .warnThermalWarning: \"기기가 뜨겁습니다. 4K HDR 녹화는 짧게 나누어 촬영하세요.\",\n        .warnThermalCriticalStop: \"과열 보호 한계에 도달하여 녹화가 자동 중지되었습니다.\",\n        .warnLowStorage: \"남은 저장 공간이 2분 미만입니다.\",\n        .warnRouteAFallback: \"Route A는 iOS 18 이상이 필요합니다. Route B로 자동 전환되었습니다.\",\n        .warnMVHEVCUnsupported: \"이 기기에서는 하드웨어 MV-HEVC 인코딩을 지원하지 않습니다.\",\n        .warnMultiCamUnsupported: \"이 기기에서는 듀얼 카메라 동시 촬영을 지원하지 않습니다.\"\n    ]\n}\n\nextension ThermalLevel {\n    public func localizedLabel(in language: SpatiallyLanguage) -> String {\n        switch self {\n        case .nominal: return language.string(.thermalNominal)\n        case .fair: return language.string(.thermalWarm)\n        case .serious: return language.string(.thermalHot)\n        case .critical: return language.string(.thermalCritical)\n        }\n    }\n}\n\nextension RecordingGuardrailWarning {\n    public func localizedMessage(in language: SpatiallyLanguage) -> String {\n        switch self {\n        case .portraitOrientationBlocked: return language.string(.warnPortraitBlocked)\n        case .thermalWarning: return language.string(.warnThermalWarning)\n        case .thermalCriticalStop: return language.string(.warnThermalCriticalStop)\n        case .lowStorageWarning: return language.string(.warnLowStorage)\n        case .routeAFallbackToRouteB: return language.string(.warnRouteAFallback)\n        case .mvhevcUnsupported: return language.string(.warnMVHEVCUnsupported)\n        case .multiCamUnsupported: return language.string(.warnMultiCamUnsupported)\n        }\n    }\n}\n"
+      "sourceCode": "import Foundation\n\n/// Supported UI languages for Spatially (Traditional Chinese, English, Japanese, Korean + System Auto).\npublic enum SpatiallyLanguage: String, CaseIterable, Identifiable, Codable, Sendable {\n    case system = \"system\"\n    case zhHant = \"zh-Hant\"\n    case en = \"en\"\n    case ja = \"ja\"\n    case ko = \"ko\"\n\n    public var id: String { rawValue }\n\n    /// Native display name shown in the Language picker regardless of active locale.\n    public var nativeDisplayName: String {\n        switch self {\n        case .system: return \"Auto / 跟隨系統\"\n        case .zhHant: return \"繁體中文\"\n        case .en: return \"English\"\n        case .ja: return \"日本語\"\n        case .ko: return \"한국어\"\n        }\n    }\n\n    /// Concrete language (never `.system`), resolved from `Locale.preferredLanguages` when `.system`.\n    public var resolved: SpatiallyLanguage {\n        if self != .system { return self }\n        return Self.resolve(preferredLanguages: Locale.preferredLanguages)\n    }\n\n    public static func resolve(preferredLanguages: [String]) -> SpatiallyLanguage {\n        for raw in preferredLanguages {\n            let code = raw.lowercased()\n            if code.hasPrefix(\"zh\") { return .zhHant }\n            if code.hasPrefix(\"ja\") { return .ja }\n            if code.hasPrefix(\"ko\") { return .ko }\n            if code.hasPrefix(\"en\") { return .en }\n        }\n        return .en\n    }\n\n    public static func fromCode(_ code: String) -> SpatiallyLanguage? {\n        let normalized = code.lowercased()\n        switch normalized {\n        case \"system\", \"auto\": return .system\n        case \"zh\", \"zh-hant\", \"zh-tw\", \"zh-hk\", \"zh-hans\", \"zh-cn\": return .zhHant\n        case \"en\", \"en-us\", \"en-gb\": return .en\n        case \"ja\", \"ja-jp\", \"jp\": return .ja\n        case \"ko\", \"ko-kr\", \"kr\": return .ko\n        default: return nil\n        }\n    }\n\n    public func string(_ key: L10nKey) -> String {\n        SpatiallyL10n.string(key, language: self)\n    }\n\n    public func format(_ key: L10nKey, _ args: CVarArg...) -> String {\n        let template = SpatiallyL10n.string(key, language: self)\n        return String(format: template, arguments: args)\n    }\n}\n\n/// Complete localized string keys across Capture, Thermal Forecast, Library, AI Copilot, and Optics.\npublic enum L10nKey: String, CaseIterable, Sendable {\n    // Tabs\n    case tabCapture\n    case tabLibrary\n    case tabAIChat\n    case tabOptics\n\n    // Capture Studio HUD\n    case modeSpatialVideo\n    case modeSpatialPhoto\n    case hintPhotoQuickTake\n    case hintTapFocusSlideEV\n    case hintQuickTakeRelease\n    case hintRecordingActive\n    case hintRecordingPaused\n    case pausedBadgeLabel\n    case toolFocus\n    case toolMFLock\n    case toolTorch\n    case toolTimer\n    case toolZebra\n    case toolPeaking\n    case doneButton\n    case selectButton\n    case previewEmptyStatus\n    case previewVideoTitle\n    case previewPhotoTitle\n    case saveToPhotos\n    case view3D\n    case previewLoadFailed\n\n    // Thermal & Remaining Endurance Prediction\n    case thermalNominal\n    case thermalWarm\n    case thermalHot\n    case thermalCritical\n    case thermalHotInFormat\n    case thermalRemainingFormat\n    case thermalCurrentlyHot\n    case thermalLimitReached\n    case thermalStopShort\n    case thermalForecastTitle\n    case thermalLimitByHeat\n    case thermalLimitByStorage\n    case thermalCurrentStateLabel\n    case thermalHotPredictionLabel\n    case thermalRemainingLabel\n    case thermalBottleneckLabel\n    case thermalStorageRateLabel\n    case qualityStandardShort\n    case powerTierLabel\n    case powerTierHigh\n    case powerTierBalanced\n    case powerTierCool\n    case autoModeShort\n    case autoReasonBright60fps\n    case autoReasonLowLight4K\n    case autoReasonWarmStepDown\n    case autoReasonHot1KHDR\n    case coolingAutoDimToggle\n    case coolingAutoEISOffToggle\n    case coolingDimTapToWake\n    case pausedViewfinderDimmingHint\n    case pausedViewfinderSleepingHint\n\n    // Library & 3D Export\n    case libraryTitle\n    case exportLayout\n    case saveDestination\n    case swapEyes\n    case conversionSectionHeader\n    case conversionSectionFooter\n    case recordedClipsFormat\n    case noClipsTitle\n    case noClipsDescription\n    case openCaptureStudio\n    case selectedCountFormat\n    case batchConvert\n\n    // AI Chat Copilot\n    case aiCopilotTitle\n    case aiOnDeviceAssistant\n    case aiDockKitReady\n    case aiBackendButton\n    case aiInputPlaceholder\n    case aiQuickPrompt1\n    case aiQuickPrompt2\n    case aiQuickPrompt3\n    case aiQuickPrompt4\n\n    // Optics, MCP, DockKit & Language Settings\n    case opticsTitle\n    case languageSectionHeader\n    case languagePickerLabel\n    case languageSectionFooter\n    case thermalSectionHeader\n    case mcpSectionHeader\n    case dockKitSectionHeader\n    case calibrationSectionHeader\n    case benchmarksSectionHeader\n\n    // Guardrail Warnings\n    case warnPortraitBlocked\n    case warnThermalWarning\n    case warnThermalCriticalStop\n    case warnLowStorage\n    case warnRouteAFallback\n    case warnMVHEVCUnsupported\n    case warnMultiCamUnsupported\n}\n\n/// Zero-dependency multi-language catalog supporting 繁體中文, English, 日本語, and 한국어.\npublic enum SpatiallyL10n {\n    public static func string(_ key: L10nKey, language: SpatiallyLanguage) -> String {\n        switch language.resolved {\n        case .zhHant: return zhHantTable[key] ?? enTable[key] ?? key.rawValue\n        case .ja: return jaTable[key] ?? enTable[key] ?? key.rawValue\n        case .ko: return koTable[key] ?? enTable[key] ?? key.rawValue\n        case .en, .system: return enTable[key] ?? key.rawValue\n        }\n    }\n\n    private static let enTable: [L10nKey: String] = [\n        .tabCapture: \"Capture\",\n        .tabLibrary: \"Library\",\n        .tabAIChat: \"AI Chat\",\n        .tabOptics: \"Optics\",\n\n        .modeSpatialVideo: \"SPATIAL VIDEO\",\n        .modeSpatialPhoto: \"SPATIAL PHOTO\",\n        .hintPhotoQuickTake: \"Tap for Spatial Photo · Hold for QuickTake Video\",\n        .hintTapFocusSlideEV: \"Tap to focus · Slide up/down for EV\",\n        .hintQuickTakeRelease: \"Release to finish QuickTake Spatial Video\",\n        .hintRecordingActive: \"Recording · Pause left · Spatial Photo right\",\n        .hintRecordingPaused: \"Paused · Resume left · Spatial Photo right\",\n        .pausedBadgeLabel: \"PAUSED\",\n        .toolFocus: \"Focus\",\n        .toolMFLock: \"MF\",\n        .toolTorch: \"Torch\",\n        .toolTimer: \"Timer\",\n        .toolZebra: \"Zebra\",\n        .toolPeaking: \"Peaking\",\n        .doneButton: \"Done\",\n        .selectButton: \"Select\",\n        .previewEmptyStatus: \"No spatial photos or videos captured yet\",\n        .previewVideoTitle: \"Spatial Video Preview\",\n        .previewPhotoTitle: \"Spatial Photo Preview\",\n        .saveToPhotos: \"Save to Photos\",\n        .view3D: \"3D View\",\n        .previewLoadFailed: \"Unable to load preview\",\n\n        .thermalNominal: \"Nominal\",\n        .thermalWarm: \"Warm\",\n        .thermalHot: \"Hot\",\n        .thermalCritical: \"Overheated\",\n        .thermalHotInFormat: \"Hot in ~%@\",\n        .thermalRemainingFormat: \"~%@ left\",\n        .thermalCurrentlyHot: \"Device is hot — throttling soon\",\n        .thermalLimitReached: \"Thermal limit reached\",\n        .thermalStopShort: \"Cool down\",\n        .thermalForecastTitle: \"Thermal & Recording Forecast\",\n        .thermalLimitByHeat: \"Thermal Headroom\",\n        .thermalLimitByStorage: \"Free Storage\",\n        .thermalCurrentStateLabel: \"Thermal State\",\n        .thermalHotPredictionLabel: \"Est. Time to High Temp\",\n        .thermalRemainingLabel: \"Est. Safe Recording Left\",\n        .thermalBottleneckLabel: \"Limiting Factor\",\n        .thermalStorageRateLabel: \"Bitrate / Free Space\",\n        .qualityStandardShort: \"STD\",\n        .powerTierLabel: \"Power / Thermal Mode\",\n        .powerTierHigh: \"High\",\n        .powerTierBalanced: \"Balanced\",\n        .powerTierCool: \"Cool\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"Auto HDR · Bright light → 60fps HDR\",\n        .autoReasonLowLight4K: \"Auto HDR · Low/indoor light → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"Auto HDR · Warm → 4K HDR @ 35 Mbps + EIS Off\",\n        .autoReasonHot1KHDR: \"Auto HDR · Hot → 1K 30fps Standard HDR\",\n        .coolingAutoDimToggle: \"Auto-Dim OLED During Recording (12s)\",\n        .coolingAutoEISOffToggle: \"Auto-Disable EIS on Gimbal / Tripod / Warm\",\n        .coolingDimTapToWake: \"OLED Cooling Dim · Tap to brighten\",\n        .pausedViewfinderDimmingHint: \"Closing viewfinder to cool down · Tap to keep awake\",\n        .pausedViewfinderSleepingHint: \"Viewfinder Off (Cooling) · Tap to wake\",\n\n        .libraryTitle: \"Spatial Library\",\n        .exportLayout: \"Export Layout\",\n        .saveDestination: \"Save Destination\",\n        .swapEyes: \"Swap Left / Right Eyes\",\n        .conversionSectionHeader: \"3D Conversion & Destination\",\n        .conversionSectionFooter: \"Convert Apple MV-HEVC clips into Full/Half Side-by-Side or Over-Under MP4 for Meta Quest and YouTube 3D, or route recordings directly to Photos / USB-C external storage.\",\n        .recordedClipsFormat: \"Recorded Clips (%d)\",\n        .noClipsTitle: \"No Spatial Clips Yet\",\n        .noClipsDescription: \"Record a 4K HDR or 1080p 60fps spatial video in Capture to preview in 3D or batch-export to SBS / Over-Under.\",\n        .openCaptureStudio: \"Open Capture Studio\",\n        .selectedCountFormat: \"%d Selected\",\n        .batchConvert: \"Batch Convert\",\n\n        .aiCopilotTitle: \"AI Copilot\",\n        .aiOnDeviceAssistant: \"On-Device MCP Assistant\",\n        .aiDockKitReady: \"DockKit Ready\",\n        .aiBackendButton: \"Backend\",\n        .aiInputPlaceholder: \"Ask AI to control camera, EV, DockKit…\",\n        .aiQuickPrompt1: \"Switch to 4K 30fps HDR and enable Zebra\",\n        .aiQuickPrompt2: \"Check thermal forecast and remaining recording time\",\n        .aiQuickPrompt3: \"Start DockKit tracking on Flow 3 Pro\",\n        .aiQuickPrompt4: \"Set exposure to -0.3 EV and lock focus\",\n\n        .opticsTitle: \"Optics & Calibration\",\n        .languageSectionHeader: \"Language (中 / EN / 日 / 한)\",\n        .languagePickerLabel: \"App Language\",\n        .languageSectionFooter: \"Switch instantly between Traditional Chinese, English, Japanese, and Korean, or follow iOS system language.\",\n        .thermalSectionHeader: \"Thermal Overheat & Recording Endurance\",\n        .mcpSectionHeader: \"AI Agent Control (MCP Service & MCP Pages)\",\n        .dockKitSectionHeader: \"Apple DockKit Motorized Gimbal (Flow 3 Pro NFC)\",\n        .calibrationSectionHeader: \"Stereo Optical Calibration\",\n        .benchmarksSectionHeader: \"Storage & Hardware Benchmarks\",\n\n        .warnPortraitBlocked: \"Rotate iPhone to landscape for horizontal stereo baseline.\",\n        .warnThermalWarning: \"Device is hot. Keep 4K HDR clips brief to avoid thermal stop.\",\n        .warnThermalCriticalStop: \"Thermal limit reached — recording stopped to protect hardware.\",\n        .warnLowStorage: \"Less than 2 minutes of recording storage remaining.\",\n        .warnRouteAFallback: \"Route A requires iOS 18+. Switched automatically to Route B Multi-Cam.\",\n        .warnMVHEVCUnsupported: \"Hardware MV-HEVC encoding is unavailable on this device.\",\n        .warnMultiCamUnsupported: \"Simultaneous dual-camera capture is unavailable on this device.\"\n    ]\n\n    private static let zhHantTable: [L10nKey: String] = [\n        .tabCapture: \"拍攝\",\n        .tabLibrary: \"圖庫\",\n        .tabAIChat: \"AI 助手\",\n        .tabOptics: \"光學設定\",\n\n        .modeSpatialVideo: \"空間影片\",\n        .modeSpatialPhoto: \"空間照片\",\n        .hintPhotoQuickTake: \"輕點拍空間照片 · 長按自動轉空間錄影\",\n        .hintTapFocusSlideEV: \"點擊對焦 · 上下滑動調曝光 EV\",\n        .hintQuickTakeRelease: \"放開結束 QuickTake 空間錄影\",\n        .hintRecordingActive: \"錄影中 · 左側暫停 · 右側拍空間照片\",\n        .hintRecordingPaused: \"已暫停 · 左側繼續錄影 · 右側拍空間照片\",\n        .pausedBadgeLabel: \"暫停中\",\n        .toolFocus: \"對焦\",\n        .toolMFLock: \"鎖焦\",\n        .toolTorch: \"補光\",\n        .toolTimer: \"計時\",\n        .toolZebra: \"斑馬紋\",\n        .toolPeaking: \"峰值\",\n        .doneButton: \"完成\",\n        .selectButton: \"選取\",\n        .previewEmptyStatus: \"尚無已拍攝的空間照片或影片\",\n        .previewVideoTitle: \"空間影片預覽\",\n        .previewPhotoTitle: \"空間照片預覽\",\n        .saveToPhotos: \"存入照片\",\n        .view3D: \"3D 檢視\",\n        .previewLoadFailed: \"無法載入預覽\",\n\n        .thermalNominal: \"溫度正常\",\n        .thermalWarm: \"機身微溫\",\n        .thermalHot: \"機身高溫\",\n        .thermalCritical: \"過熱保護\",\n        .thermalHotInFormat: \"預計 %@後高溫\",\n        .thermalRemainingFormat: \"剩餘可拍 ~%@\",\n        .thermalCurrentlyHot: \"機身已達高溫，建議分段拍攝\",\n        .thermalLimitReached: \"已達過熱上限，請先散熱\",\n        .thermalStopShort: \"需散熱\",\n        .thermalForecastTitle: \"高溫預測與剩餘拍攝時間\",\n        .thermalLimitByHeat: \"機身散熱\",\n        .thermalLimitByStorage: \"儲存空間\",\n        .thermalCurrentStateLabel: \"目前機身溫度\",\n        .thermalHotPredictionLabel: \"預測多久後高溫\",\n        .thermalRemainingLabel: \"預估剩餘可拍攝\",\n        .thermalBottleneckLabel: \"主要受限因素\",\n        .thermalStorageRateLabel: \"碼率 / 可用容量\",\n        .qualityStandardShort: \"標準\",\n        .powerTierLabel: \"耗能與溫控評估\",\n        .powerTierHigh: \"高耗能\",\n        .powerTierBalanced: \"均衡\",\n        .powerTierCool: \"保守低溫\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"智慧自動 · 光源充足 → 60fps HDR\",\n        .autoReasonLowLight4K: \"智慧自動 · 一般光源 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"智慧自動 · 機身微溫 → 降碼率保 4K HDR + 關 EIS\",\n        .autoReasonHot1KHDR: \"智慧自動 · 機身過熱 → 1K 30fps 標準 HDR\",\n        .coolingAutoDimToggle: \"錄影 12 秒自動省電暗屏（降 OLED 發熱）\",\n        .coolingAutoEISOffToggle: \"雲台／鎖焦／微溫自動關閉雙鏡 EIS\",\n        .coolingDimTapToWake: \"省電降溫暗屏中 · 輕點螢幕喚醒\",\n        .pausedViewfinderDimmingHint: \"即將關閉觀景窗降溫 · 輕觸保持開啟\",\n        .pausedViewfinderSleepingHint: \"觀景窗已關閉降溫 · 輕觸喚醒\",\n\n        .libraryTitle: \"空間圖庫\",\n        .exportLayout: \"匯出 3D 版面\",\n        .saveDestination: \"儲存目的地\",\n        .swapEyes: \"交換左右眼\",\n        .conversionSectionHeader: \"3D 轉檔與儲存位置\",\n        .conversionSectionFooter: \"將 Apple MV-HEVC 空間影片轉為並排（Full/Half SBS）或上下 3D MP4 供 Meta Quest / YouTube 觀看，或直接存至照片 / USB-C 外接硬碟。\",\n        .recordedClipsFormat: \"已拍攝片段（%d）\",\n        .noClipsTitle: \"尚無空間影片\",\n        .noClipsDescription: \"前往「拍攝」錄製 4K HDR 或 1080p 60fps 空間影片，即可在此 3D 預覽或批次轉檔。\",\n        .openCaptureStudio: \"前往拍攝工作台\",\n        .selectedCountFormat: \"已選取 %d 項\",\n        .batchConvert: \"批次轉檔\",\n\n        .aiCopilotTitle: \"AI 拍攝助手\",\n        .aiOnDeviceAssistant: \"本機 MCP 智慧助手\",\n        .aiDockKitReady: \"DockKit 就緒\",\n        .aiBackendButton: \"模型設定\",\n        .aiInputPlaceholder: \"輸入指令控制畫質、曝光 EV、雲台或查詢過熱…\",\n        .aiQuickPrompt1: \"切到 4K 30fps HDR 並開啟過曝斑馬紋\",\n        .aiQuickPrompt2: \"查詢目前高溫預測與剩餘可拍攝時間\",\n        .aiQuickPrompt3: \"啟動 Flow 3 Pro 雲台主體追蹤\",\n        .aiQuickPrompt4: \"把曝光 EV 調成 -0.3 並鎖定對焦\",\n\n        .opticsTitle: \"光學與校正\",\n        .languageSectionHeader: \"介面語言（中 / EN / 日 / 韓）\",\n        .languagePickerLabel: \"App 語言\",\n        .languageSectionFooter: \"支援繁體中文、English、日本語、한국어 即時切換，或自動跟隨 iOS 系統語言。\",\n        .thermalSectionHeader: \"高溫預測與續航估算\",\n        .mcpSectionHeader: \"AI Agent 控制（MCP Service 與 MCP Pages）\",\n        .dockKitSectionHeader: \"Apple DockKit 電動雲台（Flow 3 Pro NFC）\",\n        .calibrationSectionHeader: \"雙鏡頭立體光學校正\",\n        .benchmarksSectionHeader: \"容量與硬體規格基準\",\n\n        .warnPortraitBlocked: \"請將 iPhone 橫持以對齊左右雙鏡頭水平立體基線。\",\n        .warnThermalWarning: \"機身溫度偏高，建議單段 4K HDR 錄影控制在數分鐘內。\",\n        .warnThermalCriticalStop: \"已達高溫保護上限，已自動停止錄影以保護硬體。\",\n        .warnLowStorage: \"剩餘儲存空間不足 2 分鐘錄影容量。\",\n        .warnRouteAFallback: \"Route A 需 iOS 18+，已自動切換至 Route B 雙鏡頭管線。\",\n        .warnMVHEVCUnsupported: \"此裝置不支援硬體 MV-HEVC 空間編碼。\",\n        .warnMultiCamUnsupported: \"此裝置不支援雙鏡頭同步擷取。\"\n    ]\n\n    private static let jaTable: [L10nKey: String] = [\n        .tabCapture: \"撮影\",\n        .tabLibrary: \"ライブラリ\",\n        .tabAIChat: \"AI チャット\",\n        .tabOptics: \"光学設定\",\n\n        .modeSpatialVideo: \"空間ビデオ\",\n        .modeSpatialPhoto: \"空間写真\",\n        .hintPhotoQuickTake: \"タップで空間写真 · 長押しで QuickTake 録画\",\n        .hintTapFocusSlideEV: \"タップでピント · 上下スライドで露出 EV\",\n        .hintQuickTakeRelease: \"指を離すと QuickTake 録画を終了\",\n        .hintRecordingActive: \"録画中 · 左で一時停止 · 右で空間写真\",\n        .hintRecordingPaused: \"一時停止中 · 左で再開 · 右で空間写真\",\n        .pausedBadgeLabel: \"一時停止\",\n        .toolFocus: \"ピント\",\n        .toolMFLock: \"MF固定\",\n        .toolTorch: \"ライト\",\n        .toolTimer: \"タイマー\",\n        .toolZebra: \"ゼブラ\",\n        .toolPeaking: \"ピーキング\",\n        .doneButton: \"完了\",\n        .selectButton: \"選択\",\n        .previewEmptyStatus: \"撮影済みの空間写真・ビデオがありません\",\n        .previewVideoTitle: \"空間ビデオプレビュー\",\n        .previewPhotoTitle: \"空間写真プレビュー\",\n        .saveToPhotos: \"写真に保存\",\n        .view3D: \"3D 表示\",\n        .previewLoadFailed: \"プレビューを読み込めません\",\n\n        .thermalNominal: \"正常\",\n        .thermalWarm: \"やや高温\",\n        .thermalHot: \"高温注意\",\n        .thermalCritical: \"過熱停止\",\n        .thermalHotInFormat: \"約%@で高温\",\n        .thermalRemainingFormat: \"残り撮影 約%@\",\n        .thermalCurrentlyHot: \"本体が高温です。短時間での撮影を推奨\",\n        .thermalLimitReached: \"温度上限に到達しました。冷却してください\",\n        .thermalStopShort: \"冷却中\",\n        .thermalForecastTitle: \"高温予測と残り撮影時間\",\n        .thermalLimitByHeat: \"本体発熱\",\n        .thermalLimitByStorage: \"空き容量\",\n        .thermalCurrentStateLabel: \"現在の温度状態\",\n        .thermalHotPredictionLabel: \"高温までの予測\",\n        .thermalRemainingLabel: \"残り撮影可能時間\",\n        .thermalBottleneckLabel: \"制限要因\",\n        .thermalStorageRateLabel: \"ビットレート / 空き容量\",\n        .qualityStandardShort: \"標準\",\n        .powerTierLabel: \"発熱・電力バランス\",\n        .powerTierHigh: \"高負荷\",\n        .powerTierBalanced: \"バランス\",\n        .powerTierCool: \"低温省電\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"自動 HDR · 明るい環境 → 60fps HDR\",\n        .autoReasonLowLight4K: \"自動 HDR · 室内/暗所 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"自動 HDR · 温度上昇 → 35Mbps で 4K HDR 維持 + EIS オフ\",\n        .autoReasonHot1KHDR: \"自動 HDR · 高温保護 → 1K 30fps 標準 HDR\",\n        .coolingAutoDimToggle: \"録画 12 秒後に自動で画面を暗くする（冷却）\",\n        .coolingAutoEISOffToggle: \"ジンバル・固定・発熱時に EIS を自動オフ\",\n        .coolingDimTapToWake: \"省電力冷却中 · タップで明るく戻す\",\n        .pausedViewfinderDimmingHint: \"冷却のためファインダーをまもなくオフ · タップで維持\",\n        .pausedViewfinderSleepingHint: \"ファインダー休止中（冷却） · タップで復帰\",\n\n        .libraryTitle: \"空間ライブラリ\",\n        .exportLayout: \"3D 書き出し形式\",\n        .saveDestination: \"保存先\",\n        .swapEyes: \"左右の目を入れ替え\",\n        .conversionSectionHeader: \"3D 変換と保存先\",\n        .conversionSectionFooter: \"MV-HEVC 空間ビデオを Meta Quest / YouTube 3D 向けの SBS・上下 3D MP4 に変換、または写真 / USB-C 外部ストレージへ直接保存します。\",\n        .recordedClipsFormat: \"録画済みクリップ（%d）\",\n        .noClipsTitle: \"空間クリップがありません\",\n        .noClipsDescription: \"「撮影」タブで 4K HDR または 1080p 60fps の空間ビデオを撮影すると、ここで 3D プレビューや一括変換ができます。\",\n        .openCaptureStudio: \"撮影スタジオを開く\",\n        .selectedCountFormat: \"%d 件を選択中\",\n        .batchConvert: \"一括変換\",\n\n        .aiCopilotTitle: \"AI コパイロット\",\n        .aiOnDeviceAssistant: \"オンデバイス MCP アシスタント\",\n        .aiDockKitReady: \"DockKit 待機中\",\n        .aiBackendButton: \"バックエンド\",\n        .aiInputPlaceholder: \"画質・EV・ジンバル操作や温度予測を指示…\",\n        .aiQuickPrompt1: \"4K 30fps HDR に切替えてゼブラをオン\",\n        .aiQuickPrompt2: \"高温予測と残り撮影可能時間を確認\",\n        .aiQuickPrompt3: \"Flow 3 Pro の DockKit トラッキングを開始\",\n        .aiQuickPrompt4: \"露出を -0.3 EV に設定してピント固定\",\n\n        .opticsTitle: \"光学・キャリブレーション\",\n        .languageSectionHeader: \"言語（中 / EN / 日 / 한）\",\n        .languagePickerLabel: \"アプリ言語\",\n        .languageSectionFooter: \"繁体字中国語・英語・日本語・韓国語を即座に切り替え、または iOS システム言語に従います。\",\n        .thermalSectionHeader: \"高温予測と連続撮影可能時間\",\n        .mcpSectionHeader: \"AI エージェント連携（MCP Service / MCP Pages）\",\n        .dockKitSectionHeader: \"Apple DockKit 電動ジンバル（Flow 3 Pro NFC）\",\n        .calibrationSectionHeader: \"ステレオ光学キャリブレーション\",\n        .benchmarksSectionHeader: \"容量・ハードウェア基準\",\n\n        .warnPortraitBlocked: \"水平ステレオ基線を合わせるため、iPhone を横向きにしてください。\",\n        .warnThermalWarning: \"本体温度が上昇しています。4K HDR 録画は短めに区切ることを推奨します。\",\n        .warnThermalCriticalStop: \"温度保護上限に達したため、録画を自動停止しました。\",\n        .warnLowStorage: \"空き容量が残り 2 分未満です。\",\n        .warnRouteAFallback: \"Route A には iOS 18 以降が必要です。Route B へ自動切替しました。\",\n        .warnMVHEVCUnsupported: \"このデバイスではハードウェア MV-HEVC に対応していません。\",\n        .warnMultiCamUnsupported: \"このデバイスではデュアルカメラ同時撮影に対応していません。\"\n    ]\n\n    private static let koTable: [L10nKey: String] = [\n        .tabCapture: \"촬영\",\n        .tabLibrary: \"보관함\",\n        .tabAIChat: \"AI 챗\",\n        .tabOptics: \"광학 설정\",\n\n        .modeSpatialVideo: \"공간 비디오\",\n        .modeSpatialPhoto: \"공간 사진\",\n        .hintPhotoQuickTake: \"탭하여 공간 사진 · 길게 눌러 QuickTake 녹화\",\n        .hintTapFocusSlideEV: \"탭하여 초점 · 위아래 슬라이드로 노출 EV 조절\",\n        .hintQuickTakeRelease: \"손을 떼면 QuickTake 공간 녹화를 종료합니다\",\n        .hintRecordingActive: \"녹화 중 · 왼쪽 일시정지 · 오른쪽 공간 사진\",\n        .hintRecordingPaused: \"일시정지 · 왼쪽 재개 · 오른쪽 공간 사진\",\n        .pausedBadgeLabel: \"일시정지\",\n        .toolFocus: \"초점\",\n        .toolMFLock: \"초점고정\",\n        .toolTorch: \"조명\",\n        .toolTimer: \"타이머\",\n        .toolZebra: \"지브라\",\n        .toolPeaking: \"피킹\",\n        .doneButton: \"완료\",\n        .selectButton: \"선택\",\n        .previewEmptyStatus: \"촬영된 공간 사진이나 비디오가 아직 없습니다\",\n        .previewVideoTitle: \"공간 비디오 미리보기\",\n        .previewPhotoTitle: \"공간 사진 미리보기\",\n        .saveToPhotos: \"사진 앱에 저장\",\n        .view3D: \"3D 보기\",\n        .previewLoadFailed: \"미리보기를 불러올 수 없습니다\",\n\n        .thermalNominal: \"정상\",\n        .thermalWarm: \"약간 따뜻함\",\n        .thermalHot: \"고온 주의\",\n        .thermalCritical: \"과열 보호\",\n        .thermalHotInFormat: \"약 %@ 후 고온\",\n        .thermalRemainingFormat: \"남은 촬영 약 %@\",\n        .thermalCurrentlyHot: \"기기가 뜨겁습니다. 짧은 클립 촬영을 권장합니다\",\n        .thermalLimitReached: \"발열 한계 도달 — 식힌 후 다시 촬영하세요\",\n        .thermalStopShort: \"냉각 필요\",\n        .thermalForecastTitle: \"발열 예측 및 남은 촬영 시간\",\n        .thermalLimitByHeat: \"기기 발열\",\n        .thermalLimitByStorage: \"저장 공간\",\n        .thermalCurrentStateLabel: \"현재 온도 상태\",\n        .thermalHotPredictionLabel: \"고온 도달 예상\",\n        .thermalRemainingLabel: \"남은 안전 촬영 시간\",\n        .thermalBottleneckLabel: \"주요 제한 요인\",\n        .thermalStorageRateLabel: \"비트레이트 / 여유 공간\",\n        .qualityStandardShort: \"표준\",\n        .powerTierLabel: \"전력·발열 평가\",\n        .powerTierHigh: \"고전력\",\n        .powerTierBalanced: \"균형\",\n        .powerTierCool: \"저발열\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"자동 HDR · 밝은 환경 → 60fps HDR\",\n        .autoReasonLowLight4K: \"자동 HDR · 실내/저조도 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"자동 HDR · 미열 → 35Mbps로 4K HDR 유지 + EIS 끔\",\n        .autoReasonHot1KHDR: \"자동 HDR · 고온 보호 → 1K 30fps 표준 HDR\",\n        .coolingAutoDimToggle: \"녹화 12초 후 OLED 자동 절전 어둡게\",\n        .coolingAutoEISOffToggle: \"짐벌·초점고정·발열 시 EIS 자동 해제\",\n        .coolingDimTapToWake: \"절전 냉각 모드 · 탭하여 밝히기\",\n        .pausedViewfinderDimmingHint: \"냉각을 위해 뷰파인더가 곧 꺼집니다 · 탭하여 유지\",\n        .pausedViewfinderSleepingHint: \"뷰파인더 꺼짐 (냉각 중) · 탭하여 켜기\",\n\n        .libraryTitle: \"공간 보관함\",\n        .exportLayout: \"3D 내보내기 레이아웃\",\n        .saveDestination: \"저장 위치\",\n        .swapEyes: \"좌/우안 전환\",\n        .conversionSectionHeader: \"3D 변환 및 저장 위치\",\n        .conversionSectionFooter: \"MV-HEVC 공간 비디오를 Meta Quest / YouTube 3D용 Full/Half SBS 또는 상하 3D MP4로 변환하거나 사진 / USB-C 외장 스토리지에 직접 저장합니다.\",\n        .recordedClipsFormat: \"녹화된 클립 (%d)\",\n        .noClipsTitle: \"아직 공간 클립이 없습니다\",\n        .noClipsDescription: \"촬영 탭에서 4K HDR 또는 1080p 60fps 공간 비디오를 녹화하면 3D 미리보기 및 일괄 변환을 사용할 수 있습니다.\",\n        .openCaptureStudio: \"촬영 스튜디오 열기\",\n        .selectedCountFormat: \"%d개 선택됨\",\n        .batchConvert: \"일괄 변환\",\n\n        .aiCopilotTitle: \"AI 코파일럿\",\n        .aiOnDeviceAssistant: \"온디바이스 MCP 어시스턴트\",\n        .aiDockKitReady: \"DockKit 준비됨\",\n        .aiBackendButton: \"백엔드\",\n        .aiInputPlaceholder: \"화질, 노출 EV, 짐벌 제어 또는 발열 예측 문의…\",\n        .aiQuickPrompt1: \"4K 30fps HDR로 전환하고 지브라 켜기\",\n        .aiQuickPrompt2: \"현재 발열 예측과 남은 촬영 시간 확인\",\n        .aiQuickPrompt3: \"Flow 3 Pro DockKit 추적 시작\",\n        .aiQuickPrompt4: \"노출을 -0.3 EV로 맞추고 초점 고정\",\n\n        .opticsTitle: \"광학 및 캘리브레이션\",\n        .languageSectionHeader: \"언어 (중 / EN / 일 / 한)\",\n        .languagePickerLabel: \"앱 언어\",\n        .languageSectionFooter: \"번체 중국어, 영어, 일본어, 한국어를 즉시 전환하거나 iOS 시스템 언어를 따릅니다.\",\n        .thermalSectionHeader: \"고온 예측 및 촬영 가능 시간\",\n        .mcpSectionHeader: \"AI 에이전트 제어 (MCP Service & MCP Pages)\",\n        .dockKitSectionHeader: \"Apple DockKit 전동 짐벌 (Flow 3 Pro NFC)\",\n        .calibrationSectionHeader: \"스테레오 광학 캘리브레이션\",\n        .benchmarksSectionHeader: \"저장 용량 및 하드웨어 기준\",\n\n        .warnPortraitBlocked: \"수평 스테레오 기준선을 맞추려면 iPhone을 가로로 돌리세요.\",\n        .warnThermalWarning: \"기기가 뜨겁습니다. 4K HDR 녹화는 짧게 나누어 촬영하세요.\",\n        .warnThermalCriticalStop: \"과열 보호 한계에 도달하여 녹화가 자동 중지되었습니다.\",\n        .warnLowStorage: \"남은 저장 공간이 2분 미만입니다.\",\n        .warnRouteAFallback: \"Route A는 iOS 18 이상이 필요합니다. Route B로 자동 전환되었습니다.\",\n        .warnMVHEVCUnsupported: \"이 기기에서는 하드웨어 MV-HEVC 인코딩을 지원하지 않습니다.\",\n        .warnMultiCamUnsupported: \"이 기기에서는 듀얼 카메라 동시 촬영을 지원하지 않습니다.\"\n    ]\n}\n\nextension ThermalLevel {\n    public func localizedLabel(in language: SpatiallyLanguage) -> String {\n        switch self {\n        case .nominal: return language.string(.thermalNominal)\n        case .fair: return language.string(.thermalWarm)\n        case .serious: return language.string(.thermalHot)\n        case .critical: return language.string(.thermalCritical)\n        }\n    }\n}\n\nextension RecordingGuardrailWarning {\n    public func localizedMessage(in language: SpatiallyLanguage) -> String {\n        switch self {\n        case .portraitOrientationBlocked: return language.string(.warnPortraitBlocked)\n        case .thermalWarning: return language.string(.warnThermalWarning)\n        case .thermalCriticalStop: return language.string(.warnThermalCriticalStop)\n        case .lowStorageWarning: return language.string(.warnLowStorage)\n        case .routeAFallbackToRouteB: return language.string(.warnRouteAFallback)\n        case .mvhevcUnsupported: return language.string(.warnMVHEVCUnsupported)\n        case .multiCamUnsupported: return language.string(.warnMultiCamUnsupported)\n        }\n    }\n}\n"
     },
     "Sources/SpatiallyCore/StereoCalibration.swift": {
       "path": "Sources/SpatiallyCore/StereoCalibration.swift",
@@ -7739,16 +7740,16 @@
     "Sources/SpatiallyCore/ThermalEndurancePredictor.swift": {
       "path": "Sources/SpatiallyCore/ThermalEndurancePredictor.swift",
       "lines": {
-        "total": 276,
-        "covered": 229,
-        "skipped": 47,
-        "pct": 82.97
+        "total": 312,
+        "covered": 268,
+        "skipped": 44,
+        "pct": 85.9
       },
       "functions": {
-        "total": 26,
-        "covered": 23,
+        "total": 32,
+        "covered": 29,
         "skipped": 3,
-        "pct": 88.46
+        "pct": 90.63
       },
       "branches": {
         "total": 0,
@@ -7773,22 +7774,22 @@
           "hits": 0
         },
         "40": {
-          "hits": 79
+          "hits": 81
         },
         "41": {
-          "hits": 79
+          "hits": 81
         },
         "42": {
-          "hits": 49
+          "hits": 50
         },
         "43": {
-          "hits": 49
+          "hits": 50
         },
         "44": {
-          "hits": 15
+          "hits": 16
         },
         "45": {
-          "hits": 15
+          "hits": 16
         },
         "46": {
           "hits": 15
@@ -7797,7 +7798,7 @@
           "hits": 15
         },
         "48": {
-          "hits": 15
+          "hits": 81
         },
         "50": {
           "hits": 0
@@ -7842,37 +7843,37 @@
           "hits": 12
         },
         "97": {
-          "hits": 79
+          "hits": 81
         },
         "98": {
-          "hits": 79
+          "hits": 81
         },
         "99": {
-          "hits": 79
+          "hits": 81
         },
         "100": {
-          "hits": 79
+          "hits": 81
         },
         "101": {
-          "hits": 79
+          "hits": 81
         },
         "102": {
-          "hits": 79
+          "hits": 81
         },
         "103": {
-          "hits": 79
+          "hits": 81
         },
         "104": {
-          "hits": 79
+          "hits": 81
         },
         "105": {
-          "hits": 79
+          "hits": 81
         },
         "106": {
-          "hits": 79
+          "hits": 81
         },
         "107": {
-          "hits": 79
+          "hits": 81
         },
         "114": {
           "hits": 2
@@ -8067,187 +8068,184 @@
           "hits": 12
         },
         "205": {
-          "hits": 79
+          "hits": 81
         },
         "206": {
-          "hits": 79
+          "hits": 81
         },
         "207": {
-          "hits": 79
+          "hits": 81
         },
         "208": {
-          "hits": 79
+          "hits": 81
         },
         "209": {
           "hits": 15
         },
         "210": {
-          "hits": 79
+          "hits": 81
         },
         "211": {
-          "hits": 64
+          "hits": 66
         },
         "212": {
-          "hits": 37
+          "hits": 39
         },
         "213": {
-          "hits": 64
+          "hits": 39
         },
         "214": {
           "hits": 26
         },
         "215": {
-          "hits": 64
+          "hits": 26
         },
         "216": {
-          "hits": 38
+          "hits": 1
         },
         "217": {
-          "hits": 79
+          "hits": 1
         },
         "218": {
-          "hits": 79
+          "hits": 81
         },
         "219": {
-          "hits": 79
+          "hits": 81
         },
         "220": {
           "hits": 1
         },
         "221": {
-          "hits": 79
+          "hits": 1
         },
         "222": {
-          "hits": 79
+          "hits": 81
         },
         "223": {
-          "hits": 79
-        },
-        "232": {
-          "hits": 79
+          "hits": 81
         },
         "233": {
-          "hits": 79
+          "hits": 81
         },
         "234": {
-          "hits": 79
+          "hits": 81
         },
         "235": {
-          "hits": 79
+          "hits": 81
         },
         "236": {
-          "hits": 79
+          "hits": 81
         },
         "237": {
-          "hits": 79
+          "hits": 81
         },
         "238": {
-          "hits": 79
+          "hits": 81
         },
         "239": {
-          "hits": 79
+          "hits": 81
         },
         "240": {
-          "hits": 79
+          "hits": 81
         },
         "241": {
-          "hits": 79
+          "hits": 81
         },
         "242": {
-          "hits": 79
+          "hits": 81
         },
         "243": {
-          "hits": 79
+          "hits": 81
         },
         "244": {
-          "hits": 79
+          "hits": 81
         },
         "245": {
-          "hits": 79
+          "hits": 81
         },
         "246": {
-          "hits": 74
+          "hits": 81
         },
         "247": {
-          "hits": 74
+          "hits": 81
         },
         "248": {
-          "hits": 74
+          "hits": 76
         },
         "249": {
-          "hits": 79
+          "hits": 76
         },
         "250": {
-          "hits": 3
+          "hits": 76
         },
         "251": {
-          "hits": 3
+          "hits": 81
         },
         "252": {
           "hits": 3
         },
         "253": {
-          "hits": 79
+          "hits": 3
         },
         "254": {
-          "hits": 1
+          "hits": 3
         },
         "255": {
-          "hits": 1
+          "hits": 81
         },
         "256": {
-          "hits": 79
+          "hits": 1
         },
         "257": {
           "hits": 1
         },
         "258": {
-          "hits": 1
+          "hits": 81
         },
         "259": {
-          "hits": 79
+          "hits": 1
         },
         "260": {
-          "hits": 79
+          "hits": 1
         },
         "261": {
-          "hits": 79
+          "hits": 81
         },
         "262": {
-          "hits": 79
+          "hits": 81
         },
         "263": {
-          "hits": 79
+          "hits": 81
         },
         "264": {
-          "hits": 79
+          "hits": 81
         },
         "265": {
-          "hits": 79
+          "hits": 81
         },
         "266": {
-          "hits": 79
+          "hits": 81
         },
         "267": {
-          "hits": 79
+          "hits": 81
         },
         "268": {
-          "hits": 79
+          "hits": 81
         },
         "269": {
-          "hits": 79
+          "hits": 81
         },
         "270": {
-          "hits": 79
+          "hits": 81
         },
         "271": {
-          "hits": 79
+          "hits": 81
         },
         "272": {
-          "hits": 2
+          "hits": 81
         },
         "273": {
-          "hits": 79
+          "hits": 81
         },
         "274": {
           "hits": 2
@@ -8259,61 +8257,61 @@
           "hits": 2
         },
         "277": {
-          "hits": 79
-        },
-        "278": {
           "hits": 77
         },
+        "278": {
+          "hits": 2
+        },
         "279": {
-          "hits": 79
+          "hits": 75
         },
         "280": {
-          "hits": 79
+          "hits": 75
         },
         "281": {
-          "hits": 79
+          "hits": 75
         },
         "282": {
-          "hits": 79
+          "hits": 81
         },
         "283": {
-          "hits": 79
+          "hits": 81
         },
         "284": {
-          "hits": 79
+          "hits": 81
         },
         "285": {
-          "hits": 79
+          "hits": 81
         },
         "286": {
-          "hits": 79
+          "hits": 81
         },
         "287": {
-          "hits": 79
+          "hits": 81
         },
         "288": {
-          "hits": 79
+          "hits": 81
         },
         "289": {
-          "hits": 79
+          "hits": 81
         },
         "290": {
-          "hits": 79
+          "hits": 81
         },
         "291": {
-          "hits": 79
+          "hits": 81
         },
-        "298": {
-          "hits": 79
+        "292": {
+          "hits": 81
         },
-        "299": {
-          "hits": 79
+        "293": {
+          "hits": 81
         },
         "300": {
-          "hits": 1
+          "hits": 81
         },
         "301": {
-          "hits": 1
+          "hits": 81
         },
         "302": {
           "hits": 1
@@ -8337,10 +8335,10 @@
           "hits": 1
         },
         "309": {
-          "hits": 0
+          "hits": 1
         },
         "310": {
-          "hits": 0
+          "hits": 1
         },
         "311": {
           "hits": 0
@@ -8355,13 +8353,13 @@
           "hits": 0
         },
         "315": {
-          "hits": 1
+          "hits": 0
         },
-        "332": {
-          "hits": 2
+        "316": {
+          "hits": 0
         },
-        "333": {
-          "hits": 2
+        "317": {
+          "hits": 81
         },
         "334": {
           "hits": 2
@@ -8370,19 +8368,19 @@
           "hits": 2
         },
         "336": {
-          "hits": 1
+          "hits": 2
         },
         "337": {
-          "hits": 0
+          "hits": 2
         },
         "338": {
           "hits": 1
         },
-        "348": {
-          "hits": 8
+        "339": {
+          "hits": 0
         },
-        "349": {
-          "hits": 8
+        "340": {
+          "hits": 2
         },
         "350": {
           "hits": 8
@@ -8402,11 +8400,11 @@
         "355": {
           "hits": 8
         },
-        "364": {
-          "hits": 4
+        "356": {
+          "hits": 8
         },
-        "365": {
-          "hits": 4
+        "357": {
+          "hits": 8
         },
         "366": {
           "hits": 4
@@ -8417,20 +8415,20 @@
         "368": {
           "hits": 4
         },
-        "382": {
+        "369": {
           "hits": 4
         },
-        "383": {
+        "370": {
           "hits": 4
         },
         "384": {
           "hits": 4
         },
         "385": {
-          "hits": 1
+          "hits": 4
         },
         "386": {
-          "hits": 1
+          "hits": 4
         },
         "387": {
           "hits": 1
@@ -8442,10 +8440,10 @@
           "hits": 1
         },
         "390": {
-          "hits": 3
+          "hits": 1
         },
         "391": {
-          "hits": 3
+          "hits": 1
         },
         "392": {
           "hits": 3
@@ -8454,13 +8452,13 @@
           "hits": 3
         },
         "394": {
-          "hits": 1
+          "hits": 3
         },
         "395": {
-          "hits": 0
+          "hits": 3
         },
         "396": {
-          "hits": 0
+          "hits": 1
         },
         "397": {
           "hits": 0
@@ -8472,16 +8470,16 @@
           "hits": 0
         },
         "400": {
-          "hits": 1
+          "hits": 0
         },
         "401": {
-          "hits": 1
+          "hits": 0
         },
         "402": {
-          "hits": 1
+          "hits": 0
         },
         "403": {
-          "hits": 1
+          "hits": 0
         },
         "404": {
           "hits": 1
@@ -8496,19 +8494,19 @@
           "hits": 1
         },
         "408": {
-          "hits": 0
+          "hits": 1
         },
         "409": {
-          "hits": 0
+          "hits": 1
         },
         "410": {
-          "hits": 0
+          "hits": 1
         },
         "411": {
-          "hits": 0
+          "hits": 1
         },
         "412": {
-          "hits": 0
+          "hits": 2
         },
         "413": {
           "hits": 2
@@ -8520,7 +8518,7 @@
           "hits": 2
         },
         "416": {
-          "hits": 2
+          "hits": 1
         },
         "417": {
           "hits": 1
@@ -8559,7 +8557,109 @@
           "hits": 1
         },
         "429": {
-          "hits": 2
+          "hits": 1
+        },
+        "430": {
+          "hits": 4
+        },
+        "444": {
+          "hits": 5
+        },
+        "445": {
+          "hits": 5
+        },
+        "446": {
+          "hits": 4
+        },
+        "447": {
+          "hits": 5
+        },
+        "453": {
+          "hits": 3
+        },
+        "454": {
+          "hits": 3
+        },
+        "455": {
+          "hits": 3
+        },
+        "456": {
+          "hits": 3
+        },
+        "457": {
+          "hits": 3
+        },
+        "458": {
+          "hits": 3
+        },
+        "459": {
+          "hits": 3
+        },
+        "460": {
+          "hits": 3
+        },
+        "461": {
+          "hits": 3
+        },
+        "462": {
+          "hits": 3
+        },
+        "463": {
+          "hits": 3
+        },
+        "464": {
+          "hits": 3
+        },
+        "465": {
+          "hits": 3
+        },
+        "466": {
+          "hits": 3
+        },
+        "467": {
+          "hits": 3
+        },
+        "468": {
+          "hits": 3
+        },
+        "469": {
+          "hits": 3
+        },
+        "470": {
+          "hits": 3
+        },
+        "478": {
+          "hits": 1
+        },
+        "479": {
+          "hits": 1
+        },
+        "480": {
+          "hits": 1
+        },
+        "481": {
+          "hits": 1
+        },
+        "482": {
+          "hits": 1
+        },
+        "483": {
+          "hits": 1
+        },
+        "484": {
+          "hits": 1
+        },
+        "485": {
+          "hits": 1
+        },
+        "486": {
+          "hits": 1
+        },
+        "487": {
+          "hits": 1
+        },
+        "488": {
+          "hits": 1
         }
       },
       "functionDetails": [
@@ -8576,7 +8676,7 @@
         {
           "name": "$s13SpatiallyCore16ThermalPowerTierO8classify21thermalLoadMultiplierACSd_tFZ",
           "line": 40,
-          "hits": 79
+          "hits": 81
         },
         {
           "name": "$s13SpatiallyCore16ThermalPowerTierO18recommendedProfileAA014SpatialCaptureG0Vvg",
@@ -8591,7 +8691,7 @@
         {
           "name": "$s13SpatiallyCore24ThermalEnduranceForecastV12thermalLevel24estimatedSecondsUntilHot0hijC4Stop014storageLimitedI0019remainingRecordableI014limitingFactor04riskG00F14LoadMultiplierAcA0cG0O_S4dAA014RecordingLimitR0OAA0c4RiskG0OSdtcfC",
           "line": 97,
-          "hits": 79
+          "hits": 81
         },
         {
           "name": "$s13SpatiallyCore24ThermalEnduranceForecastV17compactRangeBadgeSSvg",
@@ -8636,65 +8736,95 @@
         {
           "name": "$s13SpatiallyCore25ThermalEndurancePredictorO21thermalLoadMultiplier3for9isTorchOnSdAA21SpatialCaptureProfileV_SbtFZ",
           "line": 205,
-          "hits": 79
+          "hits": 81
         },
         {
-          "name": "$s13SpatiallyCore25ThermalEndurancePredictorO7predict7profile12thermalLevel21availableStorageBytes28elapsedInCurrentStateSeconds0H7History9isTorchOnAA0cD8ForecastVAA21SpatialCaptureProfileV_AA0cI0Os6UInt64VSdSayAA0C16TransitionSampleVGSbtFZ",
-          "line": 232,
-          "hits": 79
+          "name": "$s13SpatiallyCore25ThermalEndurancePredictorO7predict7profile12thermalLevel21availableStorageBytes28elapsedInCurrentStateSeconds0H7History9isTorchOn13coolingFactorAA0cD8ForecastVAA21SpatialCaptureProfileV_AA0cI0Os6UInt64VSdSayAA0C16TransitionSampleVGSbSdtFZ",
+          "line": 233,
+          "hits": 81
         },
         {
-          "name": "$s13SpatiallyCore25ThermalEndurancePredictorO7predict7profile12thermalLevel21availableStorageBytes28elapsedInCurrentStateSeconds0H7History9isTorchOnAA0cD8ForecastVAA21SpatialCaptureProfileV_AA0cI0Os6UInt64VSdSayAA0C16TransitionSampleVGSbtFZSbyKXEfu_",
-          "line": 271,
+          "name": "$s13SpatiallyCore25ThermalEndurancePredictorO7predict7profile12thermalLevel21availableStorageBytes28elapsedInCurrentStateSeconds0H7History9isTorchOn13coolingFactorAA0cD8ForecastVAA21SpatialCaptureProfileV_AA0cI0Os6UInt64VSdSayAA0C16TransitionSampleVGSbSdtFZSbyKXEfu_",
+          "line": 273,
+          "hits": 80
+        },
+        {
+          "name": "$s13SpatiallyCore25ThermalEndurancePredictorO7predict7profile12thermalLevel21availableStorageBytes28elapsedInCurrentStateSeconds0H7History9isTorchOn13coolingFactorAA0cD8ForecastVAA21SpatialCaptureProfileV_AA0cI0Os6UInt64VSdSayAA0C16TransitionSampleVGSbSdtFZSbyKXEfu0_",
+          "line": 275,
           "hits": 78
         },
         {
-          "name": "$s13SpatiallyCore25ThermalEndurancePredictorO7predict7profile12thermalLevel21availableStorageBytes28elapsedInCurrentStateSeconds0H7History9isTorchOnAA0cD8ForecastVAA21SpatialCaptureProfileV_AA0cI0Os6UInt64VSdSayAA0C16TransitionSampleVGSbtFZSbyKXEfu0_",
-          "line": 273,
-          "hits": 76
-        },
-        {
-          "name": "$s13SpatiallyCore25ThermalEndurancePredictorO7predict7profile12thermalLevel21availableStorageBytes28elapsedInCurrentStateSeconds0H7History9isTorchOnAA0cD8ForecastVAA21SpatialCaptureProfileV_AA0cI0Os6UInt64VSdSayAA0C16TransitionSampleVGSbtFZSbyKXEfu1_",
-          "line": 275,
-          "hits": 73
+          "name": "$s13SpatiallyCore25ThermalEndurancePredictorO7predict7profile12thermalLevel21availableStorageBytes28elapsedInCurrentStateSeconds0H7History9isTorchOn13coolingFactorAA0cD8ForecastVAA21SpatialCaptureProfileV_AA0cI0Os6UInt64VSdSayAA0C16TransitionSampleVGSbSdtFZSbyKXEfu1_",
+          "line": 277,
+          "hits": 75
         },
         {
           "name": "$s13SpatiallyCore25ThermalEndurancePredictorO23calibratedAmbientFactor33_5C9EA2434F4318FD2C83DCFBD0B8DDDBLL4from4loadSdSayAA0C16TransitionSampleVG_SdtFZ",
-          "line": 298,
-          "hits": 79
+          "line": 300,
+          "hits": 81
         },
         {
           "name": "$s13SpatiallyCore25ThermalEndurancePredictorO23calibratedAmbientFactor33_5C9EA2434F4318FD2C83DCFBD0B8DDDBLL4from4loadSdSayAA0C16TransitionSampleVG_SdtFZSbyKXEfu_",
-          "line": 305,
+          "line": 307,
           "hits": 1
         },
         {
           "name": "$s13SpatiallyCore25ThermalEndurancePredictorO23calibratedAmbientFactor33_5C9EA2434F4318FD2C83DCFBD0B8DDDBLL4from4loadSdSayAA0C16TransitionSampleVG_SdtFZSbyKXEfu0_",
-          "line": 309,
+          "line": 311,
           "hits": 0
         },
         {
           "name": "$s13SpatiallyCore17AmbientLightLevelO8classify3iso15exposureSeconds12lensAperture8previousACSd_S2dACtFZ",
-          "line": 332,
+          "line": 334,
           "hits": 2
         },
         {
           "name": "$s13SpatiallyCore15SmartAutoReasonO16localizedSummary2inSSAA0A8LanguageO_tF",
-          "line": 348,
+          "line": 350,
           "hits": 8
         },
         {
           "name": "$s13SpatiallyCore17SmartAutoDecisionV7profile6reason12ambientLightAcA21SpatialCaptureProfileV_AA0cD6ReasonOAA07AmbientI5LevelOtcfC",
-          "line": 364,
+          "line": 366,
           "hits": 4
         },
         {
           "name": "$s13SpatiallyCore22SmartAutoCapturePolicyO7resolve12ambientLight12thermalLevel28elapsedInCurrentStateSeconds9preferHDRAA0cD8DecisionVAA07AmbientiK0O_AA07ThermalK0OSdSbtFZ",
-          "line": 382,
+          "line": 384,
           "hits": 4
+        },
+        {
+          "name": "$s13SpatiallyCore20ThermalCoolingPolicyO16shouldDisableEIS8isDocked0I11FocusLocked12thermalLevel04autoG7EnabledS2b_SbAA0cN0OSbtFZ",
+          "line": 444,
+          "hits": 5
+        },
+        {
+          "name": "$s13SpatiallyCore20ThermalCoolingPolicyO16shouldDisableEIS8isDocked0I11FocusLocked12thermalLevel04autoG7EnabledS2b_SbAA0cN0OSbtFZSbyKXEfu_",
+          "line": 446,
+          "hits": 3
+        },
+        {
+          "name": "$s13SpatiallyCore20ThermalCoolingPolicyO16shouldDisableEIS8isDocked0I11FocusLocked12thermalLevel04autoG7EnabledS2b_SbAA0cN0OSbtFZSbyKXEfu0_",
+          "line": 446,
+          "hits": 2
+        },
+        {
+          "name": "$s13SpatiallyCore20ThermalCoolingPolicyO27coolingOptimizedBitrateMbps3for12thermalLevelSdAA21SpatialCaptureProfileV_AA0cL0OtFZ",
+          "line": 453,
+          "hits": 3
+        },
+        {
+          "name": "$s13SpatiallyCore20ThermalCoolingPolicyO09effectiveD6Factor14autoDimEnabled11eisDisabled11bitrateMbps015baselineBitrateN0SdSb_SbS2dtFZ",
+          "line": 478,
+          "hits": 1
+        },
+        {
+          "name": "$s13SpatiallyCore20ThermalCoolingPolicyO09effectiveD6Factor14autoDimEnabled11eisDisabled11bitrateMbps015baselineBitrateN0SdSb_SbS2dtFZSbyKXEfu_",
+          "line": 482,
+          "hits": 1
         }
       ],
-      "sourceCode": "import Foundation\n\n/// Recorded thermal state transition sample used to dynamically calibrate remaining thermal headroom\n/// to real-world ambient temperature (e.g., sunny outdoors vs. air-conditioned studio).\npublic struct ThermalTransitionSample: Equatable, Codable, Sendable {\n    public let timestamp: TimeInterval\n    public let level: ThermalLevel\n\n    public init(timestamp: TimeInterval, level: ThermalLevel) {\n        self.timestamp = timestamp\n        self.level = level\n    }\n}\n\n/// Primary bottleneck governing remaining continuous recording duration.\npublic enum RecordingLimitFactor: String, Equatable, Codable, Sendable {\n    case thermal\n    case storage\n}\n\n/// Risk tier for approaching thermal throttling or shutdown.\npublic enum ThermalRiskLevel: String, Equatable, Codable, Sendable {\n    case comfortable\n    case approachingHot\n    case hotSoon\n    case critical\n}\n\n/// Three-tier power & thermal posture evaluated automatically from `(4K | 60fps | Standard) × (HDR | !HDR)` + Torch:\n/// - `highPower`: 高耗能 (4K HDR / 60fps HDR)\n/// - `balanced`: 均衡 (4K !HDR / 60fps !HDR / Standard HDR)\n/// - `coolConservative`: 保守低溫 (Standard !HDR / Native 1080p30)\npublic enum ThermalPowerTier: String, CaseIterable, Identifiable, Equatable, Codable, Sendable {\n    case highPower\n    case balanced\n    case coolConservative\n\n    public var id: String { rawValue }\n\n    public static func classify(thermalLoadMultiplier: Double) -> ThermalPowerTier {\n        if thermalLoadMultiplier >= 0.80 {\n            return .highPower\n        } else if thermalLoadMultiplier >= 0.55 {\n            return .balanced\n        } else {\n            return .coolConservative\n        }\n    }\n\n    public var recommendedProfile: SpatialCaptureProfile {\n        switch self {\n        case .highPower: return .routeB4K30HDR\n        case .balanced: return .routeB4K30SDR\n        case .coolConservative: return .routeANative1080p30\n        }\n    }\n\n    public func localizedLabel(in language: SpatiallyLanguage) -> String {\n        switch self {\n        case .highPower: return language.string(.powerTierHigh)\n        case .balanced: return language.string(.powerTierBalanced)\n        case .coolConservative: return language.string(.powerTierCool)\n        }\n    }\n}\n\n/// Real-time prediction of how long until the device reaches high temperature (`.serious`)\n/// and how much safe recording time remains before thermal shutdown or storage exhaustion.\npublic struct ThermalEnduranceForecast: Equatable, Codable, Sendable {\n    public let thermalLevel: ThermalLevel\n    /// Estimated seconds until device enters `.serious` (High Temp / throttling warning). `0` if already `.serious` or `.critical`.\n    public let estimatedSecondsUntilHot: TimeInterval\n    /// Estimated seconds until device reaches `.critical` (automatic thermal stop). `0` if already `.critical`.\n    public let estimatedSecondsUntilThermalStop: TimeInterval\n    /// Estimated seconds until free storage is exhausted at the active profile bitrate.\n    public let storageLimitedSeconds: TimeInterval\n    /// Effective safe remaining recording duration: `min(estimatedSecondsUntilThermalStop, storageLimitedSeconds)`.\n    public let remainingRecordableSeconds: TimeInterval\n    /// Whether heat or disk space will stop recording first.\n    public let limitingFactor: RecordingLimitFactor\n    /// High-level risk tier for HUD color & warning elevation.\n    public let riskLevel: ThermalRiskLevel\n    /// Evaluated 3-tier power/thermal workload class (`highPower`, `balanced`, `coolConservative`).\n    public let powerTier: ThermalPowerTier\n    /// Effective computational + torch thermal load multiplier (`1.0` = 4K 30fps 10-bit HDR dual-cam).\n    public let thermalLoadMultiplier: Double\n\n    public init(\n        thermalLevel: ThermalLevel,\n        estimatedSecondsUntilHot: TimeInterval,\n        estimatedSecondsUntilThermalStop: TimeInterval,\n        storageLimitedSeconds: TimeInterval,\n        remainingRecordableSeconds: TimeInterval,\n        limitingFactor: RecordingLimitFactor,\n        riskLevel: ThermalRiskLevel,\n        thermalLoadMultiplier: Double\n    ) {\n        self.thermalLevel = thermalLevel\n        self.estimatedSecondsUntilHot = estimatedSecondsUntilHot\n        self.estimatedSecondsUntilThermalStop = estimatedSecondsUntilThermalStop\n        self.storageLimitedSeconds = storageLimitedSeconds\n        self.remainingRecordableSeconds = remainingRecordableSeconds\n        self.limitingFactor = limitingFactor\n        self.riskLevel = riskLevel\n        self.powerTier = ThermalPowerTier.classify(thermalLoadMultiplier: thermalLoadMultiplier)\n        self.thermalLoadMultiplier = thermalLoadMultiplier\n    }\n\n    /// Ultra-compact `k-m` range badge for the top viewfinder pill:\n    /// - e.g. `\"9-12m\"` = ~9 min until high temp, ~12 min total safe recording left\n    /// - when already hot (`.serious`): `\"3m\"` (remaining minutes before thermal stop)\n    /// - when storage is tighter than heat: `\"18m\"`\n    /// - when critical: `\"0m\"`\n    public var compactRangeBadge: String {\n        if remainingRecordableSeconds <= 0 {\n            return \"0m\"\n        }\n        let remMin = max(1, Int((remainingRecordableSeconds / 60.0).rounded()))\n        let hotMin = max(0, Int((estimatedSecondsUntilHot / 60.0).rounded()))\n        if thermalLevel >= .serious || limitingFactor == .storage || hotMin == 0 || hotMin >= remMin {\n            return \"\\(remMin)m\"\n        }\n        return \"\\(hotMin)-\\(remMin)m\"\n    }\n\n    /// Compact remaining recording time string for the top HUD pill (e.g., `~12m`, `~12分`, `~12분`).\n    public func compactRemainingBadge(language: SpatiallyLanguage) -> String {\n        if remainingRecordableSeconds <= 0 {\n            return language.string(.thermalStopShort)\n        }\n        return \"~\\(Self.formatDuration(remainingRecordableSeconds, language: language, compact: true))\"\n    }\n\n    /// Concise single-line countdown until high temperature (e.g. `預計 9 分後高溫` / `Hot in ~9m`).\n    public func hotCountdownText(language: SpatiallyLanguage) -> String {\n        switch thermalLevel {\n        case .critical:\n            return language.string(.thermalLimitReached)\n        case .serious:\n            return language.string(.thermalCurrentlyHot)\n        case .nominal, .fair:\n            let dur = Self.formatDuration(estimatedSecondsUntilHot, language: language, compact: false)\n            return language.format(.thermalHotInFormat, dur)\n        }\n    }\n\n    /// Concise single-line remaining safe recording time text (e.g. `剩餘可拍 ~12 分` / `~12m left`).\n    public func remainingRecordingText(language: SpatiallyLanguage) -> String {\n        if remainingRecordableSeconds <= 0 {\n            return language.string(.thermalStopShort)\n        }\n        let dur = Self.formatDuration(remainingRecordableSeconds, language: language, compact: false)\n        return language.format(.thermalRemainingFormat, dur)\n    }\n\n    /// Formats seconds cleanly in zh-Hant / en / ja / ko.\n    public static func formatDuration(\n        _ seconds: TimeInterval,\n        language: SpatiallyLanguage,\n        compact: Bool\n    ) -> String {\n        let clamped = max(0, seconds)\n        if clamped < 60 {\n            let s = max(1, Int(clamped.rounded()))\n            switch language.resolved {\n            case .zhHant: return compact ? \"\\(s)秒\" : \"\\(s) 秒\"\n            case .ja: return \"\\(s)秒\"\n            case .ko: return \"\\(s)초\"\n            case .en, .system: return \"\\(s)s\"\n            }\n        }\n        let minutes = Int((clamped / 60.0).rounded())\n        if minutes >= 120 {\n            let hours = Double(minutes) / 60.0\n            let hStr = String(format: \"%.1f\", hours)\n            switch language.resolved {\n            case .zhHant: return compact ? \"\\(hStr)h\" : \"\\(hStr) 小時\"\n            case .ja: return compact ? \"\\(hStr)h\" : \"\\(hStr)時間\"\n            case .ko: return compact ? \"\\(hStr)h\" : \"\\(hStr)시간\"\n            case .en, .system: return \"\\(hStr)h\"\n            }\n        }\n        switch language.resolved {\n        case .zhHant: return compact ? \"\\(minutes)分\" : \"\\(minutes) 分\"\n        case .ja: return \"\\(minutes)分\"\n        case .ko: return \"\\(minutes)분\"\n        case .en, .system: return \"\\(minutes)m\"\n        }\n    }\n}\n\n/// Physics-inspired thermal endurance & remaining-recording predictor calibrated for iPhone 15 Pro+\n/// dual-camera MV-HEVC encoding. Dynamically adapts its thermal slope when real hardware state\n/// transitions (`.nominal -> .fair -> .serious`) are observed during a session.\npublic enum ThermalEndurancePredictor {\n    /// Baseline segment durations (seconds) at 1.0x load (4K 30fps 10-bit HLG HDR dual-cam, room temp ~24°C).\n    private static let baseNominalToFairSeconds: TimeInterval = 300   // 5.0 min\n    private static let baseFairToSeriousSeconds: TimeInterval = 240   // 4.0 min (total 9m to Hot)\n    private static let baseSeriousToCriticalSeconds: TimeInterval = 180 // 3.0 min (total 12m to Stop)\n\n    /// Relative thermal power multiplier of a capture profile + torch state.\n    public static func thermalLoadMultiplier(\n        for profile: SpatialCaptureProfile,\n        isTorchOn: Bool = false\n    ) -> Double {\n        var load: Double\n        switch profile.route {\n        case .routeANativeAPI:\n            load = 0.38\n        case .routeBCustomMultiCam:\n            if profile.dimensions.width >= 3840 {\n                load = profile.hdrMode.isHDR ? 1.00 : 0.72\n            } else if profile.frameRate >= 60 {\n                load = profile.hdrMode.isHDR ? 0.82 : 0.62\n            } else {\n                load = profile.hdrMode.isHDR ? 0.60 : 0.48\n            }\n        }\n        if isTorchOn {\n            load *= 1.18\n        }\n        return load\n    }\n\n    public static func predict(\n        profile: SpatialCaptureProfile,\n        thermalLevel: ThermalLevel,\n        availableStorageBytes: UInt64,\n        elapsedInCurrentStateSeconds: TimeInterval = 0,\n        thermalHistory: [ThermalTransitionSample] = [],\n        isTorchOn: Bool = false\n    ) -> ThermalEnduranceForecast {\n        let load = thermalLoadMultiplier(for: profile, isTorchOn: isTorchOn)\n        let ambientFactor = calibratedAmbientFactor(from: thermalHistory, load: load)\n\n        let nomToFair = (baseNominalToFairSeconds / load) * ambientFactor\n        let fairToSerious = (baseFairToSeriousSeconds / load) * ambientFactor\n        let seriousToCritical = (baseSeriousToCriticalSeconds / load) * ambientFactor\n\n        let elapsed = max(0, elapsedInCurrentStateSeconds)\n        let untilHot: TimeInterval\n        let untilStop: TimeInterval\n\n        switch thermalLevel {\n        case .nominal:\n            let remNominal = max(30, nomToFair - elapsed)\n            untilHot = remNominal + fairToSerious\n            untilStop = untilHot + seriousToCritical\n        case .fair:\n            let remFair = max(30, fairToSerious - elapsed)\n            untilHot = remFair\n            untilStop = remFair + seriousToCritical\n        case .serious:\n            untilHot = 0\n            untilStop = max(20, seriousToCritical - elapsed)\n        case .critical:\n            untilHot = 0\n            untilStop = 0\n        }\n\n        let storageEstimate = StorageEstimator.estimate(\n            profile: profile,\n            durationSeconds: 0,\n            availableStorageBytes: availableStorageBytes\n        )\n        let storageSeconds = max(0, storageEstimate.maxMinutesForAvailableStorage * 60.0)\n        let remaining = min(untilStop, storageSeconds)\n        let limiting: RecordingLimitFactor = storageSeconds < untilStop ? .storage : .thermal\n\n        let risk: ThermalRiskLevel\n        if thermalLevel == .critical || remaining <= 30 {\n            risk = .critical\n        } else if thermalLevel == .serious || untilHot <= 180 {\n            risk = .hotSoon\n        } else if thermalLevel == .fair || untilHot <= 360 {\n            risk = .approachingHot\n        } else {\n            risk = .comfortable\n        }\n\n        return ThermalEnduranceForecast(\n            thermalLevel: thermalLevel,\n            estimatedSecondsUntilHot: untilHot,\n            estimatedSecondsUntilThermalStop: untilStop,\n            storageLimitedSeconds: storageSeconds,\n            remainingRecordableSeconds: remaining,\n            limitingFactor: limiting,\n            riskLevel: risk,\n            thermalLoadMultiplier: load\n        )\n    }\n\n    /// If we observed a real upward thermal step (e.g. `.nominal` -> `.fair` in 180s instead of 300s),\n    /// scale remaining predictions proportionally (clamped to `[0.45, 1.6]` to avoid noisy spikes).\n    private static func calibratedAmbientFactor(\n        from history: [ThermalTransitionSample],\n        load: Double\n    ) -> Double {\n        guard history.count >= 2 else { return 1.0 }\n        for idx in stride(from: history.count - 1, through: 1, by: -1) {\n            let prev = history[idx - 1]\n            let curr = history[idx]\n            let dt = curr.timestamp - prev.timestamp\n            guard dt >= 15 else { continue }\n            if prev.level == .nominal && curr.level == .fair {\n                let expected = baseNominalToFairSeconds / load\n                return min(max(dt / expected, 0.45), 1.6)\n            }\n            if prev.level == .fair && curr.level == .serious {\n                let expected = baseFairToSeriousSeconds / load\n                return min(max(dt / expected, 0.45), 1.6)\n            }\n        }\n        return 1.0\n    }\n}\n\n/// Ambient scene illumination bucket estimated from the Wide camera's live ISO & exposure duration.\npublic enum AmbientLightLevel: String, Equatable, Codable, Sendable {\n    /// Bright daylight or well-lit scene (`EV100 >= 8.5`) — Ultra-Wide f/2.2 has ample light for clean 60fps HDR.\n    case bright\n    /// Indoor, dusk, or low-light scene (`EV100 < 7.5`) — 30fps collects 2× light per frame for cleaner 4K HDR.\n    case moderateOrLow\n\n    /// Classifies live camera exposure into `.bright` vs `.moderateOrLow` with a 1.0 EV hysteresis band\n    /// (`7.5...8.5`) so pointing near a bright edge never chatters rapidly between 60fps and 4K.\n    public static func classify(\n        iso: Double,\n        exposureSeconds: Double,\n        lensAperture: Double = 1.78,\n        previous: AmbientLightLevel = .moderateOrLow\n    ) -> AmbientLightLevel {\n        guard iso > 0, exposureSeconds > 0, lensAperture > 0 else { return previous }\n        let ev100 = log2((lensAperture * lensAperture) / exposureSeconds) - log2(iso / 100.0)\n        if ev100 >= 8.5 { return .bright }\n        if ev100 <= 7.5 { return .moderateOrLow }\n        return previous\n    }\n}\n\n/// Human-readable reason explaining the active Smart Auto HDR selection.\npublic enum SmartAutoReason: String, Equatable, Codable, Sendable {\n    case brightLightHighFPS\n    case standardOrLowLight4K\n    case warmThermalStepDown\n    case hotThermal1KHDR\n\n    public func localizedSummary(in language: SpatiallyLanguage) -> String {\n        switch self {\n        case .brightLightHighFPS: return language.string(.autoReasonBright60fps)\n        case .standardOrLowLight4K: return language.string(.autoReasonLowLight4K)\n        case .warmThermalStepDown: return language.string(.autoReasonWarmStepDown)\n        case .hotThermal1KHDR: return language.string(.autoReasonHot1KHDR)\n        }\n    }\n}\n\n/// Output of `SmartAutoCapturePolicy.resolve(...)`.\npublic struct SmartAutoDecision: Equatable, Codable, Sendable {\n    public let profile: SpatialCaptureProfile\n    public let reason: SmartAutoReason\n    public let ambientLight: AmbientLightLevel\n\n    public init(profile: SpatialCaptureProfile, reason: SmartAutoReason, ambientLight: AmbientLightLevel) {\n        self.profile = profile\n        self.reason = reason\n        self.ambientLight = ambientLight\n    }\n}\n\n/// Automatic optical & thermal capture policy:\n/// - Bright light & cool -> **1080p 60fps HDR** (silky motion when photons are plentiful)\n/// - Normal / low light & cool -> **4K 30fps HDR** (2× exposure per frame + crisp 4K detail)\n/// - Getting warm -> gently step down load while **preserving 10-bit HDR**\n/// - Very hot (`.serious` / `.critical`) -> **1K (1080p) 30fps Standard HDR** (`routeB1080p30HDR`)\npublic enum SmartAutoCapturePolicy {\n    public static func resolve(\n        ambientLight: AmbientLightLevel,\n        thermalLevel: ThermalLevel,\n        elapsedInCurrentStateSeconds: TimeInterval = 0,\n        preferHDR: Bool = true\n    ) -> SmartAutoDecision {\n        // 1. Hot / critical -> always protect hardware by stepping down to 1K 30fps Standard HDR\n        if thermalLevel >= .serious {\n            return SmartAutoDecision(\n                profile: SpatialCaptureProfile.forTier(.standard, hdr: preferHDR),\n                reason: .hotThermal1KHDR,\n                ambientLight: ambientLight\n            )\n        }\n\n        // 2. Warm (`.fair`) -> gently reduce thermal load while keeping HDR\n        if thermalLevel == .fair {\n            if ambientLight == .bright {\n                return SmartAutoDecision(\n                    profile: SpatialCaptureProfile.forTier(.smooth60fps, hdr: preferHDR),\n                    reason: .warmThermalStepDown,\n                    ambientLight: ambientLight\n                )\n            }\n            if elapsedInCurrentStateSeconds >= 120 {\n                return SmartAutoDecision(\n                    profile: SpatialCaptureProfile.forTier(.standard, hdr: preferHDR),\n                    reason: .warmThermalStepDown,\n                    ambientLight: ambientLight\n                )\n            }\n            return SmartAutoDecision(\n                profile: SpatialCaptureProfile.forTier(.uhd4K, hdr: preferHDR),\n                reason: .standardOrLowLight4K,\n                ambientLight: ambientLight\n            )\n        }\n\n        // 3. Nominal -> bright light unlocks 60fps HDR; indoor/low light selects 4K 30fps HDR\n        if ambientLight == .bright {\n            return SmartAutoDecision(\n                profile: SpatialCaptureProfile.forTier(.smooth60fps, hdr: preferHDR),\n                reason: .brightLightHighFPS,\n                ambientLight: ambientLight\n            )\n        }\n\n        return SmartAutoDecision(\n            profile: SpatialCaptureProfile.forTier(.uhd4K, hdr: preferHDR),\n            reason: .standardOrLowLight4K,\n            ambientLight: ambientLight\n        )\n    }\n}\n\n"
+      "sourceCode": "import Foundation\n\n/// Recorded thermal state transition sample used to dynamically calibrate remaining thermal headroom\n/// to real-world ambient temperature (e.g., sunny outdoors vs. air-conditioned studio).\npublic struct ThermalTransitionSample: Equatable, Codable, Sendable {\n    public let timestamp: TimeInterval\n    public let level: ThermalLevel\n\n    public init(timestamp: TimeInterval, level: ThermalLevel) {\n        self.timestamp = timestamp\n        self.level = level\n    }\n}\n\n/// Primary bottleneck governing remaining continuous recording duration.\npublic enum RecordingLimitFactor: String, Equatable, Codable, Sendable {\n    case thermal\n    case storage\n}\n\n/// Risk tier for approaching thermal throttling or shutdown.\npublic enum ThermalRiskLevel: String, Equatable, Codable, Sendable {\n    case comfortable\n    case approachingHot\n    case hotSoon\n    case critical\n}\n\n/// Three-tier power & thermal posture evaluated automatically from `(4K | 60fps | Standard) × (HDR | !HDR)` + Torch:\n/// - `highPower`: 高耗能 (4K HDR / 60fps HDR)\n/// - `balanced`: 均衡 (4K !HDR / 60fps !HDR / Standard HDR)\n/// - `coolConservative`: 保守低溫 (Standard !HDR / Native 1080p30)\npublic enum ThermalPowerTier: String, CaseIterable, Identifiable, Equatable, Codable, Sendable {\n    case highPower\n    case balanced\n    case coolConservative\n\n    public var id: String { rawValue }\n\n    public static func classify(thermalLoadMultiplier: Double) -> ThermalPowerTier {\n        if thermalLoadMultiplier >= 0.80 {\n            return .highPower\n        } else if thermalLoadMultiplier >= 0.55 {\n            return .balanced\n        } else {\n            return .coolConservative\n        }\n    }\n\n    public var recommendedProfile: SpatialCaptureProfile {\n        switch self {\n        case .highPower: return .routeB4K30HDR\n        case .balanced: return .routeB4K30SDR\n        case .coolConservative: return .routeANative1080p30\n        }\n    }\n\n    public func localizedLabel(in language: SpatiallyLanguage) -> String {\n        switch self {\n        case .highPower: return language.string(.powerTierHigh)\n        case .balanced: return language.string(.powerTierBalanced)\n        case .coolConservative: return language.string(.powerTierCool)\n        }\n    }\n}\n\n/// Real-time prediction of how long until the device reaches high temperature (`.serious`)\n/// and how much safe recording time remains before thermal shutdown or storage exhaustion.\npublic struct ThermalEnduranceForecast: Equatable, Codable, Sendable {\n    public let thermalLevel: ThermalLevel\n    /// Estimated seconds until device enters `.serious` (High Temp / throttling warning). `0` if already `.serious` or `.critical`.\n    public let estimatedSecondsUntilHot: TimeInterval\n    /// Estimated seconds until device reaches `.critical` (automatic thermal stop). `0` if already `.critical`.\n    public let estimatedSecondsUntilThermalStop: TimeInterval\n    /// Estimated seconds until free storage is exhausted at the active profile bitrate.\n    public let storageLimitedSeconds: TimeInterval\n    /// Effective safe remaining recording duration: `min(estimatedSecondsUntilThermalStop, storageLimitedSeconds)`.\n    public let remainingRecordableSeconds: TimeInterval\n    /// Whether heat or disk space will stop recording first.\n    public let limitingFactor: RecordingLimitFactor\n    /// High-level risk tier for HUD color & warning elevation.\n    public let riskLevel: ThermalRiskLevel\n    /// Evaluated 3-tier power/thermal workload class (`highPower`, `balanced`, `coolConservative`).\n    public let powerTier: ThermalPowerTier\n    /// Effective computational + torch thermal load multiplier (`1.0` = 4K 30fps 10-bit HDR dual-cam).\n    public let thermalLoadMultiplier: Double\n\n    public init(\n        thermalLevel: ThermalLevel,\n        estimatedSecondsUntilHot: TimeInterval,\n        estimatedSecondsUntilThermalStop: TimeInterval,\n        storageLimitedSeconds: TimeInterval,\n        remainingRecordableSeconds: TimeInterval,\n        limitingFactor: RecordingLimitFactor,\n        riskLevel: ThermalRiskLevel,\n        thermalLoadMultiplier: Double\n    ) {\n        self.thermalLevel = thermalLevel\n        self.estimatedSecondsUntilHot = estimatedSecondsUntilHot\n        self.estimatedSecondsUntilThermalStop = estimatedSecondsUntilThermalStop\n        self.storageLimitedSeconds = storageLimitedSeconds\n        self.remainingRecordableSeconds = remainingRecordableSeconds\n        self.limitingFactor = limitingFactor\n        self.riskLevel = riskLevel\n        self.powerTier = ThermalPowerTier.classify(thermalLoadMultiplier: thermalLoadMultiplier)\n        self.thermalLoadMultiplier = thermalLoadMultiplier\n    }\n\n    /// Ultra-compact `k-m` range badge for the top viewfinder pill:\n    /// - e.g. `\"9-12m\"` = ~9 min until high temp, ~12 min total safe recording left\n    /// - when already hot (`.serious`): `\"3m\"` (remaining minutes before thermal stop)\n    /// - when storage is tighter than heat: `\"18m\"`\n    /// - when critical: `\"0m\"`\n    public var compactRangeBadge: String {\n        if remainingRecordableSeconds <= 0 {\n            return \"0m\"\n        }\n        let remMin = max(1, Int((remainingRecordableSeconds / 60.0).rounded()))\n        let hotMin = max(0, Int((estimatedSecondsUntilHot / 60.0).rounded()))\n        if thermalLevel >= .serious || limitingFactor == .storage || hotMin == 0 || hotMin >= remMin {\n            return \"\\(remMin)m\"\n        }\n        return \"\\(hotMin)-\\(remMin)m\"\n    }\n\n    /// Compact remaining recording time string for the top HUD pill (e.g., `~12m`, `~12分`, `~12분`).\n    public func compactRemainingBadge(language: SpatiallyLanguage) -> String {\n        if remainingRecordableSeconds <= 0 {\n            return language.string(.thermalStopShort)\n        }\n        return \"~\\(Self.formatDuration(remainingRecordableSeconds, language: language, compact: true))\"\n    }\n\n    /// Concise single-line countdown until high temperature (e.g. `預計 9 分後高溫` / `Hot in ~9m`).\n    public func hotCountdownText(language: SpatiallyLanguage) -> String {\n        switch thermalLevel {\n        case .critical:\n            return language.string(.thermalLimitReached)\n        case .serious:\n            return language.string(.thermalCurrentlyHot)\n        case .nominal, .fair:\n            let dur = Self.formatDuration(estimatedSecondsUntilHot, language: language, compact: false)\n            return language.format(.thermalHotInFormat, dur)\n        }\n    }\n\n    /// Concise single-line remaining safe recording time text (e.g. `剩餘可拍 ~12 分` / `~12m left`).\n    public func remainingRecordingText(language: SpatiallyLanguage) -> String {\n        if remainingRecordableSeconds <= 0 {\n            return language.string(.thermalStopShort)\n        }\n        let dur = Self.formatDuration(remainingRecordableSeconds, language: language, compact: false)\n        return language.format(.thermalRemainingFormat, dur)\n    }\n\n    /// Formats seconds cleanly in zh-Hant / en / ja / ko.\n    public static func formatDuration(\n        _ seconds: TimeInterval,\n        language: SpatiallyLanguage,\n        compact: Bool\n    ) -> String {\n        let clamped = max(0, seconds)\n        if clamped < 60 {\n            let s = max(1, Int(clamped.rounded()))\n            switch language.resolved {\n            case .zhHant: return compact ? \"\\(s)秒\" : \"\\(s) 秒\"\n            case .ja: return \"\\(s)秒\"\n            case .ko: return \"\\(s)초\"\n            case .en, .system: return \"\\(s)s\"\n            }\n        }\n        let minutes = Int((clamped / 60.0).rounded())\n        if minutes >= 120 {\n            let hours = Double(minutes) / 60.0\n            let hStr = String(format: \"%.1f\", hours)\n            switch language.resolved {\n            case .zhHant: return compact ? \"\\(hStr)h\" : \"\\(hStr) 小時\"\n            case .ja: return compact ? \"\\(hStr)h\" : \"\\(hStr)時間\"\n            case .ko: return compact ? \"\\(hStr)h\" : \"\\(hStr)시간\"\n            case .en, .system: return \"\\(hStr)h\"\n            }\n        }\n        switch language.resolved {\n        case .zhHant: return compact ? \"\\(minutes)分\" : \"\\(minutes) 分\"\n        case .ja: return \"\\(minutes)分\"\n        case .ko: return \"\\(minutes)분\"\n        case .en, .system: return \"\\(minutes)m\"\n        }\n    }\n}\n\n/// Physics-inspired thermal endurance & remaining-recording predictor calibrated for iPhone 15 Pro+\n/// dual-camera MV-HEVC encoding. Dynamically adapts its thermal slope when real hardware state\n/// transitions (`.nominal -> .fair -> .serious`) are observed during a session.\npublic enum ThermalEndurancePredictor {\n    /// Baseline segment durations (seconds) at 1.0x load (4K 30fps 10-bit HLG HDR dual-cam, room temp ~24°C).\n    private static let baseNominalToFairSeconds: TimeInterval = 300   // 5.0 min\n    private static let baseFairToSeriousSeconds: TimeInterval = 240   // 4.0 min (total 9m to Hot)\n    private static let baseSeriousToCriticalSeconds: TimeInterval = 180 // 3.0 min (total 12m to Stop)\n\n    /// Relative thermal power multiplier of a capture profile + torch state.\n    public static func thermalLoadMultiplier(\n        for profile: SpatialCaptureProfile,\n        isTorchOn: Bool = false\n    ) -> Double {\n        var load: Double\n        switch profile.route {\n        case .routeANativeAPI:\n            load = 0.38\n        case .routeBCustomMultiCam:\n            if profile.dimensions.width >= 3840 {\n                load = profile.hdrMode.isHDR ? 1.00 : 0.72\n            } else if profile.frameRate >= 60 {\n                load = profile.hdrMode.isHDR ? 0.82 : 0.62\n            } else {\n                load = profile.hdrMode.isHDR ? 0.60 : 0.48\n            }\n        }\n        if isTorchOn {\n            load *= 1.18\n        }\n        return load\n    }\n\n    public static func predict(\n        profile: SpatialCaptureProfile,\n        thermalLevel: ThermalLevel,\n        availableStorageBytes: UInt64,\n        elapsedInCurrentStateSeconds: TimeInterval = 0,\n        thermalHistory: [ThermalTransitionSample] = [],\n        isTorchOn: Bool = false,\n        coolingFactor: Double = 1.0\n    ) -> ThermalEnduranceForecast {\n        let baseLoad = thermalLoadMultiplier(for: profile, isTorchOn: isTorchOn)\n        let load = baseLoad * max(0.65, min(1.0, coolingFactor))\n        let ambientFactor = calibratedAmbientFactor(from: thermalHistory, load: load)\n\n        let nomToFair = (baseNominalToFairSeconds / load) * ambientFactor\n        let fairToSerious = (baseFairToSeriousSeconds / load) * ambientFactor\n        let seriousToCritical = (baseSeriousToCriticalSeconds / load) * ambientFactor\n\n        let elapsed = max(0, elapsedInCurrentStateSeconds)\n        let untilHot: TimeInterval\n        let untilStop: TimeInterval\n\n        switch thermalLevel {\n        case .nominal:\n            let remNominal = max(30, nomToFair - elapsed)\n            untilHot = remNominal + fairToSerious\n            untilStop = untilHot + seriousToCritical\n        case .fair:\n            let remFair = max(30, fairToSerious - elapsed)\n            untilHot = remFair\n            untilStop = remFair + seriousToCritical\n        case .serious:\n            untilHot = 0\n            untilStop = max(20, seriousToCritical - elapsed)\n        case .critical:\n            untilHot = 0\n            untilStop = 0\n        }\n\n        let storageEstimate = StorageEstimator.estimate(\n            profile: profile,\n            durationSeconds: 0,\n            availableStorageBytes: availableStorageBytes\n        )\n        let storageSeconds = max(0, storageEstimate.maxMinutesForAvailableStorage * 60.0)\n        let remaining = min(untilStop, storageSeconds)\n        let limiting: RecordingLimitFactor = storageSeconds < untilStop ? .storage : .thermal\n\n        let risk: ThermalRiskLevel\n        if thermalLevel == .critical || remaining <= 30 {\n            risk = .critical\n        } else if thermalLevel == .serious || untilHot <= 180 {\n            risk = .hotSoon\n        } else if thermalLevel == .fair || untilHot <= 360 {\n            risk = .approachingHot\n        } else {\n            risk = .comfortable\n        }\n\n        return ThermalEnduranceForecast(\n            thermalLevel: thermalLevel,\n            estimatedSecondsUntilHot: untilHot,\n            estimatedSecondsUntilThermalStop: untilStop,\n            storageLimitedSeconds: storageSeconds,\n            remainingRecordableSeconds: remaining,\n            limitingFactor: limiting,\n            riskLevel: risk,\n            thermalLoadMultiplier: load\n        )\n    }\n\n    /// If we observed a real upward thermal step (e.g. `.nominal` -> `.fair` in 180s instead of 300s),\n    /// scale remaining predictions proportionally (clamped to `[0.45, 1.6]` to avoid noisy spikes).\n    private static func calibratedAmbientFactor(\n        from history: [ThermalTransitionSample],\n        load: Double\n    ) -> Double {\n        guard history.count >= 2 else { return 1.0 }\n        for idx in stride(from: history.count - 1, through: 1, by: -1) {\n            let prev = history[idx - 1]\n            let curr = history[idx]\n            let dt = curr.timestamp - prev.timestamp\n            guard dt >= 15 else { continue }\n            if prev.level == .nominal && curr.level == .fair {\n                let expected = baseNominalToFairSeconds / load\n                return min(max(dt / expected, 0.45), 1.6)\n            }\n            if prev.level == .fair && curr.level == .serious {\n                let expected = baseFairToSeriousSeconds / load\n                return min(max(dt / expected, 0.45), 1.6)\n            }\n        }\n        return 1.0\n    }\n}\n\n/// Ambient scene illumination bucket estimated from the Wide camera's live ISO & exposure duration.\npublic enum AmbientLightLevel: String, Equatable, Codable, Sendable {\n    /// Bright daylight or well-lit scene (`EV100 >= 8.5`) — Ultra-Wide f/2.2 has ample light for clean 60fps HDR.\n    case bright\n    /// Indoor, dusk, or low-light scene (`EV100 < 7.5`) — 30fps collects 2× light per frame for cleaner 4K HDR.\n    case moderateOrLow\n\n    /// Classifies live camera exposure into `.bright` vs `.moderateOrLow` with a 1.0 EV hysteresis band\n    /// (`7.5...8.5`) so pointing near a bright edge never chatters rapidly between 60fps and 4K.\n    public static func classify(\n        iso: Double,\n        exposureSeconds: Double,\n        lensAperture: Double = 1.78,\n        previous: AmbientLightLevel = .moderateOrLow\n    ) -> AmbientLightLevel {\n        guard iso > 0, exposureSeconds > 0, lensAperture > 0 else { return previous }\n        let ev100 = log2((lensAperture * lensAperture) / exposureSeconds) - log2(iso / 100.0)\n        if ev100 >= 8.5 { return .bright }\n        if ev100 <= 7.5 { return .moderateOrLow }\n        return previous\n    }\n}\n\n/// Human-readable reason explaining the active Smart Auto HDR selection.\npublic enum SmartAutoReason: String, Equatable, Codable, Sendable {\n    case brightLightHighFPS\n    case standardOrLowLight4K\n    case warmThermalStepDown\n    case hotThermal1KHDR\n\n    public func localizedSummary(in language: SpatiallyLanguage) -> String {\n        switch self {\n        case .brightLightHighFPS: return language.string(.autoReasonBright60fps)\n        case .standardOrLowLight4K: return language.string(.autoReasonLowLight4K)\n        case .warmThermalStepDown: return language.string(.autoReasonWarmStepDown)\n        case .hotThermal1KHDR: return language.string(.autoReasonHot1KHDR)\n        }\n    }\n}\n\n/// Output of `SmartAutoCapturePolicy.resolve(...)`.\npublic struct SmartAutoDecision: Equatable, Codable, Sendable {\n    public let profile: SpatialCaptureProfile\n    public let reason: SmartAutoReason\n    public let ambientLight: AmbientLightLevel\n\n    public init(profile: SpatialCaptureProfile, reason: SmartAutoReason, ambientLight: AmbientLightLevel) {\n        self.profile = profile\n        self.reason = reason\n        self.ambientLight = ambientLight\n    }\n}\n\n/// Automatic optical & thermal capture policy:\n/// - Bright light & cool -> **1080p 60fps HDR** (silky motion when photons are plentiful)\n/// - Normal / low light & cool -> **4K 30fps HDR** (2× exposure per frame + crisp 4K detail)\n/// - Getting warm -> gently step down load while **preserving 10-bit HDR**\n/// - Very hot (`.serious` / `.critical`) -> **1K (1080p) 30fps Standard HDR** (`routeB1080p30HDR`)\npublic enum SmartAutoCapturePolicy {\n    public static func resolve(\n        ambientLight: AmbientLightLevel,\n        thermalLevel: ThermalLevel,\n        elapsedInCurrentStateSeconds: TimeInterval = 0,\n        preferHDR: Bool = true\n    ) -> SmartAutoDecision {\n        // 1. Hot / critical -> always protect hardware by stepping down to 1K 30fps Standard HDR\n        if thermalLevel >= .serious {\n            return SmartAutoDecision(\n                profile: SpatialCaptureProfile.forTier(.standard, hdr: preferHDR),\n                reason: .hotThermal1KHDR,\n                ambientLight: ambientLight\n            )\n        }\n\n        // 2. Warm (`.fair`) -> preserve 4K 30fps HDR by stepping down bitrate (45 -> 35 Mbps) + EIS OFF first!\n        if thermalLevel == .fair {\n            if ambientLight == .bright {\n                let p = SpatialCaptureProfile.forTier(.smooth60fps, hdr: preferHDR)\n                let cooled = p.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p, thermalLevel: .fair))\n                return SmartAutoDecision(\n                    profile: cooled,\n                    reason: .warmThermalStepDown,\n                    ambientLight: ambientLight\n                )\n            }\n            let p4k = SpatialCaptureProfile.forTier(.uhd4K, hdr: preferHDR)\n            let cooled4k = p4k.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p4k, thermalLevel: .fair))\n            return SmartAutoDecision(\n                profile: cooled4k,\n                reason: .warmThermalStepDown,\n                ambientLight: ambientLight\n            )\n        }\n\n        // 3. Nominal -> bright light unlocks 60fps HDR; indoor/low light selects 4K 30fps HDR at cool sweet-spot bitrate\n        if ambientLight == .bright {\n            let p = SpatialCaptureProfile.forTier(.smooth60fps, hdr: preferHDR)\n            return SmartAutoDecision(\n                profile: p.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p, thermalLevel: .nominal)),\n                reason: .brightLightHighFPS,\n                ambientLight: ambientLight\n            )\n        }\n\n        let p4k = SpatialCaptureProfile.forTier(.uhd4K, hdr: preferHDR)\n        return SmartAutoDecision(\n            profile: p4k.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p4k, thermalLevel: .nominal)),\n            reason: .standardOrLowLight4K,\n            ambientLight: ambientLight\n        )\n    }\n}\n\n/// Active software thermal cooling strategy for sustained 4K 30fps HDR spatial recording on iPhone 15 Pro+:\n/// 1. Sweet-spot MV-HEVC bitrate (45 Mbps nominal -> 35 Mbps when warm) cuts encoder & NAND heat with negligible quality loss.\n/// 2. Automatically disables dual-camera EIS when docked on a gimbal (Flow 3 Pro), focus-locked on tripod, or warming up.\n/// 3. Auto-dims OLED preview after 12s of recording to cut display heat by ~20%.\npublic enum ThermalCoolingPolicy {\n    /// Returns true when dual-camera electronic image stabilization (EIS) should be disabled to cut ISP heat and sharpen edges.\n    public static func shouldDisableEIS(\n        isDocked: Bool,\n        isFocusLocked: Bool,\n        thermalLevel: ThermalLevel,\n        autoDisableEnabled: Bool = true\n    ) -> Bool {\n        guard autoDisableEnabled else { return false }\n        return isDocked || isFocusLocked || thermalLevel >= .fair\n    }\n\n    /// Thermal-optimized target bitrate (Mbps) balancing Vision Pro sharpness with lower encoder/NAND heat.\n    public static func coolingOptimizedBitrateMbps(\n        for profile: SpatialCaptureProfile,\n        thermalLevel: ThermalLevel\n    ) -> Double {\n        let is4K = profile.dimensions.width >= 3840\n        let is60 = profile.frameRate >= 60\n        let isHDR = profile.hdrMode.isHDR\n\n        switch (is4K, is60, isHDR, thermalLevel) {\n        case (true, _, true, .nominal): return 45.0\n        case (true, _, true, .fair): return 35.0\n        case (true, _, false, .nominal): return 36.0\n        case (true, _, false, .fair): return 28.0\n        case (false, true, true, .nominal): return 34.0\n        case (false, true, true, .fair): return 26.0\n        case (false, true, false, .nominal): return 26.0\n        case (false, true, false, .fair): return 20.0\n        case (false, false, true, _): return thermalLevel >= .serious ? 22.0 : 26.0\n        default: return profile.targetBitrateMbps\n        }\n    }\n\n    /// Estimated thermal load reduction factor (`<= 1.0`) when software cooling measures are active.\n    public static func effectiveCoolingFactor(\n        autoDimEnabled: Bool,\n        eisDisabled: Bool,\n        bitrateMbps: Double,\n        baselineBitrateMbps: Double\n    ) -> Double {\n        var factor = 1.0\n        if autoDimEnabled { factor *= 0.88 }\n        if eisDisabled { factor *= 0.92 }\n        if baselineBitrateMbps > 0 && bitrateMbps < baselineBitrateMbps {\n            let ratio = max(0.55, bitrateMbps / baselineBitrateMbps)\n            // Bitrate accounts for ~25% of total thermal budget\n            factor *= (0.75 + 0.25 * ratio)\n        }\n        return max(0.68, min(1.0, factor))\n    }\n}\n\n"
     },
     "Sources/SpatiallyCore/ViewfinderControls.swift": {
       "path": "Sources/SpatiallyCore/ViewfinderControls.swift",
@@ -9012,7 +9142,7 @@
           "hits": 2
         },
         "174": {
-          "hits": 3
+          "hits": 5
         },
         "181": {
           "hits": 7
@@ -12923,18 +13053,342 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+        "shortSha": "d749ee1",
+        "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+        "author": "Yongjhih Chen",
+        "date": "2026-12-23T20:03:20.000Z",
+        "branch": "main",
+        "tag": "v1.3.0"
+      },
+      "summary": {
+        "lines": {
+          "total": 2675,
+          "covered": 2526,
+          "skipped": 149,
+          "pct": 94.43
+        },
+        "functions": {
+          "total": 380,
+          "covered": 339,
+          "skipped": 41,
+          "pct": 89.21
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 2675,
+            "covered": 2526,
+            "skipped": 149,
+            "pct": 94.43
+          },
+          "functions": {
+            "total": 380,
+            "covered": 339,
+            "skipped": 41,
+            "pct": 89.21
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 2675,
+            "covered": 2526,
+            "skipped": 149,
+            "pct": 94.43
+          },
+          "functions": {
+            "total": 380,
+            "covered": 339,
+            "skipped": 41,
+            "pct": 89.21
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore": {
+          "lines": {
+            "total": 2675,
+            "covered": 2526,
+            "skipped": 149,
+            "pct": 94.43
+          },
+          "functions": {
+            "total": 380,
+            "covered": 339,
+            "skipped": 41,
+            "pct": 89.21
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/SpatiallyCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 394,
+            "covered": 344,
+            "skipped": 50,
+            "pct": 87.31
+          },
+          "functions": {
+            "total": 106,
+            "covered": 91,
+            "skipped": 15,
+            "pct": 85.85
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 165,
+            "skipped": 12,
+            "pct": 93.22
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/DockKitControl.swift": {
+          "lines": {
+            "total": 81,
+            "covered": 79,
+            "skipped": 2,
+            "pct": 97.53
+          },
+          "functions": {
+            "total": 15,
+            "covered": 13,
+            "skipped": 2,
+            "pct": 86.67
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 785,
+            "covered": 765,
+            "skipped": 20,
+            "pct": 97.45
+          },
+          "functions": {
+            "total": 45,
+            "covered": 35,
+            "skipped": 10,
+            "pct": 77.78
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 336,
+            "covered": 324,
+            "skipped": 12,
+            "pct": 96.43
+          },
+          "functions": {
+            "total": 48,
+            "covered": 47,
+            "skipped": 1,
+            "pct": 97.92
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/SpatiallyL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 113,
+            "covered": 113,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 312,
+            "covered": 268,
+            "skipped": 44,
+            "pct": 85.9
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/SpatiallyCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 236,
+            "covered": 236,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 60,
+            "covered": 60,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/d7/49ee1d169e428abae13e801899d29cb29efed2.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/d7/49ee1d169e428abae13e801899d29cb29efed2.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "cf50e4a3125f240b37637a53358b9570431ed050"
+      "main": "d749ee1d169e428abae13e801899d29cb29efed2"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
       "v1.1.2": "35fd921a9f5fd2285d0c35079ff345bc04770acd",
       "v1.2.0": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
       "v1.2.1": "5af8db23ff02a51cfb41b16e77c992665aa9cd8f",
-      "v1.3.0": "05fce556495628f30f39215664906f84cc8e169a"
+      "v1.3.0": "d749ee1d169e428abae13e801899d29cb29efed2"
     }
   },
   "trends": {
@@ -13086,6 +13540,20 @@
         "branchesPct": 100,
         "linesCovered": 2493,
         "linesTotal": 2639
+      },
+      {
+        "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+        "shortSha": "d749ee1",
+        "date": "2026-12-23T20:03:20.000Z",
+        "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+        "author": "Yongjhih Chen",
+        "branch": "main",
+        "tag": "v1.3.0",
+        "linesPct": 94.43,
+        "functionsPct": 89.21,
+        "branchesPct": 100,
+        "linesCovered": 2526,
+        "linesTotal": 2675
       }
     ],
     "folders": {
@@ -13237,6 +13705,20 @@
           "branchesPct": 100,
           "linesCovered": 2493,
           "linesTotal": 2639
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 94.43,
+          "functionsPct": 89.21,
+          "branchesPct": 100,
+          "linesCovered": 2526,
+          "linesTotal": 2675
         }
       ],
       "Sources": [
@@ -13387,6 +13869,20 @@
           "branchesPct": 100,
           "linesCovered": 2493,
           "linesTotal": 2639
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 94.43,
+          "functionsPct": 89.21,
+          "branchesPct": 100,
+          "linesCovered": 2526,
+          "linesTotal": 2675
         }
       ],
       "Sources/SpatiallyCore": [
@@ -13537,6 +14033,20 @@
           "branchesPct": 100,
           "linesCovered": 2493,
           "linesTotal": 2639
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 94.43,
+          "functionsPct": 89.21,
+          "branchesPct": 100,
+          "linesCovered": 2526,
+          "linesTotal": 2675
         }
       ]
     },
@@ -13689,6 +14199,20 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 93.22,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 165,
+          "linesTotal": 177
         }
       ],
       "Sources/SpatiallyCore/MCPProtocol.swift": [
@@ -13834,6 +14358,20 @@
           "message": "polish(hud): breathing recording shutter pulse, top-HUD timer, gravity-rotating 44x44 thermal circle & silent photo save",
           "author": "yongjhih",
           "branch": "main",
+          "linesPct": 97.45,
+          "functionsPct": 77.78,
+          "branchesPct": 100,
+          "linesCovered": 765,
+          "linesTotal": 785
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
           "linesPct": 97.45,
           "functionsPct": 77.78,
           "branchesPct": 100,
@@ -13989,6 +14527,20 @@
           "branchesPct": 100,
           "linesCovered": 93,
           "linesTotal": 93
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
         }
       ],
       "Sources/SpatiallyCore/RecordingSessionState.swift": [
@@ -14139,6 +14691,20 @@
           "branchesPct": 100,
           "linesCovered": 323,
           "linesTotal": 336
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 96.43,
+          "functionsPct": 97.92,
+          "branchesPct": 100,
+          "linesCovered": 324,
+          "linesTotal": 336
         }
       ],
       "Sources/SpatiallyCore/StereoCalibration.swift": [
@@ -14284,6 +14850,20 @@
           "message": "polish(hud): breathing recording shutter pulse, top-HUD timer, gravity-rotating 44x44 thermal circle & silent photo save",
           "author": "yongjhih",
           "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 113,
+          "linesTotal": 113
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -14439,6 +15019,20 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/SpatiallyCore/ViewfinderControls.swift": [
@@ -14589,6 +15183,20 @@
           "branchesPct": 100,
           "linesCovered": 236,
           "linesTotal": 236
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 236,
+          "linesTotal": 236
         }
       ],
       "Sources/SpatiallyCore/AIChatEngine.swift": [
@@ -14724,6 +15332,20 @@
           "functionsPct": 85.85,
           "branchesPct": 100,
           "linesCovered": 352,
+          "linesTotal": 394
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 87.31,
+          "functionsPct": 85.85,
+          "branchesPct": 100,
+          "linesCovered": 344,
           "linesTotal": 394
         }
       ],
@@ -14861,6 +15483,20 @@
           "branchesPct": 100,
           "linesCovered": 79,
           "linesTotal": 81
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 97.53,
+          "functionsPct": 86.67,
+          "branchesPct": 100,
+          "linesCovered": 79,
+          "linesTotal": 81
         }
       ],
       "Sources/SpatiallyCore/SpatiallyL10n.swift": [
@@ -14899,6 +15535,20 @@
           "message": "polish(hud): breathing recording shutter pulse, top-HUD timer, gravity-rotating 44x44 thermal circle & silent photo save",
           "author": "yongjhih",
           "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
           "linesPct": 88.16,
           "functionsPct": 52.94,
           "branchesPct": 100,
@@ -14947,6 +15597,20 @@
           "branchesPct": 100,
           "linesCovered": 229,
           "linesTotal": 276
+        },
+        {
+          "sha": "d749ee1d169e428abae13e801899d29cb29efed2",
+          "shortSha": "d749ee1",
+          "date": "2026-12-23T20:03:20.000Z",
+          "message": "docs(pages): refresh Simulator screenshots, demo video & landscape physical top-center HUD timer for v1.3.0",
+          "author": "Yongjhih Chen",
+          "branch": "main",
+          "tag": "v1.3.0",
+          "linesPct": 85.9,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 268,
+          "linesTotal": 312
         }
       ]
     }

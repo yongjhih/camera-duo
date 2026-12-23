@@ -133,6 +133,52 @@ struct CameraStudioView: View {
 
             previewBackdrop
 
+            if viewModel.pausedViewfinderSleep != .awake {
+                let isAsleep = viewModel.pausedViewfinderSleep == .asleep
+                Color.black
+                    .opacity(isAsleep ? 0.98 : 0.56)
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        viewModel.wakePausedViewfinder()
+                    }
+                    .overlay(alignment: .center) {
+                        VStack(spacing: 8) {
+                            Image(systemName: isAsleep ? "eye.slash.fill" : "eye.slash")
+                                .font(.title2.weight(.light))
+                                .foregroundStyle(Color.white.opacity(isAsleep ? 0.42 : 0.80))
+                            Text(viewModel.t(isAsleep ? .pausedViewfinderSleepingHint : .pausedViewfinderDimmingHint))
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(Color.white.opacity(isAsleep ? 0.45 : 0.85))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 6)
+                                .background(Color.black.opacity(isAsleep ? 0.0 : 0.45), in: Capsule())
+                        }
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .allowsHitTesting(false)
+                    }
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.5), value: viewModel.pausedViewfinderSleep)
+                    .transition(.opacity)
+            } else if viewModel.isScreenDimmedForCooling {
+                Color.black
+                    .opacity(0.58)
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        viewModel.wakeScreenFromCoolingDim()
+                    }
+                    .overlay(alignment: .center) {
+                        Text(viewModel.t(.coolingDimTapToWake))
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(Color.white.opacity(0.45))
+                            .rotationEffect(hudRotation)
+                            .allowsHitTesting(false)
+                    }
+                    .transition(.opacity)
+            }
+
             Color.white
                 .opacity(shutterFlashOpacity)
                 .ignoresSafeArea()

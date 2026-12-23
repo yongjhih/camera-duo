@@ -120,6 +120,11 @@ public enum L10nKey: String, CaseIterable, Sendable {
     case autoReasonLowLight4K
     case autoReasonWarmStepDown
     case autoReasonHot1KHDR
+    case coolingAutoDimToggle
+    case coolingAutoEISOffToggle
+    case coolingDimTapToWake
+    case pausedViewfinderDimmingHint
+    case pausedViewfinderSleepingHint
 
     // Library & 3D Export
     case libraryTitle
@@ -232,8 +237,13 @@ public enum SpatiallyL10n {
         .autoModeShort: "AUTO",
         .autoReasonBright60fps: "Auto HDR · Bright light → 60fps HDR",
         .autoReasonLowLight4K: "Auto HDR · Low/indoor light → 4K 30fps HDR",
-        .autoReasonWarmStepDown: "Auto HDR · Warming up → gentler HDR load",
+        .autoReasonWarmStepDown: "Auto HDR · Warm → 4K HDR @ 35 Mbps + EIS Off",
         .autoReasonHot1KHDR: "Auto HDR · Hot → 1K 30fps Standard HDR",
+        .coolingAutoDimToggle: "Auto-Dim OLED During Recording (12s)",
+        .coolingAutoEISOffToggle: "Auto-Disable EIS on Gimbal / Tripod / Warm",
+        .coolingDimTapToWake: "OLED Cooling Dim · Tap to brighten",
+        .pausedViewfinderDimmingHint: "Closing viewfinder to cool down · Tap to keep awake",
+        .pausedViewfinderSleepingHint: "Viewfinder Off (Cooling) · Tap to wake",
 
         .libraryTitle: "Spatial Library",
         .exportLayout: "Export Layout",
@@ -331,8 +341,13 @@ public enum SpatiallyL10n {
         .autoModeShort: "AUTO",
         .autoReasonBright60fps: "智慧自動 · 光源充足 → 60fps HDR",
         .autoReasonLowLight4K: "智慧自動 · 一般光源 → 4K 30fps HDR",
-        .autoReasonWarmStepDown: "智慧自動 · 機身變溫 → 自動降載維持 HDR",
+        .autoReasonWarmStepDown: "智慧自動 · 機身微溫 → 降碼率保 4K HDR + 關 EIS",
         .autoReasonHot1KHDR: "智慧自動 · 機身過熱 → 1K 30fps 標準 HDR",
+        .coolingAutoDimToggle: "錄影 12 秒自動省電暗屏（降 OLED 發熱）",
+        .coolingAutoEISOffToggle: "雲台／鎖焦／微溫自動關閉雙鏡 EIS",
+        .coolingDimTapToWake: "省電降溫暗屏中 · 輕點螢幕喚醒",
+        .pausedViewfinderDimmingHint: "即將關閉觀景窗降溫 · 輕觸保持開啟",
+        .pausedViewfinderSleepingHint: "觀景窗已關閉降溫 · 輕觸喚醒",
 
         .libraryTitle: "空間圖庫",
         .exportLayout: "匯出 3D 版面",
@@ -430,8 +445,13 @@ public enum SpatiallyL10n {
         .autoModeShort: "AUTO",
         .autoReasonBright60fps: "自動 HDR · 明るい環境 → 60fps HDR",
         .autoReasonLowLight4K: "自動 HDR · 室内/暗所 → 4K 30fps HDR",
-        .autoReasonWarmStepDown: "自動 HDR · 温度上昇 → 負荷軽減 HDR",
+        .autoReasonWarmStepDown: "自動 HDR · 温度上昇 → 35Mbps で 4K HDR 維持 + EIS オフ",
         .autoReasonHot1KHDR: "自動 HDR · 高温保護 → 1K 30fps 標準 HDR",
+        .coolingAutoDimToggle: "録画 12 秒後に自動で画面を暗くする（冷却）",
+        .coolingAutoEISOffToggle: "ジンバル・固定・発熱時に EIS を自動オフ",
+        .coolingDimTapToWake: "省電力冷却中 · タップで明るく戻す",
+        .pausedViewfinderDimmingHint: "冷却のためファインダーをまもなくオフ · タップで維持",
+        .pausedViewfinderSleepingHint: "ファインダー休止中（冷却） · タップで復帰",
 
         .libraryTitle: "空間ライブラリ",
         .exportLayout: "3D 書き出し形式",
@@ -529,8 +549,13 @@ public enum SpatiallyL10n {
         .autoModeShort: "AUTO",
         .autoReasonBright60fps: "자동 HDR · 밝은 환경 → 60fps HDR",
         .autoReasonLowLight4K: "자동 HDR · 실내/저조도 → 4K 30fps HDR",
-        .autoReasonWarmStepDown: "자동 HDR · 발열 상승 → 부하 완화 HDR",
+        .autoReasonWarmStepDown: "자동 HDR · 미열 → 35Mbps로 4K HDR 유지 + EIS 끔",
         .autoReasonHot1KHDR: "자동 HDR · 고온 보호 → 1K 30fps 표준 HDR",
+        .coolingAutoDimToggle: "녹화 12초 후 OLED 자동 절전 어둡게",
+        .coolingAutoEISOffToggle: "짐벌·초점고정·발열 시 EIS 자동 해제",
+        .coolingDimTapToWake: "절전 냉각 모드 · 탭하여 밝히기",
+        .pausedViewfinderDimmingHint: "냉각을 위해 뷰파인더가 곧 꺼집니다 · 탭하여 유지",
+        .pausedViewfinderSleepingHint: "뷰파인더 꺼짐 (냉각 중) · 탭하여 켜기",
 
         .libraryTitle: "공간 보관함",
         .exportLayout: "3D 내보내기 레이아웃",

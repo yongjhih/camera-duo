@@ -52,6 +52,8 @@ struct CalibrationSettingsView: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
+                    Toggle(viewModel.t(.coolingAutoDimToggle), isOn: $viewModel.autoDimScreenDuringRecording)
+                    Toggle(viewModel.t(.coolingAutoEISOffToggle), isOn: $viewModel.autoDisableEISForCooling)
                 } header: {
                     Text(viewModel.t(.thermalSectionHeader))
                 }

@@ -151,29 +151,50 @@ final class ThermalAndL10nTests: XCTestCase {
         let dim = AmbientLightLevel.classify(iso: 640, exposureSeconds: 1.0 / 30.0, previous: .bright)
         XCTAssertEqual(dim, .moderateOrLow)
 
-        // Nominal + bright light -> 1080p 60fps HDR
+        // Nominal + bright light -> 1080p 60fps HDR (cool sweet-spot 34 Mbps)
         let dBright = SmartAutoCapturePolicy.resolve(ambientLight: .bright, thermalLevel: .nominal)
-        XCTAssertEqual(dBright.profile, .routeB1080p60HDR)
+        XCTAssertEqual(dBright.profile.id, SpatialCaptureProfile.routeB1080p60HDR.id)
+        XCTAssertEqual(dBright.profile.targetBitrateMbps, 34.0, accuracy: 0.1)
         XCTAssertEqual(dBright.reason, .brightLightHighFPS)
         XCTAssertTrue(dBright.profile.hdrMode.isHDR)
 
-        // Nominal + moderate/low light -> 4K 30fps HDR
+        // Nominal + moderate/low light -> 4K 30fps HDR (cool sweet-spot 45 Mbps)
         let dIndoor = SmartAutoCapturePolicy.resolve(ambientLight: .moderateOrLow, thermalLevel: .nominal)
-        XCTAssertEqual(dIndoor.profile, .routeB4K30HDR)
+        XCTAssertEqual(dIndoor.profile.id, SpatialCaptureProfile.routeB4K30HDR.id)
+        XCTAssertEqual(dIndoor.profile.targetBitrateMbps, 45.0, accuracy: 0.1)
         XCTAssertEqual(dIndoor.reason, .standardOrLowLight4K)
         XCTAssertTrue(dIndoor.profile.hdrMode.isHDR)
 
-        // Warm + prolonged -> step down to 1K 30fps HDR while maintaining HDR
+        // Warm (`.fair`) -> preserves 4K 30fps HDR while stepping down bitrate to 35 Mbps first!
         let dWarm = SmartAutoCapturePolicy.resolve(ambientLight: .moderateOrLow, thermalLevel: .fair, elapsedInCurrentStateSeconds: 180)
-        XCTAssertEqual(dWarm.profile, .routeB1080p30HDR)
+        XCTAssertEqual(dWarm.profile.id, SpatialCaptureProfile.routeB4K30HDR.id)
+        XCTAssertEqual(dWarm.profile.targetBitrateMbps, 35.0, accuracy: 0.1)
         XCTAssertEqual(dWarm.reason, .warmThermalStepDown)
         XCTAssertTrue(dWarm.profile.hdrMode.isHDR)
 
         // Serious / Critical ("熱到不行") -> 1K 30fps Standard HDR (routeB1080p30HDR)
         let dHot = SmartAutoCapturePolicy.resolve(ambientLight: .bright, thermalLevel: .serious)
-        XCTAssertEqual(dHot.profile, .routeB1080p30HDR)
+        XCTAssertEqual(dHot.profile.id, SpatialCaptureProfile.routeB1080p30HDR.id)
         XCTAssertEqual(dHot.reason, .hotThermal1KHDR)
         XCTAssertTrue(dHot.profile.hdrMode.isHDR)
+
+        // Verify ThermalCoolingPolicy EIS auto-disable & endurance boost
+        XCTAssertFalse(ThermalCoolingPolicy.shouldDisableEIS(isDocked: false, isFocusLocked: false, thermalLevel: .nominal))
+        XCTAssertTrue(ThermalCoolingPolicy.shouldDisableEIS(isDocked: true, isFocusLocked: false, thermalLevel: .nominal))
+        XCTAssertTrue(ThermalCoolingPolicy.shouldDisableEIS(isDocked: false, isFocusLocked: true, thermalLevel: .nominal))
+        XCTAssertTrue(ThermalCoolingPolicy.shouldDisableEIS(isDocked: false, isFocusLocked: false, thermalLevel: .fair))
+        XCTAssertFalse(ThermalCoolingPolicy.shouldDisableEIS(isDocked: true, isFocusLocked: true, thermalLevel: .serious, autoDisableEnabled: false))
+
+        let coolingFactor = ThermalCoolingPolicy.effectiveCoolingFactor(
+            autoDimEnabled: true,
+            eisDisabled: true,
+            bitrateMbps: 45.0,
+            baselineBitrateMbps: 60.0
+        )
+        XCTAssertLessThan(coolingFactor, 0.80)
+        let uncooled = ThermalEndurancePredictor.predict(profile: .routeB4K30HDR, thermalLevel: .nominal, availableStorageBytes: 128_000_000_000, coolingFactor: 1.0)
+        let cooled = ThermalEndurancePredictor.predict(profile: .routeB4K30HDR, thermalLevel: .nominal, availableStorageBytes: 128_000_000_000, coolingFactor: coolingFactor)
+        XCTAssertGreaterThan(cooled.remainingRecordableSeconds, uncooled.remainingRecordableSeconds * 1.2)
 
         for lang in [SpatiallyLanguage.zhHant, .en, .ja, .ko] {
             XCTAssertFalse(dBright.reason.localizedSummary(in: lang).isEmpty)

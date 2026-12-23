@@ -290,6 +290,33 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Enables or disables GPU preview layer compositing while keeping capture outputs warm
+    /// so paused-recording sleep saves OLED + GPU heat with instant zero-lag resume.
+    public func setPreviewLayerEnabled(_ enabled: Bool) {
+        sessionQueue.async { [weak self] in
+            guard let self, let conn = self.previewConnection else { return }
+            if conn.isEnabled != enabled {
+                conn.isEnabled = enabled
+            }
+        }
+    }
+
+    /// Enables or disables electronic video stabilization (EIS) on both Wide and Ultra-Wide connections.
+    /// Disabling EIS on a gimbal (Flow 3 Pro), tripod Focus Lock, or when warm cuts ISP heat & sharpens stereo alignment.
+    public func setVideoStabilizationEnabled(_ enabled: Bool) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            let target: AVCaptureVideoStabilizationMode = enabled ? .standard : .off
+            for output in [self.wideOutput, self.ultraWideOutput] {
+                if let conn = output.connection(with: .video),
+                   conn.isVideoStabilizationSupported,
+                   conn.preferredVideoStabilizationMode != target {
+                    conn.preferredVideoStabilizationMode = target
+                }
+            }
+        }
+    }
+
     public func updateVideoRotationAngle(_ angle: CGFloat) {
         sessionQueue.async { [weak self] in
             guard let self else { return }

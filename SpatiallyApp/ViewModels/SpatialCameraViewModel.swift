@@ -92,10 +92,39 @@ public final class SpatialCameraViewModel: ObservableObject {
             UserDefaults.standard.set(language.rawValue, forKey: Self.languageDefaultsKey)
         }
     }
+    @Published public var autoDimScreenDuringRecording: Bool = true {
+        didSet {
+            UserDefaults.standard.set(autoDimScreenDuringRecording, forKey: Self.autoDimDefaultsKey)
+            if !autoDimScreenDuringRecording {
+                restoreScreenBrightnessAfterCoolingDim()
+            }
+        }
+    }
+    @Published public var autoDisableEISForCooling: Bool = true {
+        didSet {
+            UserDefaults.standard.set(autoDisableEISForCooling, forKey: Self.autoEISDefaultsKey)
+            syncCoolingStabilization()
+        }
+    }
+    public enum PausedViewfinderSleepState: Equatable {
+        case awake
+        case dimmingWarning
+        case asleep
+    }
+
+    @Published public private(set) var isScreenDimmedForCooling: Bool = false
+    @Published public private(set) var pausedViewfinderSleep: PausedViewfinderSleepState = .awake
     @Published public private(set) var thermalStateEnteredAt: TimeInterval = Date().timeIntervalSince1970
     @Published public private(set) var thermalHistory: [ThermalTransitionSample] = []
 
     private static let languageDefaultsKey = "spatially.preferredLanguage"
+    private static let autoDimDefaultsKey = "spatially.autoDimScreenDuringRecording"
+    private static let autoEISDefaultsKey = "spatially.autoDisableEISForCooling"
+    private var coolingDimTask: Task<Void, Never>?
+    private var pausedViewfinderSleepTask: Task<Void, Never>?
+    private var brightnessFadeTask: Task<Void, Never>?
+    private var savedBrightnessBeforeCoolingDim: CGFloat?
+    private var lastAppliedEISEnabled: Bool?
 
     public let routeAEngine = RouteASpatialCaptureEngine()
     public let routeBEngine = RouteBMultiCamCaptureEngine()
@@ -128,13 +157,21 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public init() {
         let caps = Self.probeDeviceCapabilities()
-        let initialProfile: SpatialCaptureProfile = .routeB4K30HDR
+        let initialProfile = SpatialCaptureProfile.routeB4K30HDR.withBitrateMbps(
+            ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: .routeB4K30HDR, thermalLevel: .nominal)
+        )
         self.sessionController = RecordingSessionController(
             profile: initialProfile,
             calibration: .iPhone15ProDefault,
             capabilities: caps
         )
         self.bitrateMbps = initialProfile.targetBitrateMbps
+        if UserDefaults.standard.object(forKey: Self.autoDimDefaultsKey) != nil {
+            self.autoDimScreenDuringRecording = UserDefaults.standard.bool(forKey: Self.autoDimDefaultsKey)
+        }
+        if UserDefaults.standard.object(forKey: Self.autoEISDefaultsKey) != nil {
+            self.autoDisableEISForCooling = UserDefaults.standard.bool(forKey: Self.autoEISDefaultsKey)
+        }
         if let savedCode = UserDefaults.standard.string(forKey: Self.languageDefaultsKey),
            let savedLang = SpatiallyLanguage.fromCode(savedCode) {
             self.language = savedLang
@@ -165,20 +202,152 @@ public final class SpatialCameraViewModel: ObservableObject {
         return String(format: template, arguments: args)
     }
 
-    /// Live thermal overheat & remaining safe recording time prediction.
+    /// Live thermal overheat & remaining safe recording time prediction (incorporating active software cooling).
     public var thermalForecast: ThermalEnduranceForecast {
         let nowTs = Date().timeIntervalSince1970
         let elapsedInState = sessionController.phase.isRecording
             ? max(0, nowTs - thermalStateEnteredAt)
             : 0
+        let eisDisabled = ThermalCoolingPolicy.shouldDisableEIS(
+            isDocked: dockKitState.isDocked,
+            isFocusLocked: viewfinderTools.isFocusLocked,
+            thermalLevel: sessionController.thermalLevel,
+            autoDisableEnabled: autoDisableEISForCooling
+        )
+        let baselineMbps = SpatialCaptureProfile.forTier(activeProfile.qualityTier, hdr: activeProfile.hdrMode.isHDR).targetBitrateMbps
+        let cooling = ThermalCoolingPolicy.effectiveCoolingFactor(
+            autoDimEnabled: autoDimScreenDuringRecording,
+            eisDisabled: eisDisabled,
+            bitrateMbps: activeProfile.targetBitrateMbps,
+            baselineBitrateMbps: baselineMbps
+        )
         return ThermalEndurancePredictor.predict(
             profile: activeProfile,
             thermalLevel: sessionController.thermalLevel,
             availableStorageBytes: sessionController.capabilities.availableStorageBytes,
             elapsedInCurrentStateSeconds: elapsedInState,
             thermalHistory: thermalHistory,
-            isTorchOn: viewfinderTools.torchMode != .off
+            isTorchOn: viewfinderTools.torchMode != .off,
+            coolingFactor: cooling
         )
+    }
+
+    public func syncCoolingStabilization() {
+        let shouldDisable = ThermalCoolingPolicy.shouldDisableEIS(
+            isDocked: dockKitState.isDocked,
+            isFocusLocked: viewfinderTools.isFocusLocked,
+            thermalLevel: sessionController.thermalLevel,
+            autoDisableEnabled: autoDisableEISForCooling
+        )
+        let enableEIS = !shouldDisable
+        guard lastAppliedEISEnabled != enableEIS else { return }
+        lastAppliedEISEnabled = enableEIS
+        routeBEngine.setVideoStabilizationEnabled(enableEIS)
+    }
+
+    public func wakeScreenFromCoolingDim() {
+        restoreScreenBrightnessAfterCoolingDim()
+        if sessionController.phase.isRecording && autoDimScreenDuringRecording {
+            scheduleCoolingScreenDim()
+        } else if sessionController.phase.isPaused {
+            schedulePausedViewfinderSleep()
+        }
+    }
+
+    /// Wakes the viewfinder immediately when user taps the dimmed/sleeping paused screen,
+    /// then schedules another automatic cool-down sleep after a short idle window.
+    /// Never mutates `AVCaptureMultiCamSession` or `AVCaptureConnection` so Pause -> Resume is 100% rock-solid!
+    public func wakePausedViewfinder() {
+        pausedViewfinderSleepTask?.cancel()
+        pausedViewfinderSleepTask = nil
+        pausedViewfinderSleep = .awake
+        restoreScreenBrightnessAfterCoolingDim()
+        if sessionController.phase.isPaused {
+            schedulePausedViewfinderSleep()
+        }
+    }
+
+    private func schedulePausedViewfinderSleep() {
+        pausedViewfinderSleepTask?.cancel()
+        guard sessionController.phase.isPaused else { return }
+        // Keep iOS idle auto-lock disabled while paused so dimmed OLED sleep NEVER kills the capture session!
+        UIApplication.shared.isIdleTimerDisabled = true
+        pausedViewfinderSleep = .awake
+        pausedViewfinderSleepTask = Task { @MainActor [weak self] in
+            // 1. Keep viewfinder live for 4s so user can check framing right after pausing
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            guard !Task.isCancelled, let self, self.sessionController.phase.isPaused else { return }
+            // 2. Smooth 3s gradual dim warning ("即將關閉觀景窗降溫 · 輕觸保持開啟")
+            if self.savedBrightnessBeforeCoolingDim == nil {
+                self.savedBrightnessBeforeCoolingDim = UIScreen.main.brightness
+            }
+            let base = self.savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
+            self.pausedViewfinderSleep = .dimmingWarning
+            self.fadeScreenBrightness(to: min(base, 0.25), durationSeconds: 1.5)
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard !Task.isCancelled, self.sessionController.phase.isPaused else { return }
+            // 3. Smooth fade into pure OLED black (0 mW pixel emission) without touching AVCapture connections
+            self.fadeScreenBrightness(to: min(base, 0.06), durationSeconds: 1.5)
+            self.pausedViewfinderSleep = .asleep
+        }
+    }
+
+    private func cancelPausedViewfinderSleep() {
+        pausedViewfinderSleepTask?.cancel()
+        pausedViewfinderSleepTask = nil
+        if pausedViewfinderSleep != .awake {
+            pausedViewfinderSleep = .awake
+        }
+    }
+
+    private func scheduleCoolingScreenDim() {
+        coolingDimTask?.cancel()
+        guard autoDimScreenDuringRecording, sessionController.phase.isRecording else { return }
+        coolingDimTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 12_000_000_000) // 12 seconds
+            guard !Task.isCancelled, let self,
+                  self.autoDimScreenDuringRecording,
+                  self.sessionController.phase.isRecording
+            else { return }
+            if self.savedBrightnessBeforeCoolingDim == nil {
+                self.savedBrightnessBeforeCoolingDim = UIScreen.main.brightness
+            }
+            let current = self.savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
+            self.fadeScreenBrightness(to: min(current, 0.12), durationSeconds: 1.2)
+            self.isScreenDimmedForCooling = true
+        }
+    }
+
+    public func restoreScreenBrightnessAfterCoolingDim() {
+        coolingDimTask?.cancel()
+        coolingDimTask = nil
+        brightnessFadeTask?.cancel()
+        brightnessFadeTask = nil
+        if let saved = savedBrightnessBeforeCoolingDim {
+            UIScreen.main.brightness = saved
+            savedBrightnessBeforeCoolingDim = nil
+        }
+        if isScreenDimmedForCooling {
+            isScreenDimmedForCooling = false
+        }
+    }
+
+    /// Smoothly ramps `UIScreen.main.brightness` in small steps so dimming feels silky and never flickers.
+    private func fadeScreenBrightness(to target: CGFloat, durationSeconds: TimeInterval) {
+        brightnessFadeTask?.cancel()
+        let start = UIScreen.main.brightness
+        let clampedTarget = min(max(target, 0.04), 1.0)
+        guard abs(start - clampedTarget) > 0.01 else { return }
+        let steps = 12
+        let stepNs = UInt64((durationSeconds / Double(steps)) * 1_000_000_000)
+        brightnessFadeTask = Task { @MainActor in
+            for step in 1...steps {
+                try? await Task.sleep(nanoseconds: stepNs)
+                guard !Task.isCancelled else { return }
+                let t = CGFloat(step) / CGFloat(steps)
+                UIScreen.main.brightness = start + (clampedTarget - start) * t
+            }
+        }
     }
 
     public var activeProfile: SpatialCaptureProfile {
@@ -335,6 +504,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             statusMessage = "Focus Locked (\(viewfinderTools.formattedFocusDistance)) — Tripod / Still-Life Safe"
         }
         syncHardwareOpticalControls()
+        syncCoolingStabilization()
     }
 
     public func setManualFocusPosition(_ position: Double) {
@@ -387,6 +557,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                 exposureBiasEV: current.exposureBiasEV,
                 torchMode: current.torchMode
             )
+            self.syncCoolingStabilization()
             self.routeAEngine.applyOpticalControls(
                 focusPoint: current.focusPoint,
                 lockFocus: current.isFocusLocked,
@@ -502,6 +673,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                     }
                 }
                 lastConfiguredProfile = profile
+                syncCoolingStabilization()
                 if statusMessage != nil { statusMessage = nil }
             } catch {
                 statusMessage = error.localizedDescription
@@ -510,6 +682,9 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func captureSpatialPhoto() {
+        if pausedViewfinderSleep != .awake {
+            wakePausedViewfinder()
+        }
         #if !targetEnvironment(simulator)
         guard sessionController.orientation.isHorizontalStereoAligned else {
             statusMessage = t(.warnPortraitBlocked)
@@ -610,6 +785,8 @@ public final class SpatialCameraViewModel: ObservableObject {
         let now = Date().timeIntervalSince1970
         guard sessionController.pauseRecording(at: now) else { return }
         elapsedDisplay = sessionController.elapsedSeconds(at: now)
+        restoreScreenBrightnessAfterCoolingDim()
+        schedulePausedViewfinderSleep()
         switch activeProfile.route {
         case .routeANativeAPI:
             routeAEngine.pauseRecording()
@@ -622,6 +799,9 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func resumeRecording() {
         let now = Date().timeIntervalSince1970
         guard sessionController.resumeRecording(at: now) else { return }
+        cancelPausedViewfinderSleep()
+        restoreScreenBrightnessAfterCoolingDim()
+        scheduleCoolingScreenDim()
         switch activeProfile.route {
         case .routeANativeAPI:
             routeAEngine.resumeRecording()
@@ -655,6 +835,9 @@ public final class SpatialCameraViewModel: ObservableObject {
                 )
             }
             startElapsedTimer()
+            UIApplication.shared.isIdleTimerDisabled = true
+            scheduleCoolingScreenDim()
+            syncCoolingStabilization()
             statusMessage = nil
         } catch {
             sessionController.fail(reason: error.localizedDescription)
@@ -664,6 +847,9 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public func stopRecording() {
         stopElapsedTimer()
+        UIApplication.shared.isIdleTimerDisabled = false
+        cancelPausedViewfinderSleep()
+        restoreScreenBrightnessAfterCoolingDim()
         let duration = sessionController.stopRecording(at: Date().timeIntervalSince1970)
         elapsedDisplay = duration
 
@@ -1133,6 +1319,18 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
 
         NotificationCenter.default.addObserver(
+            forName: UIApplication.willResignActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.cancelPausedViewfinderSleep()
+                self?.restoreScreenBrightnessAfterCoolingDim()
+                UIApplication.shared.isIdleTimerDisabled = false
+            }
+        }
+
+        NotificationCenter.default.addObserver(
             forName: UIDevice.orientationDidChangeNotification,
             object: nil,
             queue: .main
@@ -1207,6 +1405,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
         }
         sessionController.updateThermalLevel(mapped, now: nowTs)
+        syncCoolingStabilization()
         evaluateSmartAutoPolicy(forceApply: false)
     }
 
