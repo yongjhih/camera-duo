@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Spatially uses the Wide and Ultra-Wide cameras simultaneously to record 4K / 60fps HDR Spatial Videos for Apple Vision Pro.";
+"NSMicrophoneUsageDescription" = "Spatially records stereo audio alongside Spatial Video clips.";
+"NSLocalNetworkUsageDescription" = "Spatially runs an optional local MCP Service and MCP Page so your Mac or AI assistant on the same Wi-Fi network can inspect and control spatial video capture.";
+"NSPhotoLibraryAddUsageDescription" = "Spatially saves recorded MV-HEVC Spatial Videos directly to Photos so they sync to Apple Vision Pro via iCloud.";
+"NSPhotoLibraryUsageDescription" = "Spatially reads saved Spatial Videos to convert them to Side-by-Side or Over-Under 3D formats.";

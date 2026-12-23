@@ -225,6 +225,9 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
     public let canStartRecording: Bool
     public let orientation: String
     public let thermalLevel: String
+    public let estimatedSecondsUntilHot: Double
+    public let remainingRecordableSeconds: Double
+    public let limitingFactor: String
     public let warnings: [String]
     public let mediaKind: String
     public let exposureBiasEV: Double
@@ -258,6 +261,15 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         self.canStartRecording = controller.canStartRecording
         self.orientation = controller.orientation.rawValue
         self.thermalLevel = controller.thermalLevel.label
+        let forecast = ThermalEndurancePredictor.predict(
+            profile: controller.activeProfile,
+            thermalLevel: controller.thermalLevel,
+            availableStorageBytes: controller.capabilities.availableStorageBytes,
+            isTorchOn: tools.torchMode != .off
+        )
+        self.estimatedSecondsUntilHot = forecast.estimatedSecondsUntilHot
+        self.remainingRecordableSeconds = forecast.remainingRecordableSeconds
+        self.limitingFactor = forecast.limitingFactor.rawValue
         self.warnings = controller.warnings.map(\.rawValue).sorted()
         self.mediaKind = tools.mediaKind.rawValue
         self.exposureBiasEV = tools.exposureBiasEV

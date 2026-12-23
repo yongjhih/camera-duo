@@ -12,29 +12,38 @@ struct ContentView: View {
     @State private var selectedTab: SpatiallyTab = Self.initialTab()
 
     var body: some View {
-        TabView(selection: $selectedTab) {
+        let lockToCapture = viewModel.sessionController.phase.isRecordingOrPaused
+        let tabSelection = Binding<SpatiallyTab>(
+            get: { lockToCapture ? .capture : selectedTab },
+            set: { newTab in
+                guard !viewModel.sessionController.phase.isRecordingOrPaused else { return }
+                selectedTab = newTab
+            }
+        )
+        TabView(selection: tabSelection) {
             CameraStudioView()
                 .tag(SpatiallyTab.capture)
+                .toolbar(lockToCapture ? .hidden : .visible, for: .tabBar)
                 .tabItem {
-                    Label("Capture", systemImage: "viewfinder")
+                    Label(viewModel.t(.tabCapture), systemImage: "viewfinder")
                 }
 
             LibraryExportView(onSwitchToCapture: { selectedTab = .capture })
                 .tag(SpatiallyTab.library)
                 .tabItem {
-                    Label("Library", systemImage: "film.stack")
+                    Label(viewModel.t(.tabLibrary), systemImage: "film.stack")
                 }
 
             AIChatView()
                 .tag(SpatiallyTab.chat)
                 .tabItem {
-                    Label("AI Chat", systemImage: "sparkles")
+                    Label(viewModel.t(.tabAIChat), systemImage: "sparkles")
                 }
 
             CalibrationSettingsView()
                 .tag(SpatiallyTab.optics)
                 .tabItem {
-                    Label("Optics", systemImage: "slider.horizontal.3")
+                    Label(viewModel.t(.tabOptics), systemImage: "slider.horizontal.3")
                 }
         }
         .onAppear {

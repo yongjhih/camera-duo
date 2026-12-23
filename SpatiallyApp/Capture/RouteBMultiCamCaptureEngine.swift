@@ -225,18 +225,35 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     }
 
     /// Connects an `AVCaptureVideoPreviewLayer` explicitly to the Wide camera port on `sessionQueue`.
+    /// Note: `previewLayer.setSessionWithNoConnection(session)` is invoked on the Main Thread inside
+    /// `PreviewContainerView.init` so `AVCaptureVideoPreviewLayer` never races across threads.
     public func attachPreviewLayer(_ previewLayer: AVCaptureVideoPreviewLayer) {
+        if Thread.isMainThread && previewLayer.session !== self.session {
+            previewLayer.setSessionWithNoConnection(self.session)
+        }
         sessionQueue.async { [weak self] in
             guard let self else { return }
             self.attachedPreviewLayer = previewLayer
-            if previewLayer.session !== self.session {
-                previewLayer.setSessionWithNoConnection(self.session)
-            }
             guard let port = self.widePreviewPort else { return }
             self.session.beginConfiguration()
             self.connectPreviewLayerOnQueue(previewLayer, to: port)
             self.session.commitConfiguration()
         }
+    }
+
+    /// Non-blocking snapshot of the Wide camera's live ISO, exposure duration, and aperture
+    /// used by `SmartAutoCapturePolicy` to switch between 60fps HDR (bright) and 4K 30fps HDR (indoor/low light).
+    public func currentAmbientExposureMetrics() -> (iso: Double, exposureSeconds: Double, lensAperture: Double)? {
+        for input in session.inputs {
+            guard let devInput = input as? AVCaptureDeviceInput,
+                  devInput.device.deviceType == .builtInWideAngleCamera
+            else { continue }
+            let dev = devInput.device
+            let seconds = CMTimeGetSeconds(dev.exposureDuration)
+            guard seconds.isFinite, seconds > 0, dev.iso > 0 else { return nil }
+            return (Double(dev.iso), seconds, Double(dev.lensAperture))
+        }
+        return nil
     }
 
     /// Safely detaches the preview layer before switching to Route A (`AVCaptureSession`).
@@ -262,9 +279,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             }
             previewConnection = nil
         }
-        if previewLayer.session !== session {
-            previewLayer.setSessionWithNoConnection(session)
-        }
+        guard previewLayer.session === session else { return }
         let conn = AVCaptureConnection(inputPort: port, videoPreviewLayer: previewLayer)
         if session.canAddConnection(conn) {
             if conn.isVideoRotationAngleSupported(desiredRotationAngle) {
@@ -428,6 +443,18 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         try newWriter.start()
         videoQueue.sync {
             self.writer = newWriter
+        }
+    }
+
+    public func pauseRecording() {
+        videoQueue.async { [weak self] in
+            self?.writer?.pause()
+        }
+    }
+
+    public func resumeRecording() {
+        videoQueue.async { [weak self] in
+            self?.writer?.resume()
         }
     }
 

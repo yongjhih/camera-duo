@@ -253,4 +253,32 @@ final class RecordingSessionStateTests: XCTestCase {
         XCTAssertGreaterThan(topDown.topDownOffsetX, 0)
         XCTAssertLessThan(topDown.topDownOffsetY, 0)
     }
+
+    func testPauseResumeAndStopFromPausedPreservesExactActiveDuration() {
+        var ctrl = RecordingSessionController(profile: .routeB4K30HDR)
+        ctrl.updateOrientation(.landscapeLeft)
+        XCTAssertTrue(ctrl.startRecording(at: 100))
+        XCTAssertTrue(ctrl.phase.isRecording)
+        XCTAssertTrue(ctrl.phase.isRecordingOrPaused)
+        XCTAssertEqual(ctrl.elapsedSeconds(at: 112), 12, accuracy: 0.001)
+
+        // Pause at t=112 -> elapsed freezes at 12s even as clock advances to 130
+        XCTAssertTrue(ctrl.pauseRecording(at: 112))
+        XCTAssertTrue(ctrl.phase.isPaused)
+        XCTAssertFalse(ctrl.phase.isRecording)
+        XCTAssertTrue(ctrl.phase.isRecordingOrPaused)
+        XCTAssertEqual(ctrl.elapsedSeconds(at: 130), 12, accuracy: 0.001)
+
+        // Resume at t=130 (18s paused gap) -> at t=140 total active duration is 12 + 10 = 22s
+        XCTAssertTrue(ctrl.resumeRecording(at: 130))
+        XCTAssertTrue(ctrl.phase.isRecording)
+        XCTAssertEqual(ctrl.accumulatedPausedSeconds, 18, accuracy: 0.001)
+        XCTAssertEqual(ctrl.elapsedSeconds(at: 140), 22, accuracy: 0.001)
+
+        // Pause again at t=140 and stop directly while paused -> final duration stays 22s
+        XCTAssertTrue(ctrl.pauseRecording(at: 140))
+        let finalDuration = ctrl.stopRecording(at: 165)
+        XCTAssertEqual(finalDuration, 22, accuracy: 0.001)
+        XCTAssertEqual(ctrl.phase, .finishing)
+    }
 }

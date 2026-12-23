@@ -2231,22 +2231,23 @@
       "sha": "5af8db23ff02a51cfb41b16e77c992665aa9cd8f",
       "shortSha": "5af8db2",
       "message": "feat: fix live dual-camera MV-HEVC recording, silky HDR/4K/60fps hot-swap, Photo/Video QuickTake, corner preview, Photos/Google Photos verification & minimalist dual-lens Camera logo",
-      "author": "yongjhih",
-      "date": "2026-12-23T19:20:28.305Z",
-      "branch": "main"
+      "author": "Yongjhih Chen",
+      "date": "2026-12-23T19:19:20.000Z",
+      "branch": "main",
+      "tag": "v1.2.1"
     },
     "summary": {
       "lines": {
-        "total": 2168,
-        "covered": 2093,
-        "skipped": 75,
-        "pct": 96.54
+        "total": 2639,
+        "covered": 2487,
+        "skipped": 152,
+        "pct": 94.24
       },
       "functions": {
-        "total": 296,
-        "covered": 268,
-        "skipped": 28,
-        "pct": 90.54
+        "total": 374,
+        "covered": 333,
+        "skipped": 41,
+        "pct": 89.04
       },
       "branches": {
         "total": 0,
@@ -2258,16 +2259,16 @@
     "folderSummaries": {
       "": {
         "lines": {
-          "total": 2168,
-          "covered": 2093,
-          "skipped": 75,
-          "pct": 96.54
+          "total": 2639,
+          "covered": 2487,
+          "skipped": 152,
+          "pct": 94.24
         },
         "functions": {
-          "total": 296,
-          "covered": 268,
-          "skipped": 28,
-          "pct": 90.54
+          "total": 374,
+          "covered": 333,
+          "skipped": 41,
+          "pct": 89.04
         },
         "branches": {
           "total": 0,
@@ -2278,16 +2279,16 @@
       },
       "Sources": {
         "lines": {
-          "total": 2168,
-          "covered": 2093,
-          "skipped": 75,
-          "pct": 96.54
+          "total": 2639,
+          "covered": 2487,
+          "skipped": 152,
+          "pct": 94.24
         },
         "functions": {
-          "total": 296,
-          "covered": 268,
-          "skipped": 28,
-          "pct": 90.54
+          "total": 374,
+          "covered": 333,
+          "skipped": 41,
+          "pct": 89.04
         },
         "branches": {
           "total": 0,
@@ -2298,16 +2299,16 @@
       },
       "Sources/SpatiallyCore": {
         "lines": {
-          "total": 2168,
-          "covered": 2093,
-          "skipped": 75,
-          "pct": 96.54
+          "total": 2639,
+          "covered": 2487,
+          "skipped": 152,
+          "pct": 94.24
         },
         "functions": {
-          "total": 296,
-          "covered": 268,
-          "skipped": 28,
-          "pct": 90.54
+          "total": 374,
+          "covered": 333,
+          "skipped": 41,
+          "pct": 89.04
         },
         "branches": {
           "total": 0,
@@ -2320,16 +2321,16 @@
     "fileSummaries": {
       "Sources/SpatiallyCore/AIChatEngine.swift": {
         "lines": {
-          "total": 375,
-          "covered": 334,
-          "skipped": 41,
-          "pct": 89.07
+          "total": 394,
+          "covered": 344,
+          "skipped": 50,
+          "pct": 87.31
         },
         "functions": {
-          "total": 90,
-          "covered": 75,
+          "total": 106,
+          "covered": 91,
           "skipped": 15,
-          "pct": 83.33
+          "pct": 85.85
         },
         "branches": {
           "total": 0,
@@ -2340,16 +2341,16 @@
       },
       "Sources/SpatiallyCore/CaptureProfile.swift": {
         "lines": {
-          "total": 140,
-          "covered": 140,
-          "skipped": 0,
-          "pct": 100
+          "total": 177,
+          "covered": 165,
+          "skipped": 12,
+          "pct": 93.22
         },
         "functions": {
-          "total": 23,
-          "covered": 23,
-          "skipped": 0,
-          "pct": 100
+          "total": 30,
+          "covered": 28,
+          "skipped": 2,
+          "pct": 93.33
         },
         "branches": {
           "total": 0,
@@ -2380,10 +2381,10 @@
       },
       "Sources/SpatiallyCore/MCPProtocol.swift": {
         "lines": {
-          "total": 776,
-          "covered": 757,
-          "skipped": 19,
-          "pct": 97.55
+          "total": 785,
+          "covered": 765,
+          "skipped": 20,
+          "pct": 97.45
         },
         "functions": {
           "total": 45,
@@ -2420,16 +2421,36 @@
       },
       "Sources/SpatiallyCore/RecordingSessionState.swift": {
         "lines": {
-          "total": 302,
-          "covered": 289,
-          "skipped": 13,
-          "pct": 95.7
+          "total": 336,
+          "covered": 324,
+          "skipped": 12,
+          "pct": 96.43
         },
         "functions": {
-          "total": 42,
-          "covered": 41,
+          "total": 48,
+          "covered": 47,
           "skipped": 1,
-          "pct": 97.62
+          "pct": 97.92
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/SpatiallyCore/SpatiallyL10n.swift": {
+        "lines": {
+          "total": 76,
+          "covered": 67,
+          "skipped": 9,
+          "pct": 88.16
+        },
+        "functions": {
+          "total": 17,
+          "covered": 9,
+          "skipped": 8,
+          "pct": 52.94
         },
         "branches": {
           "total": 0,
@@ -2478,16 +2499,36 @@
           "pct": 100
         }
       },
+      "Sources/SpatiallyCore/ThermalEndurancePredictor.swift": {
+        "lines": {
+          "total": 276,
+          "covered": 229,
+          "skipped": 47,
+          "pct": 82.97
+        },
+        "functions": {
+          "total": 26,
+          "covered": 23,
+          "skipped": 3,
+          "pct": 88.46
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
       "Sources/SpatiallyCore/ViewfinderControls.swift": {
         "lines": {
-          "total": 216,
-          "covered": 216,
+          "total": 236,
+          "covered": 236,
           "skipped": 0,
           "pct": 100
         },
         "functions": {
-          "total": 54,
-          "covered": 54,
+          "total": 60,
+          "covered": 60,
           "skipped": 0,
           "pct": 100
         },

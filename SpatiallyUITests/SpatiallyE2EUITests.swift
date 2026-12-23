@@ -8,7 +8,7 @@ final class SpatiallyE2EUITests: XCTestCase {
     func testCaptureStudioRouteSwitchingAndProToolsE2E() {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-tab", "capture", "-ui-demo-dockkit"]
+        app.launchArguments = ["-ui-tab", "capture", "-ui-demo-dockkit", "-ui-lang", "en"]
         app.launch()
 
         // Verify Capture tab & top quick-toggle buttons
@@ -23,20 +23,67 @@ final class SpatiallyE2EUITests: XCTestCase {
         resButton.tap()
         resButton.tap()
 
-        // Switch SPATIAL PHOTO <-> SPATIAL VIDEO (when in portrait deck)
+        // Switch SPATIAL PHOTO <-> SPATIAL VIDEO and verify ZERO vertical height shift on shutter deck!
         let photoMode = app.buttons["Spatial Photo, 12 megapixel HDR"]
         if photoMode.waitForExistence(timeout: 2) {
+            let videoShutter = app.buttons["Start spatial video recording"]
+            let videoShutterFrame = videoShutter.exists ? videoShutter.frame : .zero
+            let deck = app.otherElements["bottomShutterDeck"]
+            let videoDeckHeight = deck.exists ? deck.frame.height : 0
+
             photoMode.tap()
+            let photoShutter = app.buttons["Capture spatial photo"]
+            XCTAssertTrue(photoShutter.waitForExistence(timeout: 2))
+            if videoShutterFrame != .zero {
+                XCTAssertEqual(photoShutter.frame.midY, videoShutterFrame.midY, accuracy: 1.5, "Shutter Y must not jump when switching modes")
+                XCTAssertEqual(photoShutter.frame.height, videoShutterFrame.height, accuracy: 1.5, "Shutter height must stay identical across Video/Photo")
+            }
+            if videoDeckHeight > 0 && deck.exists {
+                XCTAssertEqual(deck.frame.height, videoDeckHeight, accuracy: 1.5, "Bottom shutter deck height must stay fixed across Video/Photo")
+            }
+
             let videoMode = app.buttons["Spatial Video"]
             if videoMode.waitForExistence(timeout: 2) {
                 videoMode.tap()
             }
         }
 
-        // Open Pro Tools drawer and toggle Fixed Focus Lock, Zebra & Peaking
+        // Verify Thermal Overheat & Quality <-> Low-Heat Seekbar forecast card toggles cleanly in-place
+        let thermalBadge = app.buttons["thermalForecastBadge"]
+        XCTAssertTrue(thermalBadge.waitForExistence(timeout: 2))
+        thermalBadge.tap()
+        let thermalCard = app.otherElements["thermalForecastCard"]
+        XCTAssertTrue(thermalCard.waitForExistence(timeout: 2), "Tapping thermal pill must reveal overheat & remaining recording forecast card")
+        XCTAssertTrue(app.sliders["qualityThermalSeekbar"].waitForExistence(timeout: 2))
+        app.buttons["qualityStepDownButton"].tap()
+        app.buttons["qualityStepUpButton"].tap()
+        app.buttons["smartAutoToggleButton"].tap()
+        thermalBadge.tap()
+
+        // Tap center of viewfinder -> verify yellow focus reticle EV scrollbar AND 1-tap focus lock button appear
+        let centerCoord = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+        centerCoord.tap()
+        let evScrollbar = app.otherElements["focusReticleEVScrollbar"]
+        XCTAssertTrue(evScrollbar.waitForExistence(timeout: 3), "Tapping viewfinder must reveal focus-reticle EV scrollbar")
+        let reticleLockBtn = app.buttons["focusReticleLockButton"]
+        XCTAssertTrue(reticleLockBtn.waitForExistence(timeout: 2), "Focus reticle must provide adjacent 1-tap focus lock button")
+        reticleLockBtn.tap() // lock
+        reticleLockBtn.tap() // unlock
+
+        // Open Pro Tools config overlay and verify it covers the exact same bottom deck area in-place
+        let deckBeforeOverlay = app.otherElements["bottomShutterDeck"].exists
+            ? app.otherElements["bottomShutterDeck"].frame
+            : .zero
         let toolsToggle = app.buttons["Pro camera tools"]
         XCTAssertTrue(toolsToggle.exists)
         toolsToggle.tap()
+
+        let proOverlay = app.otherElements["proToolsOverlay"]
+        XCTAssertTrue(proOverlay.waitForExistence(timeout: 2), "Pro Tools config overlay must appear in-place")
+        if deckBeforeOverlay != .zero {
+            XCTAssertEqual(proOverlay.frame.height, deckBeforeOverlay.height, accuracy: 2.0, "Pro Tools overlay must match bottom deck height without pushing viewfinder")
+            XCTAssertEqual(proOverlay.frame.midY, deckBeforeOverlay.midY, accuracy: 2.0, "Pro Tools overlay must cover bottom deck in-place")
+        }
 
         let focusBtn = app.buttons["Focus"]
         if focusBtn.waitForExistence(timeout: 2) {
@@ -54,8 +101,8 @@ final class SpatiallyE2EUITests: XCTestCase {
             peakingBtn.tap()
         }
 
-        // Close drawer & verify landscape posture unblocks recording
-        toolsToggle.tap()
+        // Close in-place overlay & verify landscape posture unblocks recording
+        app.buttons["Pro camera tools"].tap()
 
         XCUIDevice.shared.orientation = .landscapeLeft
         let shutter = app.buttons["Start spatial video recording"]
@@ -68,7 +115,7 @@ final class SpatiallyE2EUITests: XCTestCase {
 
     func testSpatialLibrary3DViewerAndBatchSelectE2E() {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-tab", "library", "-ui-demo-clips"]
+        app.launchArguments = ["-ui-tab", "library", "-ui-demo-clips", "-ui-lang", "en"]
         app.launch()
 
         XCTAssertTrue(app.navigationBars["Spatial Library"].waitForExistence(timeout: 6))
@@ -99,13 +146,13 @@ final class SpatiallyE2EUITests: XCTestCase {
 
     func testAIChatCopilotExecutesMCPToolLiveE2E() {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-tab", "chat", "-ui-demo-dockkit"]
+        app.launchArguments = ["-ui-tab", "chat", "-ui-demo-dockkit", "-ui-lang", "en"]
         app.launch()
 
         XCTAssertTrue(app.navigationBars["AI Copilot"].waitForExistence(timeout: 6))
 
-        // Tap quick prompt chip to execute live MCP tools
-        let quickPrompt = app.buttons["切到 4K 30fps HDR 並開啟過曝斑馬紋"]
+        // Tap first localized quick prompt chip to execute live MCP tools
+        let quickPrompt = app.buttons["aiQuickPrompt_0"]
         XCTAssertTrue(quickPrompt.waitForExistence(timeout: 4))
         quickPrompt.tap()
 
@@ -117,18 +164,24 @@ final class SpatiallyE2EUITests: XCTestCase {
     func testOpticsMCPServiceAndDockKitControlsE2E() {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-tab", "optics", "-ui-demo-dockkit"]
+        app.launchArguments = ["-ui-tab", "optics", "-ui-demo-dockkit", "-ui-lang", "en"]
         app.launch()
 
         XCTAssertTrue(app.navigationBars["Optics & Calibration"].waitForExistence(timeout: 6))
 
-        // Toggle In-App MCP Service ON
-        let mcpToggle = app.switches.firstMatch
+        // Locate In-App MCP Service toggle via accessibilityIdentifier (language-agnostic & scroll-safe)
+        let mcpToggle = app.switches["mcpServiceToggle"]
+        if !mcpToggle.waitForExistence(timeout: 4) {
+            app.swipeUp()
+        }
         XCTAssertTrue(mcpToggle.waitForExistence(timeout: 4))
         mcpToggle.tap()
 
-        // Verify endpoint text & Copy button exist
+        // Verify endpoint text & Copy button exist (scroll down below Language + Thermal sections)
         let copyBtn = app.buttons["Copy ai-proxy"]
+        if !copyBtn.waitForExistence(timeout: 2) || !copyBtn.isHittable {
+            app.swipeUp()
+        }
         XCTAssertTrue(copyBtn.waitForExistence(timeout: 4))
         copyBtn.tap()
 
@@ -141,5 +194,109 @@ final class SpatiallyE2EUITests: XCTestCase {
             mcpToggle.tap()
         }
         XCTAssertEqual(app.state, .runningForeground)
+    }
+
+    /// Automated anti-clipping / zero-overlap ("零破圖") check when HUD icons are rotated +90°
+    /// in landscape posture (both main shutter deck AND in-place Pro Tools overlay).
+    func testRotatedHUDControlsHaveZeroOverlapAndStayInBoundsE2E() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-tab", "capture", "-ui-hud-rotate", "90", "-ui-lang", "en"]
+        app.launch()
+
+        let screen = app.windows.firstMatch.frame
+        let resBtn = app.buttons["Resolution and frame rate"]
+        let hdrBtn = app.buttons["Dynamic range"]
+        let shutterBtn = app.buttons["Start spatial video recording"]
+        let toolsBtn = app.buttons["Pro camera tools"]
+
+        XCTAssertTrue(resBtn.waitForExistence(timeout: 6))
+        XCTAssertTrue(hdrBtn.exists)
+        XCTAssertTrue(shutterBtn.exists)
+        XCTAssertTrue(toolsBtn.exists)
+
+        // Top rotated 1:1 circular buttons must NOT overlap each other and stay inside screen
+        XCTAssertFalse(resBtn.frame.intersects(hdrBtn.frame), "Rotated 4K and HDR circular buttons must not overlap")
+        XCTAssertTrue(screen.contains(resBtn.frame), "Rotated resolution button must stay inside viewport")
+        XCTAssertTrue(screen.contains(hdrBtn.frame), "Rotated HDR button must stay inside viewport")
+        XCTAssertTrue(screen.contains(toolsBtn.frame), "Rotated Tools circular button must stay inside viewport")
+        XCTAssertFalse(shutterBtn.frame.intersects(toolsBtn.frame), "Rotated Tools button must not collide with shutter")
+
+        // Open in-place Pro Tools overlay at +90° and verify all 5 rotated 1:1 tool tiles AND menu button stay strictly sized with ZERO overlap
+        toolsBtn.tap()
+        let overlay = app.otherElements["proToolsOverlay"]
+        XCTAssertTrue(overlay.waitForExistence(timeout: 3))
+
+        let previewMenu = app.buttons["Stereo preview mode"]
+        if previewMenu.waitForExistence(timeout: 2) {
+            XCTAssertLessThanOrEqual(previewMenu.frame.width, 44, "Rotated preview Menu button must never blow up in width")
+            XCTAssertLessThanOrEqual(previewMenu.frame.height, 44, "Rotated preview Menu button must never blow up in height")
+        }
+
+        let toolNames = ["Focus", "Torch", "Timer", "Zebra", "Peaking"]
+        let frames = toolNames.compactMap { name -> (String, CGRect)? in
+            let b = app.buttons[name]
+            guard b.waitForExistence(timeout: 2) else { return nil }
+            return (name, b.frame)
+        }
+        XCTAssertEqual(frames.count, 5, "All 5 Pro Tool tiles must be present when HUD is rotated 90°")
+
+        for i in 0..<frames.count {
+            XCTAssertTrue(overlay.frame.insetBy(dx: -2, dy: -2).contains(frames[i].1),
+                          "Rotated tool \(frames[i].0) must stay strictly inside proToolsOverlay")
+            for j in (i + 1)..<frames.count {
+                XCTAssertFalse(frames[i].1.intersects(frames[j].1),
+                               "Rotated tools \(frames[i].0) and \(frames[j].0) must NOT overlap")
+            }
+        }
+    }
+
+    /// Verifies live zh-Hant, Japanese, and Korean i18n UI rendering on Simulator.
+    func testMultilingualCjkI18nRenderingE2E() {
+        let cases: [(lang: String, expectedLibraryTitle: String)] = [
+            ("zh-Hant", "空間圖庫"),
+            ("ja", "空間ライブラリ"),
+            ("ko", "공간 보관함")
+        ]
+        for testCase in cases {
+            let app = XCUIApplication()
+            app.launchArguments = ["-ui-tab", "library", "-ui-lang", testCase.lang]
+            app.launch()
+            XCTAssertTrue(
+                app.navigationBars[testCase.expectedLibraryTitle].waitForExistence(timeout: 6),
+                "Expected localized navigation title '\(testCase.expectedLibraryTitle)' for lang=\(testCase.lang)"
+            )
+        }
+    }
+
+    /// Verifies that while recording/paused:
+    /// - Pause/Resume & Secondary Spatial Photo shutter appear with zero overlap
+    /// - Mode switcher (Photo/Video) and TabBar switching are strictly blocked
+    func testPausedRecordingLocksModeAndAllowsStillSpatialPhotoE2E() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-tab", "capture", "-ui-demo-paused", "-ui-lang", "en"]
+        app.launch()
+
+        let resumeBtn = app.buttons["pauseResumeRecordingButton"]
+        let stillPhotoBtn = app.buttons["stillPhotoDuringRecordingButton"]
+        let stopBtn = app.buttons["Stop spatial video recording"]
+
+        XCTAssertTrue(resumeBtn.waitForExistence(timeout: 6), "Pause/Resume button must appear while recording/paused")
+        XCTAssertTrue(stillPhotoBtn.exists, "Secondary Spatial Photo button must appear while recording/paused")
+        XCTAssertTrue(stopBtn.exists, "Stop shutter must appear while recording/paused")
+
+        // Zero overlap between the 3 hardware controls
+        XCTAssertFalse(resumeBtn.frame.intersects(stopBtn.frame))
+        XCTAssertFalse(stillPhotoBtn.frame.intersects(stopBtn.frame))
+        XCTAssertFalse(resumeBtn.frame.intersects(stillPhotoBtn.frame))
+
+        // Cannot switch to Photo mode or other tabs while recording/paused!
+        XCTAssertFalse(app.buttons["Spatial Photo, 12 megapixel HDR"].exists, "Mode switcher must be hidden while recording/paused")
+        XCTAssertFalse(app.tabBars.buttons["Library"].exists, "TabBar must be hidden while recording/paused")
+
+        // Can tap secondary Spatial Photo button cleanly while paused
+        stillPhotoBtn.tap()
+        XCTAssertTrue(resumeBtn.exists, "Taking a Spatial Photo while paused must keep recording paused")
     }
 }

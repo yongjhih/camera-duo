@@ -205,6 +205,32 @@ public struct SpatialCaptureProfile: Equatable, Hashable, Codable, Sendable, Ide
         summary: "4K spatial detail with lower thermal load and broad compatibility for 3D SBS export."
     )
 
+    public static let routeB1080p60SDR = SpatialCaptureProfile(
+        id: "route-b-1080p60-sdr",
+        name: "1080p 60fps SDR",
+        route: .routeBCustomMultiCam,
+        dimensions: VideoDimensions(width: 1920, height: 1080),
+        frameRate: 60,
+        hdrMode: .sdr8Bit,
+        targetBitrateMbps: 32.0,
+        minIOSMajorVersion: 17,
+        recommendedMaxClipMinutes: 15,
+        summary: "Balanced 60fps motion in 8-bit SDR for cooler continuous recording."
+    )
+
+    public static let routeB1080p30HDR = SpatialCaptureProfile(
+        id: "route-b-1080p30-hdr",
+        name: "1080p 30fps HDR",
+        route: .routeBCustomMultiCam,
+        dimensions: VideoDimensions(width: 1920, height: 1080),
+        frameRate: 30,
+        hdrMode: .hlg10Bit,
+        targetBitrateMbps: 28.0,
+        minIOSMajorVersion: 17,
+        recommendedMaxClipMinutes: 18,
+        summary: "Balanced 1080p 30fps with 10-bit HLG HDR dynamic range and gentle thermal footprint."
+    )
+
     public static let routeANative1080p30 = SpatialCaptureProfile(
         id: "route-a-1080p30-native",
         name: "Native 1080p 30fps",
@@ -224,6 +250,78 @@ public struct SpatialCaptureProfile: Equatable, Hashable, Codable, Sendable, Ide
         .routeB4K30SDR,
         .routeANative1080p30
     ]
+
+    /// Complete 3 × 2 matrix: (4K | 60fps | Standard) × (HDR | !HDR).
+    public static let allMatrixPresets: [SpatialCaptureProfile] = [
+        .routeB4K30HDR,
+        .routeB4K30SDR,
+        .routeB1080p60HDR,
+        .routeB1080p60SDR,
+        .routeB1080p30HDR,
+        .routeANative1080p30
+    ]
+
+    /// Condensed 3-tier resolution/FPS classification (`4K`, `60fps`, `Standard`).
+    public var qualityTier: SpatialQualityTier {
+        if dimensions.width >= 3840 { return .uhd4K }
+        if frameRate >= 60 { return .smooth60fps }
+        return .standard
+    }
+
+    /// Ordered 5-stop Quality ↔ Low-Heat ladder for the single-seekbar controller:
+    /// `0` (Coolest / Low Power) -> `4` (Maximum Quality 4K HDR).
+    public static let qualityHeatLadder: [SpatialCaptureProfile] = [
+        .routeANative1080p30, // 0: 保守低溫 1K 30fps
+        .routeB1080p30HDR,    // 1: 低溫 1K 30fps HDR
+        .routeB1080p60SDR,    // 2: 均衡 60fps SDR
+        .routeB1080p60HDR,    // 3: 高流暢 60fps HDR
+        .routeB4K30HDR        // 4: 最高畫質 4K 30fps HDR
+    ]
+
+    /// Maps this profile to its nearest stop (`0...4`) on the Quality ↔ Low-Heat seekbar.
+    public var qualityLadderIndex: Int {
+        if let exact = Self.qualityHeatLadder.firstIndex(where: { $0.id == id }) {
+            return exact
+        }
+        // 4K SDR sits between 60fps SDR (2) and 60fps HDR (3)
+        if dimensions.width >= 3840 { return hdrMode.isHDR ? 4 : 3 }
+        if frameRate >= 60 { return hdrMode.isHDR ? 3 : 2 }
+        return hdrMode.isHDR ? 1 : 0
+    }
+
+    public static func forQualityLadderIndex(_ index: Int) -> SpatialCaptureProfile {
+        let clamped = min(max(index, 0), qualityHeatLadder.count - 1)
+        return qualityHeatLadder[clamped]
+    }
+
+    /// Maps `(4K | 60fps | Standard) × (HDR | !HDR)` directly to the matching capture profile.
+    public static func forTier(_ tier: SpatialQualityTier, hdr: Bool) -> SpatialCaptureProfile {
+        switch (tier, hdr) {
+        case (.uhd4K, true): return .routeB4K30HDR
+        case (.uhd4K, false): return .routeB4K30SDR
+        case (.smooth60fps, true): return .routeB1080p60HDR
+        case (.smooth60fps, false): return .routeB1080p60SDR
+        case (.standard, true): return .routeB1080p30HDR
+        case (.standard, false): return .routeANative1080p30
+        }
+    }
+}
+
+/// Condensed 3-option resolution/FPS selector orthogonal to HDR / !HDR.
+public enum SpatialQualityTier: String, CaseIterable, Identifiable, Codable, Sendable {
+    case uhd4K
+    case smooth60fps
+    case standard
+
+    public var id: String { rawValue }
+
+    public var next: SpatialQualityTier {
+        switch self {
+        case .uhd4K: return .smooth60fps
+        case .smooth60fps: return .standard
+        case .standard: return .uhd4K
+        }
+    }
 }
 
 /// Hardware benchmark entry comparing Apple Immersive / VR180 / iPhone Spatial Video workflows.

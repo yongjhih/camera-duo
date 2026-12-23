@@ -236,6 +236,28 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    public func pauseRecording() {
+        sessionQueue.async { [weak self] in
+            guard let self, self.movieOutput.isRecording else { return }
+            #if compiler(>=6.0)
+            if #available(iOS 18.0, *), !self.movieOutput.isRecordingPaused {
+                self.movieOutput.pauseRecording()
+            }
+            #endif
+        }
+    }
+
+    public func resumeRecording() {
+        sessionQueue.async { [weak self] in
+            guard let self, self.movieOutput.isRecording else { return }
+            #if compiler(>=6.0)
+            if #available(iOS 18.0, *), self.movieOutput.isRecordingPaused {
+                self.movieOutput.resumeRecording()
+            }
+            #endif
+        }
+    }
+
     public func stopRecording() {
         sessionQueue.async { [weak self] in
             guard let self, self.movieOutput.isRecording else { return }

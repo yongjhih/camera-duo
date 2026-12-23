@@ -277,12 +277,23 @@ public enum RecordingPhase: Equatable, Sendable {
     case idle
     case preparing
     case recording(startedAt: TimeInterval)
+    case paused(startedAt: TimeInterval, pausedAt: TimeInterval)
     case finishing
     case failed(String)
 
     public var isRecording: Bool {
         if case .recording = self { return true }
         return false
+    }
+
+    public var isPaused: Bool {
+        if case .paused = self { return true }
+        return false
+    }
+
+    /// True whenever a recording session is open (either actively writing frames or paused).
+    public var isRecordingOrPaused: Bool {
+        isRecording || isPaused
     }
 }
 
@@ -296,6 +307,7 @@ public struct RecordingSessionController: Equatable, Sendable {
     public private(set) var capabilities: DeviceCapabilities
     public private(set) var warnings: Set<RecordingGuardrailWarning> = []
     public private(set) var lastElapsedSeconds: TimeInterval = 0
+    public private(set) var accumulatedPausedSeconds: TimeInterval = 0
 
     public init(
         profile: SpatialCaptureProfile = .routeB4K30HDR,
@@ -309,7 +321,7 @@ public struct RecordingSessionController: Equatable, Sendable {
     }
 
     public mutating func selectProfile(_ profile: SpatialCaptureProfile) {
-        guard !phase.isRecording else { return }
+        guard !phase.isRecordingOrPaused else { return }
         activeProfile = profile
         reconcileRouteAndWarnings()
     }
@@ -326,8 +338,8 @@ public struct RecordingSessionController: Equatable, Sendable {
     public mutating func updateThermalLevel(_ level: ThermalLevel, now: TimeInterval = 0) {
         self.thermalLevel = level
         reconcileRouteAndWarnings()
-        if level == .critical, case .recording(let startedAt) = phase {
-            lastElapsedSeconds = max(0, now - startedAt)
+        if level == .critical, phase.isRecordingOrPaused {
+            lastElapsedSeconds = elapsedSeconds(at: now)
             phase = .finishing
             warnings.insert(.thermalCriticalStop)
         }
@@ -370,17 +382,44 @@ public struct RecordingSessionController: Equatable, Sendable {
         reconcileRouteAndWarnings()
         guard canStartRecording else { return false }
         lastElapsedSeconds = 0
+        accumulatedPausedSeconds = 0
         phase = .recording(startedAt: now)
         return true
     }
 
-    /// Transitions an active recording into `.finishing` and records elapsed duration.
+    /// Pauses an active recording without closing the `.mov` file, freezing elapsed duration.
+    @discardableResult
+    public mutating func pauseRecording(at now: TimeInterval) -> Bool {
+        guard case .recording(let startedAt) = phase else { return false }
+        lastElapsedSeconds = max(0, now - startedAt - accumulatedPausedSeconds)
+        phase = .paused(startedAt: startedAt, pausedAt: now)
+        return true
+    }
+
+    /// Resumes a paused recording, accumulating the paused gap so elapsed time stays continuous.
+    @discardableResult
+    public mutating func resumeRecording(at now: TimeInterval) -> Bool {
+        guard case .paused(let startedAt, let pausedAt) = phase else { return false }
+        accumulatedPausedSeconds += max(0, now - pausedAt)
+        phase = .recording(startedAt: startedAt)
+        return true
+    }
+
+    /// Transitions an active or paused recording into `.finishing` and records elapsed duration.
     @discardableResult
     public mutating func stopRecording(at now: TimeInterval) -> TimeInterval {
-        guard case .recording(let startedAt) = phase else { return lastElapsedSeconds }
-        lastElapsedSeconds = max(0, now - startedAt)
-        phase = .finishing
-        return lastElapsedSeconds
+        switch phase {
+        case .recording(let startedAt):
+            lastElapsedSeconds = max(0, now - startedAt - accumulatedPausedSeconds)
+            phase = .finishing
+            return lastElapsedSeconds
+        case .paused(let startedAt, let pausedAt):
+            lastElapsedSeconds = max(0, pausedAt - startedAt - accumulatedPausedSeconds)
+            phase = .finishing
+            return lastElapsedSeconds
+        default:
+            return lastElapsedSeconds
+        }
     }
 
     public mutating func completeFinishing() {
@@ -401,10 +440,14 @@ public struct RecordingSessionController: Equatable, Sendable {
     }
 
     public func elapsedSeconds(at now: TimeInterval) -> TimeInterval {
-        if case .recording(let startedAt) = phase {
-            return max(0, now - startedAt)
+        switch phase {
+        case .recording(let startedAt):
+            return max(0, now - startedAt - accumulatedPausedSeconds)
+        case .paused(let startedAt, let pausedAt):
+            return max(0, pausedAt - startedAt - accumulatedPausedSeconds)
+        default:
+            return lastElapsedSeconds
         }
-        return lastElapsedSeconds
     }
 
     public func currentStorageEstimate(at now: TimeInterval) -> StorageEstimate {

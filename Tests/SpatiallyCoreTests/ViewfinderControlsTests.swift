@@ -156,4 +156,55 @@ final class ViewfinderControlsTests: XCTestCase {
             .tabletOrTouchMac
         )
     }
+
+    func testFocusReticleEVDragAndScrollbarPlacement() {
+        var tools = ViewfinderToolsState()
+        XCTAssertEqual(tools.normalizedExposureProgress, 0.5, accuracy: 0.001)
+
+        // Portrait drag UP (-45pt Y) brightens by +1.0 EV; drag DOWN (+90pt Y) darkens to -2.0 EV (clamped)
+        let brighterPortrait = ViewfinderToolsState.exposureBiasFromReticleDrag(
+            startEV: 0.0,
+            translationX: 0,
+            translationY: -45,
+            hudRotationDegrees: 0
+        )
+        XCTAssertEqual(brighterPortrait, 1.0, accuracy: 0.01)
+
+        let clampedDark = ViewfinderToolsState.exposureBiasFromReticleDrag(
+            startEV: -1.0,
+            translationX: 0,
+            translationY: 120,
+            hudRotationDegrees: 0
+        )
+        XCTAssertEqual(clampedDark, -2.0, accuracy: 0.01)
+
+        // LandscapeLeft (+90° HUD): physical UP is +X in portrait window coordinates
+        let brighterLandscapeLeft = ViewfinderToolsState.exposureBiasFromReticleDrag(
+            startEV: 0.0,
+            translationX: 45,
+            translationY: 0,
+            hudRotationDegrees: 90
+        )
+        XCTAssertEqual(brighterLandscapeLeft, 1.0, accuracy: 0.01)
+
+        // LandscapeRight (-90° HUD): physical UP is -X in portrait window coordinates
+        let brighterLandscapeRight = ViewfinderToolsState.exposureBiasFromReticleDrag(
+            startEV: 0.0,
+            translationX: -45,
+            translationY: 0,
+            hudRotationDegrees: -90
+        )
+        XCTAssertEqual(brighterLandscapeRight, 1.0, accuracy: 0.01)
+
+        tools.setExposureBias(2.0)
+        XCTAssertEqual(tools.normalizedExposureProgress, 1.0, accuracy: 0.001)
+        tools.setExposureBias(-2.0)
+        XCTAssertEqual(tools.normalizedExposureProgress, 0.0, accuracy: 0.001)
+
+        // Edge-aware scrollbar flip (trailing by default, flips to leading near right/bottom/top edge)
+        XCTAssertFalse(ViewfinderToolsState.shouldPlaceEVBarOnLeadingSide(focusPoint: .center, hudRotationDegrees: 0))
+        XCTAssertTrue(ViewfinderToolsState.shouldPlaceEVBarOnLeadingSide(focusPoint: NormalizedPoint(x: 0.85, y: 0.5), hudRotationDegrees: 0))
+        XCTAssertTrue(ViewfinderToolsState.shouldPlaceEVBarOnLeadingSide(focusPoint: NormalizedPoint(x: 0.5, y: 0.85), hudRotationDegrees: 90))
+        XCTAssertTrue(ViewfinderToolsState.shouldPlaceEVBarOnLeadingSide(focusPoint: NormalizedPoint(x: 0.5, y: 0.15), hudRotationDegrees: -90))
+    }
 }

@@ -18,33 +18,33 @@ struct LibraryExportView: View {
         NavigationStack {
             List {
                 Section {
-                    Picker("Export Layout", selection: $selectedExportFormat) {
+                    Picker(viewModel.t(.exportLayout), selection: $selectedExportFormat) {
                         ForEach(StereoExportFormat.allCases) { format in
                             Text(format.displayName).tag(format)
                         }
                     }
 
-                    Picker("Save Destination", selection: $viewModel.viewfinderTools.saveDestination) {
+                    Picker(viewModel.t(.saveDestination), selection: $viewModel.viewfinderTools.saveDestination) {
                         ForEach(SaveDestination.allCases) { dest in
                             Text(dest.displayName).tag(dest)
                         }
                     }
 
-                    Toggle("Swap Left / Right Eyes", isOn: $swapEyes)
+                    Toggle(viewModel.t(.swapEyes), isOn: $swapEyes)
                 } header: {
-                    Text("3D Conversion & Destination")
+                    Text(viewModel.t(.conversionSectionHeader))
                 } footer: {
-                    Text("Convert Apple MV-HEVC clips into Full/Half Side-by-Side or Over-Under MP4 for Meta Quest and YouTube 3D, or route recordings directly to Photos / USB-C external storage.")
+                    Text(viewModel.t(.conversionSectionFooter))
                 }
 
-                Section("Recorded Clips (\(viewModel.recordedClips.count))") {
+                Section(viewModel.tf(.recordedClipsFormat, viewModel.recordedClips.count)) {
                     if viewModel.recordedClips.isEmpty {
                         ContentUnavailableView {
-                            Label("No Spatial Clips Yet", systemImage: "visionpro")
+                            Label(viewModel.t(.noClipsTitle), systemImage: "visionpro")
                         } description: {
-                            Text("Record a 4K HDR or 1080p 60fps spatial video in Capture to preview in 3D or batch-export to SBS / Over-Under.")
+                            Text(viewModel.t(.noClipsDescription))
                         } actions: {
-                            Button("Open Capture Studio") {
+                            Button(viewModel.t(.openCaptureStudio)) {
                                 onSwitchToCapture()
                             }
                             .liquidGlassButtonStyle(prominent: true)
@@ -59,12 +59,12 @@ struct LibraryExportView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .navigationTitle("Spatial Library")
+            .navigationTitle(viewModel.t(.libraryTitle))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 if !viewModel.recordedClips.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button(isBatchSelecting ? "Done" : "Select") {
+                        Button(isBatchSelecting ? viewModel.t(.doneButton) : viewModel.t(.selectButton)) {
                             isBatchSelecting.toggle()
                             if !isBatchSelecting {
                                 viewModel.selectedClipIDs.removeAll()
@@ -103,7 +103,7 @@ struct LibraryExportView: View {
     private var batchActionBar: some View {
         HStack(spacing: SpatiallyTokens.Spacing.sm) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(viewModel.selectedClipIDs.count) Selected")
+                Text(viewModel.tf(.selectedCountFormat, viewModel.selectedClipIDs.count))
                     .font(.subheadline.weight(.semibold))
                 Text(viewModel.batchExportProgress ?? selectedExportFormat.displayName)
                     .font(.caption)
@@ -114,7 +114,7 @@ struct LibraryExportView: View {
             Button {
                 viewModel.batchExportSelectedClips(format: selectedExportFormat, swapEyes: swapEyes)
             } label: {
-                Label("Batch Convert", systemImage: "square.stack.3d.up")
+                Label(viewModel.t(.batchConvert), systemImage: "square.stack.3d.up")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
                     .lineLimit(1)

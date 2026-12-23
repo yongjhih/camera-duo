@@ -36,6 +36,10 @@ public final class MVHEVCSpatialWriter {
     private let taggedAdaptor: AVAssetWriterInputTaggedPixelBufferGroupAdaptor
     private let audioInput: AVAssetWriterInput?
     private var hasStartedSession = false
+    public private(set) var isPaused = false
+    private var pauseStartedPTS: CMTime = .invalid
+    private var lastRawVideoPTS: CMTime = .invalid
+    private var accumulatedPausedOffset: CMTime = .zero
     public private(set) var appendedFrameCount: Int = 0
     public private(set) var lastAppendFailureReason: String?
 
@@ -166,6 +170,20 @@ public final class MVHEVCSpatialWriter {
         return status == kCVReturnSuccess ? buffer : nil
     }
 
+    /// Pauses appending video & audio frames while keeping the MV-HEVC `.mov` session open.
+    public func pause() {
+        guard !isPaused else { return }
+        isPaused = true
+        if !pauseStartedPTS.isValid && lastRawVideoPTS.isValid {
+            pauseStartedPTS = lastRawVideoPTS
+        }
+    }
+
+    /// Resumes appending seamlessly; the paused gap is subtracted from subsequent video & audio PTS.
+    public func resume() {
+        isPaused = false
+    }
+
     /// Appends a synchronized pair of left & right eye pixel buffers into a single MV-HEVC frame.
     @discardableResult
     public func appendStereoFrame(
@@ -174,6 +192,12 @@ public final class MVHEVCSpatialWriter {
         presentationTime: CMTime
     ) -> Bool {
         guard assetWriter.status == .writing else { return false }
+        if isPaused {
+            if !pauseStartedPTS.isValid {
+                pauseStartedPTS = presentationTime
+            }
+            return false
+        }
         // AVAssetWriterInputTaggedPixelBufferGroupAdaptor requires IOSurface-backed buffers.
         guard CVPixelBufferGetIOSurface(leftPixelBuffer) != nil,
               CVPixelBufferGetIOSurface(rightPixelBuffer) != nil
@@ -181,8 +205,20 @@ public final class MVHEVCSpatialWriter {
             return false
         }
 
+        if pauseStartedPTS.isValid {
+            let gap = CMTimeSubtract(presentationTime, pauseStartedPTS)
+            if CMTimeCompare(gap, .zero) > 0 {
+                accumulatedPausedOffset = CMTimeAdd(accumulatedPausedOffset, gap)
+            }
+            pauseStartedPTS = .invalid
+        }
+
+        let adjustedPTS = CMTimeCompare(accumulatedPausedOffset, .zero) > 0
+            ? CMTimeSubtract(presentationTime, accumulatedPausedOffset)
+            : presentationTime
+
         if !hasStartedSession {
-            assetWriter.startSession(atSourceTime: presentationTime)
+            assetWriter.startSession(atSourceTime: adjustedPTS)
             hasStartedSession = true
         }
 
@@ -199,9 +235,10 @@ public final class MVHEVCSpatialWriter {
 
         let ok = taggedAdaptor.appendTaggedBuffers(
             [leftTagged, rightTagged],
-            withPresentationTime: presentationTime
+            withPresentationTime: adjustedPTS
         )
         if ok {
+            lastRawVideoPTS = presentationTime
             appendedFrameCount += 1
         } else {
             lastAppendFailureReason = assetWriter.error?.localizedDescription ?? "AVAssetWriter status=\(assetWriter.status.rawValue)"
@@ -212,13 +249,51 @@ public final class MVHEVCSpatialWriter {
     @discardableResult
     public func appendAudioSampleBuffer(_ sampleBuffer: CMSampleBuffer) -> Bool {
         guard hasStartedSession,
+              !isPaused,
+              !pauseStartedPTS.isValid,
               assetWriter.status == .writing,
               let audioInput,
               audioInput.isReadyForMoreMediaData
         else {
             return false
         }
+        if CMTimeCompare(accumulatedPausedOffset, .zero) > 0,
+           let shifted = Self.shiftSampleBufferTiming(sampleBuffer, by: CMTimeMultiply(accumulatedPausedOffset, multiplier: -1)) {
+            return audioInput.append(shifted)
+        }
         return audioInput.append(sampleBuffer)
+    }
+
+    private static func shiftSampleBufferTiming(_ sampleBuffer: CMSampleBuffer, by delta: CMTime) -> CMSampleBuffer? {
+        var count: CMItemCount = 0
+        guard CMSampleBufferGetSampleTimingInfoArray(sampleBuffer, entryCount: 0, arrayToFill: nil, entriesNeededOut: &count) == noErr,
+              count > 0
+        else {
+            return nil
+        }
+        var timings = Array(repeating: CMSampleTimingInfo(), count: Int(count))
+        guard CMSampleBufferGetSampleTimingInfoArray(sampleBuffer, entryCount: count, arrayToFill: &timings, entriesNeededOut: &count) == noErr else {
+            return nil
+        }
+        for i in 0..<timings.count {
+            if timings[i].presentationTimeStamp.isValid {
+                timings[i].presentationTimeStamp = CMTimeAdd(timings[i].presentationTimeStamp, delta)
+            }
+            if timings[i].decodeTimeStamp.isValid {
+                timings[i].decodeTimeStamp = CMTimeAdd(timings[i].decodeTimeStamp, delta)
+            }
+        }
+        var output: CMSampleBuffer?
+        guard CMSampleBufferCreateCopyWithNewTiming(
+            allocator: kCFAllocatorDefault,
+            sampleBuffer: sampleBuffer,
+            sampleTimingEntryCount: count,
+            sampleTimingArray: &timings,
+            sampleBufferOut: &output
+        ) == noErr else {
+            return nil
+        }
+        return output
     }
 
     public func finish() async throws -> URL {

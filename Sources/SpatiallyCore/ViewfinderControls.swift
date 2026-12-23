@@ -283,6 +283,40 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
         return String(format: "%+.1f EV", exposureBiasEV)
     }
 
+    /// Normalized exposure position in `0.0...1.0` (`0.5` = `0.0 EV`) for the focus-reticle vertical EV scrollbar.
+    public var normalizedExposureProgress: Double {
+        let span = Self.evRange.upperBound - Self.evRange.lowerBound
+        guard span > 0 else { return 0.5 }
+        return min(max((exposureBiasEV - Self.evRange.lowerBound) / span, 0.0), 1.0)
+    }
+
+    /// Maps a viewfinder drag translation into a clamped exposure bias, projecting onto the user's
+    /// visual vertical "up" axis (`hudRotationDegrees` aware so landscape drags feel natural).
+    public static func exposureBiasFromReticleDrag(
+        startEV: Double,
+        translationX: Double,
+        translationY: Double,
+        hudRotationDegrees: Double = 0,
+        pointsPerEV: Double = 45.0
+    ) -> Double {
+        let radians = hudRotationDegrees * .pi / 180.0
+        let deltaAlongVisualUp = translationX * sin(radians) - translationY * cos(radians)
+        let deltaEV = deltaAlongVisualUp / max(1.0, pointsPerEV)
+        return clampEV(startEV + deltaEV)
+    }
+
+    /// Flips the focus-reticle EV scrollbar to the leading side whenever placing it on the trailing
+    /// side would approach the viewport edge (in either portrait or rotated landscape HUD posture).
+    public static func shouldPlaceEVBarOnLeadingSide(
+        focusPoint: NormalizedPoint,
+        hudRotationDegrees: Double = 0
+    ) -> Bool {
+        let radians = hudRotationDegrees * .pi / 180.0
+        let projectedX = focusPoint.x + cos(radians) * 0.26
+        let projectedY = focusPoint.y + sin(radians) * 0.26
+        return projectedX > 1.0 || projectedX < 0.0 || projectedY > 1.0 || projectedY < 0.0
+    }
+
     /// Toggles HDR on the current Route B profile (or switches Route A -> Route B 1080p60 HDR).
     public static func togglingHDR(from profile: SpatialCaptureProfile) -> SpatialCaptureProfile {
         switch profile.id {

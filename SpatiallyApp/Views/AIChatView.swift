@@ -37,14 +37,14 @@ struct AIChatView: View {
                 inputBar
             }
             .background(SpatiallyTokens.surfaceGrouped)
-            .navigationTitle("AI Copilot")
+            .navigationTitle(viewModel.t(.aiCopilotTitle))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showBackendSheet = true
                     } label: {
-                        Label("Backend", systemImage: "cpu")
+                        Label(viewModel.t(.aiBackendButton), systemImage: "cpu")
                             .minimumTouchTarget()
                     }
                     .accessibilityLabel("Configure AI Chat backend")
@@ -60,7 +60,7 @@ struct AIChatView: View {
         VStack(alignment: .leading, spacing: SpatiallyTokens.Spacing.xs) {
             HStack {
                 Label(
-                    viewModel.chatConfig.mode == .onDeviceMCP ? "On-Device MCP Assistant" : viewModel.chatConfig.model,
+                    viewModel.chatConfig.mode == .onDeviceMCP ? viewModel.t(.aiOnDeviceAssistant) : viewModel.chatConfig.model,
                     systemImage: "sparkles"
                 )
                 .font(.caption.weight(.semibold))
@@ -68,15 +68,22 @@ struct AIChatView: View {
 
                 Spacer()
 
-                Text(viewModel.dockKitState.isDocked ? viewModel.dockKitState.accessoryName : "DockKit Ready")
+                Text(viewModel.dockKitState.isDocked ? viewModel.dockKitState.accessoryName : viewModel.t(.aiDockKitReady))
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(.secondary)
             }
 
+            let localizedPrompts = [
+                viewModel.t(.aiQuickPrompt1),
+                viewModel.t(.aiQuickPrompt2),
+                viewModel.t(.aiQuickPrompt3),
+                viewModel.t(.aiQuickPrompt4)
+            ]
+
             ScrollView(.horizontal, showsIndicators: false) {
                 LiquidGlassCluster(spacing: SpatiallyTokens.Spacing.xs) {
                     HStack(spacing: SpatiallyTokens.Spacing.xs) {
-                        ForEach(SpatiallyAIChatEngine.quickPrompts, id: \.self) { prompt in
+                        ForEach(Array(localizedPrompts.enumerated()), id: \.offset) { idx, prompt in
                             Button {
                                 sendPrompt(prompt)
                             } label: {
@@ -88,6 +95,7 @@ struct AIChatView: View {
                                     .liquidGlassCapsule(interactive: true, fallbackFill: SpatiallyTokens.surfaceSecondary)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("aiQuickPrompt_\(idx)")
                         }
                     }
                 }
@@ -142,7 +150,7 @@ struct AIChatView: View {
 
     private var inputBar: some View {
         HStack(spacing: SpatiallyTokens.Spacing.xs) {
-            TextField("指令控制相機、Flow 3 Pro 雲台或 3D 匯出…", text: $draftMessage, axis: .vertical)
+            TextField(viewModel.t(.aiInputPlaceholder), text: $draftMessage, axis: .vertical)
                 .lineLimit(1...3)
                 .textFieldStyle(.plain)
                 .padding(.horizontal, 14)

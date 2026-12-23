@@ -40,6 +40,16 @@
       },
       "versions": [
         {
+          "version": "1.3.0",
+          "buildVersion": "10300",
+          "date": "2026-12-23",
+          "localizedDescription": "Spatially v1.3.0: Smart Auto HDR (60fps bright / 4K dim / 1K HDR thermal step-down), Quality<->Low-Heat Seekbar & compact k-m thermal forecast, Pause/Resume + in-pause Spatial Photo, Focus reticle EV scrollbar + 1-tap lock, 1:1 circular anti-clipping rotated HUD, dual-layer zero-crash preview, background debounce+distinct, and zh-Hant/en/ja/ko i18n.",
+          "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.3.0/Spatially.ipa",
+          "size": 1554947,
+          "minOSVersion": "17.4",
+          "sha256": "77055024026675fb4d265e723ab06618472639a18c365dd7c16c59ed8c722481"
+        },
+        {
           "version": "1.2.1",
           "buildVersion": "10201",
           "date": "2026-12-24",
@@ -80,14 +90,24 @@
           "sha256": "b46e4e2868c00e04dabf8913d4fab5566827d7230d5847eb53a5bca50d9b3909"
         }
       ],
-      "version": "1.2.1",
-      "versionDate": "2026-12-24",
-      "versionDescription": "Fix live dual-camera recording, silky HDR/4K30/1080p60 hot-swap, Photo/Video distinction + QuickTake long-press, corner preview thumbnail, Photos/Google Photos verified saving & minimalist dual-lens Camera logo.",
-      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.2.1/Spatially.ipa",
-      "size": 1431514
+      "version": "1.3.0",
+      "versionDate": "2026-12-23",
+      "versionDescription": "Spatially v1.3.0: Smart Auto HDR (60fps bright / 4K dim / 1K HDR thermal step-down), Quality<->Low-Heat Seekbar & compact k-m thermal forecast, Pause/Resume + in-pause Spatial Photo, Focus reticle EV scrollbar + 1-tap lock, 1:1 circular anti-clipping rotated HUD, dual-layer zero-crash preview, background debounce+distinct, and zh-Hant/en/ja/ko i18n.",
+      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.3.0/Spatially.ipa",
+      "size": 1554947
     }
   ],
   "news": [
+    {
+      "title": "Spatially v1.3.0 Released",
+      "identifier": "spatially-v1.3.0",
+      "caption": "Spatially v1.3.0: Smart Auto HDR (60fps bright / 4K dim / 1K HDR thermal step-down), Quality<->Low-Heat Seekbar & compact k-m thermal forecast, Pause/Resume + in-pause Spatial Photo, Focus reticle EV scrollbar + 1-tap lock, 1:1 circular anti-clipping rotated HUD, dual-layer zero-crash preview, background debounce+distinct, and zh-Hant/en/ja/ko i18n.",
+      "date": "2026-12-23",
+      "tintColor": "#08738A",
+      "imageURL": "https://yongjhih.github.io/spatially/assets/app-capture-tools.webp",
+      "appID": "com.github.yongjhih.spatially",
+      "notify": true
+    },
     {
       "title": "Spatially v1.2.1 Released (Live Recording Fix + QuickTake + Corner Preview)",
       "identifier": "spatially-v1.2.1",

@@ -138,18 +138,21 @@ public final class SpatiallyAIChatEngine: Sendable {
         if let ev = extractEV(from: lower) {
             vfArgs["exposureBiasEV"] = .number(ev)
         }
-        if lower.contains("斑馬") || lower.contains("zebra") {
+        if lower.contains("斑馬") || lower.contains("zebra") || lower.contains("ゼブラ") || lower.contains("지브라") {
             vfArgs["showZebraOverexposure"] = .bool(!(lower.contains("關斑馬") || lower.contains("關閉斑馬") || lower.contains("disable zebra") || lower.contains("zebra off")))
         }
-        if lower.contains("峰值") || lower.contains("peaking") {
+        if lower.contains("峰值") || lower.contains("peaking") || lower.contains("ピーキング") || lower.contains("피킹") {
             vfArgs["showFocusPeaking"] = .bool(!(lower.contains("關峰值") || lower.contains("關閉峰值") || lower.contains("disable peaking")))
         }
-        if lower.contains("固定對焦") || lower.contains("鎖定焦距") || lower.contains("手動對焦") || lower.contains("manual focus") || lower.contains("focus lock") {
+        if lower.contains("固定對焦") || lower.contains("鎖定焦距") || lower.contains("手動對焦") || lower.contains("manual focus") || lower.contains("focus lock") || lower.contains("ピント固定") || lower.contains("초점 고정") {
             let unlock = lower.contains("解鎖") || lower.contains("解除") || lower.contains("unlock") || lower.contains("自動對焦")
             vfArgs["lockFocus"] = .bool(!unlock)
         }
         if lower.contains("鎖定對焦") || lower.contains("鎖定曝光") || lower.contains("ae/af") || lower.contains("lock focus") {
             vfArgs["lockAEAF"] = .bool(!(lower.contains("解鎖") || lower.contains("解除") || lower.contains("unlock")))
+        }
+        if lower.contains("高溫") || lower.contains("過熱") || lower.contains("剩餘") || lower.contains("拍多久") || lower.contains("thermal") || lower.contains("remaining") || lower.contains("overheat") || lower.contains("高温") || lower.contains("残り") || lower.contains("발열") || lower.contains("남은") {
+            calls.append(AIChatPlannedCall(toolName: "get_camera_state"))
         }
         if lower.contains("水平線") || lower.contains("level") {
             vfArgs["showHorizonLevel"] = .bool(!(lower.contains("關水平") || lower.contains("關閉水平") || lower.contains("hide level")))

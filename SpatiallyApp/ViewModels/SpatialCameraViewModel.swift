@@ -80,6 +80,22 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public var isQuickTakeRecording = false
     @Published public var captureFlashToken: Int = 0
     @Published public var latestCapturedMedia: LatestCapturedMedia?
+    @Published public var isAutoQualityEnabled: Bool = true
+    @Published public private(set) var ambientLightLevel: AmbientLightLevel = .moderateOrLow
+    @Published public private(set) var smartAutoDecision: SmartAutoDecision = SmartAutoCapturePolicy.resolve(
+        ambientLight: .moderateOrLow,
+        thermalLevel: .nominal,
+        preferHDR: true
+    )
+    @Published public var language: SpatiallyLanguage = .system {
+        didSet {
+            UserDefaults.standard.set(language.rawValue, forKey: Self.languageDefaultsKey)
+        }
+    }
+    @Published public private(set) var thermalStateEnteredAt: TimeInterval = Date().timeIntervalSince1970
+    @Published public private(set) var thermalHistory: [ThermalTransitionSample] = []
+
+    private static let languageDefaultsKey = "spatially.preferredLanguage"
 
     public let routeAEngine = RouteASpatialCaptureEngine()
     public let routeBEngine = RouteBMultiCamCaptureEngine()
@@ -88,8 +104,23 @@ public final class SpatialCameraViewModel: ObservableObject {
     private let spatialPhotoWriter = SpatialPhotoWriter()
     private var mcpServer: SpatiallyMCPServer?
     private var configureTask: Task<Void, Never>?
+    private var opticalSyncTask: Task<Void, Never>?
+    private var orientationDebounceTask: Task<Void, Never>?
+    private var pendingOrientationCandidate: DeviceOrientation?
+    private var lastAppliedOpticalTools: ViewfinderToolsState?
+    private var lastAppliedRouteBRotation: CGFloat?
+    private var lastAppliedRouteARotation: CGFloat?
+    private var lastConfiguredProfile: SpatialCaptureProfile?
     private var timer: Timer?
+    private var autoPolicyTimer: Timer?
     private let motionManager = CMMotionManager()
+    private let motionQueue: OperationQueue = {
+        let q = OperationQueue()
+        q.name = "dev.spatially.motion.background"
+        q.maxConcurrentOperationCount = 1
+        q.qualityOfService = .utility
+        return q
+    }()
     private let levelHaptic = UIImpactFeedbackGenerator(style: .light)
     private var wasPreviouslyLevel = false
     private var latestGravity: GravityVector?
@@ -104,10 +135,50 @@ public final class SpatialCameraViewModel: ObservableObject {
             capabilities: caps
         )
         self.bitrateMbps = initialProfile.targetBitrateMbps
+        if let savedCode = UserDefaults.standard.string(forKey: Self.languageDefaultsKey),
+           let savedLang = SpatiallyLanguage.fromCode(savedCode) {
+            self.language = savedLang
+        }
+        #if targetEnvironment(simulator)
+        let args = ProcessInfo.processInfo.arguments
+        if let idx = args.firstIndex(of: "-ui-lang"), idx + 1 < args.count,
+           let forcedLang = SpatiallyLanguage.fromCode(args[idx + 1]) {
+            self.language = forcedLang
+        }
+        #endif
+        let nowTs = Date().timeIntervalSince1970
+        self.thermalStateEnteredAt = nowTs
+        self.thermalHistory = [ThermalTransitionSample(timestamp: nowTs, level: self.sessionController.thermalLevel)]
         observeSystemEvents()
+        startSmartAutoPolicyMonitor()
         setupDockKit()
         seedWelcomeChat()
         refreshClipLibrary()
+    }
+
+    public func t(_ key: L10nKey) -> String {
+        language.string(key)
+    }
+
+    public func tf(_ key: L10nKey, _ args: CVarArg...) -> String {
+        let template = language.string(key)
+        return String(format: template, arguments: args)
+    }
+
+    /// Live thermal overheat & remaining safe recording time prediction.
+    public var thermalForecast: ThermalEnduranceForecast {
+        let nowTs = Date().timeIntervalSince1970
+        let elapsedInState = sessionController.phase.isRecording
+            ? max(0, nowTs - thermalStateEnteredAt)
+            : 0
+        return ThermalEndurancePredictor.predict(
+            profile: activeProfile,
+            thermalLevel: sessionController.thermalLevel,
+            availableStorageBytes: sessionController.capabilities.availableStorageBytes,
+            elapsedInCurrentStateSeconds: elapsedInState,
+            thermalHistory: thermalHistory,
+            isTorchOn: viewfinderTools.torchMode != .off
+        )
     }
 
     public var activeProfile: SpatialCaptureProfile {
@@ -123,21 +194,125 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func selectProfile(_ preset: SpatialCaptureProfile) {
+        // Distinct guard: ignore no-op profile transitions
+        guard preset != sessionController.activeProfile else { return }
         sessionController.selectProfile(preset)
         bitrateMbps = sessionController.activeProfile.targetBitrateMbps
-        configureActiveEngine()
+        configureActiveEngine(debounced: true)
     }
 
     public func cycleQuickResolution() {
+        guard !sessionController.phase.isRecordingOrPaused else { return }
         UISelectionFeedbackGenerator().selectionChanged()
-        let next = ViewfinderToolsState.cyclingQuickPreset(from: activeProfile)
-        selectProfile(next)
+        if isAutoQualityEnabled {
+            isAutoQualityEnabled = false
+            let next = SpatialCaptureProfile.forTier(
+                activeProfile.qualityTier.next,
+                hdr: activeProfile.hdrMode.isHDR
+            )
+            selectProfile(next)
+        } else if activeProfile.qualityTier == .standard {
+            // Return cleanly to Smart Auto HDR after cycling through 4K -> 60 -> 1K
+            enableSmartAutoQuality()
+        } else {
+            let next = SpatialCaptureProfile.forTier(
+                activeProfile.qualityTier.next,
+                hdr: activeProfile.hdrMode.isHDR
+            )
+            selectProfile(next)
+        }
+    }
+
+    public func enableSmartAutoQuality() {
+        guard !sessionController.phase.isRecordingOrPaused else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+        isAutoQualityEnabled = true
+        evaluateSmartAutoPolicy(forceApply: true)
     }
 
     public func toggleQuickHDR() {
+        guard !sessionController.phase.isRecordingOrPaused else { return }
         UISelectionFeedbackGenerator().selectionChanged()
-        let next = ViewfinderToolsState.togglingHDR(from: activeProfile)
-        selectProfile(next)
+        let nextHDR = !activeProfile.hdrMode.isHDR
+        if isAutoQualityEnabled {
+            let decision = SmartAutoCapturePolicy.resolve(
+                ambientLight: ambientLightLevel,
+                thermalLevel: sessionController.thermalLevel,
+                elapsedInCurrentStateSeconds: max(0, Date().timeIntervalSince1970 - thermalStateEnteredAt),
+                preferHDR: nextHDR
+            )
+            smartAutoDecision = decision
+            selectProfile(decision.profile)
+        } else {
+            let next = SpatialCaptureProfile.forTier(
+                activeProfile.qualityTier,
+                hdr: nextHDR
+            )
+            selectProfile(next)
+        }
+    }
+
+    public func selectPowerTier(_ tier: ThermalPowerTier) {
+        guard !sessionController.phase.isRecordingOrPaused else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+        isAutoQualityEnabled = false
+        selectProfile(tier.recommendedProfile)
+    }
+
+    public var qualityLadderIndex: Int {
+        activeProfile.qualityLadderIndex
+    }
+
+    public func setQualityLadderIndex(_ index: Int) {
+        guard !sessionController.phase.isRecordingOrPaused else { return }
+        let clamped = min(max(index, 0), SpatialCaptureProfile.qualityHeatLadder.count - 1)
+        let target = SpatialCaptureProfile.forQualityLadderIndex(clamped)
+        guard target.id != activeProfile.id || isAutoQualityEnabled else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+        isAutoQualityEnabled = false
+        selectProfile(target)
+    }
+
+    public func stepQualityDown() {
+        setQualityLadderIndex(qualityLadderIndex - 1)
+    }
+
+    public func stepQualityUp() {
+        setQualityLadderIndex(qualityLadderIndex + 1)
+    }
+
+    private func startSmartAutoPolicyMonitor() {
+        autoPolicyTimer?.invalidate()
+        autoPolicyTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.evaluateSmartAutoPolicy(forceApply: false)
+            }
+        }
+    }
+
+    public func evaluateSmartAutoPolicy(forceApply: Bool = false) {
+        if let metrics = routeBEngine.currentAmbientExposureMetrics() {
+            ambientLightLevel = AmbientLightLevel.classify(
+                iso: metrics.iso,
+                exposureSeconds: metrics.exposureSeconds,
+                lensAperture: metrics.lensAperture,
+                previous: ambientLightLevel
+            )
+        }
+        guard isAutoQualityEnabled else { return }
+        let elapsedInState = max(0, Date().timeIntervalSince1970 - thermalStateEnteredAt)
+        let decision = SmartAutoCapturePolicy.resolve(
+            ambientLight: ambientLightLevel,
+            thermalLevel: sessionController.thermalLevel,
+            elapsedInCurrentStateSeconds: elapsedInState,
+            preferHDR: activeProfile.hdrMode.isHDR
+        )
+        smartAutoDecision = decision
+        // Never interrupt an active recording mid-file; apply cleanly whenever idle
+        guard !sessionController.phase.isRecording else { return }
+        if forceApply || decision.profile.id != activeProfile.id {
+            selectProfile(decision.profile)
+        }
     }
 
     public func focusViewfinder(at point: NormalizedPoint, lockAEAF: Bool) {
@@ -183,25 +358,44 @@ public final class SpatialCameraViewModel: ObservableObject {
         statusMessage = "Continuous Auto Focus & Exposure"
     }
 
-    public func syncHardwareOpticalControls() {
+    public func syncHardwareOpticalControls(debounced: Bool = true) {
         let tools = viewfinderTools
-        let lensPos: Double? = tools.isFocusLocked ? tools.manualLensPosition : nil
-        routeBEngine.applyOpticalControls(
-            focusPoint: tools.focusPoint,
-            lockFocus: tools.isFocusLocked,
-            manualLensPosition: lensPos,
-            lockExposure: tools.isAEAFLocked,
-            exposureBiasEV: tools.exposureBiasEV,
-            torchMode: tools.torchMode
-        )
-        routeAEngine.applyOpticalControls(
-            focusPoint: tools.focusPoint,
-            lockFocus: tools.isFocusLocked,
-            manualLensPosition: lensPos,
-            lockExposure: tools.isAEAFLocked,
-            exposureBiasEV: tools.exposureBiasEV,
-            torchMode: tools.torchMode
-        )
+        // Distinct guard: avoid redundant AVCaptureDevice lock/unlock when optical state hasn't changed
+        if let last = lastAppliedOpticalTools,
+           last.focusPoint == tools.focusPoint,
+           last.isFocusLocked == tools.isFocusLocked,
+           last.manualLensPosition == tools.manualLensPosition,
+           last.isAEAFLocked == tools.isAEAFLocked,
+           last.exposureBiasEV == tools.exposureBiasEV,
+           last.torchMode == tools.torchMode {
+            return
+        }
+        opticalSyncTask?.cancel()
+        opticalSyncTask = Task { @MainActor in
+            if debounced {
+                try? await Task.sleep(nanoseconds: 40_000_000) // 40ms debounce for smooth slider drags
+                guard !Task.isCancelled else { return }
+            }
+            let current = self.viewfinderTools
+            self.lastAppliedOpticalTools = current
+            let lensPos: Double? = current.isFocusLocked ? current.manualLensPosition : nil
+            self.routeBEngine.applyOpticalControls(
+                focusPoint: current.focusPoint,
+                lockFocus: current.isFocusLocked,
+                manualLensPosition: lensPos,
+                lockExposure: current.isAEAFLocked,
+                exposureBiasEV: current.exposureBiasEV,
+                torchMode: current.torchMode
+            )
+            self.routeAEngine.applyOpticalControls(
+                focusPoint: current.focusPoint,
+                lockFocus: current.isFocusLocked,
+                manualLensPosition: lensPos,
+                lockExposure: current.isAEAFLocked,
+                exposureBiasEV: current.exposureBiasEV,
+                torchMode: current.torchMode
+            )
+        }
     }
 
     public func toggleClipSelection(_ id: UUID) {
@@ -252,11 +446,18 @@ public final class SpatialCameraViewModel: ObservableObject {
         sessionController.selectProfile(tuned)
     }
 
-    public func configureActiveEngine() {
+    public func configureActiveEngine(debounced: Bool = false) {
         configureTask?.cancel()
         let profile = sessionController.activeProfile
+        if debounced, lastConfiguredProfile == profile {
+            return
+        }
         configureTask = Task { [weak self] in
             guard let self else { return }
+            if debounced {
+                try? await Task.sleep(nanoseconds: 140_000_000) // 140ms debounce coalesces Seekbar / rapid taps
+                guard !Task.isCancelled else { return }
+            }
 
             let videoStatus = AVCaptureDevice.authorizationStatus(for: .video)
             let granted: Bool
@@ -300,6 +501,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                         await routeBEngine.startRunning()
                     }
                 }
+                lastConfiguredProfile = profile
                 statusMessage = "Ready · \(profile.name) (\(profile.route.shortLabel))"
             } catch {
                 statusMessage = error.localizedDescription
@@ -308,6 +510,12 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func captureSpatialPhoto() {
+        #if !targetEnvironment(simulator)
+        guard sessionController.orientation.isHorizontalStereoAligned else {
+            statusMessage = t(.warnPortraitBlocked)
+            return
+        }
+        #endif
         captureFlashToken += 1
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let formatter = ISO8601DateFormatter()
@@ -385,11 +593,44 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func toggleRecording() {
-        if sessionController.phase.isRecording {
+        if sessionController.phase.isRecordingOrPaused {
             stopRecording()
         } else {
             startRecording()
         }
+    }
+
+    public func togglePauseRecording() {
+        if sessionController.phase.isPaused {
+            resumeRecording()
+        } else if sessionController.phase.isRecording {
+            pauseRecording()
+        }
+    }
+
+    public func pauseRecording() {
+        let now = Date().timeIntervalSince1970
+        guard sessionController.pauseRecording(at: now) else { return }
+        elapsedDisplay = sessionController.elapsedSeconds(at: now)
+        switch activeProfile.route {
+        case .routeANativeAPI:
+            routeAEngine.pauseRecording()
+        case .routeBCustomMultiCam:
+            routeBEngine.pauseRecording()
+        }
+        statusMessage = t(.hintRecordingPaused)
+    }
+
+    public func resumeRecording() {
+        let now = Date().timeIntervalSince1970
+        guard sessionController.resumeRecording(at: now) else { return }
+        switch activeProfile.route {
+        case .routeANativeAPI:
+            routeAEngine.resumeRecording()
+        case .routeBCustomMultiCam:
+            routeBEngine.resumeRecording()
+        }
+        statusMessage = t(.hintRecordingActive)
     }
 
     public func startRecording() {
@@ -909,26 +1150,35 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
         }
 
-        // Physical accelerometer gravity detects landscape even when iOS Portrait Orientation Lock is ON,
-        // and drives the Apple Camera-style precision horizon spirit level at 20 Hz.
+        // Physical accelerometer runs on a dedicated background OperationQueue (zero Main Thread jitter);
+        // quantizes & distinct-filters in the background, only hopping to @MainActor on real changes.
         if motionManager.isAccelerometerAvailable {
-            motionManager.accelerometerUpdateInterval = 0.05
+            motionManager.accelerometerUpdateInterval = 0.08
             levelHaptic.prepare()
-            motionManager.startAccelerometerUpdates(to: .main) { [weak self] data, _ in
+            motionManager.startAccelerometerUpdates(to: motionQueue) { [weak self] data, _ in
                 guard let viewModel = self, let accel = data?.acceleration else { return }
                 let g = GravityVector(x: accel.x, y: accel.y, z: accel.z)
                 Task { @MainActor in
                     viewModel.latestGravity = g
-                    viewModel.syncOrientation()
-                    let levelReading = HorizonLevelReading.compute(
+                    viewModel.syncOrientation(debounced: true)
+                    let raw = HorizonLevelReading.compute(
                         gravity: g,
                         orientation: viewModel.sessionController.orientation
                     )
-                    if levelReading.isLevel && !viewModel.wasPreviouslyLevel && viewModel.viewfinderTools.showHorizonLevel {
+                    let quantized = HorizonLevelReading(
+                        rollDegrees: (raw.rollDegrees * 2.0).rounded() / 2.0,
+                        isLevel: raw.isLevel,
+                        isTopDownFlat: raw.isTopDownFlat,
+                        topDownOffsetX: (raw.topDownOffsetX * 50.0).rounded() / 50.0,
+                        topDownOffsetY: (raw.topDownOffsetY * 50.0).rounded() / 50.0
+                    )
+                    if quantized.isLevel && !viewModel.wasPreviouslyLevel && viewModel.viewfinderTools.showHorizonLevel {
                         viewModel.levelHaptic.impactOccurred()
                     }
-                    viewModel.wasPreviouslyLevel = levelReading.isLevel
-                    viewModel.horizonLevel = levelReading
+                    viewModel.wasPreviouslyLevel = quantized.isLevel
+                    if quantized != viewModel.horizonLevel {
+                        viewModel.horizonLevel = quantized
+                    }
                 }
             }
         }
@@ -955,7 +1205,16 @@ public final class SpatialCameraViewModel: ObservableObject {
         case .critical: mapped = .critical
         @unknown default: mapped = .nominal
         }
-        sessionController.updateThermalLevel(mapped, now: Date().timeIntervalSince1970)
+        let nowTs = Date().timeIntervalSince1970
+        if mapped != sessionController.thermalLevel {
+            thermalStateEnteredAt = nowTs
+            thermalHistory.append(ThermalTransitionSample(timestamp: nowTs, level: mapped))
+            if thermalHistory.count > 12 {
+                thermalHistory.removeFirst(thermalHistory.count - 12)
+            }
+        }
+        sessionController.updateThermalLevel(mapped, now: nowTs)
+        evaluateSmartAutoPolicy(forceApply: false)
     }
 
     private func currentWindowInterfaceOrientation() -> DeviceOrientation? {
@@ -992,7 +1251,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
     }
 
-    private func syncOrientation() {
+    private func syncOrientation(debounced: Bool = false) {
         let interfaceDeviceOrientation = currentWindowInterfaceOrientation()
         let resolved = OrientationResolver.resolve(
             gravity: latestGravity,
@@ -1001,6 +1260,31 @@ public final class SpatialCameraViewModel: ObservableObject {
             deviceOrientation: currentUIDeviceOrientation(),
             previous: sessionController.orientation
         )
+
+        if debounced && resolved != sessionController.orientation {
+            // Short 70ms debounce suppresses boundary jitter while feeling immediate and silky
+            if pendingOrientationCandidate != resolved {
+                pendingOrientationCandidate = resolved
+                orientationDebounceTask?.cancel()
+                orientationDebounceTask = Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: 70_000_000)
+                    guard !Task.isCancelled, let self else { return }
+                    self.pendingOrientationCandidate = nil
+                    self.applyResolvedOrientation(resolved, interfaceDeviceOrientation: self.currentWindowInterfaceOrientation())
+                }
+            }
+            return
+        }
+
+        pendingOrientationCandidate = nil
+        orientationDebounceTask?.cancel()
+        applyResolvedOrientation(resolved, interfaceDeviceOrientation: interfaceDeviceOrientation)
+    }
+
+    private func applyResolvedOrientation(
+        _ resolved: DeviceOrientation,
+        interfaceDeviceOrientation: DeviceOrientation?
+    ) {
         if resolved != sessionController.orientation || sessionController.warnings.contains(.portraitOrientationBlocked) == resolved.isHorizontalStereoAligned {
             sessionController.updateOrientation(resolved)
         }
@@ -1012,14 +1296,32 @@ public final class SpatialCameraViewModel: ObservableObject {
         if previewVideoRotationAngle != previewAngle {
             previewVideoRotationAngle = previewAngle
         }
-        let targetHUDRotation = previewOrientation == .portrait
+        var targetHUDRotation = previewOrientation == .portrait
             ? resolved.portraitWindowHUDRotationDegrees
             : 0.0
-        if hudControlRotationDegrees != targetHUDRotation {
-            hudControlRotationDegrees = targetHUDRotation
+        #if targetEnvironment(simulator)
+        let args = ProcessInfo.processInfo.arguments
+        if let idx = args.firstIndex(of: "-ui-hud-rotate"), idx + 1 < args.count,
+           let forced = Double(args[idx + 1]) {
+            targetHUDRotation = forced
         }
-        routeBEngine.updateVideoRotationAngle(previewAngle)
-        routeAEngine.updateVideoRotationAngle(CGFloat(resolved.backCameraVideoRotationAngle))
+        #endif
+        // Shortest-arc angle unwrapping so rotating e.g. -90° -> 180° glides -90° instead of spinning +270°
+        let delta = ((targetHUDRotation - hudControlRotationDegrees).truncatingRemainder(dividingBy: 360.0) + 540.0)
+            .truncatingRemainder(dividingBy: 360.0) - 180.0
+        if abs(delta) > 0.5 {
+            hudControlRotationDegrees += delta
+        }
+        // Distinct guard: only touch AVCaptureConnection rotation when angle actually changed!
+        if lastAppliedRouteBRotation != previewAngle {
+            lastAppliedRouteBRotation = previewAngle
+            routeBEngine.updateVideoRotationAngle(previewAngle)
+        }
+        let routeAAngle = CGFloat(resolved.backCameraVideoRotationAngle)
+        if lastAppliedRouteARotation != routeAAngle {
+            lastAppliedRouteARotation = routeAAngle
+            routeAEngine.updateVideoRotationAngle(routeAAngle)
+        }
     }
 
     private static func probeDeviceCapabilities() -> DeviceCapabilities {
@@ -1119,6 +1421,9 @@ final class ViewModelMCPBridge: SpatiallyMCPActionHandler, @unchecked Sendable {
                 throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
             }
             if let kindRaw = patch["mediaKind"]?.stringValue, let kind = CaptureMediaKind(rawValue: kindRaw) {
+                guard !vm.sessionController.phase.isRecordingOrPaused else {
+                    throw SpatiallyMCPError.actionBlocked("Cannot switch capture mode while recording or paused")
+                }
                 vm.viewfinderTools.mediaKind = kind
             }
             if let ev = patch["exposureBiasEV"]?.doubleValue {

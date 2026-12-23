@@ -93,6 +93,33 @@ extension View {
             .contentShape(Rectangle())
     }
 
+    /// Applies an iOS 26 Liquid Glass circular surface (ideal for 1:1 rotating camera HUD controls
+    /// so ±90° rotation never clips or shifts layout bounds) with `.regularMaterial` fallback.
+    @ViewBuilder
+    func liquidGlassCircle(
+        tint: Color? = nil,
+        interactive: Bool = true,
+        fallbackFill: Color? = nil
+    ) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            let base: Glass = tint.map { Glass.regular.tint($0) } ?? .regular
+            let styled: Glass = interactive ? base.interactive() : base
+            self.glassEffect(styled, in: Circle())
+        } else if let fallbackFill {
+            self.background(fallbackFill, in: Circle())
+        } else {
+            self.background(.regularMaterial, in: Circle())
+        }
+        #else
+        if let fallbackFill {
+            self.background(fallbackFill, in: Circle())
+        } else {
+            self.background(.regularMaterial, in: Circle())
+        }
+        #endif
+    }
+
     /// Applies an iOS 26 Liquid Glass capsule surface with automatic `.regularMaterial` fallback.
     @ViewBuilder
     func liquidGlassCapsule(

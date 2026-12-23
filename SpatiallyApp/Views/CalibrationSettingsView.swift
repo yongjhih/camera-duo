@@ -14,6 +14,49 @@ struct CalibrationSettingsView: View {
         NavigationStack {
             Form {
                 Section {
+                    Picker(viewModel.t(.languagePickerLabel), selection: $viewModel.language) {
+                        ForEach(SpatiallyLanguage.allCases) { lang in
+                            Text(lang.nativeDisplayName).tag(lang)
+                        }
+                    }
+                    .accessibilityIdentifier("appLanguagePicker")
+                } header: {
+                    Text(viewModel.t(.languageSectionHeader))
+                } footer: {
+                    Text(viewModel.t(.languageSectionFooter))
+                }
+
+                Section {
+                    let forecast = viewModel.thermalForecast
+                    LabeledContent(viewModel.t(.powerTierLabel)) {
+                        Text(forecast.powerTier.localizedLabel(in: viewModel.language))
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(forecast.powerTier == .highPower ? Color.orange : (forecast.powerTier == .balanced ? SpatiallyTokens.accent : Color.green))
+                    }
+                    LabeledContent(viewModel.t(.thermalCurrentStateLabel)) {
+                        Text(forecast.thermalLevel.localizedLabel(in: viewModel.language))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(forecast.riskLevel == .comfortable ? Color.green : Color.orange)
+                    }
+                    LabeledContent(viewModel.t(.thermalHotPredictionLabel)) {
+                        Text(forecast.hotCountdownText(language: viewModel.language))
+                            .font(.subheadline.monospacedDigit().weight(.semibold))
+                    }
+                    LabeledContent(viewModel.t(.thermalRemainingLabel)) {
+                        Text(forecast.remainingRecordingText(language: viewModel.language))
+                            .font(.subheadline.monospacedDigit().weight(.bold))
+                            .foregroundStyle(SpatiallyTokens.accent)
+                    }
+                    LabeledContent(viewModel.t(.thermalBottleneckLabel)) {
+                        Text(forecast.limitingFactor == .thermal ? viewModel.t(.thermalLimitByHeat) : viewModel.t(.thermalLimitByStorage))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text(viewModel.t(.thermalSectionHeader))
+                }
+
+                Section {
                     Toggle("Enable In-App MCP Service", isOn: Binding(
                         get: { viewModel.mcpServerEnabled },
                         set: { viewModel.setMCPServerEnabled($0) }
@@ -110,7 +153,7 @@ struct CalibrationSettingsView: View {
                         }
                     }
                 } header: {
-                    Text("AI Agent Control (MCP Service & MCP Pages)")
+                    Text(viewModel.t(.mcpSectionHeader))
                 } footer: {
                     Text("External AI agents (Claude, Cursor, Antigravity, ai-proxy) can connect to POST /mcp or GET /mcp.html on this iPhone to inspect camera telemetry, switch 4K HDR presets, adjust EV/calibration, and trigger recording.")
                 }
@@ -309,7 +352,7 @@ struct CalibrationSettingsView: View {
                     }
                 }
             }
-            .navigationTitle("Optics & Calibration")
+            .navigationTitle(viewModel.t(.opticsTitle))
             .navigationBarTitleDisplayMode(.large)
             .confirmationDialog(
                 "Reset optical calibration to iPhone 15 Pro factory defaults?",
