@@ -4,14 +4,15 @@
   "repoUrl": "https://github.com/yongjhih/spatially",
   "baseUrl": "/spatially/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-23T19:57:09.315Z",
+  "generatedAt": "2026-12-23T19:58:15.867Z",
   "currentCommit": {
     "sha": "05fce556495628f30f39215664906f84cc8e169a",
     "shortSha": "05fce55",
     "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-    "author": "yongjhih",
-    "date": "2026-12-23T19:57:09.280Z",
-    "branch": "main"
+    "author": "Yongjhih Chen",
+    "date": "2026-12-23T19:56:00.000Z",
+    "branch": "main",
+    "tag": "v1.3.0"
   },
   "previousCommit": {
     "sha": "5af8db23ff02a51cfb41b16e77c992665aa9cd8f",
@@ -23,16 +24,16 @@
     "tag": "v1.2.1"
   },
   "delta": {
-    "linesPct": 0.34,
+    "linesPct": 0,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 2639,
-      "covered": 2496,
-      "skipped": 143,
-      "pct": 94.58
+      "covered": 2487,
+      "skipped": 152,
+      "pct": 94.24
     },
     "functions": {
       "total": 374,
@@ -53,9 +54,9 @@
       "name": "root",
       "lines": {
         "total": 2639,
-        "covered": 2496,
-        "skipped": 143,
-        "pct": 94.58
+        "covered": 2487,
+        "skipped": 152,
+        "pct": 94.24
       },
       "functions": {
         "total": 374,
@@ -77,9 +78,9 @@
       "name": "Sources",
       "lines": {
         "total": 2639,
-        "covered": 2496,
-        "skipped": 143,
-        "pct": 94.58
+        "covered": 2487,
+        "skipped": 152,
+        "pct": 94.24
       },
       "functions": {
         "total": 374,
@@ -101,9 +102,9 @@
       "name": "SpatiallyCore",
       "lines": {
         "total": 2639,
-        "covered": 2496,
-        "skipped": 143,
-        "pct": 94.58
+        "covered": 2487,
+        "skipped": 152,
+        "pct": 94.24
       },
       "functions": {
         "total": 374,
@@ -126,9 +127,9 @@
       "path": "Sources/SpatiallyCore/AIChatEngine.swift",
       "lines": {
         "total": 394,
-        "covered": 352,
-        "skipped": 42,
-        "pct": 89.34
+        "covered": 344,
+        "skipped": 50,
+        "pct": 87.31
       },
       "functions": {
         "total": 106,
@@ -267,25 +268,25 @@
           "hits": 1
         },
         "128": {
-          "hits": 8
+          "hits": 7
         },
         "129": {
           "hits": 1
         },
         "130": {
-          "hits": 8
+          "hits": 6
         },
         "131": {
           "hits": 2
         },
         "132": {
-          "hits": 8
+          "hits": 4
         },
         "133": {
           "hits": 1
         },
         "134": {
-          "hits": 8
+          "hits": 1
         },
         "135": {
           "hits": 8
@@ -303,7 +304,7 @@
           "hits": 2
         },
         "140": {
-          "hits": 8
+          "hits": 2
         },
         "141": {
           "hits": 8
@@ -312,7 +313,7 @@
           "hits": 3
         },
         "143": {
-          "hits": 8
+          "hits": 3
         },
         "144": {
           "hits": 8
@@ -321,7 +322,7 @@
           "hits": 0
         },
         "146": {
-          "hits": 8
+          "hits": 0
         },
         "147": {
           "hits": 8
@@ -333,7 +334,7 @@
           "hits": 0
         },
         "150": {
-          "hits": 8
+          "hits": 0
         },
         "151": {
           "hits": 8
@@ -342,7 +343,7 @@
           "hits": 1
         },
         "153": {
-          "hits": 8
+          "hits": 1
         },
         "154": {
           "hits": 8
@@ -351,7 +352,7 @@
           "hits": 0
         },
         "156": {
-          "hits": 8
+          "hits": 0
         },
         "157": {
           "hits": 8
@@ -360,7 +361,7 @@
           "hits": 0
         },
         "159": {
-          "hits": 8
+          "hits": 0
         },
         "160": {
           "hits": 8
@@ -372,7 +373,7 @@
           "hits": 1
         },
         "163": {
-          "hits": 8
+          "hits": 1
         },
         "164": {
           "hits": 8
@@ -381,13 +382,13 @@
           "hits": 1
         },
         "166": {
-          "hits": 8
+          "hits": 7
         },
         "167": {
           "hits": 0
         },
         "168": {
-          "hits": 8
+          "hits": 0
         },
         "169": {
           "hits": 8
@@ -396,7 +397,7 @@
           "hits": 1
         },
         "171": {
-          "hits": 8
+          "hits": 1
         },
         "172": {
           "hits": 8
@@ -405,7 +406,7 @@
           "hits": 4
         },
         "174": {
-          "hits": 8
+          "hits": 4
         },
         "175": {
           "hits": 8
@@ -426,7 +427,7 @@
           "hits": 1
         },
         "181": {
-          "hits": 4
+          "hits": 1
         },
         "182": {
           "hits": 4
@@ -435,7 +436,7 @@
           "hits": 1
         },
         "184": {
-          "hits": 4
+          "hits": 1
         },
         "185": {
           "hits": 4
@@ -444,7 +445,7 @@
           "hits": 1
         },
         "187": {
-          "hits": 4
+          "hits": 1
         },
         "188": {
           "hits": 4
@@ -459,19 +460,19 @@
           "hits": 1
         },
         "192": {
-          "hits": 4
+          "hits": 3
         },
         "193": {
           "hits": 0
         },
         "194": {
-          "hits": 4
+          "hits": 3
         },
         "195": {
           "hits": 1
         },
         "196": {
-          "hits": 4
+          "hits": 1
         },
         "197": {
           "hits": 4
@@ -483,19 +484,19 @@
           "hits": 1
         },
         "200": {
-          "hits": 4
+          "hits": 3
         },
         "201": {
           "hits": 1
         },
         "202": {
-          "hits": 4
+          "hits": 2
         },
         "203": {
           "hits": 1
         },
         "204": {
-          "hits": 4
+          "hits": 1
         },
         "205": {
           "hits": 4
@@ -507,16 +508,16 @@
           "hits": 3
         },
         "208": {
-          "hits": 4
+          "hits": 3
         },
         "209": {
           "hits": 0
         },
         "210": {
-          "hits": 4
+          "hits": 0
         },
         "211": {
-          "hits": 8
+          "hits": 4
         },
         "212": {
           "hits": 8
@@ -531,13 +532,13 @@
           "hits": 1
         },
         "216": {
-          "hits": 8
+          "hits": 7
         },
         "217": {
           "hits": 1
         },
         "218": {
-          "hits": 8
+          "hits": 1
         },
         "219": {
           "hits": 8
@@ -555,7 +556,7 @@
           "hits": 1
         },
         "224": {
-          "hits": 8
+          "hits": 1
         },
         "225": {
           "hits": 8
@@ -564,7 +565,7 @@
           "hits": 0
         },
         "227": {
-          "hits": 8
+          "hits": 0
         },
         "228": {
           "hits": 8
@@ -573,7 +574,7 @@
           "hits": 1
         },
         "230": {
-          "hits": 8
+          "hits": 1
         },
         "231": {
           "hits": 8
@@ -591,7 +592,7 @@
           "hits": 1
         },
         "236": {
-          "hits": 8
+          "hits": 1
         },
         "237": {
           "hits": 8
@@ -639,7 +640,7 @@
           "hits": 0
         },
         "254": {
-          "hits": 22
+          "hits": 0
         },
         "255": {
           "hits": 22
@@ -789,7 +790,7 @@
           "hits": 0
         },
         "306": {
-          "hits": 22
+          "hits": 0
         },
         "307": {
           "hits": 22
@@ -1002,7 +1003,7 @@
           "hits": 0
         },
         "384": {
-          "hits": 0
+          "hits": 8
         }
       },
       "functionDetails": [
@@ -1543,9 +1544,9 @@
       "path": "Sources/SpatiallyCore/CaptureProfile.swift",
       "lines": {
         "total": 177,
-        "covered": 164,
-        "skipped": 13,
-        "pct": 92.66
+        "covered": 165,
+        "skipped": 12,
+        "pct": 93.22
       },
       "functions": {
         "total": 30,
@@ -1852,7 +1853,7 @@
           "hits": 1
         },
         "269": {
-          "hits": 2
+          "hits": 3
         },
         "282": {
           "hits": 2
@@ -1879,7 +1880,7 @@
           "hits": 0
         },
         "290": {
-          "hits": 0
+          "hits": 2
         },
         "292": {
           "hits": 6
@@ -2014,19 +2015,19 @@
           "hits": 16
         },
         "444": {
-          "hits": 33
+          "hits": 16
         },
         "445": {
-          "hits": 33
+          "hits": 15
         },
         "446": {
-          "hits": 18446744073709552000
+          "hits": 15
         },
         "447": {
-          "hits": 18446744073709552000
+          "hits": 1
         },
         "448": {
-          "hits": 16
+          "hits": 17
         },
         "459": {
           "hits": 225
@@ -2056,13 +2057,13 @@
           "hits": 2
         },
         "468": {
-          "hits": 225
+          "hits": 223
         },
         "469": {
           "hits": 223
         },
         "470": {
-          "hits": 225
+          "hits": 223
         },
         "471": {
           "hits": 225
@@ -2439,7 +2440,7 @@
           "hits": 1
         },
         "147": {
-          "hits": 2
+          "hits": 1
         },
         "148": {
           "hits": 2
@@ -2448,7 +2449,7 @@
           "hits": 1
         },
         "150": {
-          "hits": 2
+          "hits": 1
         },
         "151": {
           "hits": 2
@@ -2582,9 +2583,9 @@
       "path": "Sources/SpatiallyCore/MCPProtocol.swift",
       "lines": {
         "total": 785,
-        "covered": 768,
-        "skipped": 17,
-        "pct": 97.83
+        "covered": 765,
+        "skipped": 20,
+        "pct": 97.45
       },
       "functions": {
         "total": 45,
@@ -2699,7 +2700,7 @@
           "hits": 1
         },
         "52": {
-          "hits": 2
+          "hits": 1
         },
         "53": {
           "hits": 2
@@ -2750,7 +2751,7 @@
           "hits": 1
         },
         "69": {
-          "hits": 2
+          "hits": 3
         },
         "71": {
           "hits": 74
@@ -2759,25 +2760,25 @@
           "hits": 74
         },
         "73": {
-          "hits": 71
+          "hits": 72
         },
         "74": {
-          "hits": 71
+          "hits": 72
         },
         "75": {
-          "hits": 3
+          "hits": 2
         },
         "76": {
           "hits": 1
         },
         "77": {
-          "hits": 2
+          "hits": 1
         },
         "78": {
-          "hits": 2
+          "hits": 1
         },
         "79": {
-          "hits": 3
+          "hits": 74
         },
         "96": {
           "hits": 102
@@ -2864,79 +2865,79 @@
           "hits": 1
         },
         "136": {
-          "hits": 1440
+          "hits": 114
         },
         "137": {
           "hits": 114
         },
         "138": {
-          "hits": 1440
+          "hits": 157
         },
         "139": {
           "hits": 157
         },
         "140": {
-          "hits": 1440
+          "hits": 612
         },
         "141": {
           "hits": 612
         },
         "142": {
-          "hits": 1440
+          "hits": 612
         },
         "143": {
           "hits": 67
         },
         "144": {
-          "hits": 1440
+          "hits": 489
         },
         "145": {
           "hits": 489
         },
         "146": {
-          "hits": 1440
-        },
-        "147": {
-          "hits": 951
-        },
-        "148": {
-          "hits": 951
-        },
-        "149": {
           "hits": 489
         },
+        "147": {
+          "hits": 0
+        },
+        "148": {
+          "hits": 1440
+        },
+        "149": {
+          "hits": 1440
+        },
         "151": {
-          "hits": 1620
+          "hits": 1619
         },
         "152": {
-          "hits": 1620
+          "hits": 1619
         },
         "153": {
-          "hits": 1620
+          "hits": 1619
         },
         "154": {
-          "hits": 1620
+          "hits": 1619
         },
         "155": {
-          "hits": 1620
+          "hits": 1619
         },
         "156": {
-          "hits": 1620
+          "hits": 1619
         },
         "157": {
-          "hits": 1620
+          "hits": 1619
         },
         "158": {
-          "hits": 1620
+          "hits": 1619
         },
         "159": {
-          "hits": 1620
+          "hits": 1619
         },
         "160": {
           "hits": 1620
         },
         "161": {
-          "hits": 1618
+          "hits": 1620
         },
         "163": {
           "hits": 260
@@ -2945,7 +2946,7 @@
           "hits": 260
         },
         "165": {
-          "hits": 2
+          "hits": 0
         },
         "166": {
           "hits": 260
@@ -2993,7 +2994,7 @@
           "hits": 393
         },
         "185": {
-          "hits": 1
+          "hits": 0
         },
         "186": {
           "hits": 393
@@ -3170,25 +3171,25 @@
           "hits": 5
         },
         "343": {
-          "hits": 77
+          "hits": 79
         },
         "344": {
-          "hits": 77
+          "hits": 79
         },
         "345": {
           "hits": 1
         },
         "346": {
-          "hits": 76
+          "hits": 78
         },
         "347": {
-          "hits": 76
+          "hits": 78
         },
         "348": {
-          "hits": 76
+          "hits": 78
         },
         "349": {
-          "hits": 76
+          "hits": 78
         },
         "350": {
           "hits": 1
@@ -3227,10 +3228,10 @@
           "hits": 1
         },
         "362": {
-          "hits": 76
+          "hits": 78
         },
         "363": {
-          "hits": 76
+          "hits": 78
         },
         "364": {
           "hits": 1
@@ -3242,10 +3243,10 @@
           "hits": 1
         },
         "367": {
-          "hits": 76
+          "hits": 78
         },
         "368": {
-          "hits": 76
+          "hits": 78
         },
         "369": {
           "hits": 1
@@ -3269,10 +3270,10 @@
           "hits": 1
         },
         "376": {
-          "hits": 76
+          "hits": 78
         },
         "377": {
-          "hits": 76
+          "hits": 78
         },
         "378": {
           "hits": 2
@@ -3320,13 +3321,13 @@
           "hits": 1
         },
         "393": {
-          "hits": 76
+          "hits": 78
         },
         "394": {
-          "hits": 76
+          "hits": 78
         },
         "395": {
-          "hits": 71
+          "hits": 72
         },
         "396": {
           "hits": 1
@@ -3344,16 +3345,16 @@
           "hits": 1
         },
         "401": {
-          "hits": 70
+          "hits": 71
         },
         "402": {
-          "hits": 70
+          "hits": 71
         },
         "403": {
-          "hits": 76
+          "hits": 78
         },
         "404": {
-          "hits": 76
+          "hits": 78
         },
         "405": {
           "hits": 1
@@ -3371,10 +3372,10 @@
           "hits": 1
         },
         "410": {
-          "hits": 76
+          "hits": 78
         },
         "411": {
-          "hits": 76
+          "hits": 78
         },
         "414": {
           "hits": 93
@@ -3947,7 +3948,7 @@
           "hits": 2
         },
         "606": {
-          "hits": 2
+          "hits": 1
         },
         "607": {
           "hits": 78
@@ -3998,25 +3999,25 @@
           "hits": 78
         },
         "623": {
-          "hits": 76
+          "hits": 75
         },
         "624": {
-          "hits": 76
+          "hits": 75
         },
         "625": {
-          "hits": 76
+          "hits": 75
         },
         "626": {
-          "hits": 76
+          "hits": 75
         },
         "627": {
-          "hits": 76
+          "hits": 75
         },
         "628": {
-          "hits": 76
+          "hits": 75
         },
         "629": {
-          "hits": 76
+          "hits": 75
         },
         "630": {
           "hits": 78
@@ -4025,10 +4026,10 @@
           "hits": 2
         },
         "632": {
-          "hits": 18446744073709552000
+          "hits": 2
         },
         "633": {
-          "hits": 18446744073709552000
+          "hits": 78
         },
         "635": {
           "hits": 3
@@ -4950,7 +4951,7 @@
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 151,
-          "hits": 1620
+          "hits": 1619
         },
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO11stringValueSSSgvg",
@@ -5005,7 +5006,7 @@
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF",
           "line": 343,
-          "hits": 77
+          "hits": 79
         },
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF10Foundation4DataVyKXEfu_",
@@ -5466,9 +5467,9 @@
       "path": "Sources/SpatiallyCore/RecordingSessionState.swift",
       "lines": {
         "total": 336,
-        "covered": 323,
-        "skipped": 13,
-        "pct": 96.13
+        "covered": 324,
+        "skipped": 12,
+        "pct": 96.43
       },
       "functions": {
         "total": 48,
@@ -5574,7 +5575,7 @@
           "hits": 0
         },
         "66": {
-          "hits": 1
+          "hits": 4
         },
         "74": {
           "hits": 6
@@ -5682,7 +5683,7 @@
           "hits": 0
         },
         "109": {
-          "hits": 0
+          "hits": 6
         },
         "130": {
           "hits": 6
@@ -5823,7 +5824,7 @@
           "hits": 5
         },
         "182": {
-          "hits": 5
+          "hits": 6
         },
         "192": {
           "hits": 78
@@ -6060,7 +6061,7 @@
           "hits": 1
         },
         "345": {
-          "hits": 3
+          "hits": 1
         },
         "346": {
           "hits": 3
@@ -6372,7 +6373,7 @@
           "hits": 1
         },
         "470": {
-          "hits": 71
+          "hits": 1
         },
         "471": {
           "hits": 71
@@ -6387,7 +6388,7 @@
           "hits": 2
         },
         "475": {
-          "hits": 59
+          "hits": 2
         },
         "476": {
           "hits": 59
@@ -6396,10 +6397,10 @@
           "hits": 2
         },
         "478": {
-          "hits": 59
+          "hits": 2
         },
         "479": {
-          "hits": 71
+          "hits": 59
         },
         "480": {
           "hits": 71
@@ -6411,7 +6412,7 @@
           "hits": 2
         },
         "483": {
-          "hits": 71
+          "hits": 2
         },
         "484": {
           "hits": 71
@@ -6423,13 +6424,13 @@
           "hits": 1
         },
         "487": {
-          "hits": 71
+          "hits": 70
         },
         "488": {
           "hits": 1
         },
         "489": {
-          "hits": 71
+          "hits": 1
         },
         "490": {
           "hits": 71
@@ -6456,7 +6457,7 @@
           "hits": 1
         },
         "498": {
-          "hits": 71
+          "hits": 1
         },
         "499": {
           "hits": 71
@@ -7797,7 +7798,7 @@
           "hits": 15
         },
         "48": {
-          "hits": 15
+          "hits": 79
         },
         "50": {
           "hits": 0
@@ -8091,19 +8092,19 @@
           "hits": 37
         },
         "213": {
-          "hits": 64
+          "hits": 37
         },
         "214": {
           "hits": 26
         },
         "215": {
-          "hits": 64
+          "hits": 26
         },
         "216": {
-          "hits": 38
+          "hits": 1
         },
         "217": {
-          "hits": 79
+          "hits": 1
         },
         "218": {
           "hits": 79
@@ -8115,7 +8116,7 @@
           "hits": 1
         },
         "221": {
-          "hits": 79
+          "hits": 1
         },
         "222": {
           "hits": 79
@@ -8247,25 +8248,25 @@
           "hits": 2
         },
         "273": {
-          "hits": 79
+          "hits": 77
         },
         "274": {
           "hits": 2
         },
         "275": {
-          "hits": 79
+          "hits": 75
         },
         "276": {
           "hits": 2
         },
         "277": {
-          "hits": 79
+          "hits": 73
         },
         "278": {
-          "hits": 77
+          "hits": 73
         },
         "279": {
-          "hits": 79
+          "hits": 73
         },
         "280": {
           "hits": 79
@@ -8355,7 +8356,7 @@
           "hits": 0
         },
         "315": {
-          "hits": 1
+          "hits": 79
         },
         "332": {
           "hits": 2
@@ -8376,7 +8377,7 @@
           "hits": 0
         },
         "338": {
-          "hits": 1
+          "hits": 2
         },
         "348": {
           "hits": 8
@@ -8559,7 +8560,7 @@
           "hits": 1
         },
         "429": {
-          "hits": 2
+          "hits": 4
         }
       },
       "functionDetails": [
@@ -9012,7 +9013,7 @@
           "hits": 2
         },
         "174": {
-          "hits": 3
+          "hits": 5
         },
         "181": {
           "hits": 7
@@ -12282,16 +12283,17 @@
         "sha": "05fce556495628f30f39215664906f84cc8e169a",
         "shortSha": "05fce55",
         "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-        "author": "yongjhih",
-        "date": "2026-12-23T19:57:09.280Z",
-        "branch": "main"
+        "author": "Yongjhih Chen",
+        "date": "2026-12-23T19:56:00.000Z",
+        "branch": "main",
+        "tag": "v1.3.0"
       },
       "summary": {
         "lines": {
           "total": 2639,
-          "covered": 2496,
-          "skipped": 143,
-          "pct": 94.58
+          "covered": 2487,
+          "skipped": 152,
+          "pct": 94.24
         },
         "functions": {
           "total": 374,
@@ -12310,9 +12312,9 @@
         "": {
           "lines": {
             "total": 2639,
-            "covered": 2496,
-            "skipped": 143,
-            "pct": 94.58
+            "covered": 2487,
+            "skipped": 152,
+            "pct": 94.24
           },
           "functions": {
             "total": 374,
@@ -12330,9 +12332,9 @@
         "Sources": {
           "lines": {
             "total": 2639,
-            "covered": 2496,
-            "skipped": 143,
-            "pct": 94.58
+            "covered": 2487,
+            "skipped": 152,
+            "pct": 94.24
           },
           "functions": {
             "total": 374,
@@ -12350,9 +12352,9 @@
         "Sources/SpatiallyCore": {
           "lines": {
             "total": 2639,
-            "covered": 2496,
-            "skipped": 143,
-            "pct": 94.58
+            "covered": 2487,
+            "skipped": 152,
+            "pct": 94.24
           },
           "functions": {
             "total": 374,
@@ -12372,9 +12374,9 @@
         "Sources/SpatiallyCore/AIChatEngine.swift": {
           "lines": {
             "total": 394,
-            "covered": 352,
-            "skipped": 42,
-            "pct": 89.34
+            "covered": 344,
+            "skipped": 50,
+            "pct": 87.31
           },
           "functions": {
             "total": 106,
@@ -12392,9 +12394,9 @@
         "Sources/SpatiallyCore/CaptureProfile.swift": {
           "lines": {
             "total": 177,
-            "covered": 164,
-            "skipped": 13,
-            "pct": 92.66
+            "covered": 165,
+            "skipped": 12,
+            "pct": 93.22
           },
           "functions": {
             "total": 30,
@@ -12432,9 +12434,9 @@
         "Sources/SpatiallyCore/MCPProtocol.swift": {
           "lines": {
             "total": 785,
-            "covered": 768,
-            "skipped": 17,
-            "pct": 97.83
+            "covered": 765,
+            "skipped": 20,
+            "pct": 97.45
           },
           "functions": {
             "total": 45,
@@ -12472,9 +12474,9 @@
         "Sources/SpatiallyCore/RecordingSessionState.swift": {
           "lines": {
             "total": 336,
-            "covered": 323,
-            "skipped": 13,
-            "pct": 96.13
+            "covered": 324,
+            "skipped": 12,
+            "pct": 96.43
           },
           "functions": {
             "total": 48,
@@ -12609,7 +12611,8 @@
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
       "v1.1.2": "35fd921a9f5fd2285d0c35079ff345bc04770acd",
       "v1.2.0": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
-      "v1.2.1": "5af8db23ff02a51cfb41b16e77c992665aa9cd8f"
+      "v1.2.1": "5af8db23ff02a51cfb41b16e77c992665aa9cd8f",
+      "v1.3.0": "05fce556495628f30f39215664906f84cc8e169a"
     }
   },
   "trends": {
@@ -12738,14 +12741,15 @@
       {
         "sha": "05fce556495628f30f39215664906f84cc8e169a",
         "shortSha": "05fce55",
-        "date": "2026-12-23T19:57:09.280Z",
+        "date": "2026-12-23T19:56:00.000Z",
         "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-        "author": "yongjhih",
+        "author": "Yongjhih Chen",
         "branch": "main",
-        "linesPct": 94.58,
+        "tag": "v1.3.0",
+        "linesPct": 94.24,
         "functionsPct": 89.04,
         "branchesPct": 100,
-        "linesCovered": 2496,
+        "linesCovered": 2487,
         "linesTotal": 2639
       }
     ],
@@ -12875,14 +12879,15 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 94.58,
+          "tag": "v1.3.0",
+          "linesPct": 94.24,
           "functionsPct": 89.04,
           "branchesPct": 100,
-          "linesCovered": 2496,
+          "linesCovered": 2487,
           "linesTotal": 2639
         }
       ],
@@ -13011,14 +13016,15 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 94.58,
+          "tag": "v1.3.0",
+          "linesPct": 94.24,
           "functionsPct": 89.04,
           "branchesPct": 100,
-          "linesCovered": 2496,
+          "linesCovered": 2487,
           "linesTotal": 2639
         }
       ],
@@ -13147,14 +13153,15 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 94.58,
+          "tag": "v1.3.0",
+          "linesPct": 94.24,
           "functionsPct": 89.04,
           "branchesPct": 100,
-          "linesCovered": 2496,
+          "linesCovered": 2487,
           "linesTotal": 2639
         }
       ]
@@ -13285,14 +13292,15 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 92.66,
+          "tag": "v1.3.0",
+          "linesPct": 93.22,
           "functionsPct": 93.33,
           "branchesPct": 100,
-          "linesCovered": 164,
+          "linesCovered": 165,
           "linesTotal": 177
         }
       ],
@@ -13421,14 +13429,15 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 97.83,
+          "tag": "v1.3.0",
+          "linesPct": 97.45,
           "functionsPct": 77.78,
           "branchesPct": 100,
-          "linesCovered": 768,
+          "linesCovered": 765,
           "linesTotal": 785
         }
       ],
@@ -13557,10 +13566,11 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.3.0",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -13693,14 +13703,15 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 96.13,
+          "tag": "v1.3.0",
+          "linesPct": 96.43,
           "functionsPct": 97.92,
           "branchesPct": 100,
-          "linesCovered": 323,
+          "linesCovered": 324,
           "linesTotal": 336
         }
       ],
@@ -13829,10 +13840,11 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.3.0",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -13965,10 +13977,11 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.3.0",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -14101,10 +14114,11 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.3.0",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -14223,14 +14237,15 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 89.34,
+          "tag": "v1.3.0",
+          "linesPct": 87.31,
           "functionsPct": 85.85,
           "branchesPct": 100,
-          "linesCovered": 352,
+          "linesCovered": 344,
           "linesTotal": 394
         }
       ],
@@ -14345,10 +14360,11 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.3.0",
           "linesPct": 97.53,
           "functionsPct": 86.67,
           "branchesPct": 100,
@@ -14374,10 +14390,11 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.3.0",
           "linesPct": 88.16,
           "functionsPct": 52.94,
           "branchesPct": 100,
@@ -14403,10 +14420,11 @@
         {
           "sha": "05fce556495628f30f39215664906f84cc8e169a",
           "shortSha": "05fce55",
-          "date": "2026-12-23T19:57:09.280Z",
+          "date": "2026-12-23T19:56:00.000Z",
           "message": "feat(studio): smart auto HDR, thermal forecast seekbar, pause/resume + in-pause spatial photo, CJK/EN i18n, dual-layer preview & 1:1 rotated HUD",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.3.0",
           "linesPct": 82.97,
           "functionsPct": 88.46,
           "branchesPct": 100,

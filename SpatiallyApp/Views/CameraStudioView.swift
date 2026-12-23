@@ -105,6 +105,7 @@ struct CameraStudioView: View {
     @State private var focusAutoHideTask: Task<Void, Never>?
     @State private var viewportSize: CGSize = .zero
     @State private var isPressingPhotoShutter = false
+    @State private var isShutterPulsing = false
     @State private var quickTakeHoldTask: Task<Void, Never>?
     @State private var shutterFlashOpacity: Double = 0
     @State private var presentedCapturedMedia: LatestCapturedMedia?
@@ -169,6 +170,21 @@ struct CameraStudioView: View {
             .opacity(0.001)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+        }
+        .onChange(of: viewModel.sessionController.phase.isRecording) { _, recording in
+            guard !reduceMotion else {
+                isShutterPulsing = false
+                return
+            }
+            if recording {
+                withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) {
+                    isShutterPulsing = true
+                }
+            } else {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    isShutterPulsing = false
+                }
+            }
         }
         .onChange(of: viewModel.sessionController.phase.isRecordingOrPaused) { _, isActive in
             if isActive {
@@ -259,6 +275,10 @@ struct CameraStudioView: View {
         }
         .overlay(alignment: .top) {
             VStack(spacing: SpatiallyTokens.Spacing.xs) {
+                if viewModel.sessionController.phase.isRecordingOrPaused {
+                    recordingTimerLabel
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.92)))
+                }
                 if showThermalForecastCard {
                     thermalForecastOverlayCard
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
@@ -946,20 +966,24 @@ struct CameraStudioView: View {
                 }
             }
         } label: {
-            HStack(spacing: 5) {
+            // 1:1 44x44 Liquid Glass circle — inner thermal icon + k-m range rotates smoothly with gravity (zero clip!)
+            VStack(spacing: 1) {
                 Image(systemName: iconName)
-                    .font(.caption.weight(.bold))
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(badgeTint)
                     .accessibilityHidden(true)
                 Text(forecast.compactRangeBadge)
-                    .font(.caption.monospacedDigit().weight(.bold))
+                    .font(.system(size: 9.5, weight: .bold, design: .rounded).monospacedDigit())
                     .foregroundStyle(forecast.riskLevel == .comfortable ? Color.primary : thermalColor)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize()
             }
-            .fixedSize(horizontal: true, vertical: false)
-            .padding(.horizontal, 11)
-            .frame(height: SpatiallyTokens.minTouchTarget)
-            .liquidGlassCapsule(
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            .frame(width: SpatiallyTokens.minTouchTarget, height: SpatiallyTokens.minTouchTarget)
+            .fixedSize()
+            .liquidGlassCircle(
                 tint: showThermalForecastCard ? badgeTint.opacity(0.28) : nil,
                 interactive: true
             )
@@ -1440,11 +1464,10 @@ struct CameraStudioView: View {
         }()
 
         return VStack(spacing: SpatiallyTokens.Spacing.sm) {
-            // Row 1 (fixed 34pt): Mode switcher when idle, or recording/paused timer when active — zero height shift!
+            // Row 1 (fixed 34pt): Mode switcher when idle; stays clear while recording/paused
+            // (recording timer is elevated prominently onto the top HUD so you never forget you're recording!)
             ZStack {
-                if isSessionActive {
-                    recordingTimerLabel
-                } else {
+                if !isSessionActive {
                     HStack(spacing: SpatiallyTokens.Spacing.sm) {
                         ForEach(CaptureMediaKind.allCases) { kind in
                             let selected = viewModel.viewfinderTools.mediaKind == kind
@@ -1747,6 +1770,7 @@ struct CameraStudioView: View {
     }
 
     private var recordingTimerLabel: some View {
+        let isRecording = viewModel.sessionController.phase.isRecording
         let isPaused = viewModel.sessionController.phase.isPaused
         let dotColor: Color = isPaused ? .yellow : SpatiallyTokens.tallyRed
         let text: String = {
@@ -1762,18 +1786,24 @@ struct CameraStudioView: View {
             Circle()
                 .fill(dotColor)
                 .frame(width: 8, height: 8)
+                .opacity(isRecording && isShutterPulsing ? 0.30 : 1.0)
                 .accessibilityHidden(true)
             Text(text)
-                .font(.headline.monospacedDigit())
-                .foregroundStyle(.primary)
+                .font(.subheadline.monospacedDigit().weight(.bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .fixedSize()
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 4)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
         .liquidGlassCapsule(
-            tint: dotColor.opacity(0.42),
+            tint: dotColor.opacity(isPaused ? 0.45 : 0.72),
             interactive: false,
-            fallbackFill: dotColor.opacity(0.25)
+            fallbackFill: dotColor.opacity(0.65)
         )
+        .rotationEffect(hudRotation)
+        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+        .accessibilityIdentifier("hudRecordingTimer")
         .accessibilityLabel("Recording duration \(formatTime(viewModel.elapsedDisplay))")
     }
 
@@ -1856,13 +1886,21 @@ struct CameraStudioView: View {
                         }
                     }
                 } label: {
+                    let isActivelyRecording = viewModel.sessionController.phase.isRecording
                     ZStack {
+                        if isActivelyRecording {
+                            Circle()
+                                .stroke(SpatiallyTokens.tallyRed.opacity(isShutterPulsing ? 0.18 : 0.65), lineWidth: 3)
+                                .frame(width: 72, height: 72)
+                                .scaleEffect(isShutterPulsing ? 1.14 : 1.0)
+                        }
                         Circle()
-                            .stroke(Color.white, lineWidth: 3.5)
+                            .stroke(isActivelyRecording ? SpatiallyTokens.tallyRed.opacity(0.95) : Color.white, lineWidth: 3.5)
                             .frame(width: 68, height: 68)
                         RoundedRectangle(cornerRadius: isSessionActive ? 8 : 27, style: .continuous)
                             .fill(isSessionActive || canStart ? SpatiallyTokens.tallyRed : Color.secondary)
                             .frame(width: isSessionActive ? 28 : 54, height: isSessionActive ? 28 : 54)
+                            .scaleEffect(isActivelyRecording && isShutterPulsing ? 0.90 : 1.0)
                     }
                     .frame(width: 76, height: 76)
                     .contentShape(Circle())

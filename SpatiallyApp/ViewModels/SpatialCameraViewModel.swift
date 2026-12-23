@@ -318,7 +318,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func focusViewfinder(at point: NormalizedPoint, lockAEAF: Bool) {
         viewfinderTools.focus(at: point, lockAEAF: lockAEAF)
         syncHardwareOpticalControls()
-        statusMessage = lockAEAF ? "AE/AF Locked" : "Focused at (\(Int(point.x * 100))%, \(Int(point.y * 100))%)"
+        if statusMessage != nil { statusMessage = nil }
         if dockKitState.isDocked {
             Task {
                 await dockKitController.selectSubject(at: point)
@@ -502,7 +502,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                     }
                 }
                 lastConfiguredProfile = profile
-                statusMessage = "Ready · \(profile.name) (\(profile.route.shortLabel))"
+                if statusMessage != nil { statusMessage = nil }
             } catch {
                 statusMessage = error.localizedDescription
             }
@@ -563,10 +563,8 @@ public final class SpatialCameraViewModel: ObservableObject {
                 )
                 if shouldSaveToPhotos {
                     try await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: outURL)
-                    statusMessage = "✅ 空間照片已存入「照片」(\(report.width)×\(report.height) StereoPair HEIC · 支援 Google Photos / Vision Pro)"
-                } else {
-                    statusMessage = "✅ 已儲存空間照片 \(outURL.lastPathComponent) (\(report.width)×\(report.height))"
                 }
+                statusMessage = nil
             } catch {
                 statusMessage = "⚠️ 空間照片儲存失敗：\(error.localizedDescription)"
             }
@@ -657,7 +655,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                 )
             }
             startElapsedTimer()
-            statusMessage = "Recording \(activeProfile.name)…"
+            statusMessage = nil
         } catch {
             sessionController.fail(reason: error.localizedDescription)
             statusMessage = error.localizedDescription
@@ -690,13 +688,8 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func saveClipToPhotos(_ clip: RecordedSpatialClip) {
         Task {
             do {
-                let verification = try? await SpatialMediaVerifier.verifySpatialVideo(at: clip.url)
                 try await exporter.saveToPhotosLibrary(videoURL: clip.url)
-                if let verification, verification.isValidSpatialMedia {
-                    statusMessage = "✅ 空間影片已存入「照片」(\(verification.width)×\(verification.height) MV-HEVC · 支援 Google Photos / Vision Pro)"
-                } else {
-                    statusMessage = "✅ 影片已存入「照片」(\(clip.filename) · 可於照片與 Google Photos 檢視)"
-                }
+                statusMessage = nil
             } catch {
                 statusMessage = "⚠️ 無法存入「照片」：\(error.localizedDescription)"
             }
@@ -961,7 +954,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                 durationSeconds: sessionController.lastElapsedSeconds
             )
             recordedClips.insert(clip, at: 0)
-            statusMessage = "已寫入 \(clip.filename)，正在存入「照片」…"
+            statusMessage = nil
             Task {
                 let thumb = await Self.makeVideoThumbnail(from: url)
                 let report = try? await SpatialMediaVerifier.verifySpatialVideo(at: url)
@@ -1072,7 +1065,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         Task {
             do {
                 try await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: url)
-                statusMessage = "✅ 空間照片已存入「照片」(支援 Google Photos / Vision Pro)"
+                statusMessage = nil
             } catch {
                 statusMessage = "⚠️ 無法存入「照片」：\(error.localizedDescription)"
             }
