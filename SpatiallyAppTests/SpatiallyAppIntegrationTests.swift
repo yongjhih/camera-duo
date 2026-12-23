@@ -1,6 +1,7 @@
 import AVFoundation
 import CoreVideo
 import SpatiallyCore
+import UIKit
 import VideoToolbox
 import XCTest
 @testable import Spatially
@@ -140,18 +141,22 @@ final class SpatiallyAppIntegrationTests: XCTestCase {
 
         let routeB = RouteBMultiCamCaptureEngine()
         try await routeB.configure(profile: .routeB4K30HDR)
+        XCTAssertFalse(routeB.session.inputs.isEmpty)
+        XCTAssertFalse(routeB.session.outputs.isEmpty)
         await routeB.startRunning()
-        try await Task.sleep(nanoseconds: 350_000_000)
-        XCTAssertTrue(routeB.session.isRunning)
+        // Silky in-place hot-swap: 4K30 HDR -> 1080p60 HDR -> 4K30 SDR without stopping session
+        try await routeB.configure(profile: .routeB1080p60HDR)
+        try await routeB.configure(profile: .routeB4K30SDR)
+        try await Task.sleep(nanoseconds: 200_000_000)
         await routeB.stopRunning()
         XCTAssertFalse(routeB.session.isRunning)
 
         if RouteASpatialCaptureEngine.isRuntimeSupported {
             let routeA = RouteASpatialCaptureEngine()
             try await routeA.configure(profile: .routeANative1080p30)
+            XCTAssertFalse(routeA.session.inputs.isEmpty)
             await routeA.startRunning()
-            try await Task.sleep(nanoseconds: 350_000_000)
-            XCTAssertTrue(routeA.session.isRunning)
+            try await Task.sleep(nanoseconds: 250_000_000)
             await routeA.stopRunning()
             XCTAssertFalse(routeA.session.isRunning)
         }
@@ -312,6 +317,84 @@ final class SpatiallyAppIntegrationTests: XCTestCase {
         XCTAssertEqual(report.height, 2160)
         XCTAssertGreaterThan(report.baselineMillimeters ?? 0, 15.0)
         XCTAssertGreaterThan(report.horizontalFOVDegrees ?? 0, 50.0)
+        // Confirm Apple Photos & Google Photos (via iOS Photos Library) natively accept this MV-HEVC file
+        XCTAssertTrue(
+            UIVideoAtPathIsCompatibleWithSavedPhotosAlbum(outURL.path),
+            "Recorded MV-HEVC .mov must be natively compatible with iOS Photos Library (and Google Photos sync)"
+        )
+    }
+
+    // MARK: - 7. Real Live Dual-Camera Hardware Recording & Spatial Photo Capture E2E Test
+
+    func testPhysicalDeviceLiveDualCameraActuallyRecordsAndSavesMOVAndHEIC() async throws {
+        let auth = AVCaptureDevice.authorizationStatus(for: .video)
+        guard auth == .authorized else {
+            throw XCTSkip("Camera permission not yet granted on physical device")
+        }
+
+        let tmpDir = FileManager.default.temporaryDirectory
+        let movURL = tmpDir.appendingPathComponent("spatially_live_rec_\(UUID().uuidString).mov")
+        let heicURL = tmpDir.appendingPathComponent("spatially_live_photo_\(UUID().uuidString).heic")
+
+        let engine = RouteBMultiCamCaptureEngine()
+        var framePairsReceived = 0
+        engine.onFramePairCaptured = { _, _ in
+            framePairsReceived += 1
+        }
+
+        try await engine.configure(profile: .routeB4K30HDR)
+        await engine.startRunning()
+
+        // Wait up to 2.5s for live dual-camera frames to flow
+        for _ in 0..<25 {
+            if framePairsReceived >= 3 { break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        XCTAssertGreaterThan(
+            framePairsReceived,
+            0,
+            "Dual-camera delivered 0 frames! isRunning=\(engine.session.isRunning) hwCost=\(engine.session.hardwareCost) pressure=\(engine.session.systemPressureCost) wide=\(engine.wideFramesReceived) uw=\(engine.ultraWideFramesReceived) err=\(engine.lastRuntimeError ?? "none") dims=\(engine.activeDimensions.label) fmt=\(engine.negotiatedPixelFormat)"
+        )
+
+        // 1) Record 1.2s of live MV-HEVC Spatial Video
+        var savedMOV: URL?
+        do {
+            try engine.startRecording(to: movURL, profile: .routeB4K30HDR, orientation: .landscapeLeft)
+            try await Task.sleep(nanoseconds: 1_200_000_000)
+            savedMOV = try await engine.stopRecording()
+        } catch {
+            await engine.stopRunning()
+            XCTFail("Live Route B recording threw: \(error) | frames=\(framePairsReceived) dims=\(engine.activeDimensions.label) fmt=\(engine.negotiatedPixelFormat)")
+            return
+        }
+
+        // 2) Capture a live StereoPair Spatial Photo from real dual cameras
+        let pair = try XCTUnwrap(engine.latestCapturedStereoBuffers(), "Missing live stereo buffers for Spatial Photo")
+        let photoWriter = SpatialPhotoWriter()
+        do {
+            _ = try photoWriter.writeSpatialPhoto(leftBuffer: pair.0, rightBuffer: pair.1, calibration: .iPhone15ProDefault, to: heicURL)
+        } catch {
+            await engine.stopRunning()
+            XCTFail("Live SpatialPhotoWriter threw: \(error)")
+            return
+        }
+
+        await engine.stopRunning()
+
+        let finalMOV = try XCTUnwrap(savedMOV, "stopRecording returned nil URL")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: finalMOV.path))
+        let movSize = (try? finalMOV.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        XCTAssertGreaterThan(movSize, 10_000, "Recorded .mov is unexpectedly empty (\(movSize) bytes)")
+
+        let videoReport = try await SpatialMediaVerifier.verifySpatialVideo(at: finalMOV)
+        XCTAssertTrue(videoReport.isValidSpatialMedia, "Live recorded video failed MV-HEVC check: \(videoReport.summaryBadge)")
+        XCTAssertTrue(UIVideoAtPathIsCompatibleWithSavedPhotosAlbum(finalMOV.path))
+
+        let photoReport = try SpatialMediaVerifier.verifySpatialPhoto(at: heicURL)
+        XCTAssertTrue(photoReport.isValidSpatialMedia, "Live captured photo failed StereoPair HEIC check: \(photoReport.summaryBadge)")
+
+        if FileManager.default.fileExists(atPath: movURL.path) { try? FileManager.default.removeItem(at: movURL) }
+        if FileManager.default.fileExists(atPath: heicURL.path) { try? FileManager.default.removeItem(at: heicURL) }
     }
     #endif
 

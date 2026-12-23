@@ -40,6 +40,16 @@
       },
       "versions": [
         {
+          "version": "1.2.1",
+          "buildVersion": "10201",
+          "date": "2026-12-24",
+          "localizedDescription": "Fix real iPhone 15 Pro dual-camera live recording (direct sample-buffer PTS pairing), silky zero-blackout HDR / 4K30 / 1080p60 hot-swap, clear SPATIAL PHOTO vs SPATIAL VIDEO pills, Apple Camera QuickTake long-press photo shutter to record spatial video, bottom-left corner preview thumbnail + full media viewer, verified Photos & Google Photos saving, and ultra-clean Apple Camera dual-lens App Icon.",
+          "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.2.1/Spatially.ipa",
+          "size": 1431514,
+          "minOSVersion": "17.4",
+          "sha256": "07d8e0edec04b8668a36d77327fe475472e32dba69d32e5ecf178e3afb02582e"
+        },
+        {
           "version": "1.2.0",
           "buildVersion": "10200",
           "date": "2026-12-24",
@@ -70,14 +80,24 @@
           "sha256": "b46e4e2868c00e04dabf8913d4fab5566827d7230d5847eb53a5bca50d9b3909"
         }
       ],
-      "version": "1.2.0",
+      "version": "1.2.1",
       "versionDate": "2026-12-24",
-      "versionDescription": "iOS 26 Liquid Glass UI, fixed preview + rotating HUD controls, Apple Camera Horizon Level, hardware Focus Lock, verified Spatial Photo & MV-HEVC, iPhone Duo/iPad/Mac layouts, new App Logo & personally signed IPA.",
-      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.2.0/Spatially.ipa",
-      "size": 6831064
+      "versionDescription": "Fix live dual-camera recording, silky HDR/4K30/1080p60 hot-swap, Photo/Video distinction + QuickTake long-press, corner preview thumbnail, Photos/Google Photos verified saving & minimalist dual-lens Camera logo.",
+      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.2.1/Spatially.ipa",
+      "size": 1431514
     }
   ],
   "news": [
+    {
+      "title": "Spatially v1.2.1 Released (Live Recording Fix + QuickTake + Corner Preview)",
+      "identifier": "spatially-v1.2.1",
+      "caption": "Verified live 4K HDR MV-HEVC & StereoPair HEIC recording to Photos/Google Photos, silky HDR/4K/60fps hot-swap, QuickTake long-press photo shutter, bottom-left preview thumbnail, and ultra-clean dual-lens Camera logo.",
+      "date": "2026-12-24",
+      "tintColor": "#08738A",
+      "imageURL": "https://yongjhih.github.io/spatially/assets/app-capture-dark.webp",
+      "appID": "com.github.yongjhih.spatially",
+      "notify": true
+    },
     {
       "title": "Spatially v1.2.0 Released (Liquid Glass + Focus Lock + Signed)",
       "identifier": "spatially-v1.2.0",

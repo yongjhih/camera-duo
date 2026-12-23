@@ -4,35 +4,36 @@
   "repoUrl": "https://github.com/yongjhih/spatially",
   "baseUrl": "/spatially/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-23T19:07:39.634Z",
+  "generatedAt": "2026-12-23T19:15:52.963Z",
   "currentCommit": {
     "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
     "shortSha": "fd9a4e9",
     "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-    "author": "yongjhih",
-    "date": "2026-12-23T19:07:39.608Z",
-    "branch": "main"
+    "author": "Yongjhih Chen",
+    "date": "2026-12-23T19:06:36.000Z",
+    "branch": "main",
+    "tag": "v1.2.0"
   },
   "previousCommit": {
-    "sha": "35fd921a9f5fd2285d0c35079ff345bc04770acd",
-    "shortSha": "35fd921",
-    "message": "fix(camera): serialize Route A/B session queues and prevent AVCaptureConnection KVO double-removal crash",
+    "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
+    "shortSha": "fd9a4e9",
+    "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
     "author": "Yongjhih Chen",
-    "date": "2026-12-23T18:33:29.000Z",
+    "date": "2026-12-23T19:06:36.000Z",
     "branch": "main",
-    "tag": "v1.1.2"
+    "tag": "v1.2.0"
   },
   "delta": {
-    "linesPct": 0.37,
+    "linesPct": -0.09,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 2168,
-      "covered": 2094,
-      "skipped": 74,
-      "pct": 96.59
+      "covered": 2085,
+      "skipped": 83,
+      "pct": 96.17
     },
     "functions": {
       "total": 296,
@@ -53,9 +54,9 @@
       "name": "root",
       "lines": {
         "total": 2168,
-        "covered": 2094,
-        "skipped": 74,
-        "pct": 96.59
+        "covered": 2085,
+        "skipped": 83,
+        "pct": 96.17
       },
       "functions": {
         "total": 296,
@@ -77,9 +78,9 @@
       "name": "Sources",
       "lines": {
         "total": 2168,
-        "covered": 2094,
-        "skipped": 74,
-        "pct": 96.59
+        "covered": 2085,
+        "skipped": 83,
+        "pct": 96.17
       },
       "functions": {
         "total": 296,
@@ -101,9 +102,9 @@
       "name": "SpatiallyCore",
       "lines": {
         "total": 2168,
-        "covered": 2094,
-        "skipped": 74,
-        "pct": 96.59
+        "covered": 2085,
+        "skipped": 83,
+        "pct": 96.17
       },
       "functions": {
         "total": 296,
@@ -126,9 +127,9 @@
       "path": "Sources/SpatiallyCore/AIChatEngine.swift",
       "lines": {
         "total": 375,
-        "covered": 334,
-        "skipped": 41,
-        "pct": 89.07
+        "covered": 327,
+        "skipped": 48,
+        "pct": 87.2
       },
       "functions": {
         "total": 90,
@@ -267,25 +268,25 @@
           "hits": 1
         },
         "128": {
-          "hits": 8
+          "hits": 7
         },
         "129": {
           "hits": 1
         },
         "130": {
-          "hits": 8
+          "hits": 6
         },
         "131": {
           "hits": 2
         },
         "132": {
-          "hits": 8
+          "hits": 4
         },
         "133": {
           "hits": 1
         },
         "134": {
-          "hits": 8
+          "hits": 1
         },
         "135": {
           "hits": 8
@@ -303,7 +304,7 @@
           "hits": 2
         },
         "140": {
-          "hits": 8
+          "hits": 2
         },
         "141": {
           "hits": 8
@@ -312,7 +313,7 @@
           "hits": 3
         },
         "143": {
-          "hits": 8
+          "hits": 3
         },
         "144": {
           "hits": 8
@@ -321,7 +322,7 @@
           "hits": 0
         },
         "146": {
-          "hits": 8
+          "hits": 0
         },
         "147": {
           "hits": 8
@@ -333,7 +334,7 @@
           "hits": 0
         },
         "150": {
-          "hits": 8
+          "hits": 0
         },
         "151": {
           "hits": 8
@@ -342,7 +343,7 @@
           "hits": 1
         },
         "153": {
-          "hits": 8
+          "hits": 1
         },
         "154": {
           "hits": 8
@@ -351,7 +352,7 @@
           "hits": 0
         },
         "156": {
-          "hits": 8
+          "hits": 0
         },
         "157": {
           "hits": 8
@@ -363,7 +364,7 @@
           "hits": 1
         },
         "160": {
-          "hits": 8
+          "hits": 1
         },
         "161": {
           "hits": 8
@@ -372,13 +373,13 @@
           "hits": 1
         },
         "163": {
-          "hits": 8
+          "hits": 7
         },
         "164": {
           "hits": 0
         },
         "165": {
-          "hits": 8
+          "hits": 0
         },
         "166": {
           "hits": 8
@@ -387,7 +388,7 @@
           "hits": 1
         },
         "168": {
-          "hits": 8
+          "hits": 1
         },
         "169": {
           "hits": 8
@@ -396,7 +397,7 @@
           "hits": 4
         },
         "171": {
-          "hits": 8
+          "hits": 4
         },
         "172": {
           "hits": 8
@@ -417,7 +418,7 @@
           "hits": 1
         },
         "178": {
-          "hits": 4
+          "hits": 1
         },
         "179": {
           "hits": 4
@@ -426,7 +427,7 @@
           "hits": 1
         },
         "181": {
-          "hits": 4
+          "hits": 1
         },
         "182": {
           "hits": 4
@@ -435,7 +436,7 @@
           "hits": 1
         },
         "184": {
-          "hits": 4
+          "hits": 1
         },
         "185": {
           "hits": 4
@@ -450,19 +451,19 @@
           "hits": 1
         },
         "189": {
-          "hits": 4
+          "hits": 3
         },
         "190": {
           "hits": 0
         },
         "191": {
-          "hits": 4
+          "hits": 3
         },
         "192": {
           "hits": 1
         },
         "193": {
-          "hits": 4
+          "hits": 1
         },
         "194": {
           "hits": 4
@@ -474,19 +475,19 @@
           "hits": 1
         },
         "197": {
-          "hits": 4
+          "hits": 3
         },
         "198": {
           "hits": 1
         },
         "199": {
-          "hits": 4
+          "hits": 2
         },
         "200": {
           "hits": 1
         },
         "201": {
-          "hits": 4
+          "hits": 1
         },
         "202": {
           "hits": 4
@@ -498,16 +499,16 @@
           "hits": 3
         },
         "205": {
-          "hits": 4
+          "hits": 3
         },
         "206": {
           "hits": 0
         },
         "207": {
-          "hits": 4
+          "hits": 0
         },
         "208": {
-          "hits": 8
+          "hits": 4
         },
         "209": {
           "hits": 8
@@ -522,13 +523,13 @@
           "hits": 1
         },
         "213": {
-          "hits": 8
+          "hits": 7
         },
         "214": {
           "hits": 1
         },
         "215": {
-          "hits": 8
+          "hits": 1
         },
         "216": {
           "hits": 8
@@ -546,7 +547,7 @@
           "hits": 1
         },
         "221": {
-          "hits": 8
+          "hits": 1
         },
         "222": {
           "hits": 8
@@ -555,7 +556,7 @@
           "hits": 0
         },
         "224": {
-          "hits": 8
+          "hits": 0
         },
         "225": {
           "hits": 8
@@ -564,7 +565,7 @@
           "hits": 1
         },
         "227": {
-          "hits": 8
+          "hits": 1
         },
         "228": {
           "hits": 8
@@ -582,7 +583,7 @@
           "hits": 1
         },
         "233": {
-          "hits": 8
+          "hits": 1
         },
         "234": {
           "hits": 8
@@ -630,7 +631,7 @@
           "hits": 0
         },
         "251": {
-          "hits": 22
+          "hits": 0
         },
         "252": {
           "hits": 22
@@ -780,7 +781,7 @@
           "hits": 0
         },
         "303": {
-          "hits": 22
+          "hits": 0
         },
         "304": {
           "hits": 22
@@ -993,7 +994,7 @@
           "hits": 0
         },
         "381": {
-          "hits": 0
+          "hits": 8
         }
       },
       "functionDetails": [
@@ -1817,19 +1818,19 @@
           "hits": 16
         },
         "346": {
-          "hits": 33
+          "hits": 16
         },
         "347": {
-          "hits": 33
+          "hits": 15
         },
         "348": {
-          "hits": 18446744073709552000
+          "hits": 15
         },
         "349": {
-          "hits": 18446744073709552000
+          "hits": 1
         },
         "350": {
-          "hits": 16
+          "hits": 17
         },
         "361": {
           "hits": 142
@@ -1859,13 +1860,13 @@
           "hits": 1
         },
         "370": {
-          "hits": 142
+          "hits": 141
         },
         "371": {
           "hits": 141
         },
         "372": {
-          "hits": 142
+          "hits": 141
         },
         "373": {
           "hits": 142
@@ -2207,7 +2208,7 @@
           "hits": 1
         },
         "147": {
-          "hits": 2
+          "hits": 1
         },
         "148": {
           "hits": 2
@@ -2216,7 +2217,7 @@
           "hits": 1
         },
         "150": {
-          "hits": 2
+          "hits": 1
         },
         "151": {
           "hits": 2
@@ -2350,9 +2351,9 @@
       "path": "Sources/SpatiallyCore/MCPProtocol.swift",
       "lines": {
         "total": 776,
-        "covered": 758,
-        "skipped": 18,
-        "pct": 97.68
+        "covered": 755,
+        "skipped": 21,
+        "pct": 97.29
       },
       "functions": {
         "total": 45,
@@ -2467,7 +2468,7 @@
           "hits": 1
         },
         "52": {
-          "hits": 2
+          "hits": 1
         },
         "53": {
           "hits": 2
@@ -2518,34 +2519,34 @@
           "hits": 1
         },
         "69": {
-          "hits": 2
+          "hits": 3
         },
         "71": {
-          "hits": 74
+          "hits": 73
         },
         "72": {
-          "hits": 74
+          "hits": 73
         },
         "73": {
-          "hits": 71
+          "hits": 72
         },
         "74": {
-          "hits": 71
+          "hits": 72
         },
         "75": {
-          "hits": 3
+          "hits": 1
         },
         "76": {
           "hits": 1
         },
         "77": {
-          "hits": 2
+          "hits": 1
         },
         "78": {
-          "hits": 2
+          "hits": 0
         },
         "79": {
-          "hits": 3
+          "hits": 73
         },
         "96": {
           "hits": 102
@@ -2632,91 +2633,91 @@
           "hits": 1
         },
         "136": {
-          "hits": 1440
+          "hits": 114
         },
         "137": {
           "hits": 114
         },
         "138": {
-          "hits": 1440
+          "hits": 157
         },
         "139": {
           "hits": 157
         },
         "140": {
-          "hits": 1440
+          "hits": 612
         },
         "141": {
           "hits": 612
         },
         "142": {
-          "hits": 1440
+          "hits": 612
         },
         "143": {
           "hits": 67
         },
         "144": {
-          "hits": 1440
+          "hits": 489
         },
         "145": {
           "hits": 489
         },
         "146": {
-          "hits": 1440
-        },
-        "147": {
-          "hits": 951
-        },
-        "148": {
-          "hits": 951
-        },
-        "149": {
           "hits": 489
         },
+        "147": {
+          "hits": 0
+        },
+        "148": {
+          "hits": 1440
+        },
+        "149": {
+          "hits": 1440
+        },
         "151": {
-          "hits": 1612
+          "hits": 1620
         },
         "152": {
-          "hits": 1612
+          "hits": 1620
         },
         "153": {
-          "hits": 1612
+          "hits": 1620
         },
         "154": {
-          "hits": 1612
+          "hits": 1620
         },
         "155": {
-          "hits": 1612
+          "hits": 1620
         },
         "156": {
-          "hits": 1612
+          "hits": 1620
         },
         "157": {
-          "hits": 1612
+          "hits": 1620
         },
         "158": {
-          "hits": 1612
+          "hits": 1620
         },
         "159": {
-          "hits": 1612
+          "hits": 1620
         },
         "160": {
-          "hits": 1617
+          "hits": 1620
         },
         "161": {
-          "hits": 1617
+          "hits": 1620
         },
         "163": {
-          "hits": 258
+          "hits": 260
         },
         "164": {
-          "hits": 18446744073709552000
+          "hits": 260
         },
         "165": {
-          "hits": 18446744073709552000
+          "hits": 0
         },
         "166": {
-          "hits": 258
+          "hits": 260
         },
         "168": {
           "hits": 5
@@ -2755,16 +2756,16 @@
           "hits": 4
         },
         "183": {
-          "hits": 391
+          "hits": 393
         },
         "184": {
-          "hits": 18446744073709552000
+          "hits": 393
         },
         "185": {
-          "hits": 18446744073709552000
+          "hits": 0
         },
         "186": {
-          "hits": 391
+          "hits": 393
         },
         "205": {
           "hits": 2
@@ -2911,25 +2912,25 @@
           "hits": 5
         },
         "331": {
-          "hits": 78
+          "hits": 79
         },
         "332": {
-          "hits": 78
+          "hits": 79
         },
         "333": {
           "hits": 1
         },
         "334": {
-          "hits": 77
+          "hits": 78
         },
         "335": {
-          "hits": 77
+          "hits": 78
         },
         "336": {
-          "hits": 77
+          "hits": 78
         },
         "337": {
-          "hits": 77
+          "hits": 78
         },
         "338": {
           "hits": 1
@@ -2968,10 +2969,10 @@
           "hits": 1
         },
         "350": {
-          "hits": 77
+          "hits": 78
         },
         "351": {
-          "hits": 77
+          "hits": 78
         },
         "352": {
           "hits": 1
@@ -2983,10 +2984,10 @@
           "hits": 1
         },
         "355": {
-          "hits": 77
+          "hits": 78
         },
         "356": {
-          "hits": 77
+          "hits": 78
         },
         "357": {
           "hits": 1
@@ -3010,10 +3011,10 @@
           "hits": 1
         },
         "364": {
-          "hits": 77
+          "hits": 78
         },
         "365": {
-          "hits": 77
+          "hits": 78
         },
         "366": {
           "hits": 2
@@ -3061,13 +3062,13 @@
           "hits": 1
         },
         "381": {
-          "hits": 77
+          "hits": 78
         },
         "382": {
-          "hits": 77
+          "hits": 78
         },
         "383": {
-          "hits": 71
+          "hits": 72
         },
         "384": {
           "hits": 1
@@ -3085,16 +3086,16 @@
           "hits": 1
         },
         "389": {
-          "hits": 70
+          "hits": 71
         },
         "390": {
-          "hits": 70
+          "hits": 71
         },
         "391": {
-          "hits": 77
+          "hits": 78
         },
         "392": {
-          "hits": 77
+          "hits": 78
         },
         "393": {
           "hits": 1
@@ -3112,22 +3113,22 @@
           "hits": 1
         },
         "398": {
-          "hits": 77
+          "hits": 78
         },
         "399": {
-          "hits": 77
+          "hits": 78
         },
         "402": {
-          "hits": 93
+          "hits": 92
         },
         "403": {
-          "hits": 93
+          "hits": 92
         },
         "404": {
-          "hits": 93
+          "hits": 92
         },
         "405": {
-          "hits": 93
+          "hits": 92
         },
         "406": {
           "hits": 1
@@ -3136,43 +3137,43 @@
           "hits": 1
         },
         "408": {
-          "hits": 92
+          "hits": 91
         },
         "409": {
-          "hits": 92
+          "hits": 91
         },
         "410": {
-          "hits": 92
+          "hits": 91
         },
         "411": {
-          "hits": 92
+          "hits": 91
         },
         "412": {
-          "hits": 92
+          "hits": 91
         },
         "413": {
-          "hits": 92
+          "hits": 91
         },
         "414": {
-          "hits": 92
+          "hits": 91
         },
         "415": {
           "hits": 1
         },
         "416": {
-          "hits": 92
+          "hits": 91
         },
         "417": {
-          "hits": 92
+          "hits": 91
         },
         "418": {
           "hits": 1
         },
         "419": {
-          "hits": 92
+          "hits": 91
         },
         "420": {
-          "hits": 92
+          "hits": 91
         },
         "421": {
           "hits": 1
@@ -3211,10 +3212,10 @@
           "hits": 1
         },
         "433": {
-          "hits": 92
+          "hits": 91
         },
         "434": {
-          "hits": 92
+          "hits": 91
         },
         "435": {
           "hits": 1
@@ -3229,10 +3230,10 @@
           "hits": 1
         },
         "439": {
-          "hits": 92
+          "hits": 91
         },
         "440": {
-          "hits": 92
+          "hits": 91
         },
         "441": {
           "hits": 79
@@ -3265,10 +3266,10 @@
           "hits": 78
         },
         "451": {
-          "hits": 92
+          "hits": 91
         },
         "452": {
-          "hits": 92
+          "hits": 91
         },
         "453": {
           "hits": 1
@@ -3361,10 +3362,10 @@
           "hits": 1
         },
         "483": {
-          "hits": 92
+          "hits": 91
         },
         "484": {
-          "hits": 92
+          "hits": 91
         },
         "485": {
           "hits": 7
@@ -3391,10 +3392,10 @@
           "hits": 6
         },
         "493": {
-          "hits": 92
+          "hits": 91
         },
         "494": {
-          "hits": 92
+          "hits": 91
         },
         "495": {
           "hits": 1
@@ -3412,10 +3413,10 @@
           "hits": 1
         },
         "500": {
-          "hits": 92
+          "hits": 91
         },
         "501": {
-          "hits": 92
+          "hits": 91
         },
         "503": {
           "hits": 6
@@ -3604,19 +3605,19 @@
           "hits": 78
         },
         "566": {
-          "hits": 45
+          "hits": 46
         },
         "567": {
           "hits": 0
         },
         "568": {
-          "hits": 45
+          "hits": 46
         },
         "569": {
-          "hits": 45
+          "hits": 46
         },
         "570": {
-          "hits": 45
+          "hits": 46
         },
         "571": {
           "hits": 78
@@ -3688,7 +3689,7 @@
           "hits": 2
         },
         "594": {
-          "hits": 2
+          "hits": 1
         },
         "595": {
           "hits": 78
@@ -3769,7 +3770,7 @@
           "hits": 2
         },
         "621": {
-          "hits": 0
+          "hits": 78
         },
         "623": {
           "hits": 3
@@ -4666,7 +4667,7 @@
         {
           "name": "$s13SpatiallyCore14MCPHTTPRequestV11bearerTokenSSSgvg",
           "line": 71,
-          "hits": 74
+          "hits": 73
         },
         {
           "name": "$s13SpatiallyCore15MCPHTTPResponseV10statusCode12reasonPhrase11contentType4body12extraHeadersACSi_S2S10Foundation4DataVSDyS2SGtcfC",
@@ -4691,12 +4692,12 @@
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 151,
-          "hits": 1612
+          "hits": 1620
         },
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 163,
-          "hits": 258
+          "hits": 260
         },
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -4716,7 +4717,7 @@
         {
           "name": "$s13SpatiallyCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 183,
-          "hits": 391
+          "hits": 393
         },
         {
           "name": "$s13SpatiallyCore14MCPClipSummaryV2id8filename9profileId0G4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -4746,7 +4747,7 @@
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF",
           "line": 331,
-          "hits": 78
+          "hits": 79
         },
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF10Foundation4DataVyKXEfu_",
@@ -4761,7 +4762,7 @@
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC13handleJSONRPC4bodyAA15MCPHTTPResponseV10Foundation4DataV_tYaF",
           "line": 402,
-          "hits": 93
+          "hits": 92
         },
         {
           "name": "$s13SpatiallyCore0A9MCPRouterC13handleJSONRPC4bodyAA15MCPHTTPResponseV10Foundation4DataV_tYaFAA12MCPJSONValueOyKXEfu_",
@@ -5207,9 +5208,9 @@
       "path": "Sources/SpatiallyCore/RecordingSessionState.swift",
       "lines": {
         "total": 302,
-        "covered": 289,
-        "skipped": 13,
-        "pct": 95.7
+        "covered": 290,
+        "skipped": 12,
+        "pct": 96.03
       },
       "functions": {
         "total": 42,
@@ -5315,7 +5316,7 @@
           "hits": 0
         },
         "66": {
-          "hits": 1
+          "hits": 4
         },
         "74": {
           "hits": 6
@@ -5423,7 +5424,7 @@
           "hits": 0
         },
         "109": {
-          "hits": 0
+          "hits": 6
         },
         "130": {
           "hits": 6
@@ -5564,7 +5565,7 @@
           "hits": 5
         },
         "182": {
-          "hits": 5
+          "hits": 6
         },
         "192": {
           "hits": 71
@@ -5777,7 +5778,7 @@
           "hits": 1
         },
         "333": {
-          "hits": 3
+          "hits": 1
         },
         "334": {
           "hits": 3
@@ -6014,7 +6015,7 @@
           "hits": 1
         },
         "427": {
-          "hits": 68
+          "hits": 1
         },
         "428": {
           "hits": 68
@@ -6029,7 +6030,7 @@
           "hits": 2
         },
         "432": {
-          "hits": 56
+          "hits": 2
         },
         "433": {
           "hits": 56
@@ -6038,10 +6039,10 @@
           "hits": 2
         },
         "435": {
-          "hits": 56
+          "hits": 2
         },
         "436": {
-          "hits": 68
+          "hits": 56
         },
         "437": {
           "hits": 68
@@ -6053,7 +6054,7 @@
           "hits": 2
         },
         "440": {
-          "hits": 68
+          "hits": 2
         },
         "441": {
           "hits": 68
@@ -6065,13 +6066,13 @@
           "hits": 1
         },
         "444": {
-          "hits": 68
+          "hits": 67
         },
         "445": {
           "hits": 1
         },
         "446": {
-          "hits": 68
+          "hits": 1
         },
         "447": {
           "hits": 68
@@ -6098,7 +6099,7 @@
           "hits": 1
         },
         "455": {
-          "hits": 68
+          "hits": 1
         },
         "456": {
           "hits": 68
@@ -7346,7 +7347,7 @@
           "hits": 2
         },
         "174": {
-          "hits": 3
+          "hits": 5
         },
         "181": {
           "hits": 6
@@ -9925,16 +9926,17 @@
         "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
         "shortSha": "fd9a4e9",
         "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-        "author": "yongjhih",
-        "date": "2026-12-23T19:07:39.608Z",
-        "branch": "main"
+        "author": "Yongjhih Chen",
+        "date": "2026-12-23T19:06:36.000Z",
+        "branch": "main",
+        "tag": "v1.2.0"
       },
       "summary": {
         "lines": {
           "total": 2168,
-          "covered": 2094,
-          "skipped": 74,
-          "pct": 96.59
+          "covered": 2085,
+          "skipped": 83,
+          "pct": 96.17
         },
         "functions": {
           "total": 296,
@@ -9953,9 +9955,9 @@
         "": {
           "lines": {
             "total": 2168,
-            "covered": 2094,
-            "skipped": 74,
-            "pct": 96.59
+            "covered": 2085,
+            "skipped": 83,
+            "pct": 96.17
           },
           "functions": {
             "total": 296,
@@ -9973,9 +9975,9 @@
         "Sources": {
           "lines": {
             "total": 2168,
-            "covered": 2094,
-            "skipped": 74,
-            "pct": 96.59
+            "covered": 2085,
+            "skipped": 83,
+            "pct": 96.17
           },
           "functions": {
             "total": 296,
@@ -9993,9 +9995,9 @@
         "Sources/SpatiallyCore": {
           "lines": {
             "total": 2168,
-            "covered": 2094,
-            "skipped": 74,
-            "pct": 96.59
+            "covered": 2085,
+            "skipped": 83,
+            "pct": 96.17
           },
           "functions": {
             "total": 296,
@@ -10015,9 +10017,9 @@
         "Sources/SpatiallyCore/AIChatEngine.swift": {
           "lines": {
             "total": 375,
-            "covered": 334,
-            "skipped": 41,
-            "pct": 89.07
+            "covered": 327,
+            "skipped": 48,
+            "pct": 87.2
           },
           "functions": {
             "total": 90,
@@ -10075,9 +10077,9 @@
         "Sources/SpatiallyCore/MCPProtocol.swift": {
           "lines": {
             "total": 776,
-            "covered": 758,
-            "skipped": 18,
-            "pct": 97.68
+            "covered": 755,
+            "skipped": 21,
+            "pct": 97.29
           },
           "functions": {
             "total": 45,
@@ -10115,9 +10117,9 @@
         "Sources/SpatiallyCore/RecordingSessionState.swift": {
           "lines": {
             "total": 302,
-            "covered": 289,
-            "skipped": 13,
-            "pct": 95.7
+            "covered": 290,
+            "skipped": 12,
+            "pct": 96.03
           },
           "functions": {
             "total": 42,
@@ -10210,7 +10212,8 @@
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
-      "v1.1.2": "35fd921a9f5fd2285d0c35079ff345bc04770acd"
+      "v1.1.2": "35fd921a9f5fd2285d0c35079ff345bc04770acd",
+      "v1.2.0": "fd9a4e96f6b3fcc139416466bd7689652bfa3896"
     }
   },
   "trends": {
@@ -10311,14 +10314,15 @@
       {
         "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
         "shortSha": "fd9a4e9",
-        "date": "2026-12-23T19:07:39.608Z",
+        "date": "2026-12-23T19:06:36.000Z",
         "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-        "author": "yongjhih",
+        "author": "Yongjhih Chen",
         "branch": "main",
-        "linesPct": 96.59,
+        "tag": "v1.2.0",
+        "linesPct": 96.17,
         "functionsPct": 90.54,
         "branchesPct": 100,
-        "linesCovered": 2094,
+        "linesCovered": 2085,
         "linesTotal": 2168
       }
     ],
@@ -10420,14 +10424,15 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 96.59,
+          "tag": "v1.2.0",
+          "linesPct": 96.17,
           "functionsPct": 90.54,
           "branchesPct": 100,
-          "linesCovered": 2094,
+          "linesCovered": 2085,
           "linesTotal": 2168
         }
       ],
@@ -10528,14 +10533,15 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 96.59,
+          "tag": "v1.2.0",
+          "linesPct": 96.17,
           "functionsPct": 90.54,
           "branchesPct": 100,
-          "linesCovered": 2094,
+          "linesCovered": 2085,
           "linesTotal": 2168
         }
       ],
@@ -10636,14 +10642,15 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 96.59,
+          "tag": "v1.2.0",
+          "linesPct": 96.17,
           "functionsPct": 90.54,
           "branchesPct": 100,
-          "linesCovered": 2094,
+          "linesCovered": 2085,
           "linesTotal": 2168
         }
       ]
@@ -10746,10 +10753,11 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.2.0",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -10854,14 +10862,15 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 97.68,
+          "tag": "v1.2.0",
+          "linesPct": 97.29,
           "functionsPct": 77.78,
           "branchesPct": 100,
-          "linesCovered": 758,
+          "linesCovered": 755,
           "linesTotal": 776
         }
       ],
@@ -10962,10 +10971,11 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.2.0",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -11070,14 +11080,15 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 95.7,
+          "tag": "v1.2.0",
+          "linesPct": 96.03,
           "functionsPct": 97.62,
           "branchesPct": 100,
-          "linesCovered": 289,
+          "linesCovered": 290,
           "linesTotal": 302
         }
       ],
@@ -11178,10 +11189,11 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.2.0",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -11286,10 +11298,11 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.2.0",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -11394,10 +11407,11 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.2.0",
           "linesPct": 100,
           "functionsPct": 100,
           "branchesPct": 100,
@@ -11488,14 +11502,15 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
-          "linesPct": 89.07,
+          "tag": "v1.2.0",
+          "linesPct": 87.2,
           "functionsPct": 83.33,
           "branchesPct": 100,
-          "linesCovered": 334,
+          "linesCovered": 327,
           "linesTotal": 375
         }
       ],
@@ -11582,10 +11597,11 @@
         {
           "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
           "shortSha": "fd9a4e9",
-          "date": "2026-12-23T19:07:39.608Z",
+          "date": "2026-12-23T19:06:36.000Z",
           "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-          "author": "yongjhih",
+          "author": "Yongjhih Chen",
           "branch": "main",
+          "tag": "v1.2.0",
           "linesPct": 97.53,
           "functionsPct": 86.67,
           "branchesPct": 100,

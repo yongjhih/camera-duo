@@ -3,16 +3,17 @@
     "sha": "fd9a4e96f6b3fcc139416466bd7689652bfa3896",
     "shortSha": "fd9a4e9",
     "message": "feat: Liquid Glass immersive UI, horizon level, hardware focus lock, spatial photo/video verifier, multi-device layout, camera app logo, full E2E self-test & personal signing",
-    "author": "yongjhih",
-    "date": "2026-12-23T19:07:39.608Z",
-    "branch": "main"
+    "author": "Yongjhih Chen",
+    "date": "2026-12-23T19:06:36.000Z",
+    "branch": "main",
+    "tag": "v1.2.0"
   },
   "summary": {
     "lines": {
       "total": 2168,
-      "covered": 2094,
-      "skipped": 74,
-      "pct": 96.59
+      "covered": 2085,
+      "skipped": 83,
+      "pct": 96.17
     },
     "functions": {
       "total": 296,
@@ -31,9 +32,9 @@
     "": {
       "lines": {
         "total": 2168,
-        "covered": 2094,
-        "skipped": 74,
-        "pct": 96.59
+        "covered": 2085,
+        "skipped": 83,
+        "pct": 96.17
       },
       "functions": {
         "total": 296,
@@ -51,9 +52,9 @@
     "Sources": {
       "lines": {
         "total": 2168,
-        "covered": 2094,
-        "skipped": 74,
-        "pct": 96.59
+        "covered": 2085,
+        "skipped": 83,
+        "pct": 96.17
       },
       "functions": {
         "total": 296,
@@ -71,9 +72,9 @@
     "Sources/SpatiallyCore": {
       "lines": {
         "total": 2168,
-        "covered": 2094,
-        "skipped": 74,
-        "pct": 96.59
+        "covered": 2085,
+        "skipped": 83,
+        "pct": 96.17
       },
       "functions": {
         "total": 296,
@@ -93,9 +94,9 @@
     "Sources/SpatiallyCore/AIChatEngine.swift": {
       "lines": {
         "total": 375,
-        "covered": 334,
-        "skipped": 41,
-        "pct": 89.07
+        "covered": 327,
+        "skipped": 48,
+        "pct": 87.2
       },
       "functions": {
         "total": 90,
@@ -153,9 +154,9 @@
     "Sources/SpatiallyCore/MCPProtocol.swift": {
       "lines": {
         "total": 776,
-        "covered": 758,
-        "skipped": 18,
-        "pct": 97.68
+        "covered": 755,
+        "skipped": 21,
+        "pct": 97.29
       },
       "functions": {
         "total": 45,
@@ -193,9 +194,9 @@
     "Sources/SpatiallyCore/RecordingSessionState.swift": {
       "lines": {
         "total": 302,
-        "covered": 289,
-        "skipped": 13,
-        "pct": 95.7
+        "covered": 290,
+        "skipped": 12,
+        "pct": 96.03
       },
       "functions": {
         "total": 42,

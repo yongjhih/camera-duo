@@ -36,12 +36,15 @@ public final class MVHEVCSpatialWriter {
     private let taggedAdaptor: AVAssetWriterInputTaggedPixelBufferGroupAdaptor
     private let audioInput: AVAssetWriterInput?
     private var hasStartedSession = false
+    public private(set) var appendedFrameCount: Int = 0
+    public private(set) var lastAppendFailureReason: String?
 
     public init(
         outputURL: URL,
         descriptor: MVHEVCDescriptor,
         sourcePixelFormat: OSType? = nil,
-        enableAudio: Bool = true
+        enableAudio: Bool = true,
+        videoTransform: CGAffineTransform = .identity
     ) throws {
         try descriptor.validate()
         guard VTIsStereoMVHEVCEncodeSupported() else {
@@ -102,6 +105,7 @@ public final class MVHEVCSpatialWriter {
 
         let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
         videoInput.expectsMediaDataInRealTime = true
+        videoInput.transform = videoTransform
 
         let pixelFormat: OSType = sourcePixelFormat ?? (
             descriptor.hdrMode.isHDR
@@ -193,10 +197,16 @@ public final class MVHEVCSpatialWriter {
             pixelBuffer: rightPixelBuffer
         )
 
-        return taggedAdaptor.appendTaggedBuffers(
+        let ok = taggedAdaptor.appendTaggedBuffers(
             [leftTagged, rightTagged],
             withPresentationTime: presentationTime
         )
+        if ok {
+            appendedFrameCount += 1
+        } else {
+            lastAppendFailureReason = assetWriter.error?.localizedDescription ?? "AVAssetWriter status=\(assetWriter.status.rawValue)"
+        }
+        return ok
     }
 
     @discardableResult

@@ -1,4 +1,5 @@
 import AVFoundation
+import AVKit
 import SpatiallyCore
 import SwiftUI
 
@@ -60,6 +61,10 @@ struct CameraStudioView: View {
     @State private var showProToolsDrawer = false
     @State private var showFocusReticle = false
     @State private var viewportSize: CGSize = .zero
+    @State private var isPressingPhotoShutter = false
+    @State private var quickTakeHoldTask: Task<Void, Never>?
+    @State private var shutterFlashOpacity: Double = 0
+    @State private var presentedCapturedMedia: LatestCapturedMedia?
 
     private var formFactor: StudioFormFactor {
         let isMac: Bool
@@ -83,6 +88,11 @@ struct CameraStudioView: View {
                 .ignoresSafeArea()
 
             previewBackdrop
+
+            Color.white
+                .opacity(shutterFlashOpacity)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
 
             switch formFactor {
             case .phonePortrait:
@@ -113,6 +123,16 @@ struct CameraStudioView: View {
             .opacity(0.001)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+        }
+        .onChange(of: viewModel.captureFlashToken) { _, _ in
+            guard !reduceMotion else { return }
+            shutterFlashOpacity = 0.72
+            withAnimation(.easeOut(duration: 0.22)) {
+                shutterFlashOpacity = 0
+            }
+        }
+        .sheet(item: $presentedCapturedMedia) { media in
+            CapturedMediaViewerSheet(media: media)
         }
         .onAppear {
             #if targetEnvironment(simulator)
@@ -215,7 +235,7 @@ struct CameraStudioView: View {
 
                 // Right clean Apple Camera / Spatialify shutter rail
                 VStack(spacing: SpatiallyTokens.Spacing.sm) {
-                    previewModeMenu
+                    cornerPreviewButton
                     Spacer()
                     shutterButton
                     if viewModel.sessionController.phase.isRecording {
@@ -269,7 +289,7 @@ struct CameraStudioView: View {
                     Spacer(minLength: 48)
 
                     VStack(spacing: SpatiallyTokens.Spacing.sm) {
-                        previewModeMenu
+                        cornerPreviewButton
                         shutterButton
                         if viewModel.sessionController.phase.isRecording {
                             recordingTimerLabel
@@ -320,7 +340,7 @@ struct CameraStudioView: View {
 
                 // Floating right Cinema Command Rail
                 VStack(spacing: SpatiallyTokens.Spacing.md) {
-                    previewModeMenu
+                    cornerPreviewButton
 
                     if !viewModel.sessionController.phase.isRecording {
                         ScrollView(.vertical, showsIndicators: false) {
@@ -427,7 +447,17 @@ struct CameraStudioView: View {
                 viewModel.focusViewfinder(at: viewModel.viewfinderTools.focusPoint, lockAEAF: true)
                 showFocusReticle = true
             }
-            .onAppear {
+            .onChange(of: viewModel.captureFlashToken) { _, _ in
+            guard !reduceMotion else { return }
+            shutterFlashOpacity = 0.72
+            withAnimation(.easeOut(duration: 0.22)) {
+                shutterFlashOpacity = 0
+            }
+        }
+        .sheet(item: $presentedCapturedMedia) { media in
+            CapturedMediaViewerSheet(media: media)
+        }
+        .onAppear {
                 viewportSize = geo.size
                 viewModel.updateViewportSize(geo.size)
             }
@@ -510,10 +540,24 @@ struct CameraStudioView: View {
     // MARK: - Top Spatialify-Style Quick Bar
 
     private var topQuickBar: some View {
-        LiquidGlassCluster(spacing: SpatiallyTokens.Spacing.xs) {
+        let isPhotoMode = viewModel.viewfinderTools.mediaKind == .spatialPhoto && !viewModel.isQuickTakeRecording
+        return LiquidGlassCluster(spacing: SpatiallyTokens.Spacing.xs) {
             HStack(spacing: SpatiallyTokens.Spacing.xs) {
-                quickResolutionButton
-                quickHDRButton
+                if isPhotoMode {
+                    Label("12MP · HEIC", systemImage: "camera.fill")
+                        .font(.caption.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(.yellow)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: SpatiallyTokens.minTouchTarget)
+                        .liquidGlassCapsule(tint: Color.yellow.opacity(0.25), interactive: false)
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                } else {
+                    quickResolutionButton
+                    quickHDRButton
+                }
                 Spacer(minLength: 4)
                 thermalAndRateBadge
             }
@@ -522,10 +566,17 @@ struct CameraStudioView: View {
 
     private var quickResolutionButton: some View {
         Button {
-            viewModel.cycleQuickResolution()
+            if reduceMotion {
+                viewModel.cycleQuickResolution()
+            } else {
+                withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+                    viewModel.cycleQuickResolution()
+                }
+            }
         } label: {
             Text("\(viewModel.activeProfile.dimensions.width >= 3840 ? "4K" : "1080p") · \(viewModel.activeProfile.frameRate)")
                 .font(.caption.monospacedDigit().weight(.semibold))
+                .contentTransition(.numericText())
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, 12)
@@ -544,10 +595,17 @@ struct CameraStudioView: View {
     private var quickHDRButton: some View {
         let isHDR = viewModel.activeProfile.hdrMode.isHDR
         return Button {
-            viewModel.toggleQuickHDR()
+            if reduceMotion {
+                viewModel.toggleQuickHDR()
+            } else {
+                withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+                    viewModel.toggleQuickHDR()
+                }
+            }
         } label: {
             Text(isHDR ? "HDR" : "SDR")
                 .font(.caption.weight(.bold))
+                .contentTransition(.interpolate)
                 .foregroundStyle(isHDR ? Color.white : Color.primary)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
@@ -779,6 +837,8 @@ struct CameraStudioView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Stereo horizon grid")
                 .accessibilityValue(viewModel.viewfinderTools.showHorizonGrid ? "On" : "Off")
+
+                previewModeMenu
             }
         }
         .padding(SpatiallyTokens.Spacing.sm)
@@ -809,20 +869,30 @@ struct CameraStudioView: View {
     // MARK: - Bottom Shutter Deck (Spatialify-Clean Minimal Liquid Glass Dock)
 
     private var bottomShutterDeck: some View {
-        VStack(spacing: SpatiallyTokens.Spacing.sm) {
-            // Clean 2-mode toggle (SPATIAL VIDEO / SPATIAL PHOTO); hidden while recording for full immersion
+        let isPhotoMode = viewModel.viewfinderTools.mediaKind == .spatialPhoto && !viewModel.isQuickTakeRecording
+        return VStack(spacing: SpatiallyTokens.Spacing.sm) {
+            // Unmistakable mode distinction: crimson SPATIAL VIDEO vs amber-yellow SPATIAL PHOTO pill
             if !viewModel.sessionController.phase.isRecording {
-                HStack(spacing: SpatiallyTokens.Spacing.lg) {
+                HStack(spacing: SpatiallyTokens.Spacing.sm) {
                     ForEach(CaptureMediaKind.allCases) { kind in
                         let selected = viewModel.viewfinderTools.mediaKind == kind
+                        let accentTint: Color = kind == .spatialPhoto ? .yellow : SpatiallyTokens.tallyRed
                         Button {
                             viewModel.viewfinderTools.mediaKind = kind
                         } label: {
-                            Text(kind.displayName)
-                                .font(.caption.weight(selected ? .bold : .medium))
-                                .foregroundStyle(selected ? SpatiallyTokens.accent : .secondary)
-                                .frame(minHeight: 30)
-                                .padding(.horizontal, 8)
+                            HStack(spacing: 5) {
+                                Image(systemName: kind == .spatialPhoto ? "camera.fill" : "video.fill")
+                                    .font(.caption2.weight(.bold))
+                                Text(kind.displayName)
+                                    .font(.caption.weight(selected ? .bold : .medium))
+                            }
+                            .foregroundStyle(selected ? (kind == .spatialPhoto ? Color.black : Color.white) : .secondary)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 32)
+                            .background(
+                                selected ? accentTint : Color.white.opacity(0.06),
+                                in: Capsule()
+                            )
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(kind.accessibilityName)
@@ -831,9 +901,9 @@ struct CameraStudioView: View {
                 }
             }
 
-            // 3-zone hardware shutter row
+            // 3-zone Apple Native Camera hardware shutter row: [Corner Thumbnail] · (Shutter) · [Tools]
             HStack(alignment: .center) {
-                previewModeMenu
+                cornerPreviewButton
                 Spacer()
                 shutterButton
                 Spacer()
@@ -842,6 +912,16 @@ struct CameraStudioView: View {
 
             if viewModel.sessionController.phase.isRecording {
                 recordingTimerLabel
+            } else if isPhotoMode {
+                Text(viewModel.statusMessage ?? "輕點拍攝空間照片 · 長按自動轉空間錄影")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            } else if let status = viewModel.statusMessage {
+                Text(status)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
             }
         }
         .padding(.horizontal, SpatiallyTokens.Spacing.md)
@@ -927,6 +1007,60 @@ struct CameraStudioView: View {
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
+    /// Apple Native Camera-style bottom-left corner preview thumbnail of the latest captured
+    /// Spatial Photo (.heic) or Spatial Video (.mov). Tap to inspect, play, verify, or share!
+    private var cornerPreviewButton: some View {
+        Button {
+            if let latest = viewModel.latestCapturedMedia {
+                presentedCapturedMedia = latest
+            } else {
+                viewModel.statusMessage = "尚無已拍攝的空間照片或影片"
+            }
+        } label: {
+            ZStack(alignment: .bottomTrailing) {
+                if let thumb = viewModel.latestCapturedMedia?.thumbnail {
+                    Image(uiImage: thumb)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 50, height: 50)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .stroke(Color.white.opacity(0.65), lineWidth: 1.5)
+                        )
+                } else {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.white.opacity(0.1))
+                        .frame(width: 50, height: 50)
+                        .overlay(
+                            Image(systemName: "photo.on.rectangle")
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .stroke(Color.white.opacity(0.22), lineWidth: 1)
+                        )
+                }
+
+                if let latest = viewModel.latestCapturedMedia {
+                    Image(systemName: latest.isVideo ? "play.fill" : "visionpro")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(4)
+                        .background(Color.black.opacity(0.65), in: Circle())
+                        .padding(3)
+                }
+            }
+            .frame(minWidth: 50, minHeight: 50)
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(viewModel.latestCapturedMedia == nil ? "Recent spatial media preview, empty" : "View latest captured spatial media")
+        .accessibilityHint("Tap to preview and inspect the most recently captured spatial photo or video")
+    }
+
     private var previewModeMenu: some View {
         Menu {
             Picker("Stereo Preview Mode", selection: $viewModel.previewMode) {
@@ -953,10 +1087,13 @@ struct CameraStudioView: View {
                 .fill(SpatiallyTokens.tallyRed)
                 .frame(width: 8, height: 8)
                 .accessibilityHidden(true)
-            Text(formatTime(viewModel.elapsedDisplay))
+            Text(viewModel.isQuickTakeRecording ? "QUICKTAKE · \(formatTime(viewModel.elapsedDisplay))" : formatTime(viewModel.elapsedDisplay))
                 .font(.headline.monospacedDigit())
                 .foregroundStyle(.primary)
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
+        .liquidGlassCapsule(tint: SpatiallyTokens.tallyRed.opacity(0.45), interactive: false, fallbackFill: SpatiallyTokens.tallyRed.opacity(0.25))
         .accessibilityLabel("Recording duration \(formatTime(viewModel.elapsedDisplay))")
     }
 
@@ -964,37 +1101,88 @@ struct CameraStudioView: View {
         let isPhoto = viewModel.viewfinderTools.mediaKind == .spatialPhoto
         let isRecording = viewModel.sessionController.phase.isRecording
         let canStart = viewModel.sessionController.canStartRecording
-        return Button {
+
+        return Group {
             if isPhoto {
-                viewModel.captureSpatialPhoto()
-            } else if reduceMotion {
-                viewModel.toggleRecording()
-            } else {
-                withAnimation(.easeOut(duration: 0.2)) {
-                    viewModel.toggleRecording()
-                }
-            }
-        } label: {
-            ZStack {
-                Circle()
-                    .stroke(Color.white, lineWidth: 3.5)
-                    .frame(width: 68, height: 68)
-                if isPhoto {
+                // Spatial Photo shutter with Apple Camera QuickTake:
+                // - Quick tap -> verified StereoPair HEIC Spatial Photo saved to Photos / Google Photos
+                // - Press & hold (>= 0.32s) -> seamlessly morphs into QuickTake Spatial Video recording!
+                ZStack {
                     Circle()
-                        .fill(Color.white)
-                        .frame(width: 54, height: 54)
-                } else {
-                    RoundedRectangle(cornerRadius: isRecording ? 8 : 27, style: .continuous)
-                        .fill(isRecording || canStart ? SpatiallyTokens.tallyRed : Color.secondary)
-                        .frame(width: isRecording ? 28 : 54, height: isRecording ? 28 : 54)
+                        .stroke(viewModel.isQuickTakeRecording ? SpatiallyTokens.tallyRed : Color.white, lineWidth: viewModel.isQuickTakeRecording ? 4.5 : 3.5)
+                        .frame(width: viewModel.isQuickTakeRecording ? 76 : 68, height: viewModel.isQuickTakeRecording ? 76 : 68)
+                    Circle()
+                        .fill(viewModel.isQuickTakeRecording ? SpatiallyTokens.tallyRed : Color.white)
+                        .frame(width: isPressingPhotoShutter && !viewModel.isQuickTakeRecording ? 48 : 54, height: isPressingPhotoShutter && !viewModel.isQuickTakeRecording ? 48 : 54)
+                    if !viewModel.isQuickTakeRecording {
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(.black.opacity(0.72))
+                            .rotationEffect(hudRotation)
+                    }
                 }
+                .frame(minWidth: 76, minHeight: 76)
+                .contentShape(Circle())
+                .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.78), value: viewModel.isQuickTakeRecording)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: isPressingPhotoShutter)
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { _ in
+                            guard !isPressingPhotoShutter else { return }
+                            isPressingPhotoShutter = true
+                            quickTakeHoldTask?.cancel()
+                            quickTakeHoldTask = Task { @MainActor in
+                                try? await Task.sleep(nanoseconds: 320_000_000)
+                                guard !Task.isCancelled, isPressingPhotoShutter else { return }
+                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                viewModel.startQuickTakeSpatialVideo()
+                            }
+                        }
+                        .onEnded { _ in
+                            quickTakeHoldTask?.cancel()
+                            quickTakeHoldTask = nil
+                            let wasQuickTake = viewModel.isQuickTakeRecording
+                            isPressingPhotoShutter = false
+                            if wasQuickTake {
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                viewModel.stopQuickTakeSpatialVideo()
+                            } else {
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                viewModel.captureSpatialPhoto()
+                            }
+                        }
+                )
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(viewModel.isQuickTakeRecording ? "QuickTake spatial video recording" : "Capture spatial photo")
+                .accessibilityHint("Tap for Spatial Photo, or press and hold for QuickTake Spatial Video")
+            } else {
+                Button {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    if reduceMotion {
+                        viewModel.toggleRecording()
+                    } else {
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            viewModel.toggleRecording()
+                        }
+                    }
+                } label: {
+                    ZStack {
+                        Circle()
+                            .stroke(Color.white, lineWidth: 3.5)
+                            .frame(width: 68, height: 68)
+                        RoundedRectangle(cornerRadius: isRecording ? 8 : 27, style: .continuous)
+                            .fill(isRecording || canStart ? SpatiallyTokens.tallyRed : Color.secondary)
+                            .frame(width: isRecording ? 28 : 54, height: isRecording ? 28 : 54)
+                    }
+                    .frame(minWidth: 68, minHeight: 68)
+                    .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!isRecording && !canStart)
+                .accessibilityLabel(isRecording ? "Stop spatial video recording" : "Start spatial video recording")
             }
-            .frame(minWidth: 68, minHeight: 68)
-            .contentShape(Circle())
         }
-        .buttonStyle(.plain)
-        .disabled(!isPhoto && !isRecording && !canStart)
-        .accessibilityLabel(isPhoto ? "Capture spatial photo" : (isRecording ? "Stop spatial video recording" : "Start spatial video recording"))
     }
 
     private var thermalColor: Color {
@@ -1009,5 +1197,117 @@ struct CameraStudioView: View {
     private func formatTime(_ seconds: TimeInterval) -> String {
         let total = Int(seconds)
         return String(format: "%02d:%02d", total / 60, total % 60)
+    }
+}
+
+/// Native Camera-style full preview sheet presented when tapping the bottom-left corner thumbnail.
+/// Plays real MV-HEVC Spatial Videos via `VideoPlayer` or displays real StereoPair HEIC Spatial Photos
+/// with 1-tap Photos save, ShareLink, and built-in 3D Viewer access.
+private struct CapturedMediaViewerSheet: View {
+    let media: LatestCapturedMedia
+    @EnvironmentObject private var viewModel: SpatialCameraViewModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var player: AVPlayer?
+    @State private var show3DViewer = false
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: SpatiallyTokens.Spacing.md) {
+                ZStack {
+                    Color.black
+                    if media.isVideo {
+                        if let player {
+                            VideoPlayer(player: player)
+                        } else {
+                            ProgressView()
+                                .tint(.white)
+                        }
+                    } else if let fullImage = UIImage(contentsOfFile: media.url.path) ?? media.thumbnail {
+                        Image(uiImage: fullImage)
+                            .resizable()
+                            .scaledToFit()
+                    } else {
+                        ContentUnavailableView("無法載入預覽", systemImage: "photo")
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: SpatiallyTokens.Radius.panel, style: .continuous))
+
+                VStack(alignment: .leading, spacing: SpatiallyTokens.Spacing.xs) {
+                    Label(media.verificationBadge, systemImage: "visionpro")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(SpatiallyTokens.accent)
+
+                    Text(media.url.lastPathComponent)
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+
+                    HStack(spacing: SpatiallyTokens.Spacing.xs) {
+                        Button {
+                            if media.isVideo, let clip = media.clip {
+                                viewModel.saveClipToPhotos(clip)
+                            } else {
+                                viewModel.savePhotoFileToPhotos(media.url)
+                            }
+                        } label: {
+                            Label("存入照片", systemImage: "photo.badge.plus")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                        }
+                        .liquidGlassButtonStyle(prominent: true)
+                        .minimumTouchTarget()
+
+                        if media.clip != nil {
+                            Button {
+                                show3DViewer = true
+                            } label: {
+                                Label("3D 檢視", systemImage: "eyeglasses")
+                                    .font(.subheadline.weight(.medium))
+                            }
+                            .liquidGlassButtonStyle(prominent: false)
+                            .minimumTouchTarget()
+                        }
+
+                        ShareLink(item: media.url) {
+                            Image(systemName: "square.and.arrow.up")
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .liquidGlassButtonStyle(prominent: false)
+                        .accessibilityLabel("Share spatial media")
+                    }
+                }
+                .padding(SpatiallyTokens.Spacing.md)
+                .liquidGlassPanel()
+            }
+            .padding(SpatiallyTokens.Spacing.md)
+            .background(Color.black.ignoresSafeArea())
+            .navigationTitle(media.isVideo ? "空間影片預覽" : "空間照片預覽")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { dismiss() }
+                        .minimumTouchTarget()
+                }
+            }
+            .onAppear {
+                if media.isVideo {
+                    let avPlayer = AVPlayer(url: media.url)
+                    self.player = avPlayer
+                    avPlayer.play()
+                }
+            }
+            .onDisappear {
+                player?.pause()
+                player = nil
+            }
+            .sheet(isPresented: $show3DViewer) {
+                if let clip = media.clip {
+                    Spatial3DViewerSheet(clip: clip)
+                }
+            }
+        }
+        .environment(\.colorScheme, .dark)
     }
 }

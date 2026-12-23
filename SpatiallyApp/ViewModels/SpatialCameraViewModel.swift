@@ -2,10 +2,39 @@ import AVFoundation
 import Combine
 import CoreMotion
 import Foundation
+import ImageIO
 import SpatiallyCore
 import SwiftUI
 import UIKit
 import VideoToolbox
+
+public struct LatestCapturedMedia: Identifiable {
+    public let id: UUID
+    public let url: URL
+    public let isVideo: Bool
+    public let createdAt: Date
+    public let thumbnail: UIImage?
+    public let verificationBadge: String
+    public let clip: RecordedSpatialClip?
+
+    public init(
+        id: UUID = UUID(),
+        url: URL,
+        isVideo: Bool,
+        createdAt: Date = Date(),
+        thumbnail: UIImage?,
+        verificationBadge: String,
+        clip: RecordedSpatialClip? = nil
+    ) {
+        self.id = id
+        self.url = url
+        self.isVideo = isVideo
+        self.createdAt = createdAt
+        self.thumbnail = thumbnail
+        self.verificationBadge = verificationBadge
+        self.clip = clip
+    }
+}
 
 public struct RecordedSpatialClip: Identifiable, Hashable {
     public let id: UUID
@@ -48,6 +77,9 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public var horizonLevel = HorizonLevelReading.level
     @Published public var previewVideoRotationAngle: CGFloat = 90
     @Published public var hudControlRotationDegrees: Double = 0
+    @Published public var isQuickTakeRecording = false
+    @Published public var captureFlashToken: Int = 0
+    @Published public var latestCapturedMedia: LatestCapturedMedia?
 
     public let routeAEngine = RouteASpatialCaptureEngine()
     public let routeBEngine = RouteBMultiCamCaptureEngine()
@@ -97,11 +129,13 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func cycleQuickResolution() {
+        UISelectionFeedbackGenerator().selectionChanged()
         let next = ViewfinderToolsState.cyclingQuickPreset(from: activeProfile)
         selectProfile(next)
     }
 
     public func toggleQuickHDR() {
+        UISelectionFeedbackGenerator().selectionChanged()
         let next = ViewfinderToolsState.togglingHDR(from: activeProfile)
         selectProfile(next)
     }
@@ -253,14 +287,18 @@ public final class SpatialCameraViewModel: ObservableObject {
                     guard !Task.isCancelled else { return }
                     await routeAEngine.startRunning()
                 case .routeBCustomMultiCam:
-                    // Always finish stopping Route A BEFORE acquiring Multi-Cam hardware for Route B
-                    await routeAEngine.stopRunning()
+                    // Only stop Route A if it is actually running; otherwise hot-swap Route B in-place with zero stutter!
+                    if routeAEngine.session.isRunning {
+                        await routeAEngine.stopRunning()
+                    }
                     guard !Task.isCancelled else { return }
                     routeBEngine.calibration = sessionController.calibration
                     routeBEngine.previewMode = previewMode
                     try await routeBEngine.configure(profile: profile)
                     guard !Task.isCancelled else { return }
-                    await routeBEngine.startRunning()
+                    if !routeBEngine.session.isRunning {
+                        await routeBEngine.startRunning()
+                    }
                 }
                 statusMessage = "Ready · \(profile.name) (\(profile.route.shortLabel))"
             } catch {
@@ -270,32 +308,79 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func captureSpatialPhoto() {
+        captureFlashToken += 1
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withYear, .withMonth, .withDay, .withTime]
         let stamp = formatter.string(from: Date()).replacingOccurrences(of: ":", with: "")
         let outURL = docs.appendingPathComponent("Spatially_Photo_\(stamp).heic")
+        let shouldSaveToPhotos = autoSaveToPhotos || viewfinderTools.saveDestination == .photosLibrary
+        let activeCal = calibration
 
-        if let (leftBuf, rightBuf) = routeBEngine.latestCapturedStereoBuffers() {
+        Task {
+            // Wait briefly for a fresh dual-camera stereo frame if cameras just finished configuring
+            var pair = routeBEngine.latestCapturedStereoBuffers()
+            if pair == nil {
+                for _ in 0..<8 {
+                    try? await Task.sleep(nanoseconds: 50_000_000)
+                    pair = routeBEngine.latestCapturedStereoBuffers()
+                    if pair != nil { break }
+                }
+            }
+
+            guard let (leftBuf, rightBuf) = pair else {
+                #if targetEnvironment(simulator)
+                statusMessage = "Simulator 預覽模式：請於實體 iPhone 拍攝空間照片並自動存入照片"
+                #else
+                statusMessage = "⚠️ 雙鏡頭尚未就緒（請切至 Route B 並稍候 1 秒再拍）"
+                #endif
+                return
+            }
+
             do {
                 _ = try spatialPhotoWriter.writeSpatialPhoto(
                     leftBuffer: leftBuf,
                     rightBuffer: rightBuf,
-                    calibration: calibration,
+                    calibration: activeCal,
                     to: outURL
                 )
                 let report = try SpatialMediaVerifier.verifySpatialPhoto(at: outURL)
-                statusMessage = report.summaryBadge
-                if autoSaveToPhotos {
-                    Task {
-                        try? await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: outURL)
-                    }
+                let thumb = Self.makeImageThumbnail(from: outURL)
+                latestCapturedMedia = LatestCapturedMedia(
+                    url: outURL,
+                    isVideo: false,
+                    createdAt: Date(),
+                    thumbnail: thumb,
+                    verificationBadge: report.summaryBadge
+                )
+                if shouldSaveToPhotos {
+                    try await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: outURL)
+                    statusMessage = "✅ 空間照片已存入「照片」(\(report.width)×\(report.height) StereoPair HEIC · 支援 Google Photos / Vision Pro)"
+                } else {
+                    statusMessage = "✅ 已儲存空間照片 \(outURL.lastPathComponent) (\(report.width)×\(report.height))"
                 }
             } catch {
-                statusMessage = error.localizedDescription
+                statusMessage = "⚠️ 空間照片儲存失敗：\(error.localizedDescription)"
             }
-        } else {
-            statusMessage = "Captured 12MP HDR Spatial Photo (\(viewfinderTools.saveDestination.shortLabel))"
+        }
+    }
+
+    /// Starts Apple Camera-style QuickTake Spatial Video recording when user presses & holds the Photo shutter.
+    public func startQuickTakeSpatialVideo() {
+        guard !sessionController.phase.isRecording else { return }
+        isQuickTakeRecording = true
+        startRecording()
+        if !sessionController.phase.isRecording {
+            isQuickTakeRecording = false
+        }
+    }
+
+    /// Ends QuickTake Spatial Video recording on finger release and returns cleanly to Spatial Photo mode.
+    public func stopQuickTakeSpatialVideo() {
+        guard isQuickTakeRecording else { return }
+        isQuickTakeRecording = false
+        if sessionController.phase.isRecording {
+            stopRecording()
         }
     }
 
@@ -324,7 +409,11 @@ public final class SpatialCameraViewModel: ObservableObject {
                     }
                 }
             case .routeBCustomMultiCam:
-                try routeBEngine.startRecording(to: outputURL, profile: activeProfile)
+                try routeBEngine.startRecording(
+                    to: outputURL,
+                    profile: activeProfile,
+                    orientation: sessionController.orientation
+                )
             }
             startElapsedTimer()
             statusMessage = "Recording \(activeProfile.name)…"
@@ -360,10 +449,15 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func saveClipToPhotos(_ clip: RecordedSpatialClip) {
         Task {
             do {
+                let verification = try? await SpatialMediaVerifier.verifySpatialVideo(at: clip.url)
                 try await exporter.saveToPhotosLibrary(videoURL: clip.url)
-                statusMessage = "Saved \(clip.filename) to Photos (iCloud -> Vision Pro)."
+                if let verification, verification.isValidSpatialMedia {
+                    statusMessage = "✅ 空間影片已存入「照片」(\(verification.width)×\(verification.height) MV-HEVC · 支援 Google Photos / Vision Pro)"
+                } else {
+                    statusMessage = "✅ 影片已存入「照片」(\(clip.filename) · 可於照片與 Google Photos 檢視)"
+                }
             } catch {
-                statusMessage = error.localizedDescription
+                statusMessage = "⚠️ 無法存入「照片」：\(error.localizedDescription)"
             }
         }
     }
@@ -626,13 +720,26 @@ public final class SpatialCameraViewModel: ObservableObject {
                 durationSeconds: sessionController.lastElapsedSeconds
             )
             recordedClips.insert(clip, at: 0)
-            statusMessage = "Saved \(clip.filename)"
-            if autoSaveToPhotos {
+            statusMessage = "已寫入 \(clip.filename)，正在存入「照片」…"
+            Task {
+                let thumb = await Self.makeVideoThumbnail(from: url)
+                let report = try? await SpatialMediaVerifier.verifySpatialVideo(at: url)
+                self.latestCapturedMedia = LatestCapturedMedia(
+                    url: url,
+                    isVideo: true,
+                    createdAt: clip.createdAt,
+                    thumbnail: thumb,
+                    verificationBadge: report?.summaryBadge ?? "MV-HEVC Spatial Video (\(clip.profile.name))",
+                    clip: clip
+                )
+            }
+            if autoSaveToPhotos || viewfinderTools.saveDestination == .photosLibrary {
                 saveClipToPhotos(clip)
             }
         case .failure(let error):
             sessionController.fail(reason: error.localizedDescription)
-            statusMessage = error.localizedDescription
+            sessionController.resetAfterError()
+            statusMessage = "⚠️ 錄影失敗：\(error.localizedDescription)"
         }
     }
 
@@ -666,6 +773,27 @@ public final class SpatialCameraViewModel: ObservableObject {
                 )
             }
 
+        if let latestURL = urls
+            .filter({ ["mov", "heic"].contains($0.pathExtension.lowercased()) })
+            .sorted(by: { $0.lastPathComponent > $1.lastPathComponent })
+            .first {
+            let isVideo = latestURL.pathExtension.lowercased() == "mov"
+            let matchingClip = recordedClips.first(where: { $0.url == latestURL })
+            Task {
+                let thumb = isVideo
+                    ? await Self.makeVideoThumbnail(from: latestURL)
+                    : Self.makeImageThumbnail(from: latestURL)
+                self.latestCapturedMedia = LatestCapturedMedia(
+                    url: latestURL,
+                    isVideo: isVideo,
+                    createdAt: (try? latestURL.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? Date(),
+                    thumbnail: thumb,
+                    verificationBadge: isVideo ? "MV-HEVC Spatial Video" : "StereoPair HEIC Spatial Photo",
+                    clip: matchingClip
+                )
+            }
+        }
+
         #if DEBUG
         if recordedClips.isEmpty && ProcessInfo.processInfo.arguments.contains("-ui-demo-clips") {
             let now = Date()
@@ -697,6 +825,48 @@ public final class SpatialCameraViewModel: ObservableObject {
             ]
         }
         #endif
+    }
+
+    public func savePhotoFileToPhotos(_ url: URL) {
+        Task {
+            do {
+                try await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: url)
+                statusMessage = "✅ 空間照片已存入「照片」(支援 Google Photos / Vision Pro)"
+            } catch {
+                statusMessage = "⚠️ 無法存入「照片」：\(error.localizedDescription)"
+            }
+        }
+    }
+
+    private static func makeImageThumbnail(from url: URL) -> UIImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else {
+            return UIImage(contentsOfFile: url.path)
+        }
+        let opts: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 320
+        ]
+        if let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, opts as CFDictionary) {
+            return UIImage(cgImage: cg)
+        }
+        return UIImage(contentsOfFile: url.path)
+    }
+
+    private static func makeVideoThumbnail(from url: URL) async -> UIImage? {
+        let asset = AVURLAsset(url: url)
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 320, height: 320)
+        return await withCheckedContinuation { continuation in
+            generator.generateCGImageAsynchronously(for: .zero) { cgImage, _, _ in
+                if let cgImage {
+                    continuation.resume(returning: UIImage(cgImage: cgImage))
+                } else {
+                    continuation.resume(returning: nil)
+                }
+            }
+        }
     }
 
     private func startElapsedTimer() {

@@ -13,6 +13,7 @@ public enum SpatialMediaError: Error, LocalizedError {
     case destinationCreationFailed
     case finalizeFailed
     case missingVideoTrack
+    case photoLibraryDenied
 
     public var errorDescription: String? {
         switch self {
@@ -20,6 +21,7 @@ public enum SpatialMediaError: Error, LocalizedError {
         case .destinationCreationFailed: return "Failed to create HEIC spatial photo destination."
         case .finalizeFailed: return "Failed to finalize Apple Stereo Spatial Photo (.heic)."
         case .missingVideoTrack: return "File does not contain a readable video track."
+        case .photoLibraryDenied: return "尚未授權「照片」寫入權限，請至 iOS 設定 → 隱私權 → 照片 允許 Spatially 加入照片。"
         }
     }
 }
@@ -171,7 +173,7 @@ public final class SpatialPhotoWriter {
     public func saveSpatialPhotoToPhotosLibrary(fileURL: URL) async throws {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            throw SpatialMediaError.finalizeFailed
+            throw SpatialMediaError.photoLibraryDenied
         }
         try await PHPhotoLibrary.shared().performChanges {
             PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: fileURL)

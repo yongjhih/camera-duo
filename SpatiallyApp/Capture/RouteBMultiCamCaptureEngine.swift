@@ -35,21 +35,42 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     private let wideOutput = AVCaptureVideoDataOutput()
     private let ultraWideOutput = AVCaptureVideoDataOutput()
     private let audioOutput = AVCaptureAudioDataOutput()
-    private var synchronizer: AVCaptureDataOutputSynchronizer?
     private weak var widePreviewPort: AVCaptureInput.Port?
     private weak var attachedPreviewLayer: AVCaptureVideoPreviewLayer?
     private var previewConnection: AVCaptureConnection?
-    private var desiredRotationAngle: CGFloat = 0
+    private var desiredRotationAngle: CGFloat = 90
+    private var isGraphBuilt = false
 
     private let rectifier = StereoRectifier()
     private var writer: MVHEVCSpatialWriter?
+    private var latestWideFrame: (buffer: CVPixelBuffer, pts: CMTime)?
+    private var latestUltraWideFrame: (buffer: CVPixelBuffer, pts: CMTime)?
     private var latestStereoPair: (CVPixelBuffer, CVPixelBuffer)?
+    private var lastEmittedPTS: CMTime = .invalid
+
+    /// Tracks the currently running Multi-Cam engine in-process so two sessions never fight for hardware.
+    private static weak var activeHardwareEngine: RouteBMultiCamCaptureEngine?
 
     public private(set) var negotiatedPixelFormat: OSType = kCVPixelFormatType_32BGRA
     public private(set) var activeDimensions: VideoDimensions = VideoDimensions(width: 1920, height: 1080)
+    public private(set) var lastRuntimeError: String?
+    public private(set) var wideFramesReceived: Int = 0
+    public private(set) var ultraWideFramesReceived: Int = 0
     public var calibration: StereoCalibrationProfile = .iPhone15ProDefault
     public var previewMode: StereoPreviewMode = .sideBySide
     public var onFramePairCaptured: ((CVPixelBuffer, CVPixelBuffer) -> Void)?
+
+    public override init() {
+        super.init()
+        NotificationCenter.default.addObserver(
+            forName: .AVCaptureSessionRuntimeError,
+            object: session,
+            queue: nil
+        ) { [weak self] note in
+            let err = note.userInfo?[AVCaptureSessionErrorKey] as? NSError
+            self?.lastRuntimeError = err?.description ?? "Unknown runtime error"
+        }
+    }
 
     public func configure(profile: SpatialCaptureProfile) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
@@ -82,56 +103,87 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
 
-        // Removing inputs & outputs automatically cleans up all associated connections safely.
-        // Never remove connections manually before removing inputs/outputs (prevents KVO double-removal crash).
-        previewConnection = nil
-        widePreviewPort = nil
-        for input in session.inputs { session.removeInput(input) }
-        for output in session.outputs { session.removeOutput(output) }
+        // SILKY HOT-SWAP PATH: When the Multi-Cam input/output/preview graph is already wired,
+        // switching between 4K 30fps HDR, 4K 30fps SDR, and 1080p 60fps HDR updates activeFormat
+        // and pixel format IN-PLACE without tearing down inputs, outputs, or the live preview layer!
+        let canHotSwap = isGraphBuilt
+            && session.inputs.count >= 2
+            && session.outputs.contains(wideOutput)
+            && session.outputs.contains(ultraWideOutput)
+            && widePreviewPort != nil
 
-        let wideInput = try AVCaptureDeviceInput(device: wideCamera)
-        let ultraWideInput = try AVCaptureDeviceInput(device: ultraWideCamera)
-        guard session.canAddInput(wideInput), session.canAddInput(ultraWideInput) else {
-            throw RouteBCaptureError.multiCamNotSupported
-        }
-        session.addInputWithNoConnections(wideInput)
-        session.addInputWithNoConnections(ultraWideInput)
+        if !canHotSwap {
+            // Full graph construction (first launch or returning from Route A).
+            // Never remove connections manually before removing inputs/outputs (prevents KVO double-removal crash).
+            previewConnection = nil
+            widePreviewPort = nil
+            for input in session.inputs { session.removeInput(input) }
+            for output in session.outputs { session.removeOutput(output) }
 
-        // Add outputs & connections BEFORE querying availableVideoPixelFormatTypes
-        wideOutput.alwaysDiscardsLateVideoFrames = true
-        ultraWideOutput.alwaysDiscardsLateVideoFrames = true
+            let wideInput = try AVCaptureDeviceInput(device: wideCamera)
+            let ultraWideInput = try AVCaptureDeviceInput(device: ultraWideCamera)
+            guard session.canAddInput(wideInput), session.canAddInput(ultraWideInput) else {
+                throw RouteBCaptureError.multiCamNotSupported
+            }
+            session.addInputWithNoConnections(wideInput)
+            session.addInputWithNoConnections(ultraWideInput)
 
-        guard session.canAddOutput(wideOutput), session.canAddOutput(ultraWideOutput) else {
-            throw RouteBCaptureError.multiCamNotSupported
-        }
-        session.addOutputWithNoConnections(wideOutput)
-        session.addOutputWithNoConnections(ultraWideOutput)
+            wideOutput.alwaysDiscardsLateVideoFrames = true
+            ultraWideOutput.alwaysDiscardsLateVideoFrames = true
 
-        let widePort = wideInput.ports(
-            for: .video,
-            sourceDeviceType: .builtInWideAngleCamera,
-            sourceDevicePosition: .back
-        ).first
-        let uwPort = ultraWideInput.ports(
-            for: .video,
-            sourceDeviceType: .builtInUltraWideCamera,
-            sourceDevicePosition: .back
-        ).first
+            guard session.canAddOutput(wideOutput), session.canAddOutput(ultraWideOutput) else {
+                throw RouteBCaptureError.multiCamNotSupported
+            }
+            session.addOutputWithNoConnections(wideOutput)
+            session.addOutputWithNoConnections(ultraWideOutput)
 
-        self.widePreviewPort = widePort
+            let widePort = wideInput.ports(
+                for: .video,
+                sourceDeviceType: .builtInWideAngleCamera,
+                sourceDevicePosition: .back
+            ).first
+            let uwPort = ultraWideInput.ports(
+                for: .video,
+                sourceDeviceType: .builtInUltraWideCamera,
+                sourceDevicePosition: .back
+            ).first
 
-        if let widePort {
-            let conn = AVCaptureConnection(inputPorts: [widePort], output: wideOutput)
-            if session.canAddConnection(conn) { session.addConnection(conn) }
-        }
-        if let uwPort {
-            let conn = AVCaptureConnection(inputPorts: [uwPort], output: ultraWideOutput)
-            if session.canAddConnection(conn) { session.addConnection(conn) }
-        }
+            self.widePreviewPort = widePort
 
-        // Re-attach live preview layer if mounted
-        if let previewLayer = attachedPreviewLayer, let widePort {
-            connectPreviewLayerOnQueue(previewLayer, to: widePort)
+            if let widePort {
+                let conn = AVCaptureConnection(inputPorts: [widePort], output: wideOutput)
+                if session.canAddConnection(conn) { session.addConnection(conn) }
+            }
+            if let uwPort {
+                let conn = AVCaptureConnection(inputPorts: [uwPort], output: ultraWideOutput)
+                if session.canAddConnection(conn) { session.addConnection(conn) }
+            }
+
+            if let previewLayer = attachedPreviewLayer, let widePort {
+                connectPreviewLayerOnQueue(previewLayer, to: widePort)
+            }
+
+            // Attach audio input/output safely on initial graph setup
+            if let audioDevice = AVCaptureDevice.default(for: .audio),
+               let audioInput = try? AVCaptureDeviceInput(device: audioDevice),
+               session.canAddInput(audioInput),
+               session.canAddOutput(audioOutput) {
+                session.addInputWithNoConnections(audioInput)
+                session.addOutputWithNoConnections(audioOutput)
+                if let audioPort = audioInput.ports(for: .audio, sourceDeviceType: nil, sourceDevicePosition: .unspecified).first {
+                    let audioConn = AVCaptureConnection(inputPorts: [audioPort], output: audioOutput)
+                    if session.canAddConnection(audioConn) { session.addConnection(audioConn) }
+                }
+                audioOutput.setSampleBufferDelegate(self, queue: videoQueue)
+            }
+
+            // Attach delegates directly on the serial videoQueue!
+            // NOTE: AVCaptureDataOutputSynchronizer does NOT fire for outputs belonging to two
+            // separate physical devices in AVCaptureMultiCamSession; direct delegates + PTS pairing
+            // deliver rock-solid 30fps/60fps stereo pairs on iPhone 15 Pro / 16 Pro.
+            wideOutput.setSampleBufferDelegate(self, queue: videoQueue)
+            ultraWideOutput.setSampleBufferDelegate(self, queue: videoQueue)
+            self.isGraphBuilt = true
         }
 
         // Configure matching Multi-Cam formats with hardwareCost <= 1.0 protection
@@ -152,40 +204,24 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             preferHDR: profile.hdrMode.isHDR,
             availableFormats: candidatePool
         ) {
-            negotiatedPixelFormat = selected
-            wideOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: selected]
-            if uwSupported.contains(selected) {
-                ultraWideOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: selected]
-            } else if let uwFallback = PixelFormatNegotiator.selectFormat(
-                preferHDR: profile.hdrMode.isHDR,
-                availableFormats: uwSupported
-            ) {
-                ultraWideOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: uwFallback]
-            } else {
-                ultraWideOutput.videoSettings = nil
+            if !canHotSwap || selected != negotiatedPixelFormat {
+                negotiatedPixelFormat = selected
+                wideOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: selected]
+                if uwSupported.contains(selected) {
+                    ultraWideOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: selected]
+                } else if let uwFallback = PixelFormatNegotiator.selectFormat(
+                    preferHDR: profile.hdrMode.isHDR,
+                    availableFormats: uwSupported
+                ) {
+                    ultraWideOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: uwFallback]
+                } else {
+                    ultraWideOutput.videoSettings = nil
+                }
             }
-        } else {
+        } else if !canHotSwap {
             wideOutput.videoSettings = nil
             ultraWideOutput.videoSettings = nil
         }
-
-        // Attach audio input/output safely
-        if let audioDevice = AVCaptureDevice.default(for: .audio),
-           let audioInput = try? AVCaptureDeviceInput(device: audioDevice),
-           session.canAddInput(audioInput),
-           session.canAddOutput(audioOutput) {
-            session.addInputWithNoConnections(audioInput)
-            session.addOutputWithNoConnections(audioOutput)
-            if let audioPort = audioInput.ports(for: .audio, sourceDeviceType: nil, sourceDevicePosition: .unspecified).first {
-                let audioConn = AVCaptureConnection(inputPorts: [audioPort], output: audioOutput)
-                if session.canAddConnection(audioConn) { session.addConnection(audioConn) }
-            }
-            audioOutput.setSampleBufferDelegate(self, queue: videoQueue)
-        }
-
-        let sync = AVCaptureDataOutputSynchronizer(dataOutputs: [wideOutput, ultraWideOutput])
-        sync.setDelegate(self, queue: videoQueue)
-        self.synchronizer = sync
     }
 
     /// Connects an `AVCaptureVideoPreviewLayer` explicitly to the Wide camera port on `sessionQueue`.
@@ -324,6 +360,10 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     }
 
     public func startRunning() async {
+        if let prior = Self.activeHardwareEngine, prior !== self {
+            await prior.stopRunning()
+        }
+        Self.activeHardwareEngine = self
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             sessionQueue.async { [weak self] in
                 if let self, !self.session.isRunning {
@@ -337,11 +377,18 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     public func stopRunning() async {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             sessionQueue.async { [weak self] in
-                if let self, self.session.isRunning {
-                    self.session.stopRunning()
+                if let self {
+                    if self.session.isRunning {
+                        self.session.stopRunning()
+                    }
+                    // Rebuild cleanly if returning from Route A; Route B <-> Route B never calls stopRunning().
+                    self.isGraphBuilt = false
                 }
                 continuation.resume()
             }
+        }
+        if Self.activeHardwareEngine === self {
+            Self.activeHardwareEngine = nil
         }
     }
 
@@ -349,7 +396,11 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         videoQueue.sync { latestStereoPair }
     }
 
-    public func startRecording(to url: URL, profile: SpatialCaptureProfile) throws {
+    public func startRecording(
+        to url: URL,
+        profile: SpatialCaptureProfile,
+        orientation: DeviceOrientation = .landscapeLeft
+    ) throws {
         let effectiveProfile = SpatialCaptureProfile(
             id: profile.id,
             name: profile.name,
@@ -363,11 +414,16 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             summary: profile.summary
         )
         let descriptor = MVHEVCDescriptor.make(profile: effectiveProfile, calibration: calibration)
+        let transform: CGAffineTransform = orientation == .landscapeRight
+            ? CGAffineTransform(rotationAngle: .pi)
+            : .identity
+        let micAuthorized = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
         let newWriter = try MVHEVCSpatialWriter(
             outputURL: url,
             descriptor: descriptor,
             sourcePixelFormat: negotiatedPixelFormat,
-            enableAudio: true
+            enableAudio: micAuthorized,
+            videoTransform: transform
         )
         try newWriter.start()
         videoQueue.sync {
@@ -503,24 +559,46 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     }
 }
 
-extension RouteBMultiCamCaptureEngine: AVCaptureDataOutputSynchronizerDelegate {
-    public func dataOutputSynchronizer(
-        _ synchronizer: AVCaptureDataOutputSynchronizer,
-        didOutput synchronizedDataCollection: AVCaptureSynchronizedDataCollection
+extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
+    public func captureOutput(
+        _ output: AVCaptureOutput,
+        didOutput sampleBuffer: CMSampleBuffer,
+        from connection: AVCaptureConnection
     ) {
-        guard let wideData = synchronizedDataCollection.synchronizedData(for: wideOutput)
-                as? AVCaptureSynchronizedSampleBufferData,
-              let uwData = synchronizedDataCollection.synchronizedData(for: ultraWideOutput)
-                as? AVCaptureSynchronizedSampleBufferData,
-              !wideData.sampleBufferWasDropped,
-              !uwData.sampleBufferWasDropped,
-              let leftBuffer = CMSampleBufferGetImageBuffer(wideData.sampleBuffer),
-              let rawRightBuffer = CMSampleBufferGetImageBuffer(uwData.sampleBuffer)
+        if output === audioOutput {
+            writer?.appendAudioSampleBuffer(sampleBuffer)
+            return
+        }
+
+        guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+
+        if output === wideOutput {
+            wideFramesReceived += 1
+            latestWideFrame = (pixelBuffer, pts)
+        } else if output === ultraWideOutput {
+            ultraWideFramesReceived += 1
+            latestUltraWideFrame = (pixelBuffer, pts)
+        } else {
+            return
+        }
+
+        // Emit synchronized stereo frame pair driven by Wide (Left eye) cadence whenever Ultra-Wide is present
+        guard output === wideOutput,
+              let left = latestWideFrame,
+              let right = latestUltraWideFrame
         else {
             return
         }
 
-        let pts = CMSampleBufferGetPresentationTimeStamp(wideData.sampleBuffer)
+        // Guard against duplicate timestamps
+        if lastEmittedPTS.isValid && CMTimeCompare(left.pts, lastEmittedPTS) <= 0 {
+            return
+        }
+        lastEmittedPTS = left.pts
+
+        let leftBuffer = left.buffer
+        let rawRightBuffer = right.buffer
 
         var rectifiedRight = rawRightBuffer
         if let writer,
@@ -539,20 +617,10 @@ extension RouteBMultiCamCaptureEngine: AVCaptureDataOutputSynchronizerDelegate {
         writer?.appendStereoFrame(
             leftPixelBuffer: leftBuffer,
             rightPixelBuffer: rectifiedRight,
-            presentationTime: pts
+            presentationTime: left.pts
         )
 
         latestStereoPair = (leftBuffer, rectifiedRight)
         onFramePairCaptured?(leftBuffer, rectifiedRight)
-    }
-}
-
-extension RouteBMultiCamCaptureEngine: AVCaptureAudioDataOutputSampleBufferDelegate {
-    public func captureOutput(
-        _ output: AVCaptureOutput,
-        didOutput sampleBuffer: CMSampleBuffer,
-        from connection: AVCaptureConnection
-    ) {
-        writer?.appendAudioSampleBuffer(sampleBuffer)
     }
 }
