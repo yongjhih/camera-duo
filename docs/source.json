@@ -43,11 +43,11 @@
           "version": "1.1.2",
           "buildVersion": "10102",
           "date": "2026-12-23",
-          "localizedDescription": "Fix Route A/B switching NSRangeException KVO crash on AVCaptureMultiCamSession, move Route A session to background queue, and strictly serialize camera handoff.",
+          "localizedDescription": "Spatially v1.1.2: 4K 30fps / 1080p 60fps 10-bit HLG HDR Spatial Video studio with Metal stereo rectification, Apple DockKit (Flow 3 Pro NFC), in-app AI Chat Copilot, and MCP Service.",
           "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.1.2/Spatially.ipa",
-          "size": 560428,
+          "size": 539084,
           "minOSVersion": "17.4",
-          "sha256": "d8821ac494ff666079fdea73dce0c7bc5db429140a3cbc9907ffc74840c3fe6c"
+          "sha256": "a6bd4f90c430f46168c1efad55c0fadaf9bb638a487861ab2b17b04e1f3ec1b5"
         },
         {
           "version": "1.1.1",
@@ -62,16 +62,16 @@
       ],
       "version": "1.1.2",
       "versionDate": "2026-12-23",
-      "versionDescription": "Fix Route A/B switching NSRangeException KVO crash on AVCaptureMultiCamSession, move Route A session to background queue, and strictly serialize camera handoff.",
+      "versionDescription": "Spatially v1.1.2: 4K 30fps / 1080p 60fps 10-bit HLG HDR Spatial Video studio with Metal stereo rectification, Apple DockKit (Flow 3 Pro NFC), in-app AI Chat Copilot, and MCP Service.",
       "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.1.2/Spatially.ipa",
-      "size": 560428
+      "size": 539084
     }
   ],
   "news": [
     {
       "title": "Spatially v1.1.2 Released",
       "identifier": "spatially-v1.1.2",
-      "caption": "Fix Route A/B switching NSRangeException KVO crash on AVCaptureMultiCamSession, move Route A session to background queue, and strictly serialize camera handoff.",
+      "caption": "Spatially v1.1.2: 4K 30fps / 1080p 60fps 10-bit HLG HDR Spatial Video studio with Metal stereo rectification, Apple DockKit (Flow 3 Pro NFC), in-app AI Chat Copilot, and MCP Service.",
       "date": "2026-12-23",
       "tintColor": "#08738A",
       "imageURL": "https://yongjhih.github.io/spatially/assets/app-capture-tools.webp",
