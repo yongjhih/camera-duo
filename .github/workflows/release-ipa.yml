@@ -1,0 +1,95 @@
+name: Release IPA on Git Tag
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release-ipa:
+    runs-on: macos-14
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run SpatiallyCore Swift Unit Tests
+        run: swift test
+
+      - name: Import Apple Signing Certificate & Profile (Optional)
+        id: signing
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_PROFILE_NAME: ${{ secrets.APPLE_PROFILE_NAME }}
+        run: |
+          if [[ -n "${APPLE_CERTIFICATE_BASE64}" && -n "${APPLE_PROVISIONING_PROFILE_BASE64}" && -n "${APPLE_TEAM_ID}" ]]; then
+            KEYCHAIN_PATH="${RUNNER_TEMP}/spatially-signing.keychain-db"
+            KEYCHAIN_PASS="$(uuidgen)"
+            security create-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+            security set-keychain-settings -lut 21600 "${KEYCHAIN_PATH}"
+            security unlock-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+
+            echo "${APPLE_CERTIFICATE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/cert.p12"
+            security import "${RUNNER_TEMP}/cert.p12" -P "${APPLE_CERTIFICATE_PASSWORD}" -A -t cert -f pkcs12 -k "${KEYCHAIN_PATH}"
+            security list-keychain -d user -s "${KEYCHAIN_PATH}"
+            security set-key-partition-list -S apple-tool:,apple: -k "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
+
+            mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+            echo "${APPLE_PROVISIONING_PROFILE_BASE64}" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/spatially.mobileprovision
+
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "DEVELOPMENT_TEAM=${APPLE_TEAM_ID}" >> "$GITHUB_ENV"
+            if [[ -n "${APPLE_PROFILE_NAME}" ]]; then
+              echo "PROVISIONING_PROFILE_SPECIFIER=${APPLE_PROFILE_NAME}" >> "$GITHUB_ENV"
+            fi
+            echo "EXPORT_METHOD=ad-hoc" >> "$GITHUB_ENV"
+          else
+            echo "No signing secrets configured; proceeding with unsigned/ad-hoc IPA for SideStore / AltStore."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build & Package Spatially.ipa
+        run: |
+          chmod +x scripts/export-ipa.sh
+          ./scripts/export-ipa.sh
+
+      - name: Publish GitHub Release with Spatially.ipa
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+          IS_SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          SHA256="$(awk '{print $1}' build/Spatially.ipa.sha256)"
+          SIGN_LABEL="$( [[ "${IS_SIGNED}" == "true" ]] && echo "Apple-Signed Ad-Hoc" || echo "Unsigned / Ad-Hoc (SideStore & AltStore Ready)" )"
+
+          cat > release-notes.md <<EOF
+          ## Spatially ${TAG_NAME}
+
+          - **IPA Artifact**: \`Spatially.ipa\` (${SIGN_LABEL})
+          - **SHA-256**: \`${SHA256}\`
+          - **iOS Target**: iOS 17.4+ (Route B 4K 30fps / 1080p 60fps 10-bit HLG HDR) & iOS 18+ (Route A Native Spatial API)
+          - **In-App AI Control**: Built-in MCP Service (\`POST /mcp\`) and In-App MCP Page (\`GET /mcp.html\`) inside **Optics → AI Agent Control**
+
+          ### Install on iPhone 15 Pro / 16 Pro
+          - **SideStore / AltStore / Sideloadly**: Download \`Spatially.ipa\` below and install with your Apple ID.
+          - **Xcode**: Clone the repository, open \`Spatially.xcodeproj\`, select your Team, and click Run (\`⌘R\`).
+          EOF
+
+          if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
+            gh release upload "${TAG_NAME}" build/Spatially.ipa build/Spatially.ipa.sha256 --clobber
+          else
+            gh release create "${TAG_NAME}" build/Spatially.ipa build/Spatially.ipa.sha256 \
+              --title "Spatially ${TAG_NAME}" \
+              --notes-file release-notes.md
+          fi

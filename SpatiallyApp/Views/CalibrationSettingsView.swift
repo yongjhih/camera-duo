@@ -1,0 +1,280 @@
+import SpatiallyCore
+import SwiftUI
+import UIKit
+
+/// Native iOS Optics, Calibration, In-App MCP Service & Hardware Benchmark settings screen.
+/// Uses semantic system grouped Form styling with full Light & Dark support,
+/// Dynamic Type, tabular numerals, and accessible slider value readouts.
+struct CalibrationSettingsView: View {
+    @EnvironmentObject private var viewModel: SpatialCameraViewModel
+    @State private var showResetConfirmation = false
+    @State private var copiedLabel: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Toggle("Enable In-App MCP Service", isOn: Binding(
+                        get: { viewModel.mcpServerEnabled },
+                        set: { viewModel.setMCPServerEnabled($0) }
+                    ))
+
+                    Toggle("Allow LAN Wi-Fi Access", isOn: Binding(
+                        get: { viewModel.mcpAllowLAN },
+                        set: {
+                            viewModel.mcpAllowLAN = $0
+                            if viewModel.mcpServerEnabled {
+                                viewModel.restartMCPServer()
+                            }
+                        }
+                    ))
+
+                    LabeledContent("MCP Service (JSON-RPC)") {
+                        Text(viewModel.mcpServiceEndpointURL)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(SpatiallyTokens.accent)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+
+                    LabeledContent("In-App MCP Page") {
+                        Text(viewModel.mcpPageEndpointURL)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(SpatiallyTokens.accent)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+
+                    LabeledContent("Bearer Token") {
+                        Text(viewModel.mcpSessionToken)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+
+                    HStack(spacing: SpatiallyTokens.Spacing.xs) {
+                        Button {
+                            UIPasteboard.general.string = "npx ai-proxy add \(viewModel.mcpPageEndpointURL)"
+                            copiedLabel = "Copied ai-proxy command"
+                        } label: {
+                            Label("Copy ai-proxy", systemImage: "doc.on.doc")
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                        .buttonStyle(.bordered)
+                        .minimumTouchTarget()
+
+                        Button {
+                            UIPasteboard.general.string = viewModel.mcpSessionToken
+                            copiedLabel = "Copied Bearer token"
+                        } label: {
+                            Label("Copy Token", systemImage: "key")
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                        .buttonStyle(.bordered)
+                        .minimumTouchTarget()
+
+                        Spacer()
+
+                        Button {
+                            viewModel.rotateMCPSessionToken()
+                            copiedLabel = "Rotated session token"
+                        } label: {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                                .minimumTouchTarget()
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Rotate MCP session token")
+                    }
+
+                    if let copiedLabel {
+                        Text(copiedLabel)
+                            .font(.caption2)
+                            .foregroundStyle(SpatiallyTokens.accent)
+                    }
+
+                    if !viewModel.mcpRecentLogs.isEmpty {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Recent AI Agent Calls")
+                                .font(.caption.weight(.semibold))
+                            ForEach(viewModel.mcpRecentLogs.prefix(4), id: \.self) { entry in
+                                Text(entry)
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("AI Agent Control (MCP Service & MCP Pages)")
+                } footer: {
+                    Text("External AI agents (Claude, Cursor, Antigravity, ai-proxy) can connect to POST /mcp or GET /mcp.html on this iPhone to inspect camera telemetry, switch 4K HDR presets, adjust EV/calibration, and trigger recording.")
+                }
+
+                Section {
+                    let range = viewModel.activeProfile.bitrateRangeMbps
+                    VStack(alignment: .leading, spacing: SpatiallyTokens.Spacing.xs) {
+                        HStack {
+                            Text("Target MV-HEVC Bitrate")
+                            Spacer()
+                            Text("\(Int(viewModel.bitrateMbps)) Mbps")
+                                .font(.subheadline.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(SpatiallyTokens.accent)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { viewModel.bitrateMbps },
+                                set: { viewModel.updateBitrate($0) }
+                            ),
+                            in: range,
+                            step: 2
+                        )
+                        .accessibilityLabel("Target MV-HEVC Bitrate")
+                        .accessibilityValue("\(Int(viewModel.bitrateMbps)) megabits per second")
+
+                        Text(
+                            String(
+                                format: "Estimated storage: %.0f MB/min (%.1f GB/hr)",
+                                viewModel.activeProfile.megabytesPerMinute,
+                                viewModel.activeProfile.gigabytesPerHour
+                            )
+                        )
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, SpatiallyTokens.Spacing.xxs)
+                } header: {
+                    Text("Encoding & Storage Budget")
+                }
+
+                Section {
+                    calibrationSlider(
+                        title: "Ultra-Wide Crop Scale",
+                        value: Binding(
+                            get: { viewModel.calibration.ultraWideCropScale },
+                            set: { viewModel.calibration.ultraWideCropScale = $0 }
+                        ),
+                        range: 1.70...2.20,
+                        formatted: String(format: "%.2f×", viewModel.calibration.ultraWideCropScale),
+                        spoken: String(format: "%.2f times", viewModel.calibration.ultraWideCropScale)
+                    )
+
+                    calibrationSlider(
+                        title: "Vertical Rectification",
+                        value: Binding(
+                            get: { viewModel.calibration.verticalRectificationOffset },
+                            set: { viewModel.calibration.verticalRectificationOffset = $0 }
+                        ),
+                        range: -0.05...0.05,
+                        formatted: String(format: "%+.3f", viewModel.calibration.verticalRectificationOffset),
+                        spoken: String(format: "%+.3f normalized offset", viewModel.calibration.verticalRectificationOffset)
+                    )
+
+                    calibrationSlider(
+                        title: "Convergence / Disparity",
+                        value: Binding(
+                            get: { viewModel.calibration.convergenceShiftNormalized },
+                            set: { viewModel.calibration.convergenceShiftNormalized = $0 }
+                        ),
+                        range: -0.05...0.05,
+                        formatted: String(format: "%+.3f", viewModel.calibration.convergenceShiftNormalized),
+                        spoken: String(format: "%+.3f disparity shift", viewModel.calibration.convergenceShiftNormalized)
+                    )
+
+                    calibrationSlider(
+                        title: "Roll Alignment",
+                        value: Binding(
+                            get: { viewModel.calibration.rollCorrectionDegrees },
+                            set: { viewModel.calibration.rollCorrectionDegrees = $0 }
+                        ),
+                        range: -3.0...3.0,
+                        formatted: String(format: "%+.2f°", viewModel.calibration.rollCorrectionDegrees),
+                        spoken: String(format: "%+.2f degrees", viewModel.calibration.rollCorrectionDegrees)
+                    )
+
+                    Button("Reset iPhone 15 Pro Optical Defaults", role: .destructive) {
+                        showResetConfirmation = true
+                    }
+                    .minimumTouchTarget()
+                } header: {
+                    Text("Route B Stereo Rectification (Metal)")
+                } footer: {
+                    Text("Aligns the Ultra-Wide 0.5× sensor onto the Wide 1× optical plane to prevent vertical ghosting on Apple Vision Pro.")
+                }
+
+                Section("MV-HEVC Metadata Preview") {
+                    let descriptor = MVHEVCDescriptor.make(
+                        profile: viewModel.activeProfile,
+                        calibration: viewModel.calibration
+                    )
+                    ForEach(descriptor.compressionPropertiesSummary().sorted(by: { $0.key < $1.key }), id: \.key) { key, value in
+                        LabeledContent(key) {
+                            Text(value)
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                Section("Vision Pro Recording Benchmarks") {
+                    ForEach(HardwareBenchmarkTier.referenceTiers) { tier in
+                        VStack(alignment: .leading, spacing: SpatiallyTokens.Spacing.xxs) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(tier.name)
+                                    .font(.subheadline.weight(.semibold))
+                                Spacer()
+                                Text(String(format: "%.2f GB/m", tier.gigabytesPerMinute))
+                                    .font(.caption.monospacedDigit().weight(.medium))
+                                    .foregroundStyle(SpatiallyTokens.accent)
+                            }
+                            Text("\(tier.resolutionPerEye) · \(tier.frameRate)fps · \(tier.fovDegrees)° FOV")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                            Text(tier.workflowNotes)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+            }
+            .navigationTitle("Optics & Calibration")
+            .navigationBarTitleDisplayMode(.large)
+            .confirmationDialog(
+                "Reset optical calibration to iPhone 15 Pro factory defaults?",
+                isPresented: $showResetConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Reset Defaults", role: .destructive) {
+                    viewModel.calibration = .iPhone15ProDefault
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+        }
+    }
+
+    private func calibrationSlider(
+        title: String,
+        value: Binding<Double>,
+        range: ClosedRange<Double>,
+        formatted: String,
+        spoken: String
+    ) -> some View {
+        VStack(alignment: .leading, spacing: SpatiallyTokens.Spacing.xxs) {
+            HStack {
+                Text(title)
+                Spacer()
+                Text(formatted)
+                    .font(.caption.monospacedDigit().weight(.medium))
+                    .foregroundStyle(SpatiallyTokens.accent)
+            }
+            Slider(value: value, in: range)
+                .accessibilityLabel(title)
+                .accessibilityValue(spoken)
+        }
+        .padding(.vertical, 2)
+    }
+}

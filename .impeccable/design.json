@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T00:35:00+08:00",
+  "title": "Design System: Spatially",
+  "extensions": {
+    "colorMeta": {
+      "optical-teal-dark": {
+        "role": "primary",
+        "displayName": "Optical Teal (Dark)",
+        "canonical": "#38ccdb",
+        "tonalRamp": ["#062226", "#0b3a41", "#10555f", "#157380", "#1c94a3", "#38ccdb", "#7de0ea", "#d4f5f9"]
+      },
+      "optical-teal-light": {
+        "role": "primary",
+        "displayName": "Optical Teal (Light)",
+        "canonical": "#08738a",
+        "tonalRamp": ["#03232b", "#053c48", "#075769", "#08738a", "#0d91ad", "#38b3cc", "#86d5e6", "#dcf4fa"]
+      },
+      "tally-red-dark": {
+        "role": "secondary",
+        "displayName": "Recording Tally Crimson (Dark)",
+        "canonical": "#ff453a",
+        "tonalRamp": ["#3b0907", "#66120e", "#941c16", "#c42820", "#ff453a", "#ff746b", "#ffa7a1", "#ffdedc"]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Obsidian Slate",
+        "canonical": "#0d1117",
+        "tonalRamp": ["#06080b", "#0d1117", "#161b22", "#21262d", "#30363d", "#484f58", "#8b949e", "#e6edf3"]
+      },
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "Lab Paper",
+        "canonical": "#f6f8fa",
+        "tonalRamp": ["#1f2328", "#424a53", "#59636e", "#8c959f", "#afb8c1", "#d0d7de", "#eaeef2", "#f6f8fa"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headlines on docs and large titles on iOS." },
+      "headline": { "displayName": "Headline", "purpose": "Primary section headers." },
+      "title": { "displayName": "Title", "purpose": "Clip names, benchmark rows, and panel titles." },
+      "body": { "displayName": "Body", "purpose": "Technical prose and descriptions (65-75ch measure)." },
+      "label": { "displayName": "Telemetry / Mono", "purpose": "Tabular bitrates, MV-HEVC keys, and timestamps." }
+    },
+    "shadows": [
+      {
+        "name": "device-frame",
+        "value": "0 18px 40px rgba(0, 0, 0, 0.18)",
+        "purpose": "Subtle elevation separating framed iPhone 15 Pro Simulator captures from the page canvas."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-control",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Fast exponential ease-out for preset switches and shutter morph (disabled under Reduce Motion)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "compact-height", "value": "verticalSizeClass == .compact (iPhone Landscape)" },
+      { "name": "tablet-web", "value": "768px" },
+      { "name": "desktop-web", "value": "1080px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action control using Optical Teal with 44px minimum height.",
+      "html": "<button class=\"ds-btn-primary\">Export 3D SBS</button>",
+      "css": ".ds-btn-primary { background: #08738a; color: #ffffff; border: 0; border-radius: 10px; padding: 12px 18px; min-height: 44px; font-weight: 600; cursor: pointer; transition: filter 0.18s ease; } .ds-btn-primary:hover { filter: brightness(1.08); } .ds-btn-primary:focus-visible { outline: 2px solid #38ccdb; outline-offset: 2px; }"
+    },
+    {
+      "name": "Capture Shutter",
+      "kind": "custom",
+      "refersTo": "button-shutter",
+      "description": "68pt hardware-inspired stereo video shutter control.",
+      "html": "<button class=\"ds-shutter\" aria-label=\"Start spatial video recording\"><span class=\"ds-shutter-core\"></span></button>",
+      "css": ".ds-shutter { width: 68px; height: 68px; border-radius: 999px; border: 3.5px solid #ffffff; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; } .ds-shutter-core { width: 52px; height: 52px; border-radius: 999px; background: #ff453a; transition: transform 0.18s ease, border-radius 0.18s ease; } .ds-shutter:active .ds-shutter-core { transform: scale(0.92); }"
+    },
+    {
+      "name": "Preset Chip",
+      "kind": "chip",
+      "refersTo": "preset-chip",
+      "description": "44pt tall stereo capture preset selector with Route and HDR sublabel.",
+      "html": "<button class=\"ds-preset ds-preset-active\"><strong>4K 30fps HDR</strong><span>Route B · 10-bit HDR</span></button>",
+      "css": ".ds-preset { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1.5px solid #38ccdb; background: rgba(56, 204, 219, 0.2); color: #e6edf3; cursor: pointer; gap: 2px; } .ds-preset span { font-size: 11px; color: #8b949e; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Optical Bench",
+    "overview": "Spatially treats the iPhone 15 Pro as a calibrated stereo cinema instrument rather than a toy camera filter. On iOS, every screen obeys Apple Human Interface Guidelines so a fluent iPhone user trusts the navigation, touch targets, Dynamic Type scaling, and light/dark adaptation immediately. Only the live camera viewfinder locks to an optically pure black canvas so ambient chrome never skews HDR exposure judgment; the Spatial Library and Optics & Calibration screens live in native Light and Dark semantic system appearances.",
+    "keyCharacteristics": [
+      "Native iOS HIG architecture (TabView, NavigationStack, inset grouped lists, SF Symbols, system materials)",
+      "Size-class-driven landscape pro side-rail camera layout (verticalSizeClass == .compact)",
+      "Optical teal single-accent voice reserved strictly for active states, selected optics, and primary actions",
+      "Tabular numerals (monospacedDigit) for every bitrate, frame rate, baseline micrometer, and duration readout",
+      "Full VoiceOver labels/values, Dynamic Type scaling, 44x44 pt minimum hit targets, and Reduce Motion compliance"
+    ],
+    "rules": [
+      {
+        "name": "The Optical Isolation Rule",
+        "body": "Only the live stereo viewfinder locks to dark appearance. Library, 3D Export, Optics & Calibration, and the docs/ website adapt first-class to both Light Mode and Dark Mode.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tally Exclusivity Rule",
+        "body": "Crimson appears only when representing live recording or a critical hardware guardrail.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "Every numeric measurement that updates or aligns in columns (timers, bitrates, GB/min, crop scales, disparity offsets) uses tabular numerals so digits never jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Native Material Rule",
+        "body": "Never hand-roll CSS-style backdrop blur boxes on iOS; use SwiftUI .regularMaterial / .ultraThinMaterial so Dynamic Type, Reduce Transparency, and Increase Contrast work automatically.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do enforce 44x44 pt minimum hit targets on every interactive iOS button, menu trigger, and icon control.",
+      "Do adapt the camera studio layout through SwiftUI size classes (verticalSizeClass) so landscape spatial shooting feels native and unobstructed.",
+      "Do use semantic UIColor / SwiftUI system colors outside the viewfinder so both Light Mode and Dark Mode are first-class.",
+      "Do honor @Environment(\\.accessibilityReduceMotion) and Dynamic Type on every screen.",
+      "Do keep docs/ diagrams, tables, and screenshots grounded in real shipped Swift code and actual iOS Simulator captures."
+    ],
+    "donts": [
+      "Don't force .preferredColorScheme(.dark) globally across non-camera screens.",
+      "Don't place interactive controls inside .ignoresSafeArea() where Dynamic Island or Home Indicator intercepts touches.",
+      "Don't use hard-coded point font sizes on readable labels or substitute emoji for SF Symbols / inline SVG icons.",
+      "Don't use gradient text, eyebrow kickers above headings, nested cards, or section numbers (01 / 02 / 03) on docs/."
+    ]
+  }
+}

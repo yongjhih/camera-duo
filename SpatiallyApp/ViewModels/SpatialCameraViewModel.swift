@@ -1,0 +1,685 @@
+import AVFoundation
+import Combine
+import Foundation
+import SpatiallyCore
+import SwiftUI
+import UIKit
+import VideoToolbox
+
+public struct RecordedSpatialClip: Identifiable, Hashable {
+    public let id: UUID
+    public let url: URL
+    public let createdAt: Date
+    public let profile: SpatialCaptureProfile
+    public let descriptor: MVHEVCDescriptor
+    public let durationSeconds: TimeInterval
+
+    public var filename: String { url.lastPathComponent }
+
+    public var fileSizeBytes: UInt64 {
+        let values = try? url.resourceValues(forKeys: [.fileSizeKey])
+        return UInt64(values?.fileSize ?? 0)
+    }
+}
+
+@MainActor
+public final class SpatialCameraViewModel: ObservableObject {
+    @Published public var sessionController: RecordingSessionController
+    @Published public var viewfinderTools = ViewfinderToolsState()
+    @Published public var previewMode: StereoPreviewMode = .sideBySide
+    @Published public var bitrateMbps: Double
+    @Published public var recordedClips: [RecordedSpatialClip] = []
+    @Published public var selectedClipIDs: Set<UUID> = []
+    @Published public var statusMessage: String?
+    @Published public var isExporting = false
+    @Published public var batchExportProgress: String?
+    @Published public var elapsedDisplay: TimeInterval = 0
+    @Published public var autoSaveToPhotos = true
+    @Published public var mcpServerEnabled = false
+    @Published public var mcpAllowLAN = true
+    @Published public var mcpPort: UInt16 = 8790
+    @Published public var mcpSessionToken: String = SpatiallyMCPServer.generateSessionToken()
+    @Published public var mcpRecentLogs: [String] = []
+
+    public let routeAEngine = RouteASpatialCaptureEngine()
+    public let routeBEngine = RouteBMultiCamCaptureEngine()
+    private let exporter = Stereo3DExporter()
+    private var mcpServer: SpatiallyMCPServer?
+    private var timer: Timer?
+
+    public init() {
+        let caps = Self.probeDeviceCapabilities()
+        let initialProfile: SpatialCaptureProfile = .routeB4K30HDR
+        self.sessionController = RecordingSessionController(
+            profile: initialProfile,
+            calibration: .iPhone15ProDefault,
+            capabilities: caps
+        )
+        self.bitrateMbps = initialProfile.targetBitrateMbps
+        observeSystemEvents()
+        refreshClipLibrary()
+    }
+
+    public var activeProfile: SpatialCaptureProfile {
+        sessionController.activeProfile
+    }
+
+    public var calibration: StereoCalibrationProfile {
+        get { sessionController.calibration }
+        set {
+            sessionController.updateCalibration(newValue)
+            routeBEngine.calibration = newValue
+        }
+    }
+
+    public func selectProfile(_ preset: SpatialCaptureProfile) {
+        sessionController.selectProfile(preset)
+        bitrateMbps = sessionController.activeProfile.targetBitrateMbps
+        configureActiveEngine()
+    }
+
+    public func cycleQuickResolution() {
+        let next = ViewfinderToolsState.cyclingQuickPreset(from: activeProfile)
+        selectProfile(next)
+    }
+
+    public func toggleQuickHDR() {
+        let next = ViewfinderToolsState.togglingHDR(from: activeProfile)
+        selectProfile(next)
+    }
+
+    public func focusViewfinder(at point: NormalizedPoint, lockAEAF: Bool) {
+        viewfinderTools.focus(at: point, lockAEAF: lockAEAF)
+        statusMessage = lockAEAF ? "AE/AF Locked" : "Focused at (\(Int(point.x * 100))%, \(Int(point.y * 100))%)"
+    }
+
+    public func unlockAEAF() {
+        viewfinderTools.unlockAEAF()
+        statusMessage = "Continuous Auto Focus & Exposure"
+    }
+
+    public func toggleClipSelection(_ id: UUID) {
+        if selectedClipIDs.contains(id) {
+            selectedClipIDs.remove(id)
+        } else {
+            selectedClipIDs.insert(id)
+        }
+    }
+
+    public func batchExportSelectedClips(format: StereoExportFormat, swapEyes: Bool = false) {
+        let targets = recordedClips.filter { selectedClipIDs.contains($0.id) }
+        guard !targets.isEmpty else { return }
+        isExporting = true
+        batchExportProgress = "Converting 0/\(targets.count)…"
+
+        Task {
+            defer {
+                isExporting = false
+                batchExportProgress = nil
+            }
+            var succeeded = 0
+            for (index, clip) in targets.enumerated() {
+                batchExportProgress = "Converting \(index + 1)/\(targets.count) (\(format.displayName))…"
+                let exportURL = clip.url
+                    .deletingPathExtension()
+                    .appendingPathExtension("\(format.rawValue).\(format.fileExtension)")
+                do {
+                    _ = try await exporter.exportStereoVideo(
+                        sourceURL: clip.url,
+                        destinationURL: exportURL,
+                        format: format,
+                        swapEyes: swapEyes
+                    )
+                    succeeded += 1
+                } catch {
+                    statusMessage = "Skipped \(clip.filename): \(error.localizedDescription)"
+                }
+            }
+            selectedClipIDs.removeAll()
+            statusMessage = "Batch converted \(succeeded)/\(targets.count) clips to \(format.displayName)."
+        }
+    }
+
+    public func updateBitrate(_ value: Double) {
+        bitrateMbps = value
+        let tuned = sessionController.activeProfile.withBitrateMbps(value)
+        sessionController.selectProfile(tuned)
+    }
+
+    public func configureActiveEngine() {
+        let profile = sessionController.activeProfile
+        do {
+            switch profile.route {
+            case .routeANativeAPI:
+                routeBEngine.stopRunning()
+                try routeAEngine.configure(profile: profile)
+                routeAEngine.startRunning()
+            case .routeBCustomMultiCam:
+                routeAEngine.stopRunning()
+                routeBEngine.calibration = sessionController.calibration
+                routeBEngine.previewMode = previewMode
+                try routeBEngine.configure(profile: profile)
+                routeBEngine.startRunning()
+            }
+            statusMessage = "Ready · \(profile.name) (\(profile.route.shortLabel))"
+        } catch {
+            statusMessage = error.localizedDescription
+        }
+    }
+
+    public func toggleRecording() {
+        if sessionController.phase.isRecording {
+            stopRecording()
+        } else {
+            startRecording()
+        }
+    }
+
+    public func startRecording() {
+        let now = Date().timeIntervalSince1970
+        guard sessionController.startRecording(at: now) else {
+            statusMessage = sessionController.warnings.first?.message ?? "Cannot start recording."
+            return
+        }
+
+        let outputURL = makeClipURL(profile: activeProfile)
+        do {
+            switch activeProfile.route {
+            case .routeANativeAPI:
+                routeAEngine.startRecording(to: outputURL) { [weak self] result in
+                    Task { @MainActor in
+                        self?.handleFinishedClip(result: result)
+                    }
+                }
+            case .routeBCustomMultiCam:
+                try routeBEngine.startRecording(to: outputURL, profile: activeProfile)
+            }
+            startElapsedTimer()
+            statusMessage = "Recording \(activeProfile.name)…"
+        } catch {
+            sessionController.fail(reason: error.localizedDescription)
+            statusMessage = error.localizedDescription
+        }
+    }
+
+    public func stopRecording() {
+        stopElapsedTimer()
+        let duration = sessionController.stopRecording(at: Date().timeIntervalSince1970)
+        elapsedDisplay = duration
+
+        switch activeProfile.route {
+        case .routeANativeAPI:
+            routeAEngine.stopRecording()
+        case .routeBCustomMultiCam:
+            Task {
+                do {
+                    if let url = try await routeBEngine.stopRecording() {
+                        handleFinishedClip(result: .success(url))
+                    } else {
+                        sessionController.completeFinishing()
+                    }
+                } catch {
+                    handleFinishedClip(result: .failure(error))
+                }
+            }
+        }
+    }
+
+    public func saveClipToPhotos(_ clip: RecordedSpatialClip) {
+        Task {
+            do {
+                try await exporter.saveToPhotosLibrary(videoURL: clip.url)
+                statusMessage = "Saved \(clip.filename) to Photos (iCloud -> Vision Pro)."
+            } catch {
+                statusMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public var mcpBaseURLString: String {
+        let host = SpatiallyMCPServer.localIPv4Address(preferLAN: mcpAllowLAN)
+        return "http://\(host):\(mcpPort)"
+    }
+
+    public var mcpServiceEndpointURL: String {
+        "\(mcpBaseURLString)/mcp"
+    }
+
+    public var mcpPageEndpointURL: String {
+        "\(mcpBaseURLString)/mcp.html"
+    }
+
+    public func setMCPServerEnabled(_ enabled: Bool) {
+        mcpServerEnabled = enabled
+        if enabled {
+            restartMCPServer()
+        } else {
+            mcpServer?.stop()
+            mcpServer = nil
+            statusMessage = "In-app MCP Service stopped."
+        }
+    }
+
+    public func rotateMCPSessionToken() {
+        mcpSessionToken = SpatiallyMCPServer.generateSessionToken()
+        if mcpServerEnabled {
+            restartMCPServer()
+        }
+    }
+
+    public func restartMCPServer() {
+        mcpServer?.stop()
+        let bridge = ViewModelMCPBridge(viewModel: self)
+        let server = SpatiallyMCPServer(
+            handler: bridge,
+            port: mcpPort,
+            sessionToken: mcpSessionToken,
+            allowLAN: mcpAllowLAN
+        ) { [weak self] line in
+            guard let vm = self else { return }
+            Task { @MainActor in
+                vm.mcpRecentLogs.insert(line, at: 0)
+                if vm.mcpRecentLogs.count > 12 {
+                    vm.mcpRecentLogs.removeLast()
+                }
+            }
+        }
+        do {
+            try server.start()
+            mcpServer = server
+            mcpServerEnabled = true
+            statusMessage = "MCP Service listening at \(mcpServiceEndpointURL)"
+        } catch {
+            mcpServerEnabled = false
+            statusMessage = "MCP Server error: \(error.localizedDescription)"
+        }
+    }
+
+    public func exportClip(_ clip: RecordedSpatialClip, format: StereoExportFormat, swapEyes: Bool = false) {
+        isExporting = true
+        statusMessage = "Exporting \(format.displayName)…"
+        let exportURL = clip.url
+            .deletingPathExtension()
+            .appendingPathExtension("\(format.rawValue).\(format.fileExtension)")
+
+        Task {
+            defer { isExporting = false }
+            do {
+                let resultURL = try await exporter.exportStereoVideo(
+                    sourceURL: clip.url,
+                    destinationURL: exportURL,
+                    format: format,
+                    swapEyes: swapEyes
+                )
+                statusMessage = "Exported \(resultURL.lastPathComponent)"
+            } catch {
+                statusMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func handleFinishedClip(result: Result<URL, Error>) {
+        sessionController.completeFinishing()
+        switch result {
+        case .success(let url):
+            let descriptor = MVHEVCDescriptor.make(
+                profile: activeProfile,
+                calibration: sessionController.calibration
+            )
+            let clip = RecordedSpatialClip(
+                id: UUID(),
+                url: url,
+                createdAt: Date(),
+                profile: activeProfile,
+                descriptor: descriptor,
+                durationSeconds: sessionController.lastElapsedSeconds
+            )
+            recordedClips.insert(clip, at: 0)
+            statusMessage = "Saved \(clip.filename)"
+            if autoSaveToPhotos {
+                saveClipToPhotos(clip)
+            }
+        case .failure(let error):
+            sessionController.fail(reason: error.localizedDescription)
+            statusMessage = error.localizedDescription
+        }
+    }
+
+    private func makeClipURL(profile: SpatialCaptureProfile) -> URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withYear, .withMonth, .withDay, .withTime]
+        let stamp = formatter.string(from: Date()).replacingOccurrences(of: ":", with: "")
+        return docs.appendingPathComponent("Spatially_\(profile.id)_\(stamp).mov")
+    }
+
+    private func refreshClipLibrary() {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let urls = (try? FileManager.default.contentsOfDirectory(
+            at: docs,
+            includingPropertiesForKeys: [.creationDateKey],
+            options: [.skipsHiddenFiles]
+        )) ?? []
+
+        recordedClips = urls
+            .filter { $0.pathExtension.lowercased() == "mov" }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }
+            .map { url in
+                RecordedSpatialClip(
+                    id: UUID(),
+                    url: url,
+                    createdAt: (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? Date(),
+                    profile: .routeB4K30HDR,
+                    descriptor: MVHEVCDescriptor.make(profile: .routeB4K30HDR, calibration: .iPhone15ProDefault),
+                    durationSeconds: 0
+                )
+            }
+
+        #if targetEnvironment(simulator)
+        if recordedClips.isEmpty && ProcessInfo.processInfo.arguments.contains("-ui-demo-clips") {
+            let now = Date()
+            recordedClips = [
+                RecordedSpatialClip(
+                    id: UUID(),
+                    url: docs.appendingPathComponent("Spatially_4K30_HDR_SunsetPier.mov"),
+                    createdAt: now.addingTimeInterval(-1800),
+                    profile: .routeB4K30HDR,
+                    descriptor: MVHEVCDescriptor.make(profile: .routeB4K30HDR, calibration: .iPhone15ProDefault),
+                    durationSeconds: 74
+                ),
+                RecordedSpatialClip(
+                    id: UUID(),
+                    url: docs.appendingPathComponent("Spatially_1080p60_HDR_Skatepark.mov"),
+                    createdAt: now.addingTimeInterval(-7200),
+                    profile: .routeB1080p60HDR,
+                    descriptor: MVHEVCDescriptor.make(profile: .routeB1080p60HDR, calibration: .iPhone15ProDefault),
+                    durationSeconds: 42
+                ),
+                RecordedSpatialClip(
+                    id: UUID(),
+                    url: docs.appendingPathComponent("Spatially_Native_1080p30_Studio.mov"),
+                    createdAt: now.addingTimeInterval(-86400),
+                    profile: .routeANative1080p30,
+                    descriptor: MVHEVCDescriptor.make(profile: .routeANative1080p30, calibration: .iPhone15ProDefault),
+                    durationSeconds: 128
+                )
+            ]
+        }
+        #endif
+    }
+
+    private func startElapsedTimer() {
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+            guard let viewModel = self else { return }
+            Task { @MainActor in
+                viewModel.elapsedDisplay = viewModel.sessionController.elapsedSeconds(at: Date().timeIntervalSince1970)
+            }
+        }
+    }
+
+    private func stopElapsedTimer() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    private func observeSystemEvents() {
+        NotificationCenter.default.addObserver(
+            forName: ProcessInfo.thermalStateDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let viewModel = self else { return }
+            Task { @MainActor in
+                viewModel.syncThermalState()
+            }
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: UIDevice.orientationDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let viewModel = self else { return }
+            Task { @MainActor in
+                viewModel.syncOrientation()
+            }
+        }
+
+        syncThermalState()
+        syncOrientation()
+    }
+
+    private func syncThermalState() {
+        let mapped: ThermalLevel
+        switch ProcessInfo.processInfo.thermalState {
+        case .nominal: mapped = .nominal
+        case .fair: mapped = .fair
+        case .serious: mapped = .serious
+        case .critical: mapped = .critical
+        @unknown default: mapped = .nominal
+        }
+        sessionController.updateThermalLevel(mapped, now: Date().timeIntervalSince1970)
+    }
+
+    private func syncOrientation() {
+        let mapped: DeviceOrientation
+        switch UIDevice.current.orientation {
+        case .landscapeLeft: mapped = .landscapeLeft
+        case .landscapeRight: mapped = .landscapeRight
+        case .portraitUpsideDown: mapped = .portraitUpsideDown
+        case .portrait: mapped = .portrait
+        default: mapped = .landscapeLeft
+        }
+        sessionController.updateOrientation(mapped)
+    }
+
+    private static func probeDeviceCapabilities() -> DeviceCapabilities {
+        let iosMajor = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        let availableBytes = availableDiskBytes()
+        return DeviceCapabilities(
+            iosMajorVersion: iosMajor,
+            supportsMultiCam: AVCaptureMultiCamSession.isMultiCamSupported,
+            supportsMVHEVCHardwareEncode: VTIsStereoMVHEVCEncodeSupported(),
+            supportsNativeSpatialAPI: RouteASpatialCaptureEngine.isRuntimeSupported,
+            availableStorageBytes: availableBytes
+        )
+    }
+
+    private static func availableDiskBytes() -> UInt64 {
+        let home = URL(fileURLWithPath: NSHomeDirectory())
+        let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        if let cap = values?.volumeAvailableCapacityForImportantUsage, cap > 0 {
+            return UInt64(cap)
+        }
+        return 32_000_000_000
+    }
+}
+
+/// `@MainActor` adapter allowing the embedded `SpatiallyMCPServer` to inspect and control `SpatialCameraViewModel`.
+final class ViewModelMCPBridge: SpatiallyMCPActionHandler, @unchecked Sendable {
+    private weak var viewModel: SpatialCameraViewModel?
+
+    init(viewModel: SpatialCameraViewModel) {
+        self.viewModel = viewModel
+    }
+
+    func getAppState() async -> MCPAppStateSnapshot {
+        await MainActor.run {
+            guard let vm = viewModel else {
+                return MCPAppStateSnapshot(
+                    controller: RecordingSessionController(),
+                    tools: ViewfinderToolsState(),
+                    previewMode: .sideBySide,
+                    clipCount: 0
+                )
+            }
+            return MCPAppStateSnapshot(
+                controller: vm.sessionController,
+                tools: vm.viewfinderTools,
+                previewMode: vm.previewMode,
+                clipCount: vm.recordedClips.count
+            )
+        }
+    }
+
+    func getCalibration() async -> StereoCalibrationProfile {
+        await MainActor.run {
+            viewModel?.calibration ?? .iPhone15ProDefault
+        }
+    }
+
+    func listClips() async -> [MCPClipSummary] {
+        await MainActor.run {
+            (viewModel?.recordedClips ?? []).map { clip in
+                MCPClipSummary(
+                    id: clip.id.uuidString,
+                    filename: clip.filename,
+                    profileId: clip.profile.id,
+                    profileName: clip.profile.name,
+                    durationSeconds: clip.durationSeconds,
+                    fileSizeBytes: clip.fileSizeBytes
+                )
+            }
+        }
+    }
+
+    func selectProfile(profileId: String, customBitrateMbps: Double?) async throws -> MCPAppStateSnapshot {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            guard var preset = SpatialCaptureProfile.allPresets.first(where: { $0.id == profileId }) else {
+                throw SpatiallyMCPError.invalidParameter("Unknown profileId: \(profileId)")
+            }
+            if let customBitrateMbps {
+                preset = preset.withBitrateMbps(customBitrateMbps)
+            }
+            vm.selectProfile(preset)
+            return MCPAppStateSnapshot(
+                controller: vm.sessionController,
+                tools: vm.viewfinderTools,
+                previewMode: vm.previewMode,
+                clipCount: vm.recordedClips.count
+            )
+        }
+    }
+
+    func updateViewfinderTools(_ patch: [String: MCPJSONValue]) async throws -> MCPAppStateSnapshot {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            if let kindRaw = patch["mediaKind"]?.stringValue, let kind = CaptureMediaKind(rawValue: kindRaw) {
+                vm.viewfinderTools.mediaKind = kind
+            }
+            if let ev = patch["exposureBiasEV"]?.doubleValue {
+                vm.viewfinderTools.setExposureBias(ev)
+            }
+            if let torchRaw = patch["torchMode"]?.stringValue, let torch = TorchAssistMode(rawValue: torchRaw) {
+                vm.viewfinderTools.torchMode = torch
+            }
+            if let timerSec = patch["timerSeconds"]?.intValue, let timer = ShutterTimerOption(rawValue: timerSec) {
+                vm.viewfinderTools.timerOption = timer
+            }
+            if let zebra = patch["showZebraOverexposure"]?.boolValue {
+                vm.viewfinderTools.showZebraOverexposure = zebra
+            }
+            if let peaking = patch["showFocusPeaking"]?.boolValue {
+                vm.viewfinderTools.showFocusPeaking = peaking
+            }
+            if let grid = patch["showHorizonGrid"]?.boolValue {
+                vm.viewfinderTools.showHorizonGrid = grid
+            }
+            if let destRaw = patch["saveDestination"]?.stringValue, let dest = SaveDestination(rawValue: destRaw) {
+                vm.viewfinderTools.saveDestination = dest
+            }
+            if let lock = patch["lockAEAF"]?.boolValue {
+                if lock {
+                    vm.focusViewfinder(at: vm.viewfinderTools.focusPoint, lockAEAF: true)
+                } else {
+                    vm.unlockAEAF()
+                }
+            }
+            return MCPAppStateSnapshot(
+                controller: vm.sessionController,
+                tools: vm.viewfinderTools,
+                previewMode: vm.previewMode,
+                clipCount: vm.recordedClips.count
+            )
+        }
+    }
+
+    func updateCalibration(_ patch: [String: MCPJSONValue]) async throws -> StereoCalibrationProfile {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            var cal = vm.calibration
+            if let scale = patch["ultraWideCropScale"]?.doubleValue {
+                cal.ultraWideCropScale = scale
+            }
+            if let vertical = patch["verticalRectificationOffset"]?.doubleValue {
+                cal.verticalRectificationOffset = vertical
+            }
+            if let roll = patch["rollCorrectionDegrees"]?.doubleValue {
+                cal.rollCorrectionDegrees = roll
+            }
+            if let conv = patch["convergenceShiftNormalized"]?.doubleValue {
+                cal.convergenceShiftNormalized = conv
+            }
+            vm.calibration = cal
+            return cal
+        }
+    }
+
+    func startRecording() async throws -> MCPAppStateSnapshot {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            guard vm.sessionController.canStartRecording else {
+                let reason = vm.sessionController.warnings.first?.message ?? "Guardrail blocked recording start."
+                throw SpatiallyMCPError.actionBlocked(reason)
+            }
+            vm.startRecording()
+            return MCPAppStateSnapshot(
+                controller: vm.sessionController,
+                tools: vm.viewfinderTools,
+                previewMode: vm.previewMode,
+                clipCount: vm.recordedClips.count
+            )
+        }
+    }
+
+    func stopRecording() async throws -> MCPAppStateSnapshot {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            vm.stopRecording()
+            return MCPAppStateSnapshot(
+                controller: vm.sessionController,
+                tools: vm.viewfinderTools,
+                previewMode: vm.previewMode,
+                clipCount: vm.recordedClips.count
+            )
+        }
+    }
+
+    func exportClip3D(clipId: String, format: StereoExportFormat, swapEyes: Bool) async throws -> String {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            guard let clip = vm.recordedClips.first(where: { $0.id.uuidString == clipId || $0.filename == clipId }) else {
+                throw SpatiallyMCPError.clipNotFound(clipId)
+            }
+            vm.exportClip(clip, format: format, swapEyes: swapEyes)
+            return clip.url
+                .deletingPathExtension()
+                .appendingPathExtension("\(format.rawValue).\(format.fileExtension)")
+                .lastPathComponent
+        }
+    }
+}

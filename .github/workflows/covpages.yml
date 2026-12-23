@@ -1,0 +1,78 @@
+name: Coverage & MCP Pages (covpages)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "spatially-covpages"
+  cancel-in-progress: false
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    container:
+      image: swift:5.10-bookworm
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends curl ca-certificates gnupg
+          mkdir -p /etc/apt/keyrings
+          curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
+          apt-get update && apt-get install -y --no-install-recommends nodejs
+
+      - name: Run Swift Unit Tests & Export LCOV
+        run: GENERATE_COVPAGES=0 ./scripts/coverage.sh
+
+      - name: Generate covpages Report under docs/covpages
+        run: |
+          npx -y covpages generate \
+            --input coverage/lcov.info \
+            --output docs/covpages \
+            --commit "${{ github.sha }}" \
+            ${{ github.ref_type == 'branch' && format('--branch "{0}"', github.ref_name) || '' }} \
+            ${{ github.ref_type == 'tag' && format('--tag "{0}"', github.ref_name) || '' }} \
+            --message "${{ github.event.head_commit.message || 'Update coverage report' }}" \
+            --repo "${{ github.repository }}" \
+            --title "Spatially Coverage" \
+            --base-url "/spatially/covpages/" \
+            --save-raw \
+            --mcp
+          cp docs/covpages/badge.svg docs/badge.svg
+          touch docs/.nojekyll
+
+      - name: Verify MCP Pages Compliance
+        run: |
+          npx -y ai-proxy doctor --dir docs
+          npx -y ai-proxy doctor --dir docs/covpages
+
+      - name: Commit Updated docs/ on main
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --staged --quiet || git commit -m "docs(coverage): update covpages report and badge [skip ci]"
+          git push origin HEAD:${{ github.event.repository.default_branch }}
+
+      - name: Deploy GitHub Pages
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          force_orphan: false

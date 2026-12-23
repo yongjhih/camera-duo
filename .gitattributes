@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.info text eol=lf delta
+*.lcov text eol=lf delta
+*.swift text eol=lf
+*.metal text eol=lf
+*.sh text eol=lf

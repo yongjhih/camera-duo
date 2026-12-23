@@ -1,0 +1,41 @@
+{
+  "name": "Spatially Devcontainer (Swift + Covpages + MCP Pages)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "sswg.swift-lang",
+        "ryanluker.vscode-coverage-gutters",
+        "eamodio.gitlens",
+        "esbenp.prettier-vscode",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "swift.path": "/usr/bin",
+        "coverage-gutters.coverageFileNames": [
+          "coverage/lcov.info",
+          "docs/covpages/lcov.info"
+        ]
+      }
+    }
+  },
+  "forwardPorts": [8080, 8788],
+  "portsAttributes": {
+    "8080": {
+      "label": "Docs / Covpages Preview"
+    },
+    "8788": {
+      "label": "ai-proxy Local Relay"
+    }
+  },
+  "postCreateCommand": "swift --version && node --version && swift test",
+  "remoteUser": "vscode"
+}

@@ -1,0 +1,19 @@
+# Xcode & Swift
+.build/
+.swiftpm/
+DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.ipa
+*.dSYM.zip
+*.dSYM
+build/
+
+# Coverage raw artifacts (generated report lives in docs/covpages)
+coverage/
+
+# Node / OS
+node_modules/
+.DS_Store
+*.log

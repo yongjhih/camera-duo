@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Spatially | iOS 空間影片錄製工作室與 MV-HEVC 技術架構</title>
+  <meta name="description" content="開源 SwiftUI iOS 空間影片錄製 App，支援 iOS 18+ Route A 原生 API 與 Route B 雙鏡頭 Metal 光學校正 + VideoToolbox 10-bit HLG MV-HEVC 4K 30fps / 1080p 60fps 錄製與 3D SBS 轉檔。" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f6f8fa, #0d1117);
+      --surface: light-dark(#ffffff, #161b22);
+      --surface-subtle: light-dark(#eef2f6, #1c222b);
+      --border: light-dark(#d0d7de, #30363d);
+      --text: light-dark(#1f2328, #e6edf3);
+      --muted: light-dark(#59636e, #8b949e);
+      --accent: light-dark(#08738a, #38ccdb);
+      --accent-ink: light-dark(#ffffff, #061b20);
+      --radius-inline: 6px;
+      --radius-control: 10px;
+      --radius-panel: 16px;
+      --radius-device-screen: 30px;
+      --radius-device-bezel: 38px;
+      accent-color: var(--accent);
+      scrollbar-color: var(--border) var(--bg);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    ::selection {
+      background: color-mix(in srgb, var(--accent) 28%, transparent);
+      color: var(--text);
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      font-size: 1rem;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 3px;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 0.75rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-control);
+      font-weight: 600;
+      text-decoration: none;
+      z-index: 100;
+    }
+    .skip-link:focus { left: 1rem; }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      font-size: 1.0625rem;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.15rem;
+      font-size: 0.875rem;
+    }
+
+    .topbar nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .topbar nav a:hover {
+      color: var(--text);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 5rem;
+    }
+
+    section {
+      margin-top: 4.5rem;
+    }
+
+    section:first-child {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin: 0 0 1rem;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      font-size: clamp(2rem, 4.2vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+
+    h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 1rem;
+      max-width: 72ch;
+    }
+
+    .lead {
+      font-size: 1.0625rem;
+      color: var(--muted);
+      max-width: 66ch;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .badges img {
+      height: 22px;
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-control);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.875rem;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.16s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: var(--accent-ink);
+    }
+
+    .btn.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .device-figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .device-bezel {
+      width: 100%;
+      max-width: 280px;
+      padding: 8px;
+      border-radius: var(--radius-device-bezel);
+      background: #14171d;
+      border: 2px solid var(--border);
+    }
+
+    .device-bezel img,
+    .device-bezel video {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: var(--radius-device-screen);
+      background: #000000;
+    }
+
+    figcaption {
+      font-size: 0.875rem;
+      color: var(--muted);
+      text-align: center;
+      max-width: 30ch;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.75rem;
+      margin-top: 2rem;
+    }
+
+    .gallery-grid .device-bezel {
+      max-width: 240px;
+    }
+
+    .feature-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem 2.25rem;
+      margin-top: 1.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .feature-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .feature-item p {
+      color: var(--muted);
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .diagram-block {
+      margin-top: 1.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-panel);
+      padding: 1.5rem;
+    }
+
+    .diagram-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .diagram-caption {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .mermaid-wrap {
+      overflow-x: auto;
+      padding: 0.75rem 0.25rem;
+      text-align: center;
+      min-height: 120px;
+    }
+
+    .table-wrap {
+      margin-top: 1.5rem;
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-panel);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 0.85rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    thead th {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .num {
+      text-align: right;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .highlight-row {
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+
+    code {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.875rem;
+      background: var(--surface-subtle);
+      padding: 0.14rem 0.38rem;
+      border-radius: var(--radius-inline);
+    }
+
+    pre {
+      margin: 0.75rem 0 0;
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+    }
+
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .workflow-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-panel);
+      padding: 1.35rem;
+    }
+
+    .workflow-pane p {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    footer nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="7" width="20" height="10" rx="5"></rect>
+          <path d="M9.5 17c.7-1.6 1.6-2.4 2.5-2.4s1.8.8 2.5 2.4"></path>
+        </svg>
+        <span>Spatially</span>
+      </a>
+      <nav aria-label="主導覽">
+        <a href="#app-showcase">App 畫面</a>
+        <a href="#architecture">技術架構</a>
+        <a href="#benchmarks">器材與容量</a>
+        <a href="#developer-workflow">建置與整合</a>
+        <a href="covpages/index.html">覆蓋率報告</a>
+        <a href="mcp.html">MCP Page</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div>
+          <div class="badges">
+            <a href="covpages/index.html"><img src="badge.svg" alt="Swift 單元測試覆蓋率" /></a>
+            <a href="https://yongjhih.github.io/ai-proxy/dashboard#add-url=https%3A%2F%2Fyongjhih.github.io%2Fspatially%2Fmcp">
+              <img src="https://img.shields.io/badge/MCP%20Pages-Connect-238636?logo=github&logoColor=white" alt="MCP Pages: Connect" />
+            </a>
+          </div>
+          <h1 id="hero-title">為 Apple Vision Pro 打造的開源 iOS 空間影片錄影工作室</h1>
+          <p class="lead">
+            突破 iPhone 15 Pro 原生相機 1080p 30fps SDR 的限制。Spatially 以原生 SwiftUI 打造，同時實作
+            <strong>Route A（iOS 18+ 官方空間 API）</strong>與 <strong>Route B（雙鏡頭同步擷取 + Metal 畸變校正 + VideoToolbox 10-bit HLG MV-HEVC）</strong>，
+            解鎖 4K 30fps HDR 與 1080p 60fps HDR 立體空間錄製，並內建 Side-by-Side / Over-Under 3D 轉檔。
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="https://github.com/yongjhih/spatially">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.07.78 2.16v3.2c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+              檢視 GitHub 原始碼
+            </a>
+            <a class="btn" href="covpages/index.html">覆蓋率報告 (99.3%)</a>
+            <a class="btn" href="mcp.html">開啟 MCP Page</a>
+          </div>
+        </div>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <video id="hero-demo-video" autoplay muted loop playsinline controls poster="assets/app-capture-dark.webp" width="480" height="1042" aria-label="Spatially iPhone 15 Pro Simulator 實機操作錄屏：展示 4K HDR 取景器、Pro Tools 抽屜、本機 3D 檢視器與光學校準">
+              <source src="assets/app-demo.mp4" type="video/mp4" />
+              <img src="assets/app-capture-dark.webp" width="600" height="1302" alt="Spatially Capture Studio 在 iPhone 15 Pro 上的暗底光學取景介面" />
+            </video>
+          </div>
+          <figcaption>iPhone 15 Pro Simulator 實機錄屏：Capture Studio → Pro Tools → Spatial Library → 本機 3D 檢視器 → Optics</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="app-showcase" aria-labelledby="showcase-title">
+      <h2 id="showcase-title">遵循 Impeccable 與 Apple HIG 的原生 SwiftUI 體驗</h2>
+      <p>
+        Spatially 依照 <code>PRODUCT.md</code> 與 <code>DESIGN.md</code> 的光學儀器設計系統建置：僅在即時相機取景器鎖定純黑光學底色以維持 HDR 曝光判斷，其餘媒體庫、3D 匯出與光學校正頁面完整支援系統 Light / Dark 雙外觀、Dynamic Type、44pt 最小觸控區、VoiceOver 與 Reduce Motion，並在橫向拍攝時透過 <code>verticalSizeClass</code> 切換為雙側控制欄。
+      </p>
+
+      <div class="gallery-grid">
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-capture-dark.webp" width="600" height="1302" alt="Spatially Capture Studio 主取景介面，顯示 4K 30fps HDR 快切膠囊與 SPATIAL VIDEO / PHOTO 模式切換" loading="lazy" />
+          </div>
+          <figcaption>Capture Studio：頂部 4K · 30 / HDR 單鍵快切、三分立體格線與模式切換</figcaption>
+        </figure>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-capture-tools.webp" width="600" height="1302" alt="Spatially 展開 Pro Tools 抽屜並啟用 AE/AF LOCK、Zebra、Peaking 與 EV 曝光補償" loading="lazy" />
+          </div>
+          <figcaption>Pro Tools 抽屜：長按 AE/AF LOCK、補光、倒數、過曝斑馬紋、峰值對焦與 EV 調整</figcaption>
+        </figure>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-3d-viewer.webp" width="600" height="1302" alt="Spatially 本機 3D 空間媒體檢視器，支援平行眼、交叉眼、紅青立體、Wigglegram 與 MV-HEVC 中繼資料展開" loading="lazy" />
+          </div>
+          <figcaption>本機 3D 檢視器：Parallel / Cross-Eyed / Anaglyph / Wigglegram 與 MV-HEVC Metadata</figcaption>
+        </figure>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-library-light.webp" width="600" height="1302" alt="Spatially 空間影片庫於淺色模式下的介面，提供批次轉檔、儲存目標選擇與匯出 3D SBS" loading="lazy" />
+          </div>
+          <figcaption>Spatial Library（淺色模式）：批次轉檔、儲存目標切換與 SBS / Over-Under 匯出</figcaption>
+        </figure>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-library-dark.webp" width="600" height="1302" alt="Spatially 空間影片庫於深色模式下的介面，按鈕具高對比度並可開啟本機 3D 檢視" loading="lazy" />
+          </div>
+          <figcaption>Spatial Library（深色模式）：高對比光學青色主色與一鍵開啟 3D View / Export</figcaption>
+        </figure>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-optics-dark.webp" width="600" height="1302" alt="Spatially 光學與校準設定頁，提供碼率、超廣角裁切倍率、垂直視差校正、會聚位移與滾轉微調" loading="lazy" />
+          </div>
+          <figcaption>Optics &amp; Calibration：即時調整碼率、超廣角裁切比例、垂直對齊、會聚平面與滾轉校正</figcaption>
+        </figure>
+      </div>
+
+      <div class="feature-split">
+        <div class="feature-item">
+          <h3>參考 Spatialify 的專業取景器 UX</h3>
+          <p>頂部一鍵切換 <code>4K · 30</code> / <code>1080p · 60</code> 與 <code>HDR</code>、點按對焦與長按 <code>AE/AF LOCK</code>、可收合 EV 曝光補償 / 補光 / 倒數 / 過曝斑馬紋 / 峰值對焦工具列，以及 <code>SPATIAL VIDEO</code> / <code>SPATIAL PHOTO</code> 切換。</p>
+        </div>
+        <div class="feature-item">
+          <h3>免 Vision Pro 本機 3D 檢視與批次轉檔</h3>
+          <p>內建 3D 播放預覽（平行眼、交叉眼、紅青 Anaglyph、Wigglegram 動態立體與 Cardboard），支援多選批次轉檔為全寬/半寬 SBS 或上下 3D MP4，並可自訂儲存目標（照片庫 / Files / USB-C 外接硬碟）。</p>
+        </div>
+        <div class="feature-item">
+          <h3>Metal GPU 畸變校正與原生 MV-HEVC</h3>
+          <p><code>StereoRectify.metal</code> 執行 Brown-Conrady 去畸變、視場裁切匹配與垂直視差歸零，透過 <code>AVAssetWriterInputTaggedPixelBufferGroupAdaptor</code> 寫入完整 10-bit HLG 立體中繼資料。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" aria-labelledby="arch-title">
+      <h2 id="arch-title">進階技術架構與資料流（Mermaid 圖解）</h2>
+      <p>
+        Spatially 將純演算法、光學矩陣、MV-HEVC 驗證與狀態機抽離至跨平台 <code>SpatiallyCore</code> Swift Package（可在 Linux Devcontainer 與 CI 直接測試並輸出 <code>covpages</code>），再由 iOS 端的 AVFoundation、Metal 與 VideoToolbox 驅動硬體編碼管線。
+      </p>
+
+      <div class="diagram-block">
+        <div class="diagram-header">
+          <h3>雙鏡頭 Route B 即時錄製與 MV-HEVC 封裝管線</h3>
+          <p class="diagram-caption">Wide 1× + Ultra-Wide 0.5× → Metal 光學校正 → VideoToolbox MV-HEVC → Vision Pro / 3D 匯出</p>
+        </div>
+        <div class="mermaid-wrap" id="diagram-pipeline" aria-label="雙鏡頭 Route B 即時錄製與 MV-HEVC 封裝管線圖"></div>
+      </div>
+
+      <div class="diagram-block">
+        <div class="diagram-header">
+          <h3>逐幀同步、零拷貝 Buffer Pool 與硬體編碼時序</h3>
+          <p class="diagram-caption">透過 <code>CVPixelBufferPool</code> 重用顯存緩衝區，避免 4K 30fps HDR 錄製期間的記憶體抖動</p>
+        </div>
+        <div class="mermaid-wrap" id="diagram-sequence" aria-label="逐幀同步與硬體編碼時序圖"></div>
+      </div>
+
+      <div class="diagram-block">
+        <div class="diagram-header">
+          <h3>App 內建 MCP Service 與 MCP Pages 遠端 AI 控制架構</h3>
+          <p class="diagram-caption">透過 iOS 原生 <code>Network.framework (NWListener)</code> 同時提供 <code>POST /mcp</code> JSON-RPC 服務與 <code>GET /mcp.html</code> WebMCP 頁面</p>
+        </div>
+        <div class="mermaid-wrap" id="diagram-mcp" aria-label="App 內建 MCP Service 與 MCP Pages AI 遠端控制架構圖"></div>
+      </div>
+
+      <div class="diagram-block">
+        <div class="diagram-header">
+          <h3>錄影會話護欄與 Route A / Route B 自動協商狀態機</h3>
+          <p class="diagram-caption">實作於 <code>Sources/SpatiallyCore/RecordingSessionState.swift</code>，支援確定性單元測試</p>
+        </div>
+        <div class="mermaid-wrap" id="diagram-state" aria-label="錄影會話護欄與路線協商狀態機圖"></div>
+      </div>
+    </section>
+
+    <section id="benchmarks" aria-labelledby="bench-title">
+      <h2 id="bench-title">Route A / Route B 與 Vision Pro 錄影器材容量對照</h2>
+      <p>
+        從 Apple TV+ 原生電影級 8K 90fps Immersive 到零額外硬體成本的 iPhone 15 Pro，下表對應 <code>HardwareBenchmarkTier</code> 內建數據，協助快速評估畫質、沉浸視角與儲存成本。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>拍攝方案</th>
+              <th>單眼解析度</th>
+              <th class="num">幀率</th>
+              <th class="num">視角 (FOV)</th>
+              <th class="num">容量消耗</th>
+              <th class="num">預估器材預算</th>
+              <th>後製與播放管線</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Blackmagic URSA Cine Immersive</td>
+              <td>8160 × 7200</td>
+              <td class="num">90 fps</td>
+              <td class="num">180°</td>
+              <td class="num">215.0 GB/min</td>
+              <td class="num">$29,995</td>
+              <td>BRAW → DaVinci Resolve Studio → Static Foveation MV-HEVC</td>
+            </tr>
+            <tr>
+              <td>Canon EOS R5 C + RF 5.2mm Dual Fisheye</td>
+              <td>4096 × 4096 (8K 單感光元件)</td>
+              <td class="num">60 fps</td>
+              <td class="num">180°</td>
+              <td class="num">19.5 GB/min</td>
+              <td class="num">$5,800</td>
+              <td>8K RAW → Canon EOS VR Utility → APMP / MV-HEVC</td>
+            </tr>
+            <tr>
+              <td>Canon EOS R7 + RF-S 3.9mm Dual Fisheye</td>
+              <td>2048 × 2048 (4K 單感光元件)</td>
+              <td class="num">30 fps</td>
+              <td class="num">144°</td>
+              <td class="num">1.35 GB/min</td>
+              <td class="num">$2,200</td>
+              <td>支援自動對焦與 V60/V90 SD 卡</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>iPhone 15 Pro + Spatially（Route B 4K30 HDR）</strong></td>
+              <td><strong>3840 × 2160</strong></td>
+              <td class="num"><strong>30 fps</strong></td>
+              <td class="num"><strong>63°</strong></td>
+              <td class="num"><strong>0.45 GB/min</strong></td>
+              <td class="num"><strong>$0</strong></td>
+              <td><strong>AVCaptureMultiCamSession + Metal + 10-bit HLG MV-HEVC</strong></td>
+            </tr>
+            <tr>
+              <td>iPhone 15 Pro 原生相機（或 Route A）</td>
+              <td>1920 × 1080</td>
+              <td class="num">30 fps</td>
+              <td class="num">63°</td>
+              <td class="num">0.13 GB/min</td>
+              <td class="num">$0</td>
+              <td>系統原生空間模式（SDR，約 17 至 22 Mbps）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="developer-workflow" aria-labelledby="dev-title">
+      <h2 id="dev-title">Xcode / `.ipa` 打包、Devcontainer、Covpages 與 MCP Pages</h2>
+      <p>
+        本專案同時提供開箱即用的跨平台工程基礎設施：Linux Devcontainer 負責快速執行 <code>SpatiallyCore</code> 單元測試與覆蓋率報表，macOS Xcode 負責實機編譯與 <code>.ipa</code> 簽章部署。
+      </p>
+
+      <div class="workflow-grid">
+        <div class="workflow-pane">
+          <h3>打包 `.ipa`（能簽就簽）與 Git Tag 自動釋出</h3>
+          <p>腳本會自動偵測本機憑證簽章，無憑證時自動產出 ad-hoc <code>.ipa</code> 供 SideStore / AltStore 安裝；推送 <code>v*</code> tag 即自動建立 GitHub Release：</p>
+          <pre><code>./scripts/export-ipa.sh
+git tag -a v1.0.0 -m "Release v1.0.0"
+git push origin v1.0.0</code></pre>
+        </div>
+
+        <div class="workflow-pane">
+          <h3>執行 Swift 覆蓋率與 Covpages 生成</h3>
+          <p>在 macOS 或 <code>.devcontainer</code> 內一鍵執行 <code>swift test</code>、匯出 <code>lcov.info</code> 並更新 GitHub Pages 報告：</p>
+          <pre><code>./scripts/coverage.sh</code></pre>
+        </div>
+
+        <div class="workflow-pane">
+          <h3>透過 ai-proxy 連接 MCP Pages</h3>
+          <p>將本站零後端 WebMCP 端點加入本機 AI 代理，直接查詢錄影規格、估算儲存容量、計算光學校準參數與即時覆蓋率：</p>
+          <pre><code>npx ai-proxy add https://yongjhih.github.io/spatially/mcp.html
+ai-proxy doctor --dir docs</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Spatially · SwiftUI + Metal + VideoToolbox MV-HEVC · Impeccable iOS Design System</span>
+    <nav aria-label="頁尾連結">
+      <a href="mcp.html">MCP Page</a>
+      <a href="covpages/index.html">Coverage Report</a>
+      <a href="covpages/mcp.html">Covpages MCP</a>
+      <a href="https://github.com/yongjhih/spatially">GitHub</a>
+    </nav>
+  </footer>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+    const heroVideo = document.getElementById('hero-demo-video');
+    if (heroVideo && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      heroVideo.removeAttribute('autoplay');
+      heroVideo.pause();
+    }
+
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: prefersDark ? 'dark' : 'default',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif',
+      flowchart: { curve: 'basis', padding: 14 },
+      sequence: { actorMargin: 40, messageMargin: 32 }
+    });
+
+    const diagrams = [
+      {
+        id: 'diagram-pipeline',
+        code: [
+          'flowchart LR',
+          '  subgraph Sensors["iPhone 15 Pro 雙鏡頭擷取"]',
+          '    W["Wide 1x (Left Eye)\\n4K30 / 1080p60 · 10-bit HLG"]',
+          '    UW["Ultra-Wide 0.5x (Right Eye)\\n4K30 / 1080p60 · 10-bit HLG"]',
+          '    MIC["Stereo Microphone\\n48kHz AAC"]',
+          '  end',
+          '  SYNC["AVCaptureDataOutputSynchronizer\\n嚴格對齊左右眼時間戳 (PTS)"]',
+          '  subgraph MetalGPU["Metal Compute (StereoRectify.metal)"]',
+          '    UNDIST["Brown-Conrady 去畸變\\n(k1, k2, p1, p2)"]',
+          '    RECT["Roll 校正 + 1.92x 裁切\\n垂直視差歸零 + 會聚位移"]',
+          '    PREV["composeStereoPreview\\nSBS / Anaglyph / Split"]',
+          '  end',
+          '  subgraph Encoder["VideoToolbox MV-HEVC 硬體編碼"]',
+          '    TAG["CMTaggedBufferGroup\\nLayer 0 Left · Layer 1 Right"]',
+          '    VT["AVAssetWriterInputTaggedPixelBufferGroupAdaptor\\nITU_R_2020 + HLG + MV-HEVC Keys"]',
+          '    META["CoreMedia Stereo Metadata\\nBaseline 19200um · HFOV 63.4deg · Disparity"]',
+          '  end',
+          '  subgraph Output["播放與跨平台分享"]',
+          '    MOV["Spatial .mov (MV-HEVC)"]',
+          '    AVP["iOS Photos -> iCloud -> Apple Vision Pro"]',
+          '    EXP["Stereo3DExporter\\nSBS Full/Half · Over-Under MP4"]',
+          '  end',
+          '  W --> SYNC',
+          '  UW --> SYNC',
+          '  SYNC -->|Left CVPixelBuffer| TAG',
+          '  SYNC -->|Right Raw Buffer| UNDIST',
+          '  UNDIST --> RECT',
+          '  RECT -->|Rectified Right| TAG',
+          '  SYNC --> PREV',
+          '  RECT --> PREV',
+          '  TAG --> VT',
+          '  META --> VT',
+          '  MIC --> VT',
+          '  VT --> MOV',
+          '  MOV --> AVP',
+          '  MOV --> EXP'
+        ].join('\n')
+      },
+      {
+        id: 'diagram-sequence',
+        code: [
+          'sequenceDiagram',
+          '  autonumber',
+          '  participant Cam as MultiCamSession (Wide + UW)',
+          '  participant Sync as OutputSynchronizer',
+          '  participant GPU as StereoRectifier (Metal)',
+          '  participant Writer as MVHEVCSpatialWriter',
+          '  participant Photos as PHPhotoLibrary / iCloud',
+          '  Cam->>Sync: 輸出 Wide 與 Ultra-Wide CMSampleBuffer',
+          '  Sync->>Sync: 檢查 sampleBufferWasDropped 並鎖定共同 PTS',
+          '  Sync->>Writer: makeReusablePixelBuffer() 取得池化目標緩衝區',
+          '  Sync->>GPU: rectifyRightEye(ultraWide, pooledRight, calibration)',
+          '  GPU-->>Sync: 完成去畸變、裁切縮放與垂直對齊',
+          '  Sync->>Writer: appendStereoFrame(left: Wide, right: pooledRight, pts)',
+          '  Note over Writer: 封裝 CMTaggedBuffer [videoLayerID(0)/leftEye, videoLayerID(1)/rightEye]',
+          '  Writer->>Writer: VideoToolbox 硬體壓縮雙視角 HEVC Main10 HLG',
+          '  Note over Writer: 錄影結束：markAsFinished() + finishWriting()',
+          '  Writer-->>Photos: 寫入含 Baseline/HFOV/Disparity 的原生 .mov',
+          '  Photos-->>Photos: 自動透過 iCloud 同步至 Apple Vision Pro'
+        ].join('\n')
+      },
+      {
+        id: 'diagram-mcp',
+        code: [
+          'flowchart LR',
+          '  subgraph Agents["外部 AI 代理與瀏覽器"]',
+          '    AI["Claude / Cursor / Antigravity\\n(Streamable HTTP MCP Client)"]',
+          '    PROXY["ai-proxy Local Relay\\n(WebMCP Browser Bridge)"]',
+          '  end',
+          '  subgraph iPhone["Spatially iOS App (NWListener :8790)"]',
+          '    HTTP["SpatiallyMCPServer\\nBearer Token / X-MCP-Key 驗證"]',
+          '    RPC["POST /mcp\\nJSON-RPC 2.0 (10 Tools + 4 Resources)"]',
+          '    PAGE["GET /mcp.html + /web/*.mjs\\n內建合規 WebMCP 頁面"]',
+          '    VM["@MainActor SpatialCameraViewModel\\n切換 4K HDR / EV / 校準 / 開始與停止錄影 / 3D 匯出"]',
+          '  end',
+          '  AI -->|Authorization: Bearer sp_...| HTTP',
+          '  PROXY -->|載入 /mcp.html| HTTP',
+          '  HTTP --> RPC',
+          '  HTTP --> PAGE',
+          '  PAGE -->|fetch ./mcp| RPC',
+          '  RPC --> VM'
+        ].join('\n')
+      },
+      {
+        id: 'diagram-state',
+        code: [
+          'stateDiagram-v2',
+          '  [*] --> Idle',
+          '  Idle --> GuardrailBlocked: 直向握持 / 空間不足 / 不支援硬體編碼',
+          '  GuardrailBlocked --> Idle: 轉為橫向或釋放儲存空間',
+          '  Idle --> RouteNegotiation: 點擊錄影快門',
+          '  RouteNegotiation --> RecordingRouteA: iOS 18+ 且選用原生 API',
+          '  RouteNegotiation --> RecordingRouteB: iOS 17+ Multi-Cam 或自動降級',
+          '  RecordingRouteA --> Finishing: 使用者停止',
+          '  RecordingRouteB --> ThermalWarning: ThermalState == .serious',
+          '  ThermalWarning --> RecordingRouteB: 溫度回穩',
+          '  ThermalWarning --> Finishing: ThermalState == .critical 自動安全停錄',
+          '  RecordingRouteB --> Finishing: 使用者停止',
+          '  Finishing --> Idle: 封裝 .mov 完成並寫入媒體庫',
+          '  Finishing --> Failed: 編碼器或 I/O 異常',
+          '  Failed --> Idle: resetAfterError()'
+        ].join('\n')
+      }
+    ];
+
+    for (const item of diagrams) {
+      const container = document.getElementById(item.id);
+      if (!container) continue;
+      try {
+        const { svg } = await mermaid.render(`${item.id}-svg`, item.code);
+        container.innerHTML = svg;
+      } catch (err) {
+        container.textContent = `Diagram render error: ${err?.message || err}`;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+import Foundation
+import Network
+import SpatiallyCore
+
+/// Live embedded HTTP/1.1 + MCP Streamable HTTP (`POST /mcp`) + In-App MCP Page (`GET /mcp.html`)
+/// server running natively inside the iOS app using `Network.framework` (`NWListener`).
+///
+/// External AI agents (Claude, Cursor, Antigravity, ai-proxy) can connect to:
+/// - `POST http://<device-ip>:8790/mcp`      (MCP JSON-RPC 2.0 Service)
+/// - `GET  http://<device-ip>:8790/mcp.html` (Compliant WebMCP Page served from app bundle)
+/// - `GET  http://<device-ip>:8790/health`   (Health & endpoint discovery)
+public final class SpatiallyMCPServer: @unchecked Sendable {
+    public let port: UInt16
+    public let sessionToken: String
+    public let allowLAN: Bool
+
+    private let router: SpatiallyMCPRouter
+    private let queue = DispatchQueue(label: "dev.spatially.mcp.server", qos: .userInitiated)
+    private var listener: NWListener?
+    private let onRequestLogged: (@Sendable (String) -> Void)?
+
+    public init(
+        handler: any SpatiallyMCPActionHandler,
+        port: UInt16 = 8790,
+        sessionToken: String,
+        allowLAN: Bool = true,
+        onRequestLogged: (@Sendable (String) -> Void)? = nil
+    ) {
+        self.port = port
+        self.sessionToken = sessionToken
+        self.allowLAN = allowLAN
+        self.onRequestLogged = onRequestLogged
+        self.router = SpatiallyMCPRouter(
+            handler: handler,
+            requiredToken: sessionToken,
+            webModuleProvider: { filename in
+                guard let url = Bundle.main.url(
+                    forResource: filename.replacingOccurrences(of: ".mjs", with: ""),
+                    withExtension: "mjs",
+                    subdirectory: "web"
+                ) else {
+                    return nil
+                }
+                return try? Data(contentsOf: url)
+            }
+        )
+    }
+
+    public func start() throws {
+        stop()
+
+        let params = NWParameters.tcp
+        params.allowLocalEndpointReuse = true
+        if !allowLAN {
+            params.requiredInterfaceType = .loopback
+        }
+
+        guard let nwPort = NWEndpoint.Port(rawValue: port) else {
+            throw SpatiallyMCPError.invalidParameter("Invalid port: \(port)")
+        }
+
+        let listener = try NWListener(using: params, on: nwPort)
+        listener.newConnectionHandler = { [weak self] connection in
+            self?.handleConnection(connection)
+        }
+        listener.start(queue: queue)
+        self.listener = listener
+    }
+
+    public func stop() {
+        listener?.cancel()
+        listener = nil
+    }
+
+    private func handleConnection(_ connection: NWConnection) {
+        connection.start(queue: queue)
+        receiveBuffer(on: connection, accumulated: Data())
+    }
+
+    private func receiveBuffer(on connection: NWConnection, accumulated: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] content, _, isComplete, error in
+            guard let self else {
+                connection.cancel()
+                return
+            }
+            if error != nil {
+                connection.cancel()
+                return
+            }
+
+            var buffer = accumulated
+            if let content {
+                buffer.append(content)
+            }
+
+            if let request = MCPHTTPRequest.parse(buffer) {
+                let router = self.router
+                let logger = self.onRequestLogged
+                Task {
+                    let response = await router.handleHTTP(request)
+                    logger?("\(request.method) \(request.path) -> \(response.statusCode)")
+                    let wire = response.serialize()
+                    connection.send(content: wire, completion: .contentProcessed { _ in
+                        connection.cancel()
+                    })
+                }
+            } else if isComplete || buffer.count > 262_144 {
+                let bad = MCPHTTPResponse(
+                    statusCode: 400,
+                    reasonPhrase: "Bad Request",
+                    body: Data("{\"error\":\"Malformed HTTP request\"}".utf8)
+                )
+                connection.send(content: bad.serialize(), completion: .contentProcessed { _ in
+                    connection.cancel()
+                })
+            } else {
+                self.receiveBuffer(on: connection, accumulated: buffer)
+            }
+        }
+    }
+
+    /// Resolves the active Wi-Fi (`en0`) IPv4 address for LAN MCP connections, falling back to `127.0.0.1`.
+    public static func localIPv4Address(preferLAN: Bool) -> String {
+        guard preferLAN else { return "127.0.0.1" }
+        var ifaddr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&ifaddr) == 0, let firstAddr = ifaddr else {
+            return "127.0.0.1"
+        }
+        defer { freeifaddrs(ifaddr) }
+
+        var candidate: String?
+        var ptr: UnsafeMutablePointer<ifaddrs>? = firstAddr
+        while let current = ptr {
+            let interface = current.pointee
+            let addrFamily = interface.ifa_addr.pointee.sa_family
+            if addrFamily == UInt8(AF_INET) {
+                let name = String(cString: interface.ifa_name)
+                if name == "en0" || name == "en1" {
+                    var hostname = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+                    if getnameinfo(
+                        interface.ifa_addr,
+                        socklen_t(interface.ifa_addr.pointee.sa_len),
+                        &hostname,
+                        socklen_t(hostname.count),
+                        nil,
+                        0,
+                        NI_NUMERICHOST
+                    ) == 0 {
+                        candidate = String(cString: hostname)
+                        if name == "en0" { break }
+                    }
+                }
+            }
+            ptr = interface.ifa_next
+        }
+        return candidate ?? "127.0.0.1"
+    }
+
+    public static func generateSessionToken() -> String {
+        let raw = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        return "sp_\(raw.prefix(24))"
+    }
+}

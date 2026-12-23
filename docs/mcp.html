@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Spatially — MCP Page (WebMCP Tools)</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f6f8fa, #0d1117);
+      --surface: light-dark(#ffffff, #161b22);
+      --border: light-dark(#d0d7de, #30363d);
+      --text: light-dark(#1f2328, #e6edf3);
+      --muted: light-dark(#59636e, #8b949e);
+      --accent: light-dark(#0969da, #58a6ff);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      font-size: 1rem;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    p.subtitle { margin: 0.35rem 0 0; color: var(--muted); }
+    nav { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 0.875rem;
+    }
+    nav a:hover { text-decoration: underline; }
+    #mcp-catalog {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Spatially MCP Page</h1>
+        <p class="subtitle">Client-side WebMCP tools for Apple Vision Pro spatial video profiles, MV-HEVC stereo optics, hardware benchmarks, and Swift test coverage.</p>
+      </div>
+      <nav aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="covpages/index.html">Coverage Report</a>
+        <a href="covpages/mcp.html">Covpages MCP</a>
+      </nav>
+    </header>
+
+    <div id="mcp-catalog"></div>
+  </main>
+
+  <script type="module">
+    import { mountMcpPageUi } from './web/ui.mjs';
+
+    const PROFILES = [
+      {
+        id: 'route-b-4k30-hdr',
+        name: '4K 30fps HDR',
+        route: 'route-b-multicam',
+        width: 3840,
+        height: 2160,
+        frameRate: 30,
+        hdrMode: '10-bit HLG HDR',
+        targetBitrateMbps: 60,
+        minIOS: 17,
+        recommendedMaxClipMinutes: 5,
+        summary: 'Custom AVCaptureMultiCamSession + Metal rectification + VideoToolbox 10-bit HLG MV-HEVC.'
+      },
+      {
+        id: 'route-b-1080p60-hdr',
+        name: '1080p 60fps HDR',
+        route: 'route-b-multicam',
+        width: 1920,
+        height: 1080,
+        frameRate: 60,
+        hdrMode: '10-bit HLG HDR',
+        targetBitrateMbps: 40,
+        minIOS: 17,
+        recommendedMaxClipMinutes: 10,
+        summary: 'Smooth 60fps stereo motion with 10-bit HLG HDR for handheld scenes.'
+      },
+      {
+        id: 'route-b-4k30-sdr',
+        name: '4K 30fps SDR',
+        route: 'route-b-multicam',
+        width: 3840,
+        height: 2160,
+        frameRate: 30,
+        hdrMode: '8-bit SDR',
+        targetBitrateMbps: 45,
+        minIOS: 17,
+        recommendedMaxClipMinutes: 8,
+        summary: '4K spatial resolution with reduced thermal load and wide 3D SBS export compatibility.'
+      },
+      {
+        id: 'route-a-1080p30-native',
+        name: 'Native 1080p 30fps',
+        route: 'route-a-native',
+        width: 1920,
+        height: 1080,
+        frameRate: 30,
+        hdrMode: '8-bit SDR',
+        targetBitrateMbps: 22,
+        minIOS: 18,
+        recommendedMaxClipMinutes: 30,
+        summary: 'Official iOS 18+ AVCaptureMovieFileOutput spatial capture with Apple optical alignment.'
+      }
+    ];
+
+    const HARDWARE_TIERS = [
+      {
+        id: 'ursa-cine-immersive',
+        name: 'Blackmagic URSA Cine Immersive',
+        resolutionPerEye: '8160x7200',
+        frameRate: 90,
+        fovDegrees: 180,
+        gigabytesPerMinute: 215.0,
+        approximateBudgetUSD: 29995,
+        notes: 'Native Apple Immersive Video (BRAW -> DaVinci Resolve Studio -> Static Foveation MV-HEVC).'
+      },
+      {
+        id: 'canon-r5c-dual-fisheye',
+        name: 'Canon EOS R5 C + RF 5.2mm Dual Fisheye',
+        resolutionPerEye: '4096x4096 (8K single sensor)',
+        frameRate: 60,
+        fovDegrees: 180,
+        gigabytesPerMinute: 19.5,
+        approximateBudgetUSD: 5800,
+        notes: '180° stereo VR RAW via Canon EOS VR Utility -> APMP / MV-HEVC.'
+      },
+      {
+        id: 'canon-r7-rfs-dual',
+        name: 'Canon EOS R7 + RF-S 3.9mm Dual Fisheye',
+        resolutionPerEye: '2048x2048 (4K single sensor)',
+        frameRate: 30,
+        fovDegrees: 144,
+        gigabytesPerMinute: 1.35,
+        approximateBudgetUSD: 2200,
+        notes: 'Autofocus APS-C dual fisheye using standard V60/V90 SD cards.'
+      },
+      {
+        id: 'spatially-route-b-4k30',
+        name: 'iPhone 15 Pro + Spatially (Route B 4K30 HDR)',
+        resolutionPerEye: '3840x2160',
+        frameRate: 30,
+        fovDegrees: 63,
+        gigabytesPerMinute: 0.45,
+        approximateBudgetUSD: 0,
+        notes: 'Zero extra hardware: AVCaptureMultiCamSession + Metal + 10-bit HLG MV-HEVC.'
+      },
+      {
+        id: 'iphone-native-1080p30',
+        name: 'iPhone 15 Pro Native Camera',
+        resolutionPerEye: '1920x1080',
+        frameRate: 30,
+        fovDegrees: 63,
+        gigabytesPerMinute: 0.13,
+        approximateBudgetUSD: 0,
+        notes: 'Built-in iOS Camera spatial video mode (1080p 30fps SDR, ~17 Mbps).'
+      }
+    ];
+
+    const tools = [
+      {
+        name: 'list_capture_profiles',
+        description: 'List all Spatially iOS spatial video capture presets (Route A native API and Route B Multi-Cam MV-HEVC).',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            route: {
+              type: 'string',
+              enum: ['all', 'route-a-native', 'route-b-multicam'],
+              description: 'Optional route filter'
+            }
+          },
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'List Spatial Capture Profiles',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute({ route = 'all' } = {}) {
+          const items = route === 'all'
+            ? PROFILES
+            : PROFILES.filter((p) => p.route === route);
+          return {
+            count: items.length,
+            profiles: items.map((p) => ({
+              ...p,
+              megabytesPerMinute: Number(((p.targetBitrateMbps * 60) / 8).toFixed(1)),
+              gigabytesPerHour: Number(((p.targetBitrateMbps * 3600) / 8000).toFixed(2))
+            }))
+          };
+        }
+      },
+      {
+        name: 'estimate_storage_and_bitrate',
+        description: 'Calculate estimated MV-HEVC file size and maximum recording duration for a spatial video profile.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            profileId: {
+              type: 'string',
+              description: 'Profile ID (e.g. route-b-4k30-hdr, route-b-1080p60-hdr, route-a-1080p30-native)'
+            },
+            durationMinutes: {
+              type: 'number',
+              minimum: 0,
+              description: 'Planned recording duration in minutes'
+            },
+            availableStorageGB: {
+              type: 'number',
+              minimum: 0,
+              description: 'Available iPhone storage in gigabytes (1.5 GB safety headroom reserved)'
+            },
+            customBitrateMbps: {
+              type: 'number',
+              minimum: 1,
+              description: 'Optional bitrate override in Mbps'
+            }
+          },
+          required: ['profileId', 'durationMinutes'],
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'Estimate Spatial Storage & Bitrate',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute({ profileId, durationMinutes, availableStorageGB = 64, customBitrateMbps }) {
+          const profile = PROFILES.find((p) => p.id === profileId) || PROFILES[0];
+          const bitrateMbps = customBitrateMbps || profile.targetBitrateMbps;
+          const mbPerMin = (bitrateMbps * 60) / 8;
+          const estimatedMB = mbPerMin * Math.max(0, durationMinutes);
+          const usableGB = Math.max(0, availableStorageGB - 1.5);
+          const maxMinutes = mbPerMin > 0 ? (usableGB * 1000) / mbPerMin : 0;
+          return {
+            profileId: profile.id,
+            profileName: profile.name,
+            bitrateMbps,
+            megabytesPerMinute: Number(mbPerMin.toFixed(1)),
+            estimatedMegabytes: Number(estimatedMB.toFixed(1)),
+            estimatedGigabytes: Number((estimatedMB / 1000).toFixed(3)),
+            availableStorageGB,
+            safetyReserveGB: 1.5,
+            maxRecordableMinutes: Number(maxMinutes.toFixed(1))
+          };
+        }
+      },
+      {
+        name: 'compare_spatial_hardware',
+        description: 'Compare Apple Vision Pro spatial/immersive recording hardware tiers by resolution, FPS, FOV, storage rate, and budget.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            maxBudgetUSD: {
+              type: 'number',
+              minimum: 0,
+              description: 'Optional maximum equipment budget in USD'
+            }
+          },
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'Compare Spatial Video Hardware',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute({ maxBudgetUSD } = {}) {
+          const tiers = typeof maxBudgetUSD === 'number'
+            ? HARDWARE_TIERS.filter((t) => t.approximateBudgetUSD <= maxBudgetUSD)
+            : HARDWARE_TIERS;
+          return { count: tiers.length, tiers };
+        }
+      },
+      {
+        name: 'compute_stereo_rectification',
+        description: 'Compute MV-HEVC CoreMedia stereo metadata units and optical crop scale for Wide + Ultra-Wide stereo calibration.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            baselineMillimeters: { type: 'number', minimum: 1, description: 'Inter-lens baseline in mm (default 19.2)' },
+            horizontalFOVDegrees: { type: 'number', minimum: 20, maximum: 180, description: 'Rectified horizontal FOV in degrees (default 63.4)' },
+            convergenceShiftNormalized: { type: 'number', minimum: -0.1, maximum: 0.1, description: 'Normalized convergence shift [-0.1, 0.1]' }
+          },
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'Compute Stereo Rectification Metadata',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute({ baselineMillimeters = 19.2, horizontalFOVDegrees = 63.4, convergenceShiftNormalized = 0.008 } = {}) {
+          const baselineMicrometers = Math.round(baselineMillimeters * 1000);
+          const horizontalFOVMillidegrees = Math.round(horizontalFOVDegrees * 1000);
+          const horizontalDisparityAdjustment = Math.max(-10000, Math.min(10000, Math.round(convergenceShiftNormalized * 10000)));
+          return {
+            MVHEVCVideoLayerIDs: [0, 1],
+            MVHEVCViewIDs: [0, 1],
+            MVHEVCLeftAndRightViewIDs: [0, 1],
+            StereoCameraBaselineMicrometers: baselineMicrometers,
+            HorizontalFieldOfViewMillidegrees: horizontalFOVMillidegrees,
+            HorizontalDisparityAdjustment: horizontalDisparityAdjustment
+          };
+        }
+      },
+      {
+        name: 'get_coverage_summary',
+        description: 'Fetch the latest SpatiallyCore Swift unit-test coverage summary generated by covpages.',
+        inputSchema: {
+          type: 'object',
+          properties: {},
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'Get Swift Coverage Summary',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute(_input = {}, { signal } = {}) {
+          const res = await fetch('./covpages/covpages-data.json', { signal });
+          if (!res.ok) {
+            throw new Error(`Failed to fetch covpages-data.json (HTTP ${res.status})`);
+          }
+          const data = await res.json();
+          return {
+            title: data.title,
+            commit: data.current?.commit || null,
+            summary: data.current?.summary || data.summary || null,
+            fileCount: Array.isArray(data.current?.files) ? data.current.files.length : 0
+          };
+        }
+      }
+    ];
+
+    mountMcpPageUi({
+      container: document.getElementById('mcp-catalog'),
+      title: 'Spatially WebMCP Tools',
+      tools
+    });
+  </script>
+</body>
+</html>
