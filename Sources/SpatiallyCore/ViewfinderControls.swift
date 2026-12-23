@@ -182,6 +182,7 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
     public var exposureBiasEV: Double = 0.0
     public var isAEAFLocked: Bool = false
     public var isFocusLocked: Bool = false
+    public var useManualLensPosition: Bool = false
     public var manualLensPosition: Double = 0.75
     public var focusPoint: NormalizedPoint = .center
     public var showZebraOverexposure: Bool = false
@@ -251,28 +252,36 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
         focusPoint = point
         isAEAFLocked = lockAEAF
         isFocusLocked = lockAEAF
+        useManualLensPosition = false
     }
 
     public mutating func lockFocus(lensPosition: Double? = nil) {
         isFocusLocked = true
         if let lensPosition {
             manualLensPosition = Self.clampLensPosition(lensPosition)
+            useManualLensPosition = true
+        } else {
+            // Freeze BOTH lenses at their current sharp autofocus distance — never jump to a hardcoded lensPosition!
+            useManualLensPosition = false
         }
     }
 
     public mutating func setManualLensPosition(_ position: Double) {
         manualLensPosition = Self.clampLensPosition(position)
         isFocusLocked = true
+        useManualLensPosition = true
     }
 
     public mutating func unlockFocus() {
         isFocusLocked = false
         isAEAFLocked = false
+        useManualLensPosition = false
     }
 
     public mutating func unlockAEAF() {
         isAEAFLocked = false
         isFocusLocked = false
+        useManualLensPosition = false
         focusPoint = .center
     }
 

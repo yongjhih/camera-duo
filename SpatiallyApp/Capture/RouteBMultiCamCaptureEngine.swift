@@ -38,10 +38,13 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     private weak var widePreviewPort: AVCaptureInput.Port?
     private weak var ultraWidePreviewPort: AVCaptureInput.Port?
     private weak var attachedPreviewLayer: AVCaptureVideoPreviewLayer?
+    private weak var attachedUltraWidePreviewLayer: AVCaptureVideoPreviewLayer?
     private var previewConnection: AVCaptureConnection?
+    private var ultraWidePreviewConnection: AVCaptureConnection?
     private var isPreviewingUltraWide = false
     private var desiredRotationAngle: CGFloat = 90
     private var isGraphBuilt = false
+    private var lastAudioMeterTimestamp: TimeInterval = 0
 
     private let rectifier = StereoRectifier()
     private var writer: MVHEVCSpatialWriter?
@@ -60,7 +63,9 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     public private(set) var ultraWideFramesReceived: Int = 0
     public var calibration: StereoCalibrationProfile = .iPhone15ProDefault
     public var previewMode: StereoPreviewMode = .sideBySide
+    public var preferAppleLog: Bool = false
     public var onFramePairCaptured: ((CVPixelBuffer, CVPixelBuffer) -> Void)?
+    public var onAudioLevelSampled: ((Double) -> Void)?
 
     public override init() {
         super.init()
@@ -118,6 +123,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             // Full graph construction (first launch or returning from Route A).
             // Never remove connections manually before removing inputs/outputs (prevents KVO double-removal crash).
             previewConnection = nil
+            ultraWidePreviewConnection = nil
             widePreviewPort = nil
             ultraWidePreviewPort = nil
             isPreviewingUltraWide = false
@@ -165,7 +171,10 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             }
 
             if let previewLayer = attachedPreviewLayer, let widePort {
-                connectPreviewLayerOnQueue(previewLayer, to: widePort)
+                connectWidePreviewLayerOnQueue(previewLayer, to: widePort)
+            }
+            if let uwLayer = attachedUltraWidePreviewLayer, let uwPort {
+                connectUltraWidePreviewLayerOnQueue(uwLayer, to: uwPort)
             }
 
             // Attach audio input/output safely on initial graph setup
@@ -229,19 +238,37 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
-    /// Connects an `AVCaptureVideoPreviewLayer` explicitly to the Wide camera port on `sessionQueue`.
-    /// Note: `previewLayer.setSessionWithNoConnection(session)` is invoked on the Main Thread inside
-    /// `PreviewContainerView.init` so `AVCaptureVideoPreviewLayer` never races across threads.
+    /// Connects dedicated permanent Wide and Ultra-Wide `AVCaptureVideoPreviewLayer`s ONCE on `sessionQueue`.
+    /// Switching between `.5×` (Ultra-Wide) and `1× / 2× / 3×` (Wide) then only flips `isHidden` on the
+    /// Main Thread — ZERO `session.beginConfiguration()` graph rebuilds, ZERO freeze, ZERO SIGKILL!
     public func attachPreviewLayer(_ previewLayer: AVCaptureVideoPreviewLayer) {
-        if Thread.isMainThread && previewLayer.session !== self.session {
-            previewLayer.setSessionWithNoConnection(self.session)
+        attachPreviewLayers(wideLayer: previewLayer, ultraWideLayer: nil)
+    }
+
+    public func attachPreviewLayers(
+        wideLayer: AVCaptureVideoPreviewLayer,
+        ultraWideLayer: AVCaptureVideoPreviewLayer?
+    ) {
+        if Thread.isMainThread {
+            if wideLayer.session !== self.session {
+                wideLayer.setSessionWithNoConnection(self.session)
+            }
+            if let uwLayer = ultraWideLayer, uwLayer.session !== self.session {
+                uwLayer.setSessionWithNoConnection(self.session)
+            }
         }
         sessionQueue.async { [weak self] in
             guard let self else { return }
-            self.attachedPreviewLayer = previewLayer
-            guard let port = self.widePreviewPort else { return }
+            self.attachedPreviewLayer = wideLayer
+            self.attachedUltraWidePreviewLayer = ultraWideLayer
+            guard self.widePreviewPort != nil || self.ultraWidePreviewPort != nil else { return }
             self.session.beginConfiguration()
-            self.connectPreviewLayerOnQueue(previewLayer, to: port)
+            if let widePort = self.widePreviewPort {
+                self.connectWidePreviewLayerOnQueue(wideLayer, to: widePort)
+            }
+            if let uwLayer = ultraWideLayer, let uwPort = self.ultraWidePreviewPort {
+                self.connectUltraWidePreviewLayerOnQueue(uwLayer, to: uwPort)
+            }
             self.session.commitConfiguration()
         }
     }
@@ -261,6 +288,21 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         return nil
     }
 
+    /// Non-blocking snapshot of the Wide camera's live sharp autofocus `lensPosition` (`0.0...1.0`)
+    /// so locking focus preserves the exact current focus distance and initializes the MF slider cleanly.
+    public func currentWideLensPosition() -> Double? {
+        for input in session.inputs {
+            guard let devInput = input as? AVCaptureDeviceInput,
+                  devInput.device.deviceType == .builtInWideAngleCamera
+            else { continue }
+            let pos = Double(devInput.device.lensPosition)
+            if pos.isFinite, pos >= 0.0, pos <= 1.0 {
+                return pos
+            }
+        }
+        return nil
+    }
+
     /// Safely detaches the preview layer before switching to Route A (`AVCaptureSession`).
     public func detachPreviewLayer(_ previewLayer: AVCaptureVideoPreviewLayer) {
         sessionQueue.async { [weak self] in
@@ -268,16 +310,25 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             if self.attachedPreviewLayer === previewLayer {
                 self.attachedPreviewLayer = nil
             }
-            if let existing = self.previewConnection, self.session.connections.contains(existing) {
-                self.session.beginConfiguration()
-                self.session.removeConnection(existing)
-                self.session.commitConfiguration()
+            if self.attachedUltraWidePreviewLayer === previewLayer {
+                self.attachedUltraWidePreviewLayer = nil
             }
+            var changed = false
+            if let existing = self.previewConnection, self.session.connections.contains(existing) {
+                if !changed { self.session.beginConfiguration(); changed = true }
+                self.session.removeConnection(existing)
+            }
+            if let existingUW = self.ultraWidePreviewConnection, self.session.connections.contains(existingUW) {
+                if !changed { self.session.beginConfiguration(); changed = true }
+                self.session.removeConnection(existingUW)
+            }
+            if changed { self.session.commitConfiguration() }
             self.previewConnection = nil
+            self.ultraWidePreviewConnection = nil
         }
     }
 
-    private func connectPreviewLayerOnQueue(_ previewLayer: AVCaptureVideoPreviewLayer, to port: AVCaptureInput.Port) {
+    private func connectWidePreviewLayerOnQueue(_ previewLayer: AVCaptureVideoPreviewLayer, to port: AVCaptureInput.Port) {
         if let existing = previewConnection {
             if session.connections.contains(existing) {
                 session.removeConnection(existing)
@@ -292,6 +343,24 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             }
             session.addConnection(conn)
             previewConnection = conn
+        }
+    }
+
+    private func connectUltraWidePreviewLayerOnQueue(_ previewLayer: AVCaptureVideoPreviewLayer, to port: AVCaptureInput.Port) {
+        if let existing = ultraWidePreviewConnection {
+            if session.connections.contains(existing) {
+                session.removeConnection(existing)
+            }
+            ultraWidePreviewConnection = nil
+        }
+        guard previewLayer.session === session else { return }
+        let conn = AVCaptureConnection(inputPort: port, videoPreviewLayer: previewLayer)
+        if session.canAddConnection(conn) {
+            if conn.isVideoRotationAngleSupported(desiredRotationAngle) {
+                conn.videoRotationAngle = desiredRotationAngle
+            }
+            session.addConnection(conn)
+            ultraWidePreviewConnection = conn
         }
     }
 
@@ -329,11 +398,15 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             if let conn = self.previewConnection, conn.isVideoRotationAngleSupported(angle) {
                 conn.videoRotationAngle = angle
             }
+            if let uwConn = self.ultraWidePreviewConnection, uwConn.isVideoRotationAngleSupported(angle) {
+                uwConn.videoRotationAngle = angle
+            }
         }
     }
 
-    /// Applies real hardware Focus Lock (including fixed manual lens position for tabletop/tripod scenes
-    /// so passing objects never pull autofocus), AE/AF lock, EV bias, and torch mode to BOTH back cameras.
+    /// Applies real hardware Focus Lock, Exposure (Auto/EV or Blackmagic Cinema Manual Shutter + ISO),
+    /// White Balance (Auto or Manual Kelvin + Tint), Torch, and Zoom (`0.5×–3.0×`) to BOTH back cameras.
+    /// NEVER calls `session.beginConfiguration()` so rapid `.5 ↔ 1 ↔ 2 ↔ 3` switching never freezes!
     public func applyOpticalControls(
         focusPoint: NormalizedPoint,
         lockFocus: Bool,
@@ -341,10 +414,13 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         lockExposure: Bool,
         exposureBiasEV: Double,
         torchMode: TorchAssistMode,
-        zoomFactor: Double = 1.0
+        zoomFactor: Double = 1.0,
+        cinema: CinemaProControlsState = CinemaProControlsState(),
+        frameRate: Int = 30
     ) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
+            self.isPreviewingUltraWide = (zoomFactor < 0.99)
             let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
             let cgPoint = CGPoint(x: focusPoint.x, y: focusPoint.y)
 
@@ -372,23 +448,55 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                         }
                     }
 
-                    // 2. Exposure Lock + EV Compensation
-                    if lockExposure {
-                        if device.isExposureModeSupported(.locked) {
-                            device.exposureMode = .locked
-                        }
+                    // 2. Blackmagic Cinema Manual Shutter Angle + ISO OR Auto Exposure + EV Compensation
+                    if cinema.isManualExposure,
+                       let targetSeconds = cinema.shutterAngle.exposureDurationSeconds(forFrameRate: frameRate),
+                       device.isExposureModeSupported(.custom) {
+                        let minSec = CMTimeGetSeconds(device.activeFormat.minExposureDuration)
+                        let maxSec = CMTimeGetSeconds(device.activeFormat.maxExposureDuration)
+                        let clampedSec = min(max(targetSeconds, minSec), maxSec)
+                        let duration = CMTimeMakeWithSeconds(clampedSec, preferredTimescale: 1_000_000_000)
+                        let minISO = device.activeFormat.minISO
+                        let maxISO = device.activeFormat.maxISO
+                        let clampedISO = min(max(Float(cinema.manualISO), minISO), maxISO)
+                        device.setExposureModeCustom(duration: duration, iso: clampedISO, completionHandler: nil)
                     } else {
-                        if device.isExposurePointOfInterestSupported {
-                            device.exposurePointOfInterest = cgPoint
+                        if lockExposure {
+                            if device.isExposureModeSupported(.locked) {
+                                device.exposureMode = .locked
+                            }
+                        } else {
+                            if device.isExposurePointOfInterestSupported {
+                                device.exposurePointOfInterest = cgPoint
+                            }
+                            if device.isExposureModeSupported(.continuousAutoExposure) {
+                                device.exposureMode = .continuousAutoExposure
+                            }
                         }
-                        if device.isExposureModeSupported(.continuousAutoExposure) {
-                            device.exposureMode = .continuousAutoExposure
-                        }
+                        let clampedEV = Float(min(max(exposureBiasEV, Double(device.minExposureTargetBias)), Double(device.maxExposureTargetBias)))
+                        device.setExposureTargetBias(clampedEV, completionHandler: nil)
                     }
-                    let clampedEV = Float(min(max(exposureBiasEV, Double(device.minExposureTargetBias)), Double(device.maxExposureTargetBias)))
-                    device.setExposureTargetBias(clampedEV, completionHandler: nil)
 
-                    // 3. Torch (Wide camera carries the flash LED)
+                    // 3. Blackmagic Cinema White Balance (locked identically across both eyes when manual)
+                    if cinema.isManualWhiteBalance, device.isWhiteBalanceModeSupported(.locked) {
+                        let tt = AVCaptureDevice.WhiteBalanceTemperatureAndTintValues(
+                            temperature: Float(cinema.whiteBalanceKelvin),
+                            tint: Float(cinema.whiteBalanceTint)
+                        )
+                        let rawGains = device.deviceWhiteBalanceGains(for: tt)
+                        let maxGain = device.maxWhiteBalanceGain
+                        let safeGains = AVCaptureDevice.WhiteBalanceGains(
+                            redGain: min(max(rawGains.redGain, 1.0), maxGain),
+                            greenGain: min(max(rawGains.greenGain, 1.0), maxGain),
+                            blueGain: min(max(rawGains.blueGain, 1.0), maxGain)
+                        )
+                        device.setWhiteBalanceModeLocked(with: safeGains, completionHandler: nil)
+                    } else if device.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance),
+                              device.whiteBalanceMode != .continuousAutoWhiteBalance {
+                        device.whiteBalanceMode = .continuousAutoWhiteBalance
+                    }
+
+                    // 4. Torch (Wide camera carries the flash LED)
                     if device.hasTorch && device.isTorchAvailable {
                         let target: AVCaptureDevice.TorchMode
                         switch torchMode {
@@ -401,7 +509,8 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                         }
                     }
 
-                    // 4. Multi-lens zoom (0.5x Ultra-Wide, 1x / 2x / 3x synchronized Wide + Ultra-Wide)
+                    // 5. Multi-lens zoom (0.5x Ultra-Wide, 1x / 2x / 3x synchronized Wide + Ultra-Wide)
+                    // Visual lens switch happens instantly via dedicated dual PreviewLayers (ZERO session reconfig!)
                     let isUltraWide = device.deviceType == .builtInUltraWideCamera
                     let rawTarget: CGFloat
                     if zoomFactor < 1.0 {
@@ -417,17 +526,6 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                 } catch {
                     // Ignore transient lock failure while session transitions
                 }
-            }
-
-            // Seamlessly swap live viewfinder preview port between Ultra-Wide (0.5x) and Wide (1x-3x)
-            let wantUltraWidePreview = zoomFactor < 0.99
-            if wantUltraWidePreview != self.isPreviewingUltraWide,
-               let previewLayer = self.attachedPreviewLayer,
-               let targetPort = wantUltraWidePreview ? self.ultraWidePreviewPort : self.widePreviewPort {
-                self.session.beginConfiguration()
-                self.connectPreviewLayerOnQueue(previewLayer, to: targetPort)
-                self.session.commitConfiguration()
-                self.isPreviewingUltraWide = wantUltraWidePreview
             }
         }
     }
@@ -630,7 +728,9 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         device.activeVideoMaxFrameDuration = .invalid
         device.activeFormat = format
 
-        if preferHDR10 && format.supportedColorSpaces.contains(.HLG_BT2020) {
+        if preferAppleLog && format.supportedColorSpaces.contains(.appleLog) {
+            device.activeColorSpace = .appleLog
+        } else if preferHDR10 && format.supportedColorSpaces.contains(.HLG_BT2020) {
             device.activeColorSpace = .HLG_BT2020
         } else if preferHDR10 && format.isVideoHDRSupported {
             device.automaticallyAdjustsVideoHDREnabled = false
@@ -666,6 +766,15 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
     ) {
         if output === audioOutput {
             writer?.appendAudioSampleBuffer(sampleBuffer)
+            if let callback = onAudioLevelSampled {
+                let now = Date().timeIntervalSinceReferenceDate
+                if now - lastAudioMeterTimestamp >= 0.10 {
+                    lastAudioMeterTimestamp = now
+                    if let dB = Self.computeAudioPeakDB(from: sampleBuffer) {
+                        callback(dB)
+                    }
+                }
+            }
             return
         }
 
@@ -731,5 +840,36 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
 
         latestStereoPair = (leftBuffer, rectifiedRight)
         onFramePairCaptured?(leftBuffer, rectifiedRight)
+    }
+
+    /// Lightweight PCM peak meter (`-60...0 dBFS`) for Blackmagic-style live audio monitoring.
+    private static func computeAudioPeakDB(from sampleBuffer: CMSampleBuffer) -> Double? {
+        var blockBuffer: CMBlockBuffer?
+        var audioBufferList = AudioBufferList()
+        let status = CMSampleBufferGetAudioBufferListWithRetainedBlockBuffer(
+            sampleBuffer,
+            bufferListSizeNeededOut: nil,
+            bufferListOut: &audioBufferList,
+            bufferListSize: MemoryLayout<AudioBufferList>.size,
+            blockBufferAllocator: nil,
+            blockBufferMemoryAllocator: nil,
+            flags: 0,
+            blockBufferOut: &blockBuffer
+        )
+        guard status == noErr, let data = audioBufferList.mBuffers.mData else { return nil }
+        let sampleCount = Int(audioBufferList.mBuffers.mDataByteSize) / MemoryLayout<Int16>.size
+        guard sampleCount > 0 else { return nil }
+        let samples = data.bindMemory(to: Int16.self, capacity: sampleCount)
+        let strideStep = max(1, sampleCount / 64)
+        var peak: Int32 = 0
+        var i = 0
+        while i < sampleCount {
+            let v = abs(Int32(samples[i]))
+            if v > peak { peak = v }
+            i += strideStep
+        }
+        guard peak > 0 else { return -60.0 }
+        let normalized = Double(peak) / Double(Int16.max)
+        return max(-60.0, min(0.0, 20.0 * log10(normalized)))
     }
 }

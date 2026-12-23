@@ -56,6 +56,8 @@ public struct RecordedSpatialClip: Identifiable, Hashable {
 public final class SpatialCameraViewModel: ObservableObject {
     @Published public var sessionController: RecordingSessionController
     @Published public var viewfinderTools = ViewfinderToolsState()
+    @Published public var cinemaControls = CinemaProControlsState()
+    @Published public private(set) var liveAudioLevelDB: Double = -60.0
     @Published public var previewMode: StereoPreviewMode = .sideBySide
     @Published public var bitrateMbps: Double
     @Published public var recordedClips: [RecordedSpatialClip] = []
@@ -143,6 +145,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private var orientationDebounceTask: Task<Void, Never>?
     private var pendingOrientationCandidate: DeviceOrientation?
     private var lastAppliedOpticalTools: ViewfinderToolsState?
+    private var lastAppliedCinemaControls: CinemaProControlsState?
     private var lastAppliedRouteBRotation: CGFloat?
     private var lastAppliedRouteARotation: CGFloat?
     private var lastConfiguredProfile: SpatialCaptureProfile?
@@ -197,6 +200,15 @@ public final class SpatialCameraViewModel: ObservableObject {
         setupDockKit()
         seedWelcomeChat()
         refreshClipLibrary()
+        routeBEngine.onAudioLevelSampled = { [weak self] db in
+            Task { @MainActor [weak self] in
+                guard let self, self.cinemaControls.showCinemaHUD || self.sessionController.phase.isRecording else { return }
+                let quantized = (db * 2.0).rounded() / 2.0
+                if abs(quantized - self.liveAudioLevelDB) >= 1.0 {
+                    self.liveAudioLevelDB = quantized
+                }
+            }
+        }
     }
 
     public func t(_ key: L10nKey) -> String {
@@ -491,6 +503,9 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func focusViewfinder(at point: NormalizedPoint, lockAEAF: Bool) {
+        if lockAEAF, let livePos = routeBEngine.currentWideLensPosition() {
+            viewfinderTools.manualLensPosition = (livePos * 100.0).rounded() / 100.0
+        }
         viewfinderTools.focus(at: point, lockAEAF: lockAEAF)
         syncHardwareOpticalControls()
         if statusMessage != nil { statusMessage = nil }
@@ -504,10 +519,14 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func toggleFocusLock() {
         if viewfinderTools.isFocusLocked {
             viewfinderTools.unlockFocus()
-            statusMessage = "Continuous Auto Focus enabled"
+            statusMessage = nil
         } else {
+            if let livePos = routeBEngine.currentWideLensPosition() {
+                viewfinderTools.manualLensPosition = (livePos * 100.0).rounded() / 100.0
+            }
+            // Freeze cameras at their exact current sharp autofocus position (never jump to 0.75!)
             viewfinderTools.lockFocus()
-            statusMessage = "Focus Locked (\(viewfinderTools.formattedFocusDistance)) — Tripod / Still-Life Safe"
+            statusMessage = nil
         }
         syncHardwareOpticalControls()
         syncCoolingStabilization()
@@ -599,12 +618,69 @@ public final class SpatialCameraViewModel: ObservableObject {
         statusMessage = "Continuous Auto Focus & Exposure"
     }
 
+    public func cycleCinemaShutterAngle() {
+        UISelectionFeedbackGenerator().selectionChanged()
+        cinemaControls.cycleShutterAngle()
+        syncHardwareOpticalControls()
+    }
+
+    public func setCinemaManualISO(_ iso: Double) {
+        cinemaControls.setManualISO(iso)
+        syncHardwareOpticalControls()
+    }
+
+    public func cycleCinemaWhiteBalance() {
+        UISelectionFeedbackGenerator().selectionChanged()
+        cinemaControls.cycleWhiteBalancePreset()
+        syncHardwareOpticalControls()
+    }
+
+    public func setCinemaWhiteBalanceKelvin(_ kelvin: Double) {
+        cinemaControls.setWhiteBalanceKelvin(kelvin)
+        syncHardwareOpticalControls()
+    }
+
+    public func cycleCinemaFrameGuide() {
+        UISelectionFeedbackGenerator().selectionChanged()
+        cinemaControls.cycleFrameGuide()
+    }
+
+    public func cycleCinemaColorSpace() {
+        guard !sessionController.phase.isRecordingOrPaused else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+        cinemaControls.cycleColorSpace()
+        routeBEngine.preferAppleLog = (cinemaControls.colorSpace == .appleLog)
+        let targetHDR = cinemaControls.colorSpace != .rec709
+        if activeProfile.hdrMode.isHDR != targetHDR {
+            isAutoQualityEnabled = false
+            selectProfile(SpatialCaptureProfile.forTier(activeProfile.qualityTier, hdr: targetHDR))
+        } else {
+            lastConfiguredProfile = nil
+            configureActiveEngine(debounced: true)
+        }
+    }
+
+    public func resetCinemaControls() {
+        UISelectionFeedbackGenerator().selectionChanged()
+        let wasLog = cinemaControls.colorSpace == .appleLog
+        cinemaControls.resetToAuto()
+        routeBEngine.preferAppleLog = false
+        syncHardwareOpticalControls()
+        if wasLog {
+            lastConfiguredProfile = nil
+            configureActiveEngine(debounced: true)
+        }
+    }
+
     public func syncHardwareOpticalControls(debounced: Bool = true) {
         let tools = viewfinderTools
-        // Distinct guard: avoid redundant AVCaptureDevice lock/unlock when optical state hasn't changed
+        let cinema = cinemaControls
+        // Distinct guard: avoid redundant AVCaptureDevice lock/unlock when optical & cinema states haven't changed
         if let last = lastAppliedOpticalTools,
+           lastAppliedCinemaControls == cinema,
            last.focusPoint == tools.focusPoint,
            last.isFocusLocked == tools.isFocusLocked,
+           last.useManualLensPosition == tools.useManualLensPosition,
            last.manualLensPosition == tools.manualLensPosition,
            last.isAEAFLocked == tools.isAEAFLocked,
            last.exposureBiasEV == tools.exposureBiasEV,
@@ -615,12 +691,16 @@ public final class SpatialCameraViewModel: ObservableObject {
         opticalSyncTask?.cancel()
         opticalSyncTask = Task { @MainActor in
             if debounced {
-                try? await Task.sleep(nanoseconds: 40_000_000) // 40ms debounce for smooth slider drags
+                try? await Task.sleep(nanoseconds: 80_000_000) // 80ms debounce coalesces rapid .5/1/2/3 taps & slider drags
                 guard !Task.isCancelled else { return }
             }
             let current = self.viewfinderTools
+            let currentCinema = self.cinemaControls
             self.lastAppliedOpticalTools = current
-            let lensPos: Double? = current.isFocusLocked ? current.manualLensPosition : nil
+            self.lastAppliedCinemaControls = currentCinema
+            // Pass custom lensPosition ONLY when the user explicitly drags the Manual Focus slider;
+            // plain Focus Lock freezes both lenses at their exact current sharp autofocus position!
+            let lensPos: Double? = (current.isFocusLocked && current.useManualLensPosition) ? current.manualLensPosition : nil
             self.routeBEngine.applyOpticalControls(
                 focusPoint: current.focusPoint,
                 lockFocus: current.isFocusLocked,
@@ -628,7 +708,9 @@ public final class SpatialCameraViewModel: ObservableObject {
                 lockExposure: current.isAEAFLocked,
                 exposureBiasEV: current.exposureBiasEV,
                 torchMode: current.torchMode,
-                zoomFactor: current.zoomFactor
+                zoomFactor: current.zoomFactor,
+                cinema: currentCinema,
+                frameRate: self.activeProfile.frameRate
             )
             self.syncCoolingStabilization()
             self.routeAEngine.applyOpticalControls(

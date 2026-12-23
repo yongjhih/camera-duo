@@ -136,6 +136,21 @@ final class SpatiallyE2EUITests: XCTestCase {
             peakingBtn.tap()
         }
 
+        // Switch to Blackmagic Cinema tools page inside the same in-place 160pt overlay
+        let cineTab = app.buttons["proToolsTabCinema"]
+        XCTAssertTrue(cineTab.waitForExistence(timeout: 2), "Cinema tools tab must exist inside Pro Tools overlay")
+        cineTab.tap()
+        let shutterAngleBtn = app.buttons["Cinema shutter angle"]
+        XCTAssertTrue(shutterAngleBtn.waitForExistence(timeout: 2))
+        shutterAngleBtn.tap() // AUTO -> 180°
+        XCTAssertTrue(app.sliders["cinemaISOSlider"].waitForExistence(timeout: 2), "180° shutter must reveal Manual ISO slider")
+        let cineHudBtn = app.buttons["Cinema HUD telemetry"]
+        XCTAssertTrue(cineHudBtn.exists)
+        cineHudBtn.tap()
+        XCTAssertTrue(app.otherElements["cinemaTelemetryStrip"].waitForExistence(timeout: 2))
+        cineHudBtn.tap() // turn off to keep default HUD pure
+        app.buttons["proToolsTabStandard"].tap()
+
         // Close in-place overlay & verify landscape posture unblocks recording
         app.buttons["Pro camera tools"].tap()
 

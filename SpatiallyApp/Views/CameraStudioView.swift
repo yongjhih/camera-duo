@@ -8,27 +8,32 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
     let routeASession: AVCaptureSession
     let routeBEngine: RouteBMultiCamCaptureEngine
     let videoRotationAngle: CGFloat
+    let useUltraWidePreview: Bool
 
     func makeUIView(context: Context) -> PreviewContainerView {
         let view = PreviewContainerView(routeASession: routeASession, routeBEngine: routeBEngine)
-        view.apply(route: route, rotationAngle: videoRotationAngle)
+        view.apply(route: route, rotationAngle: videoRotationAngle, useUltraWide: useUltraWidePreview)
         return view
     }
 
     func updateUIView(_ uiView: PreviewContainerView, context: Context) {
-        uiView.apply(route: route, rotationAngle: videoRotationAngle)
+        uiView.apply(route: route, rotationAngle: videoRotationAngle, useUltraWide: useUltraWidePreview)
     }
 
-    /// Hosts two dedicated `AVCaptureVideoPreviewLayer`s (one permanently bound to Route A,
-    /// one permanently bound to Route B) and switches visibility cleanly via `isHidden`.
-    /// Eliminates `AVCaptureVideoPreviewLayer` cross-session reattachment races
-    /// (`Assertion failed: (_internal->figCaptureSession == NULL)`).
+    /// Hosts three dedicated permanent `AVCaptureVideoPreviewLayer`s:
+    /// - `routeALayer` (Route A official Dual-Wide session)
+    /// - `routeBWideLayer` (Route B Wide 1×/2×/3× port)
+    /// - `routeBUltraWideLayer` (Route B Ultra-Wide 0.5× port)
+    /// Switching Route A ↔ B OR switching `.5× ↔ 1×/2×/3×` ONLY toggles `isHidden` on the Main Thread —
+    /// ZERO `session.beginConfiguration()` / `removeConnection` rebuilds, completely eliminating zoom freezes & SIGKILL!
     final class PreviewContainerView: UIView {
         private let routeALayer = AVCaptureVideoPreviewLayer()
-        private let routeBLayer = AVCaptureVideoPreviewLayer()
+        private let routeBWideLayer = AVCaptureVideoPreviewLayer()
+        private let routeBUltraWideLayer = AVCaptureVideoPreviewLayer()
         private weak var routeBEngine: RouteBMultiCamCaptureEngine?
         private var lastRoute: CaptureRoute?
         private var lastAngle: CGFloat?
+        private var lastUseUltraWide: Bool?
 
         init(routeASession: AVCaptureSession, routeBEngine: RouteBMultiCamCaptureEngine) {
             self.routeBEngine = routeBEngine
@@ -39,10 +44,16 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
             routeALayer.session = routeASession
             layer.addSublayer(routeALayer)
 
-            routeBLayer.videoGravity = .resizeAspectFill
-            routeBLayer.setSessionWithNoConnection(routeBEngine.session)
-            layer.addSublayer(routeBLayer)
-            routeBEngine.attachPreviewLayer(routeBLayer)
+            routeBWideLayer.videoGravity = .resizeAspectFill
+            routeBWideLayer.setSessionWithNoConnection(routeBEngine.session)
+            layer.addSublayer(routeBWideLayer)
+
+            routeBUltraWideLayer.videoGravity = .resizeAspectFill
+            routeBUltraWideLayer.setSessionWithNoConnection(routeBEngine.session)
+            routeBUltraWideLayer.isHidden = true
+            layer.addSublayer(routeBUltraWideLayer)
+
+            routeBEngine.attachPreviewLayers(wideLayer: routeBWideLayer, ultraWideLayer: routeBUltraWideLayer)
         }
 
         @available(*, unavailable)
@@ -55,29 +66,37 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             routeALayer.frame = bounds
-            routeBLayer.frame = bounds
+            routeBWideLayer.frame = bounds
+            routeBUltraWideLayer.frame = bounds
             CATransaction.commit()
         }
 
-        func apply(route: CaptureRoute, rotationAngle: CGFloat) {
-            guard route != lastRoute || rotationAngle != lastAngle else { return }
+        func apply(route: CaptureRoute, rotationAngle: CGFloat, useUltraWide: Bool) {
+            let routeChanged = route != lastRoute
+            let angleChanged = rotationAngle != lastAngle
+            let lensChanged = useUltraWide != lastUseUltraWide
+            guard routeChanged || angleChanged || lensChanged else { return }
             lastRoute = route
             lastAngle = rotationAngle
+            lastUseUltraWide = useUltraWide
 
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             routeALayer.isHidden = (route != .routeANativeAPI)
-            routeBLayer.isHidden = (route != .routeBCustomMultiCam)
+            routeBWideLayer.isHidden = (route != .routeBCustomMultiCam || useUltraWide)
+            routeBUltraWideLayer.isHidden = (route != .routeBCustomMultiCam || !useUltraWide)
             CATransaction.commit()
 
-            if route == .routeANativeAPI {
-                if let conn = routeALayer.connection,
-                   conn.isVideoRotationAngleSupported(rotationAngle),
-                   conn.videoRotationAngle != rotationAngle {
-                    conn.videoRotationAngle = rotationAngle
+            if routeChanged || angleChanged {
+                if route == .routeANativeAPI {
+                    if let conn = routeALayer.connection,
+                       conn.isVideoRotationAngleSupported(rotationAngle),
+                       conn.videoRotationAngle != rotationAngle {
+                        conn.videoRotationAngle = rotationAngle
+                    }
+                } else {
+                    routeBEngine?.updateVideoRotationAngle(rotationAngle)
                 }
-            } else {
-                routeBEngine?.updateVideoRotationAngle(rotationAngle)
             }
         }
     }
@@ -143,6 +162,7 @@ struct CameraStudioView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var reticleIconSize: CGFloat = 42
 
     @State private var showProToolsDrawer = false
+    @State private var showCinemaToolsPage = false
     @State private var showThermalForecastCard = false
     @State private var showFocusReticle = false
     @State private var isDraggingEV = false
@@ -432,6 +452,10 @@ struct CameraStudioView: View {
                     recordingTimerLabel
                         .transition(.opacity)
                 }
+                if viewModel.cinemaControls.showCinemaHUD {
+                    cinemaTelemetryStrip
+                        .transition(.opacity)
+                }
                 if showThermalForecastCard {
                     thermalForecastOverlayCard
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
@@ -530,51 +554,69 @@ struct CameraStudioView: View {
         }
     }
 
-    // MARK: - Foldable iPhone Duo Unfolded Layout (Hinge-Safe Split Liquid Glass HUD)
+    // MARK: - Foldable iPhone Duo / Fold Unfolded Layout (Hinge-Safe Split Liquid Glass HUD)
 
     private var foldableDuoLayout: some View {
-        LiquidGlassCluster(spacing: SpatiallyTokens.Spacing.md) {
+        let isSessionActive = viewModel.sessionController.phase.isRecordingOrPaused
+        return LiquidGlassCluster(spacing: SpatiallyTokens.Spacing.md) {
             VStack(spacing: SpatiallyTokens.Spacing.sm) {
                 topQuickBar
 
+                if isSessionActive {
+                    recordingTimerLabel
+                }
+                if viewModel.cinemaControls.showCinemaHUD {
+                    cinemaTelemetryStrip
+                }
+                if showThermalForecastCard {
+                    thermalForecastOverlayCard
+                        .frame(maxWidth: 420)
+                }
                 if !viewModel.sessionController.warnings.isEmpty {
                     warningStack
                 }
 
                 Spacer()
 
-                // Keep center fold/hinge corridor completely unobstructed; split pro controls left & right
+                // Keep center fold/hinge corridor (>= 56pt) completely unobstructed; split controls left & right
                 HStack(alignment: .bottom, spacing: SpatiallyTokens.Spacing.lg) {
                     ZStack(alignment: .bottomLeading) {
-                        VStack(alignment: .leading, spacing: SpatiallyTokens.Spacing.xs) {
-                            if !viewModel.sessionController.phase.isRecording {
-                                ForEach(SpatialCaptureProfile.allPresets) { preset in
-                                    presetButton(for: preset, compact: true)
+                        if showProToolsDrawer {
+                            proToolsDrawer
+                                .frame(maxWidth: 380)
+                        } else {
+                            VStack(alignment: .leading, spacing: 10) {
+                                floatingZoomSelector
+                                if !isSessionActive {
+                                    nativeCameraModePill
+                                        .frame(maxWidth: 240)
                                 }
                             }
                         }
-                        .frame(maxWidth: 220)
-                        .padding(SpatiallyTokens.Spacing.sm)
-                        .liquidGlassPanel()
-                        .opacity(showProToolsDrawer ? 0 : 1)
-                        .allowsHitTesting(!showProToolsDrawer)
-                        .accessibilityHidden(showProToolsDrawer)
-
-                        if showProToolsDrawer {
-                            proToolsDrawer
-                                .frame(maxWidth: 360)
-                        }
                     }
 
-                    Spacer(minLength: 48)
+                    Spacer(minLength: 56)
 
-                    VStack(spacing: SpatiallyTokens.Spacing.sm) {
-                        cornerPreviewButton
-                        shutterButton
-                        if viewModel.sessionController.phase.isRecording {
-                            recordingTimerLabel
+                    VStack(spacing: 12) {
+                        HStack(spacing: 12) {
+                            if isSessionActive {
+                                pauseResumeButton
+                            } else {
+                                quickFocusLockButton
+                            }
+                            shutterButton
+                            if isSessionActive {
+                                inRecordingSpatialPhotoButton
+                            } else {
+                                proToolsToggleButton
+                            }
                         }
-                        proToolsToggleButton
+                        if !isSessionActive {
+                            HStack(spacing: 18) {
+                                cornerPreviewButton
+                                quickTimerButton
+                            }
+                        }
                     }
                     .padding(SpatiallyTokens.Spacing.md)
                     .liquidGlassPanel()
@@ -587,60 +629,81 @@ struct CameraStudioView: View {
     // MARK: - iPad & Touch MacBook Immersive Cinema Studio Layout
 
     private var tabletAndTouchMacLayout: some View {
-        LiquidGlassCluster(spacing: SpatiallyTokens.Spacing.md) {
+        let isSessionActive = viewModel.sessionController.phase.isRecordingOrPaused
+        return LiquidGlassCluster(spacing: SpatiallyTokens.Spacing.md) {
             HStack(spacing: SpatiallyTokens.Spacing.md) {
                 VStack(alignment: .leading, spacing: SpatiallyTokens.Spacing.sm) {
                     topQuickBar
 
-                    if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.showZebraOverexposure || viewModel.viewfinderTools.showFocusPeaking || viewModel.dockKitState.isDocked {
+                    if viewModel.cinemaControls.showCinemaHUD {
+                        cinemaTelemetryStrip
+                    }
+                    if showThermalForecastCard {
+                        thermalForecastOverlayCard
+                            .frame(maxWidth: 440)
+                    }
+                    if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.isFocusLocked || viewModel.dockKitState.isDocked {
                         monitoringBadgesRow
                     }
-
                     if !viewModel.sessionController.warnings.isEmpty {
                         warningStack
                     }
 
                     Spacer()
 
-                    if let status = viewModel.statusMessage {
-                        Text(status)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, SpatiallyTokens.Spacing.sm)
-                            .padding(.vertical, SpatiallyTokens.Spacing.xxs)
-                            .liquidGlassCapsule(interactive: false)
+                    HStack {
+                        Spacer()
+                        VStack(spacing: 6) {
+                            if let status = viewModel.statusMessage, !status.isEmpty {
+                                Text(status)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, SpatiallyTokens.Spacing.sm)
+                                    .padding(.vertical, SpatiallyTokens.Spacing.xxs)
+                                    .liquidGlassCapsule(interactive: false)
+                            }
+                            floatingZoomSelector
+                        }
+                        Spacer()
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                // Floating right Cinema Command Rail
+                // Floating right Apple Camera + Blackmagic Cinema Command Rail
                 VStack(spacing: SpatiallyTokens.Spacing.md) {
-                    cornerPreviewButton
-
-                    if !viewModel.sessionController.phase.isRecording {
-                        ScrollView(.vertical, showsIndicators: false) {
-                            VStack(spacing: SpatiallyTokens.Spacing.xs) {
-                                ForEach(SpatialCaptureProfile.allPresets) { preset in
-                                    presetButton(for: preset, compact: true)
-                                }
-                            }
-                        }
-                        .frame(maxHeight: 240)
+                    if !isSessionActive {
+                        nativeCameraModePill
+                    } else {
+                        recordingTimerLabel
                     }
 
                     Spacer()
-                    shutterButton
-                    if viewModel.sessionController.phase.isRecording {
-                        recordingTimerLabel
+
+                    if isSessionActive {
+                        inRecordingSpatialPhotoButton
                     } else {
+                        quickFocusLockButton
+                    }
+                    shutterButton
+                    if isSessionActive {
+                        pauseResumeButton
+                    } else {
+                        proToolsToggleButton
+                    }
+
+                    Spacer()
+
+                    if !isSessionActive {
+                        HStack(spacing: 16) {
+                            cornerPreviewButton
+                            quickTimerButton
+                        }
                         Text("\(viewModel.activeProfile.frameRate) FPS · Space")
                             .font(.caption2.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
-                    Spacer()
-                    proToolsToggleButton
                 }
-                .frame(width: 196)
+                .frame(width: 210)
                 .padding(SpatiallyTokens.Spacing.md)
                 .liquidGlassPanel()
             }
@@ -671,10 +734,15 @@ struct CameraStudioView: View {
                     route: viewModel.activeProfile.route,
                     routeASession: viewModel.routeAEngine.session,
                     routeBEngine: viewModel.routeBEngine,
-                    videoRotationAngle: viewModel.previewVideoRotationAngle
+                    videoRotationAngle: viewModel.previewVideoRotationAngle,
+                    useUltraWidePreview: viewModel.viewfinderTools.zoomFactor < 0.99
                 )
                 .ignoresSafeArea()
                 #endif
+
+                if viewModel.cinemaControls.frameGuide != .off {
+                    cinemaFrameGuideOverlay(size: geo.size)
+                }
 
                 if viewModel.viewfinderTools.showHorizonGrid {
                     stereoGridOverlay(size: geo.size)
@@ -1037,6 +1105,76 @@ struct CameraStudioView: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// Hairline Blackmagic Camera-style aspect ratio frame guide (`2.39:1`, `1.85:1`, `16:9`, `4:3`, `1:1`).
+    /// Invisible by default so the outermost Apple Native Camera viewfinder stays 100% pure.
+    private func cinemaFrameGuideOverlay(size: CGSize) -> some View {
+        let guide = viewModel.cinemaControls.frameGuide
+        let ratio = guide.aspectRatio ?? 1.0
+        let isHorizontal = viewModel.sessionController.orientation.isHorizontalStereoAligned
+        // On a portrait-locked iPhone window held horizontally, the cinema aspect ratio is rotated 90°
+        let effectiveRatio = isHorizontal ? (1.0 / ratio) : ratio
+        let maxW = size.width * 0.94
+        let maxH = size.height * 0.68
+        let rectW: CGFloat
+        let rectH: CGFloat
+        if maxW / maxH > effectiveRatio {
+            rectH = maxH
+            rectW = maxH * effectiveRatio
+        } else {
+            rectW = maxW
+            rectH = maxW / effectiveRatio
+        }
+        return ZStack {
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .stroke(Color.white.opacity(0.65), lineWidth: 1.0)
+                .frame(width: rectW, height: rectH)
+            Text(guide.label)
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .foregroundStyle(Color.white.opacity(0.72))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Color.black.opacity(0.45), in: Capsule())
+                .rotationEffect(hudRotation)
+                .offset(y: -rectH / 2 + 16)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Optional Blackmagic Camera compact cinema telemetry strip (`FPS · SHUTTER · ISO · WB · COLOR · dB`).
+    /// Strictly OFF by default so the outermost native Apple Camera UX stays uncluttered.
+    private var cinemaTelemetryStrip: some View {
+        let c = viewModel.cinemaControls
+        let fps = viewModel.activeProfile.frameRate
+        let audioLevel = CinemaProControlsState.normalizedAudioLevel(decibels: viewModel.liveAudioLevelDB)
+        return HStack(spacing: 8) {
+            Text("\(fps)P")
+            Text(c.shutterAngle.formattedShutterSpeed(forFrameRate: fps))
+                .foregroundStyle(c.isManualExposure ? Color.yellow : Color.white)
+            Text(c.formattedISO)
+                .foregroundStyle(c.isManualExposure ? Color.yellow : Color.white.opacity(0.85))
+            Text(c.formattedWB)
+                .foregroundStyle(c.isManualWhiteBalance ? Color.yellow : Color.white.opacity(0.85))
+            Text(c.colorSpace.shortLabel)
+                .foregroundStyle(c.colorSpace == .appleLog ? SpatiallyTokens.accent : Color.white.opacity(0.85))
+            // Compact live stereo peak audio bar
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.18)).frame(width: 34, height: 5)
+                Capsule()
+                    .fill(audioLevel > 0.85 ? Color.red : (audioLevel > 0.65 ? Color.yellow : Color.green))
+                    .frame(width: max(3, 34 * CGFloat(audioLevel)), height: 5)
+            }
+        }
+        .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 5)
+        .liquidGlassCapsule(interactive: false)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("cinemaTelemetryStrip")
     }
 
     private func stereoGridOverlay(size: CGSize) -> some View {
@@ -1701,6 +1839,39 @@ struct CameraStudioView: View {
 
                 Spacer(minLength: 4)
 
+                // Compact toggle between Standard Camera tools and Blackmagic Cinema tools (keeps outermost UX pure!)
+                HStack(spacing: 2) {
+                    Button {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        showCinemaToolsPage = false
+                    } label: {
+                        Text("PRO")
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .foregroundStyle(!showCinemaToolsPage ? Color.black : Color.white.opacity(0.72))
+                            .padding(.horizontal, 9)
+                            .frame(height: 26)
+                            .background(!showCinemaToolsPage ? Color.white : Color.clear, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("proToolsTabStandard")
+
+                    Button {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        showCinemaToolsPage = true
+                    } label: {
+                        Text("CINE")
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .foregroundStyle(showCinemaToolsPage ? Color.black : (viewModel.cinemaControls.hasActiveOverrides ? Color.yellow : Color.white.opacity(0.72)))
+                            .padding(.horizontal, 9)
+                            .frame(height: 26)
+                            .background(showCinemaToolsPage ? Color.yellow : Color.clear, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("proToolsTabCinema")
+                }
+                .padding(3)
+                .background(Color.white.opacity(0.12), in: Capsule())
+
                 Button {
                     if reduceMotion {
                         showProToolsDrawer = false
@@ -1726,96 +1897,204 @@ struct CameraStudioView: View {
             }
             .frame(height: 34)
 
-            // Row 2 (fixed 56pt): 5 Apple Camera-style 1:1 square circular tool tiles (zero overlap at ±90°)
-            HStack(spacing: 6) {
-                toolPill(
-                    title: viewModel.viewfinderTools.isFocusLocked ? viewModel.t(.toolMFLock) : viewModel.t(.toolFocus),
-                    accessibilityTitle: viewModel.viewfinderTools.isFocusLocked ? "MF Lock" : "Focus",
-                    systemImage: viewModel.viewfinderTools.isFocusLocked ? "lock.fill" : "camera.metering.center.weighted",
-                    active: viewModel.viewfinderTools.isFocusLocked
-                ) {
-                    viewModel.toggleFocusLock()
-                }
+            // Row 2 (fixed 56pt): 5 1:1 circular tiles — Standard Pro tools OR Blackmagic Cinema controls
+            if showCinemaToolsPage {
+                HStack(spacing: 6) {
+                    toolPill(
+                        title: viewModel.cinemaControls.shutterAngle.shortLabel,
+                        accessibilityTitle: "Cinema shutter angle",
+                        systemImage: "camera.aperture",
+                        active: viewModel.cinemaControls.isManualExposure
+                    ) {
+                        viewModel.cycleCinemaShutterAngle()
+                    }
 
-                toolPill(
-                    title: viewModel.viewfinderTools.torchMode == .off ? viewModel.t(.toolTorch) : viewModel.viewfinderTools.torchMode.label,
-                    accessibilityTitle: viewModel.viewfinderTools.torchMode == .off ? "Torch" : "Torch \(viewModel.viewfinderTools.torchMode.label)",
-                    systemImage: viewModel.viewfinderTools.torchMode == .off ? "bolt.slash" : "bolt.fill",
-                    active: viewModel.viewfinderTools.torchMode != .off
-                ) {
-                    viewModel.cycleTorch()
-                }
+                    toolPill(
+                        title: viewModel.cinemaControls.formattedWB,
+                        accessibilityTitle: "Cinema white balance",
+                        systemImage: "thermometer.sun.fill",
+                        active: viewModel.cinemaControls.isManualWhiteBalance
+                    ) {
+                        viewModel.cycleCinemaWhiteBalance()
+                    }
 
-                toolPill(
-                    title: viewModel.viewfinderTools.timerOption == .off ? viewModel.t(.toolTimer) : viewModel.viewfinderTools.timerOption.label,
-                    accessibilityTitle: viewModel.viewfinderTools.timerOption == .off ? "Timer" : viewModel.viewfinderTools.timerOption.label,
-                    systemImage: "timer",
-                    active: viewModel.viewfinderTools.timerOption != .off
-                ) {
-                    viewModel.viewfinderTools.cycleTimer()
-                }
+                    toolPill(
+                        title: viewModel.cinemaControls.colorSpace.shortLabel,
+                        accessibilityTitle: "Cinema color space",
+                        systemImage: "film",
+                        active: viewModel.cinemaControls.colorSpace == .appleLog
+                    ) {
+                        viewModel.cycleCinemaColorSpace()
+                    }
 
-                toolPill(
-                    title: viewModel.t(.toolZebra),
-                    accessibilityTitle: "Zebra",
-                    systemImage: "sun.max",
-                    active: viewModel.viewfinderTools.showZebraOverexposure
-                ) {
-                    viewModel.viewfinderTools.showZebraOverexposure.toggle()
-                }
+                    toolPill(
+                        title: viewModel.cinemaControls.frameGuide.label,
+                        accessibilityTitle: "Cinema frame guide",
+                        systemImage: "rectangle.dashed",
+                        active: viewModel.cinemaControls.frameGuide != .off
+                    ) {
+                        viewModel.cycleCinemaFrameGuide()
+                    }
 
-                toolPill(
-                    title: viewModel.t(.toolPeaking),
-                    accessibilityTitle: "Peaking",
-                    systemImage: "scope",
-                    active: viewModel.viewfinderTools.showFocusPeaking
-                ) {
-                    viewModel.viewfinderTools.showFocusPeaking.toggle()
+                    toolPill(
+                        title: "HUD",
+                        accessibilityTitle: "Cinema HUD telemetry",
+                        systemImage: "waveform",
+                        active: viewModel.cinemaControls.showCinemaHUD
+                    ) {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        viewModel.cinemaControls.showCinemaHUD.toggle()
+                    }
                 }
+                .frame(height: 56)
+
+                // Row 3 (fixed 32pt): Context Cinema Slider (Manual ISO / Manual Kelvin / Quick Reset)
+                HStack(spacing: SpatiallyTokens.Spacing.sm) {
+                    if viewModel.cinemaControls.isManualExposure {
+                        Text(viewModel.cinemaControls.formattedISO)
+                            .font(.caption.monospacedDigit().weight(.bold))
+                            .foregroundStyle(.yellow)
+                            .frame(width: 68, alignment: .leading)
+
+                        Slider(
+                            value: Binding(
+                                get: { viewModel.cinemaControls.manualISO },
+                                set: { viewModel.setCinemaManualISO($0) }
+                            ),
+                            in: CinemaProControlsState.isoRange,
+                            step: 10
+                        )
+                        .tint(.yellow)
+                        .accessibilityIdentifier("cinemaISOSlider")
+                        .accessibilityLabel("Cinema manual ISO")
+
+                        Text(viewModel.cinemaControls.shutterAngle.formattedShutterSpeed(forFrameRate: viewModel.activeProfile.frameRate))
+                            .font(.caption2.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    } else if viewModel.cinemaControls.isManualWhiteBalance {
+                        Text(viewModel.cinemaControls.formattedWB)
+                            .font(.caption.monospacedDigit().weight(.bold))
+                            .foregroundStyle(.yellow)
+                            .frame(width: 56, alignment: .leading)
+
+                        Slider(
+                            value: Binding(
+                                get: { viewModel.cinemaControls.whiteBalanceKelvin },
+                                set: { viewModel.setCinemaWhiteBalanceKelvin($0) }
+                            ),
+                            in: CinemaProControlsState.kelvinRange,
+                            step: 50
+                        )
+                        .tint(.yellow)
+                        .accessibilityIdentifier("cinemaKelvinSlider")
+                        .accessibilityLabel("Cinema white balance Kelvin")
+                    } else {
+                        Text("Blackmagic Cinema · 180° · ISO · WB · Log")
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        Spacer()
+                        if viewModel.cinemaControls.hasActiveOverrides {
+                            Button("Reset") {
+                                viewModel.resetCinemaControls()
+                            }
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.yellow)
+                        }
+                    }
+                }
+                .frame(height: 32)
+            } else {
+                HStack(spacing: 6) {
+                    toolPill(
+                        title: viewModel.viewfinderTools.isFocusLocked ? viewModel.t(.toolMFLock) : viewModel.t(.toolFocus),
+                        accessibilityTitle: viewModel.viewfinderTools.isFocusLocked ? "MF Lock" : "Focus",
+                        systemImage: viewModel.viewfinderTools.isFocusLocked ? "lock.fill" : "camera.metering.center.weighted",
+                        active: viewModel.viewfinderTools.isFocusLocked
+                    ) {
+                        viewModel.toggleFocusLock()
+                    }
+
+                    toolPill(
+                        title: viewModel.viewfinderTools.torchMode == .off ? viewModel.t(.toolTorch) : viewModel.viewfinderTools.torchMode.label,
+                        accessibilityTitle: viewModel.viewfinderTools.torchMode == .off ? "Torch" : "Torch \(viewModel.viewfinderTools.torchMode.label)",
+                        systemImage: viewModel.viewfinderTools.torchMode == .off ? "bolt.slash" : "bolt.fill",
+                        active: viewModel.viewfinderTools.torchMode != .off
+                    ) {
+                        viewModel.cycleTorch()
+                    }
+
+                    toolPill(
+                        title: viewModel.viewfinderTools.timerOption == .off ? viewModel.t(.toolTimer) : viewModel.viewfinderTools.timerOption.label,
+                        accessibilityTitle: viewModel.viewfinderTools.timerOption == .off ? "Timer" : viewModel.viewfinderTools.timerOption.label,
+                        systemImage: "timer",
+                        active: viewModel.viewfinderTools.timerOption != .off
+                    ) {
+                        viewModel.viewfinderTools.cycleTimer()
+                    }
+
+                    toolPill(
+                        title: viewModel.t(.toolZebra),
+                        accessibilityTitle: "Zebra",
+                        systemImage: "sun.max",
+                        active: viewModel.viewfinderTools.showZebraOverexposure
+                    ) {
+                        viewModel.viewfinderTools.showZebraOverexposure.toggle()
+                    }
+
+                    toolPill(
+                        title: viewModel.t(.toolPeaking),
+                        accessibilityTitle: "Peaking",
+                        systemImage: "scope",
+                        active: viewModel.viewfinderTools.showFocusPeaking
+                    ) {
+                        viewModel.viewfinderTools.showFocusPeaking.toggle()
+                    }
+                }
+                .frame(height: 56)
+
+                // Row 3 (fixed 32pt): Context precision slider — Manual Focus when MF locked, else EV
+                HStack(spacing: SpatiallyTokens.Spacing.sm) {
+                    if viewModel.viewfinderTools.isFocusLocked {
+                        Label(viewModel.viewfinderTools.formattedFocusDistance, systemImage: "lock.fill")
+                            .font(.caption.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.yellow)
+                            .lineLimit(1)
+                            .frame(width: 96, alignment: .leading)
+
+                        Slider(
+                            value: Binding(
+                                get: { viewModel.viewfinderTools.manualLensPosition },
+                                set: { viewModel.setManualFocusPosition($0) }
+                            ),
+                            in: ViewfinderToolsState.lensPositionRange,
+                            step: 0.01
+                        )
+                        .tint(.yellow)
+                        .accessibilityLabel("Manual fixed focus distance")
+                        .accessibilityValue(viewModel.viewfinderTools.formattedFocusDistance)
+                    } else {
+                        Label(viewModel.viewfinderTools.formattedEV, systemImage: "sun.max.fill")
+                            .font(.caption.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.yellow)
+                            .lineLimit(1)
+                            .frame(width: 82, alignment: .leading)
+
+                        Slider(
+                            value: Binding(
+                                get: { viewModel.viewfinderTools.exposureBiasEV },
+                                set: { viewModel.setExposureBias($0) }
+                            ),
+                            in: ViewfinderToolsState.evRange,
+                            step: 0.1
+                        )
+                        .tint(.yellow)
+                        .accessibilityLabel("Exposure compensation")
+                        .accessibilityValue(viewModel.viewfinderTools.formattedEV)
+                    }
+                }
+                .frame(height: 32)
             }
-            .frame(height: 56)
-
-            // Row 3 (fixed 32pt): Context precision slider — Manual Focus when MF locked, else EV
-            HStack(spacing: SpatiallyTokens.Spacing.sm) {
-                if viewModel.viewfinderTools.isFocusLocked {
-                    Label(viewModel.viewfinderTools.formattedFocusDistance, systemImage: "lock.fill")
-                        .font(.caption.monospacedDigit().weight(.semibold))
-                        .foregroundStyle(.yellow)
-                        .lineLimit(1)
-                        .frame(width: 96, alignment: .leading)
-
-                    Slider(
-                        value: Binding(
-                            get: { viewModel.viewfinderTools.manualLensPosition },
-                            set: { viewModel.setManualFocusPosition($0) }
-                        ),
-                        in: ViewfinderToolsState.lensPositionRange,
-                        step: 0.01
-                    )
-                    .tint(.yellow)
-                    .accessibilityLabel("Manual fixed focus distance")
-                    .accessibilityValue(viewModel.viewfinderTools.formattedFocusDistance)
-                } else {
-                    Label(viewModel.viewfinderTools.formattedEV, systemImage: "sun.max.fill")
-                        .font(.caption.monospacedDigit().weight(.semibold))
-                        .foregroundStyle(.yellow)
-                        .lineLimit(1)
-                        .frame(width: 82, alignment: .leading)
-
-                    Slider(
-                        value: Binding(
-                            get: { viewModel.viewfinderTools.exposureBiasEV },
-                            set: { viewModel.setExposureBias($0) }
-                        ),
-                        in: ViewfinderToolsState.evRange,
-                        step: 0.1
-                    )
-                    .tint(.yellow)
-                    .accessibilityLabel("Exposure compensation")
-                    .accessibilityValue(viewModel.viewfinderTools.formattedEV)
-                }
-            }
-            .frame(height: 32)
         }
         .padding(.horizontal, SpatiallyTokens.Spacing.md)
         .padding(.vertical, 8)
@@ -2128,6 +2407,7 @@ struct CameraStudioView: View {
             || viewModel.viewfinderTools.timerOption != .off
             || viewModel.viewfinderTools.showZebraOverexposure
             || viewModel.viewfinderTools.showFocusPeaking
+            || viewModel.cinemaControls.hasActiveOverrides
         return Button {
             if reduceMotion {
                 showProToolsDrawer.toggle()

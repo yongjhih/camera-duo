@@ -40,6 +40,16 @@
       },
       "versions": [
         {
+          "version": "1.5.0",
+          "buildVersion": "10500",
+          "date": "2026-12-24",
+          "localizedDescription": "Spatially v1.5.0: Zero-stall .5/1/2/3 lens switching via dedicated triple AVCaptureVideoPreviewLayer (eliminating Multi-Cam freeze/SIGKILL), razor-sharp Focus Lock freezing exact live autofocus position without jump/blur, Blackmagic Camera cinema controls tucked cleanly inside Pro Tools -> CINE (180°/90°/270°/360° Shutter Angle, Manual ISO 50-3200, Manual Kelvin WB, Apple Log, 2.39:1/1.85:1/16:9/4:3/1:1 Frame Guides, optional Cinema HUD + live stereo dB audio meter), and full Foldable iPhone Duo / iPad / Touch MacBook layout parity.",
+          "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.5.0/Spatially.ipa",
+          "size": 8497547,
+          "minOSVersion": "17.4",
+          "sha256": "b74eec494afc6987b872162f827451b721ab90052cb9d803f6180a78efbadabb"
+        },
+        {
           "version": "1.4.0",
           "buildVersion": "10400",
           "date": "2026-12-24",
@@ -110,14 +120,24 @@
           "sha256": "b46e4e2868c00e04dabf8913d4fab5566827d7230d5847eb53a5bca50d9b3909"
         }
       ],
-      "version": "1.4.0",
+      "version": "1.5.0",
       "versionDate": "2026-12-24",
-      "versionDescription": "Spatially v1.4.0: 1:1 Apple iOS 26 Native Camera outermost UX (.5/1/2/3 multi-lens zoom + pinch & thumb-scrub gestures, physical Volume shutter, 3s/10s live countdown, full-viewfinder swipe mode switch, persistent hold-to-record with Pause & Still Photo, automatic Portrait 2D <-> Landscape 3D Spatial capture, solid glowing rotating Vision Pro indicator aligned in top bar, tab-switch camera power-down) + adorable dual-lens Seal App Icon!",
-      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.4.0/Spatially.ipa",
-      "size": 8458474
+      "versionDescription": "Spatially v1.5.0: Zero-stall .5/1/2/3 lens switching via dedicated triple AVCaptureVideoPreviewLayer (eliminating Multi-Cam freeze/SIGKILL), razor-sharp Focus Lock freezing exact live autofocus position without jump/blur, Blackmagic Camera cinema controls tucked cleanly inside Pro Tools -> CINE (180° Shutter Angle, Manual ISO, Kelvin WB, Apple Log, Frame Guides, optional Cinema HUD + live stereo dB meter), and full Foldable Duo / iPad / Touch MacBook layout parity.",
+      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.5.0/Spatially.ipa",
+      "size": 8497547
     }
   ],
   "news": [
+    {
+      "title": "Spatially v1.5.0 Released (Zero-Stall Zoom + Sharp Focus Lock + Blackmagic Cinema)",
+      "identifier": "spatially-v1.5.0",
+      "caption": "Zero-freeze .5/1/2/3 switching via triple permanent preview layers, razor-sharp Focus Lock preserving live autofocus distance, Blackmagic Cinema controls (180° Shutter, ISO, Kelvin WB, Apple Log, Frame Guides, optional HUD + dB meter) inside Pro Tools -> CINE, and full Foldable Duo / iPad / Touch MacBook layout parity.",
+      "date": "2026-12-24",
+      "tintColor": "#08738A",
+      "imageURL": "https://yongjhih.github.io/spatially/assets/app-capture-tools.webp",
+      "appID": "com.github.yongjhih.spatially",
+      "notify": true
+    },
     {
       "title": "Spatially v1.4.0 Released (Native Camera 1:1 UX + Seal Dual-Lens Icon)",
       "identifier": "spatially-v1.4.0",

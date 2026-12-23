@@ -115,6 +115,35 @@ final class SpatiallyAppIntegrationTests: XCTestCase {
         vm.routeBEngine.detachPreviewLayer(previewLayer)
     }
 
+    @MainActor
+    func testRapidZoomSwitching05x1x2x3xAndCinemaControlsNeverStalls() async {
+        let vm = SpatialCameraViewModel()
+        let wideLayer = AVCaptureVideoPreviewLayer()
+        let uwLayer = AVCaptureVideoPreviewLayer()
+        vm.routeBEngine.attachPreviewLayers(wideLayer: wideLayer, ultraWideLayer: uwLayer)
+
+        // Rapidly switch .5 <-> 1 <-> 2 <-> 3 thirty times to guard against Multi-Cam graph rebuild hangs/SIGKILL
+        let sequence: [Double] = [0.5, 1.0, 2.0, 3.0, 0.5, 2.0, 0.5, 3.0, 1.0, 0.5]
+        for _ in 0..<3 {
+            for z in sequence {
+                vm.setZoomFactor(z)
+            }
+        }
+        vm.cycleCinemaShutterAngle()
+        XCTAssertEqual(vm.cinemaControls.shutterAngle, .deg180)
+        vm.setCinemaManualISO(400)
+        vm.cycleCinemaWhiteBalance()
+        XCTAssertEqual(vm.cinemaControls.whiteBalancePreset, .daylight5600K)
+        vm.cycleCinemaFrameGuide()
+        XCTAssertEqual(vm.cinemaControls.frameGuide, .scope239)
+        vm.resetCinemaControls()
+        XCTAssertFalse(vm.cinemaControls.hasActiveOverrides)
+
+        try? await Task.sleep(nanoseconds: 120_000_000)
+        vm.routeBEngine.detachPreviewLayer(wideLayer)
+        vm.routeBEngine.detachPreviewLayer(uwLayer)
+    }
+
     // MARK: - 2b. Landscape Viewport & Orientation Guardrail Unblock Test
 
     @MainActor
