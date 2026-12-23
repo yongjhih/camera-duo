@@ -83,6 +83,52 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
     }
 }
 
+/// Captures physical iPhone Volume Up / Volume Down button presses via iOS 17.2+ `AVCaptureEventInteraction`
+/// so hardware buttons act as an authentic Apple Native Camera shutter without interfering with touch hit-testing.
+private struct HardwareVolumeShutterRepresentable: UIViewRepresentable {
+    let onTrigger: () -> Void
+
+    final class Coordinator {
+        var onTrigger: () -> Void
+        init(onTrigger: @escaping () -> Void) {
+            self.onTrigger = onTrigger
+        }
+    }
+
+    final class PassthroughVolumeView: UIView {
+        override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+            nil
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onTrigger: onTrigger)
+    }
+
+    func makeUIView(context: Context) -> PassthroughVolumeView {
+        let view = PassthroughVolumeView(frame: .zero)
+        view.backgroundColor = .clear
+        #if os(iOS)
+        if #available(iOS 17.2, *) {
+            let coordinator = context.coordinator
+            let interaction = AVCaptureEventInteraction { event in
+                if event.phase == .began {
+                    Task { @MainActor in
+                        coordinator.onTrigger()
+                    }
+                }
+            }
+            view.addInteraction(interaction)
+        }
+        #endif
+        return view
+    }
+
+    func updateUIView(_ uiView: PassthroughVolumeView, context: Context) {
+        context.coordinator.onTrigger = onTrigger
+    }
+}
+
 /// Spatialify-inspired Native iOS Pro Spatial Camera Studio.
 /// - Top quick-toggle strip: 1-tap Resolution/FPS cycle, HDR toggle, Save Destination & Thermal/Rate telemetry.
 /// - Interactive viewfinder: tap-to-focus, long-press AE/AF Lock reticle, stereo horizon grid, Zebra & Focus Peaking badges.
@@ -109,6 +155,9 @@ struct CameraStudioView: View {
     @State private var quickTakeHoldTask: Task<Void, Never>?
     @State private var shutterFlashOpacity: Double = 0
     @State private var presentedCapturedMedia: LatestCapturedMedia?
+    @State private var pinchZoomStart: Double?
+    @State private var lastZoomHapticMark: Double = 1.0
+    @Namespace private var modePillNamespace
 
     private var formFactor: StudioFormFactor {
         let isMac: Bool
@@ -179,6 +228,27 @@ struct CameraStudioView: View {
                     .transition(.opacity)
             }
 
+            if let remaining = viewModel.activeCountdownSeconds {
+                ZStack {
+                    Color.black.opacity(0.28)
+                        .ignoresSafeArea()
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            viewModel.cancelShutterCountdown()
+                        }
+                    Text("\(remaining)")
+                        .font(.system(size: 112, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.65), radius: 12)
+                        .contentTransition(.numericText())
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .allowsHitTesting(false)
+                }
+                .accessibilityIdentifier("shutterCountdownOverlay")
+                .transition(.opacity)
+            }
+
             Color.white
                 .opacity(shutterFlashOpacity)
                 .ignoresSafeArea()
@@ -200,9 +270,13 @@ struct CameraStudioView: View {
         .environment(\.colorScheme, .dark)
         .liquidGlassViewfinderTabBar()
         .background {
+            // Physical Volume Up/Down shutter via iOS 17.2+ AVCaptureEventInteraction
+            HardwareVolumeShutterRepresentable {
+                viewModel.triggerPrimaryShutter()
+            }
             // Hardware keyboard shortcuts for iPad Magic Keyboard & Touch MacBook
             Group {
-                Button("") { viewModel.toggleRecording() }.keyboardShortcut(.space, modifiers: [])
+                Button("") { viewModel.triggerPrimaryShutter() }.keyboardShortcut(.space, modifiers: [])
                 Button("") { viewModel.toggleQuickHDR() }.keyboardShortcut("h", modifiers: [])
                 Button("") { viewModel.cycleQuickResolution() }.keyboardShortcut("r", modifiers: [])
                 Button("") {
@@ -306,6 +380,24 @@ struct CameraStudioView: View {
 
             Spacer(minLength: SpatiallyTokens.Spacing.sm)
 
+            // Floating status toast (only when non-empty) + Apple Native Camera circular [1× · 2] zoom selector
+            if !showProToolsDrawer && !viewModel.isQuickTakeRecording {
+                VStack(spacing: 6) {
+                    if let status = viewModel.statusMessage, !status.isEmpty {
+                        Text(status)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.white.opacity(0.92))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .liquidGlassCapsule(interactive: false)
+                    }
+                    floatingZoomSelector
+                }
+                .transition(.opacity)
+            }
+
             // Bottom control dock: Pro Tools config panel swaps cleanly IN-PLACE inside the exact
             // same 160pt shutter deck footprint (Apple Native Camera UX — zero viewfinder push!).
             ZStack {
@@ -377,13 +469,18 @@ struct CameraStudioView: View {
                         warningStack
                     }
                     Spacer()
-                    if !showProToolsDrawer, let status = viewModel.statusMessage {
-                        Text(status)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, SpatiallyTokens.Spacing.sm)
-                            .padding(.vertical, SpatiallyTokens.Spacing.xxs)
-                            .liquidGlassCapsule(interactive: false)
+                    if !showProToolsDrawer && !viewModel.isQuickTakeRecording {
+                        VStack(spacing: 6) {
+                            if let status = viewModel.statusMessage, !status.isEmpty {
+                                Text(status)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, SpatiallyTokens.Spacing.sm)
+                                    .padding(.vertical, SpatiallyTokens.Spacing.xxs)
+                                    .liquidGlassCapsule(interactive: false)
+                            }
+                            floatingZoomSelector
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -664,11 +761,46 @@ struct CameraStudioView: View {
                             viewModel.setExposureBias(nextEV)
                         }
                     }
+                    .onEnded { value in
+                        if evDragStartBias != nil {
+                            evDragStartBias = nil
+                            isDraggingEV = false
+                            scheduleFocusReticleAutoHide()
+                            return
+                        }
+                        // Apple Native Camera horizontal swipe anywhere on the viewfinder switches Spatial Video <-> Spatial Photo
+                        guard !viewModel.sessionController.phase.isRecordingOrPaused,
+                              !showProToolsDrawer,
+                              !showThermalForecastCard else { return }
+                        let dx = value.translation.width
+                        let dy = value.translation.height
+                        guard abs(dx) > 48, abs(dx) > abs(dy) * 1.5 else { return }
+                        let target: CaptureMediaKind = dx < 0 ? .spatialPhoto : .spatialVideo
+                        guard viewModel.viewfinderTools.mediaKind != target else { return }
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.82)) {
+                            viewModel.viewfinderTools.mediaKind = target
+                        }
+                    }
+            )
+            .simultaneousGesture(
+                MagnificationGesture()
+                    .onChanged { scale in
+                        if pinchZoomStart == nil {
+                            pinchZoomStart = viewModel.viewfinderTools.zoomFactor
+                            lastZoomHapticMark = viewModel.viewfinderTools.zoomFactor
+                        }
+                        guard let start = pinchZoomStart else { return }
+                        let nextZoom = start * Double(scale)
+                        viewModel.setZoomFactor(nextZoom)
+                        let current = viewModel.viewfinderTools.zoomFactor
+                        if (current == 1.0 && lastZoomHapticMark != 1.0) || (current == 2.0 && lastZoomHapticMark != 2.0) {
+                            UISelectionFeedbackGenerator().selectionChanged()
+                            lastZoomHapticMark = current
+                        }
+                    }
                     .onEnded { _ in
-                        guard evDragStartBias != nil else { return }
-                        evDragStartBias = nil
-                        isDraggingEV = false
-                        scheduleFocusReticleAutoHide()
+                        pinchZoomStart = nil
                     }
             )
             .onAppear {
@@ -868,12 +1000,13 @@ struct CameraStudioView: View {
         .accessibilityHidden(true)
     }
 
-    // MARK: - Top Spatialify-Style Quick Bar (1:1 Circular Rotating Controls — Zero Clipping at ±90°)
+    // MARK: - Top Apple iOS 26 Native Camera Quick Bar (1:1 Circular Rotating Controls — Zero Clipping at ±90°)
 
     private var topQuickBar: some View {
         let isPhotoMode = viewModel.viewfinderTools.mediaKind == .spatialPhoto && !viewModel.isQuickTakeRecording
         return LiquidGlassCluster(spacing: SpatiallyTokens.Spacing.xs) {
             HStack(spacing: SpatiallyTokens.Spacing.xs) {
+                quickFlashButton
                 if isPhotoMode {
                     VStack(spacing: 0) {
                         Text("12M")
@@ -898,6 +1031,112 @@ struct CameraStudioView: View {
             }
             .frame(height: SpatiallyTokens.minTouchTarget)
         }
+    }
+
+    /// Apple Native Camera-style top-left Flash / Torch assist circle (`bolt.slash` / `bolt.badge.a` / `bolt.fill`).
+    private var quickFlashButton: some View {
+        let mode = viewModel.viewfinderTools.torchMode
+        let iconName: String = {
+            switch mode {
+            case .off: return "bolt.slash.fill"
+            case .auto: return "bolt.badge.a.fill"
+            case .on: return "bolt.fill"
+            }
+        }()
+        return Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            viewModel.cycleTorch()
+        } label: {
+            Image(systemName: iconName)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(mode == .on ? Color.yellow : (mode == .auto ? Color.white : Color.white.opacity(0.68)))
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                .frame(width: SpatiallyTokens.minTouchTarget, height: SpatiallyTokens.minTouchTarget)
+                .fixedSize()
+                .liquidGlassCircle(
+                    tint: mode == .on ? Color.yellow.opacity(0.24) : nil,
+                    interactive: true
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("quickFlashButton")
+        .accessibilityLabel("Flash and torch")
+        .accessibilityValue(mode.label)
+        .accessibilityHint("Tap to cycle flash and torch mode between off, auto, and on")
+    }
+
+    /// Apple iOS 26 Native Camera floating circular stereo zoom selector (`1×` · `2`).
+    /// Inner numerals rotate smoothly with gravity while outer circles stay rock-solid 1:1.
+    private var floatingZoomSelector: some View {
+        let zoom = viewModel.viewfinderTools.zoomFactor
+        let is2xActive = zoom >= 1.95
+        return HStack(spacing: 6) {
+            zoomCircleButton(
+                label: is2xActive ? "1" : viewModel.viewfinderTools.formattedZoom,
+                isActive: !is2xActive,
+                identifier: "zoomFactor_1x",
+                accessibilityText: "1x wide stereo zoom"
+            ) {
+                UISelectionFeedbackGenerator().selectionChanged()
+                withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.82)) {
+                    viewModel.setZoomFactor(1.0)
+                }
+            }
+
+            zoomCircleButton(
+                label: is2xActive ? "2×" : "2",
+                isActive: is2xActive,
+                identifier: "zoomFactor_2x",
+                accessibilityText: "2x telephoto stereo zoom"
+            ) {
+                UISelectionFeedbackGenerator().selectionChanged()
+                withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.82)) {
+                    viewModel.setZoomFactor(2.0)
+                }
+            }
+        }
+        .padding(.horizontal, 5)
+        .padding(.vertical, 4)
+        .background(Color.black.opacity(0.40), in: Capsule())
+        .overlay(
+            Capsule()
+                .stroke(Color.white.opacity(0.14), lineWidth: 0.75)
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("floatingZoomSelector")
+    }
+
+    private func zoomCircleButton(
+        label: String,
+        isActive: Bool,
+        identifier: String,
+        accessibilityText: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        let fontSize: CGFloat = isActive ? 12 : 11
+        let circleSize: CGFloat = isActive ? 38 : 34
+        let textColor: Color = isActive ? .yellow : Color.white.opacity(0.9)
+        let bgColor: Color = isActive ? Color.black.opacity(0.62) : .clear
+        let borderColor: Color = isActive ? Color.yellow.opacity(0.75) : .clear
+
+        return Button(action: action) {
+            Text(label)
+                .font(.system(size: fontSize, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(textColor)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .fixedSize()
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                .frame(width: circleSize, height: circleSize)
+                .background(bgColor, in: Circle())
+                .overlay(Circle().stroke(borderColor, lineWidth: 1.2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .accessibilityLabel(accessibilityText)
+        .accessibilityAddTraits(isActive ? [.isSelected] : [])
     }
 
     private var quickResolutionButton: some View {
@@ -1493,77 +1732,22 @@ struct CameraStudioView: View {
         .accessibilityAddTraits(active ? [.isSelected] : [])
     }
 
-    // MARK: - Bottom Shutter Deck (Spatialify-Clean Minimal Liquid Glass Dock)
+    // MARK: - Bottom Shutter Deck (Apple iOS 26 Native Camera 1:1 Outermost Chrome)
 
     private var bottomShutterDeck: some View {
-        let isPhotoMode = viewModel.viewfinderTools.mediaKind == .spatialPhoto && !viewModel.isQuickTakeRecording
-        let isRecording = viewModel.sessionController.phase.isRecording
         let isPaused = viewModel.sessionController.phase.isPaused
         let isSessionActive = viewModel.sessionController.phase.isRecordingOrPaused
         let showPauseAndPhotoButtons = isSessionActive && !viewModel.isQuickTakeRecording
-        let footerText: String = {
-            if let status = viewModel.statusMessage, !status.isEmpty {
-                return status
-            }
-            if isPaused {
-                return viewModel.t(.hintRecordingPaused)
-            }
-            if isRecording {
-                return viewModel.isQuickTakeRecording
-                    ? viewModel.t(.hintQuickTakeRelease)
-                    : viewModel.t(.hintRecordingActive)
-            }
-            return isPhotoMode
-                ? viewModel.t(.hintPhotoQuickTake)
-                : viewModel.t(.hintTapFocusSlideEV)
-        }()
 
-        return VStack(spacing: SpatiallyTokens.Spacing.sm) {
-            // Row 1 (fixed 34pt): Mode switcher when idle; stays clear while recording/paused
-            // (recording timer is elevated prominently onto the top HUD so you never forget you're recording!)
-            ZStack {
-                if !isSessionActive {
-                    HStack(spacing: SpatiallyTokens.Spacing.sm) {
-                        ForEach(CaptureMediaKind.allCases) { kind in
-                            let selected = viewModel.viewfinderTools.mediaKind == kind
-                            let accentTint: Color = kind == .spatialPhoto ? .yellow : SpatiallyTokens.tallyRed
-                            Button {
-                                guard !viewModel.sessionController.phase.isRecordingOrPaused else { return }
-                                UISelectionFeedbackGenerator().selectionChanged()
-                                viewModel.viewfinderTools.mediaKind = kind
-                            } label: {
-                                HStack(spacing: 5) {
-                                    Image(systemName: kind == .spatialPhoto ? "camera.fill" : "video.fill")
-                                        .font(.caption2.weight(.bold))
-                                    Text(kind == .spatialPhoto ? viewModel.t(.modeSpatialPhoto) : viewModel.t(.modeSpatialVideo))
-                                        .font(.caption.weight(selected ? .bold : .medium))
-                                        .lineLimit(1)
-                                }
-                                .foregroundStyle(selected ? (kind == .spatialPhoto ? Color.black : Color.white) : .secondary)
-                                .padding(.horizontal, 12)
-                                .frame(height: 32)
-                                .background(
-                                    selected ? accentTint : Color.white.opacity(0.06),
-                                    in: Capsule()
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(kind.accessibilityName)
-                            .accessibilityAddTraits(selected ? [.isSelected] : [])
-                        }
-                    }
-                }
-            }
-            .frame(height: 34)
-
-            // Row 2 (fixed 76pt): Apple Native Camera 3-zone shutter row:
-            // - Idle: [Corner Thumbnail] · (Shutter) · [Tools]
-            // - Recording / Paused: [Pause/Resume] · (Stop) · [Spatial Photo Shutter] (works EVEN while paused!)
+        return VStack(spacing: 12) {
+            // Row 1 (fixed 76pt) — Apple iOS 26 Native Camera Shutter Row:
+            // - Idle: [MF Focus Circle (48×48)] · (Shutter 76×76) · [Pro Tools Circle (48×48)]
+            // - Recording / Paused: [Pause/Resume (50×50)] · (Stop 76×76) · [Still Spatial Photo (50×50)]
             HStack(alignment: .center) {
                 if showPauseAndPhotoButtons {
                     pauseResumeButton
                 } else {
-                    cornerPreviewButton
+                    quickFocusLockButton
                 }
                 Spacer()
                 shutterButton
@@ -1576,21 +1760,164 @@ struct CameraStudioView: View {
             }
             .frame(height: 76)
 
-            // Row 3 (fixed 18pt): Single-line status / hint bar — always present so deck height never jumps!
-            Text(footerText)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity)
-                .frame(height: 18)
+            // Row 2 (fixed 52pt) — Apple iOS 26 Native Camera Bottom Row:
+            // - Idle: [Round 46×46 Thumbnail] · [ 空間影片 | 空間照片 ] Liquid Glass Pill · [Timer 46×46 Circle]
+            // - Recording / Paused: mode switcher strictly hidden & locked, keeps exact 52pt height!
+            ZStack {
+                if !isSessionActive {
+                    HStack(spacing: 10) {
+                        cornerPreviewButton
+                        nativeCameraModePill
+                        quickTimerButton
+                    }
+                } else {
+                    Text(
+                        isPaused
+                            ? viewModel.t(.hintRecordingPaused)
+                            : (viewModel.isQuickTakeRecording ? viewModel.t(.hintQuickTakeRelease) : viewModel.t(.hintRecordingActive))
+                    )
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                }
+            }
+            .frame(height: 52)
         }
-        .padding(.horizontal, SpatiallyTokens.Spacing.md)
-        .padding(.vertical, SpatiallyTokens.Spacing.sm)
+        .padding(.horizontal, SpatiallyTokens.Spacing.sm)
+        .padding(.vertical, 10)
         .frame(height: Self.fixedBottomDeckHeight)
-        .liquidGlassPanel()
+        .background(
+            LinearGradient(
+                colors: [Color.black.opacity(0.0), Color.black.opacity(0.72), Color.black.opacity(0.88)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        )
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("bottomShutterDeck")
+    }
+
+    /// Apple iOS 26 Native Camera-style floating Liquid Glass mode switcher (`[ 空間影片 | 空間照片 ]`)
+    /// with golden-yellow active text and swipe left/right gesture.
+    private var nativeCameraModePill: some View {
+        HStack(spacing: 2) {
+            ForEach(CaptureMediaKind.allCases) { kind in
+                let selected = viewModel.viewfinderTools.mediaKind == kind
+                Button {
+                    guard !viewModel.sessionController.phase.isRecordingOrPaused else { return }
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.82)) {
+                        viewModel.viewfinderTools.mediaKind = kind
+                    }
+                } label: {
+                    Text(kind == .spatialPhoto ? viewModel.t(.modeSpatialPhoto) : viewModel.t(.modeSpatialVideo))
+                        .font(.system(size: 13, weight: selected ? .semibold : .medium))
+                        .foregroundStyle(selected ? Color.yellow : Color.white.opacity(0.76))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.78)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 10)
+                        .frame(height: 36)
+                        .background {
+                            if selected {
+                                Capsule()
+                                    .fill(Color.white.opacity(0.16))
+                                    .overlay(
+                                        Capsule()
+                                            .stroke(Color.white.opacity(0.30), lineWidth: 0.8)
+                                    )
+                                    .matchedGeometryEffect(id: "activeCameraModePill", in: modePillNamespace)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(kind.accessibilityName)
+                .accessibilityAddTraits(selected ? [.isSelected] : [])
+            }
+        }
+        .padding(4)
+        .frame(maxWidth: .infinity)
+        .frame(height: 44)
+        .background(Color.black.opacity(0.46), in: Capsule())
+        .overlay(
+            Capsule()
+                .stroke(Color.white.opacity(0.16), lineWidth: 0.75)
+        )
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 20)
+                .onEnded { value in
+                    guard !viewModel.sessionController.phase.isRecordingOrPaused,
+                          abs(value.translation.width) > abs(value.translation.height) else { return }
+                    let target: CaptureMediaKind = value.translation.width < 0 ? .spatialPhoto : .spatialVideo
+                    guard viewModel.viewfinderTools.mediaKind != target else { return }
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.82)) {
+                        viewModel.viewfinderTools.mediaKind = target
+                    }
+                }
+        )
+    }
+
+    /// Left shutter-row 48×48 circle mirroring Apple iOS 26 Camera's `[f]` circle: 1-tap Manual Focus Lock.
+    private var quickFocusLockButton: some View {
+        let locked = viewModel.viewfinderTools.isFocusLocked
+        return Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            viewModel.toggleFocusLock()
+        } label: {
+            Image(systemName: locked ? "lock.fill" : "camera.metering.center.weighted")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(locked ? Color.yellow : Color.white)
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                .frame(width: 48, height: 48)
+                .fixedSize()
+                .liquidGlassCircle(
+                    tint: locked ? Color.yellow.opacity(0.26) : nil,
+                    interactive: true
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("quickFocusLockButton")
+        .accessibilityLabel(locked ? "Unlock fixed focus" : "Lock fixed focus")
+        .accessibilityValue(locked ? viewModel.viewfinderTools.formattedFocusDistance : "Auto")
+    }
+
+    /// Right bottom-row 46×46 circle mirroring Apple iOS 26 Camera's bottom-right circle: 1-tap Self-Timer (`Off / 3s / 10s`).
+    private var quickTimerButton: some View {
+        let timer = viewModel.viewfinderTools.timerOption
+        let active = timer != .off
+        return Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            viewModel.viewfinderTools.cycleTimer()
+        } label: {
+            Group {
+                if active {
+                    Text(timer.label)
+                        .font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(Color.yellow)
+                } else {
+                    Image(systemName: "timer")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(.white)
+                }
+            }
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            .frame(width: 46, height: 46)
+            .fixedSize()
+            .liquidGlassCircle(
+                tint: active ? Color.yellow.opacity(0.24) : nil,
+                interactive: true
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("quickTimerButton")
+        .accessibilityLabel("Shutter timer")
+        .accessibilityValue(timer.label)
+        .accessibilityHint("Tap to cycle self-timer between off, 3 seconds, and 10 seconds")
     }
 
     /// Apple iOS 18+/26 Native Camera-style Pause / Resume button (`50×50` 1:1 circle — zero rotation clip).
@@ -1676,11 +2003,15 @@ struct CameraStudioView: View {
                 .foregroundStyle(showProToolsDrawer || hasActiveAssist ? Color.yellow : Color.white)
                 .rotationEffect(hudRotation)
                 .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
-                .frame(width: 50, height: 50)
+                .frame(width: 48, height: 48)
                 .fixedSize()
                 .liquidGlassCircle(
                     tint: showProToolsDrawer || hasActiveAssist ? Color.yellow.opacity(0.26) : nil,
                     interactive: true
+                )
+                .overlay(
+                    Circle()
+                        .stroke(showProToolsDrawer || hasActiveAssist ? Color.yellow.opacity(0.85) : Color.clear, lineWidth: 1.5)
                 )
         }
         .buttonStyle(.plain)
@@ -1742,7 +2073,7 @@ struct CameraStudioView: View {
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
-    /// Apple Native Camera-style bottom-left corner preview thumbnail of the latest captured
+    /// Apple iOS 26 Native Camera-style circular bottom-left preview thumbnail of the latest captured
     /// Spatial Photo (.heic) or Spatial Video (.mov). Tap to inspect, play, verify, or share!
     private var cornerPreviewButton: some View {
         Button {
@@ -1759,41 +2090,40 @@ struct CameraStudioView: View {
                         .scaledToFill()
                         .rotationEffect(hudRotation)
                         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
-                        .frame(width: 50, height: 50)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .frame(width: 46, height: 46)
+                        .clipShape(Circle())
                         .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            Circle()
                                 .stroke(Color.white.opacity(0.65), lineWidth: 1.5)
                         )
                 } else {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.white.opacity(0.1))
-                        .frame(width: 50, height: 50)
+                    Circle()
+                        .fill(Color.white.opacity(0.10))
+                        .frame(width: 46, height: 46)
                         .overlay(
                             Image(systemName: "photo.on.rectangle")
-                                .font(.body)
+                                .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(.secondary)
                                 .rotationEffect(hudRotation)
                                 .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
                         )
                         .overlay(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            Circle()
                                 .stroke(Color.white.opacity(0.22), lineWidth: 1)
                         )
                 }
 
                 if let latest = viewModel.latestCapturedMedia {
                     Image(systemName: latest.isVideo ? "play.fill" : "visionpro")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.system(size: 8, weight: .bold))
                         .foregroundStyle(.white)
                         .rotationEffect(hudRotation)
                         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
-                        .padding(4)
-                        .background(Color.black.opacity(0.65), in: Circle())
-                        .padding(3)
+                        .padding(3.5)
+                        .background(Color.black.opacity(0.70), in: Circle())
                 }
             }
-            .frame(width: 50, height: 50)
+            .frame(width: 46, height: 46)
             .fixedSize()
         }
         .buttonStyle(.plain)
@@ -1958,7 +2288,7 @@ struct CameraStudioView: View {
                                 viewModel.stopQuickTakeSpatialVideo()
                             } else {
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                viewModel.captureSpatialPhoto()
+                                viewModel.triggerPrimaryShutter()
                             }
                         }
                 )
@@ -1970,10 +2300,10 @@ struct CameraStudioView: View {
                 Button {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                     if reduceMotion {
-                        viewModel.toggleRecording()
+                        viewModel.triggerPrimaryShutter()
                     } else {
                         withAnimation(.easeOut(duration: 0.2)) {
-                            viewModel.toggleRecording()
+                            viewModel.triggerPrimaryShutter()
                         }
                     }
                 } label: {

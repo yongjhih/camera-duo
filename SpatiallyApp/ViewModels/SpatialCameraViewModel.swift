@@ -114,6 +114,7 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     @Published public private(set) var isScreenDimmedForCooling: Bool = false
     @Published public private(set) var pausedViewfinderSleep: PausedViewfinderSleepState = .awake
+    @Published public private(set) var activeCountdownSeconds: Int?
     @Published public private(set) var thermalStateEnteredAt: TimeInterval = Date().timeIntervalSince1970
     @Published public private(set) var thermalHistory: [ThermalTransitionSample] = []
 
@@ -122,6 +123,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private static let autoEISDefaultsKey = "spatially.autoDisableEISForCooling"
     private var coolingDimTask: Task<Void, Never>?
     private var pausedViewfinderSleepTask: Task<Void, Never>?
+    private var countdownTask: Task<Void, Never>?
     private var brightnessFadeTask: Task<Void, Never>?
     private var savedBrightnessBeforeCoolingDim: CGFloat?
     private var lastAppliedEISEnabled: Bool?
@@ -517,6 +519,69 @@ public final class SpatialCameraViewModel: ObservableObject {
         syncHardwareOpticalControls()
     }
 
+    public func setZoomFactor(_ zoom: Double) {
+        let before = viewfinderTools.zoomFactor
+        viewfinderTools.setZoomFactor(zoom)
+        guard viewfinderTools.zoomFactor != before else { return }
+        syncHardwareOpticalControls()
+    }
+
+    public func cancelShutterCountdown() {
+        countdownTask?.cancel()
+        countdownTask = nil
+        activeCountdownSeconds = nil
+    }
+
+    /// Unified shutter entrypoint used by on-screen shutter button AND physical iPhone Volume buttons:
+    /// - If recording or paused: stops immediately
+    /// - If countdown is running: cancels countdown
+    /// - If 3s/10s timer is selected: counts down with haptic ticks before shooting/recording
+    public func triggerPrimaryShutter() {
+        if sessionController.phase.isRecordingOrPaused {
+            stopRecording()
+            return
+        }
+        if activeCountdownSeconds != nil {
+            cancelShutterCountdown()
+            return
+        }
+        #if !targetEnvironment(simulator)
+        guard sessionController.orientation.isHorizontalStereoAligned else {
+            statusMessage = t(.warnPortraitBlocked)
+            return
+        }
+        #endif
+        let delay = viewfinderTools.timerOption.rawValue
+        guard delay > 0 else {
+            executeImmediatePrimaryCapture()
+            return
+        }
+        countdownTask?.cancel()
+        countdownTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            let haptic = UIImpactFeedbackGenerator(style: .light)
+            haptic.prepare()
+            for remaining in stride(from: delay, through: 1, by: -1) {
+                guard !Task.isCancelled else { return }
+                self.activeCountdownSeconds = remaining
+                haptic.impactOccurred()
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+            guard !Task.isCancelled else { return }
+            self.activeCountdownSeconds = nil
+            self.countdownTask = nil
+            self.executeImmediatePrimaryCapture()
+        }
+    }
+
+    private func executeImmediatePrimaryCapture() {
+        if viewfinderTools.mediaKind == .spatialPhoto {
+            captureSpatialPhoto()
+        } else {
+            startRecording()
+        }
+    }
+
     public func cycleTorch() {
         viewfinderTools.cycleTorch()
         syncHardwareOpticalControls()
@@ -537,7 +602,8 @@ public final class SpatialCameraViewModel: ObservableObject {
            last.manualLensPosition == tools.manualLensPosition,
            last.isAEAFLocked == tools.isAEAFLocked,
            last.exposureBiasEV == tools.exposureBiasEV,
-           last.torchMode == tools.torchMode {
+           last.torchMode == tools.torchMode,
+           last.zoomFactor == tools.zoomFactor {
             return
         }
         opticalSyncTask?.cancel()
@@ -555,7 +621,8 @@ public final class SpatialCameraViewModel: ObservableObject {
                 manualLensPosition: lensPos,
                 lockExposure: current.isAEAFLocked,
                 exposureBiasEV: current.exposureBiasEV,
-                torchMode: current.torchMode
+                torchMode: current.torchMode,
+                zoomFactor: current.zoomFactor
             )
             self.syncCoolingStabilization()
             self.routeAEngine.applyOpticalControls(
@@ -564,7 +631,8 @@ public final class SpatialCameraViewModel: ObservableObject {
                 manualLensPosition: lensPos,
                 lockExposure: current.isAEAFLocked,
                 exposureBiasEV: current.exposureBiasEV,
-                torchMode: current.torchMode
+                torchMode: current.torchMode,
+                zoomFactor: current.zoomFactor
             )
         }
     }

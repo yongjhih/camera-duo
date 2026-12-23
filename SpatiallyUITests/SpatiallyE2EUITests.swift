@@ -11,7 +11,13 @@ final class SpatiallyE2EUITests: XCTestCase {
         app.launchArguments = ["-ui-tab", "capture", "-ui-demo-dockkit", "-ui-lang", "en"]
         app.launch()
 
-        // Verify Capture tab & top quick-toggle buttons
+        // Verify Capture tab & top quick-toggle buttons (Flash, Resolution, HDR)
+        let flashButton = app.buttons["quickFlashButton"]
+        XCTAssertTrue(flashButton.waitForExistence(timeout: 6))
+        flashButton.tap()
+        flashButton.tap()
+        flashButton.tap()
+
         let hdrButton = app.buttons["Dynamic range"]
         XCTAssertTrue(hdrButton.waitForExistence(timeout: 6))
         hdrButton.tap()
@@ -22,6 +28,20 @@ final class SpatiallyE2EUITests: XCTestCase {
         XCTAssertTrue(resButton.exists)
         resButton.tap()
         resButton.tap()
+
+        // Verify Apple Native Camera floating [1x · 2] stereo zoom selector & quick Timer / MF buttons
+        let zoom1x = app.buttons["zoomFactor_1x"]
+        let zoom2x = app.buttons["zoomFactor_2x"]
+        XCTAssertTrue(zoom1x.waitForExistence(timeout: 2), "Floating 1x stereo zoom button must exist")
+        XCTAssertTrue(zoom2x.exists, "Floating 2x stereo zoom button must exist")
+        zoom2x.tap()
+        zoom1x.tap()
+
+        let quickTimer = app.buttons["quickTimerButton"]
+        XCTAssertTrue(quickTimer.exists, "Bottom-right quick Timer button must exist")
+        quickTimer.tap() // 3s
+        quickTimer.tap() // 10s
+        quickTimer.tap() // off
 
         // Switch SPATIAL PHOTO <-> SPATIAL VIDEO and verify ZERO vertical height shift on shutter deck!
         let photoMode = app.buttons["Spatial Photo, 12 megapixel HDR"]
@@ -47,6 +67,12 @@ final class SpatiallyE2EUITests: XCTestCase {
                 videoMode.tap()
             }
         }
+
+        // Verify Apple Native Camera horizontal swipe on viewfinder switches Spatial Video <-> Spatial Photo
+        app.swipeLeft()
+        XCTAssertTrue(app.buttons["Capture spatial photo"].waitForExistence(timeout: 2), "Swiping left on viewfinder must switch to Spatial Photo")
+        app.swipeRight()
+        XCTAssertTrue(app.buttons["Start spatial video recording"].waitForExistence(timeout: 2), "Swiping right on viewfinder must switch back to Spatial Video")
 
         // Verify Thermal Overheat & Quality <-> Low-Heat Seekbar forecast card toggles cleanly in-place
         let thermalBadge = app.buttons["thermalForecastBadge"]
@@ -205,21 +231,36 @@ final class SpatiallyE2EUITests: XCTestCase {
         app.launch()
 
         let screen = app.windows.firstMatch.frame
+        let flashBtn = app.buttons["quickFlashButton"]
         let resBtn = app.buttons["Resolution and frame rate"]
         let hdrBtn = app.buttons["Dynamic range"]
+        let zoom1xBtn = app.buttons["zoomFactor_1x"]
+        let zoom2xBtn = app.buttons["zoomFactor_2x"]
+        let mfBtn = app.buttons["quickFocusLockButton"]
         let shutterBtn = app.buttons["Start spatial video recording"]
         let toolsBtn = app.buttons["Pro camera tools"]
+        let timerBtn = app.buttons["quickTimerButton"]
 
-        XCTAssertTrue(resBtn.waitForExistence(timeout: 6))
+        XCTAssertTrue(flashBtn.waitForExistence(timeout: 6))
+        XCTAssertTrue(resBtn.exists)
         XCTAssertTrue(hdrBtn.exists)
+        XCTAssertTrue(zoom1xBtn.exists)
+        XCTAssertTrue(zoom2xBtn.exists)
+        XCTAssertTrue(mfBtn.exists)
         XCTAssertTrue(shutterBtn.exists)
         XCTAssertTrue(toolsBtn.exists)
+        XCTAssertTrue(timerBtn.exists)
 
         // Top rotated 1:1 circular buttons must NOT overlap each other and stay inside screen
+        XCTAssertFalse(flashBtn.frame.intersects(resBtn.frame), "Rotated Flash and 4K buttons must not overlap")
         XCTAssertFalse(resBtn.frame.intersects(hdrBtn.frame), "Rotated 4K and HDR circular buttons must not overlap")
+        XCTAssertFalse(zoom1xBtn.frame.intersects(zoom2xBtn.frame), "Rotated 1x and 2x zoom buttons must not overlap")
+        XCTAssertTrue(screen.contains(flashBtn.frame), "Rotated flash button must stay inside viewport")
         XCTAssertTrue(screen.contains(resBtn.frame), "Rotated resolution button must stay inside viewport")
         XCTAssertTrue(screen.contains(hdrBtn.frame), "Rotated HDR button must stay inside viewport")
         XCTAssertTrue(screen.contains(toolsBtn.frame), "Rotated Tools circular button must stay inside viewport")
+        XCTAssertTrue(screen.contains(timerBtn.frame), "Rotated Timer circular button must stay inside viewport")
+        XCTAssertFalse(mfBtn.frame.intersects(shutterBtn.frame), "Rotated MF button must not collide with shutter")
         XCTAssertFalse(shutterBtn.frame.intersects(toolsBtn.frame), "Rotated Tools button must not collide with shutter")
 
         // Open in-place Pro Tools overlay at +90° and verify all 5 rotated 1:1 tool tiles AND menu button stay strictly sized with ZERO overlap

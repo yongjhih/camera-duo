@@ -166,7 +166,8 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         manualLensPosition: Double?,
         lockExposure: Bool,
         exposureBiasEV: Double,
-        torchMode: TorchAssistMode
+        torchMode: TorchAssistMode,
+        zoomFactor: Double = 1.0
     ) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
@@ -220,6 +221,12 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                         if device.isTorchModeSupported(target) {
                             device.torchMode = target
                         }
+                    }
+
+                    let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, 2.0)
+                    let targetZoom = max(1.0, min(CGFloat(zoomFactor), maxAllowed))
+                    if abs(device.videoZoomFactor - targetZoom) > 0.01 {
+                        device.videoZoomFactor = targetZoom
                     }
                 } catch {
                     // Ignore transient lock failure

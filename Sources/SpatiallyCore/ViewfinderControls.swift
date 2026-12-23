@@ -191,9 +191,11 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
     public var timerOption: ShutterTimerOption = .off
     public var torchMode: TorchAssistMode = .off
     public var saveDestination: SaveDestination = .photosLibrary
+    public var zoomFactor: Double = 1.0
 
     public static let evRange: ClosedRange<Double> = -2.0...2.0
     public static let lensPositionRange: ClosedRange<Double> = 0.0...1.0
+    public static let zoomRange: ClosedRange<Double> = 1.0...2.0
 
     public init(
         mediaKind: CaptureMediaKind = .spatialVideo,
@@ -208,7 +210,8 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
         showHorizonLevel: Bool = true,
         timerOption: ShutterTimerOption = .off,
         torchMode: TorchAssistMode = .off,
-        saveDestination: SaveDestination = .photosLibrary
+        saveDestination: SaveDestination = .photosLibrary,
+        zoomFactor: Double = 1.0
     ) {
         self.mediaKind = mediaKind
         self.exposureBiasEV = Self.clampEV(exposureBiasEV)
@@ -223,6 +226,18 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
         self.timerOption = timerOption
         self.torchMode = torchMode
         self.saveDestination = saveDestination
+        self.zoomFactor = Self.clampZoom(zoomFactor)
+    }
+
+    public mutating func setZoomFactor(_ zoom: Double) {
+        zoomFactor = Self.clampZoom(zoom)
+    }
+
+    public var formattedZoom: String {
+        if abs(zoomFactor - zoomFactor.rounded()) < 0.05 {
+            return "\(Int(zoomFactor.rounded()))×"
+        }
+        return String(format: "%.1f×", zoomFactor)
     }
 
     public mutating func setExposureBias(_ ev: Double) {
@@ -353,5 +368,10 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
     private static func clampLensPosition(_ pos: Double) -> Double {
         let clamped = min(max(pos, lensPositionRange.lowerBound), lensPositionRange.upperBound)
         return (clamped * 100.0).rounded() / 100.0
+    }
+
+    private static func clampZoom(_ zoom: Double) -> Double {
+        let clamped = min(max(zoom, zoomRange.lowerBound), zoomRange.upperBound)
+        return (clamped * 10.0).rounded() / 10.0
     }
 }
