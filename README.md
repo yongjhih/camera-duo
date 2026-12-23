@@ -9,6 +9,7 @@
 Open-source **SwiftUI iOS Spatial Video Studio** for **Apple Vision Pro**, engineered to unlock **4K 30fps HDR** and **1080p 60fps HDR** MV-HEVC spatial video on iPhone 15 Pro / 16 Pro—alongside official iOS 18+ spatial capture, Metal optical rectification, and Side-by-Side / Over-Under 3D export.
 
 - **Project Site (App Showcase + Mermaid Architecture)**: [docs/index.html](docs/index.html) (`https://yongjhih.github.io/spatially/`)
+- **SideStore / AltStore Source Feed**: [docs/source.json](docs/source.json) (`https://yongjhih.github.io/spatially/source.json`)
 - **Live Coverage (`covpages`)**: [docs/covpages/index.html](docs/covpages/index.html) (`https://yongjhih.github.io/spatially/covpages/`)
 - **MCP Page (WebMCP)**: [docs/mcp.html](docs/mcp.html) (`npx ai-proxy add https://yongjhih.github.io/spatially/mcp.html`)
 - **Impeccable Product & Design System**: [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [.impeccable/design.json](.impeccable/design.json)
