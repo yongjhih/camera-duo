@@ -43,11 +43,11 @@
           "version": "1.3.0",
           "buildVersion": "10300",
           "date": "2026-12-23",
-          "localizedDescription": "Spatially v1.3.0: Smart Auto HDR, Quality<->Low-Heat Seekbar, gravity-rotating 44x44 thermal k-m badge, breathing recording shutter animation, top-HUD recording timer, Pause/Resume + in-pause Spatial Photo, Focus reticle EV scrollbar + 1-tap lock, dual-layer zero-crash preview, and zh-Hant/en/ja/ko i18n.",
+          "localizedDescription": "Spatially v1.3.0: Smart Auto HDR, Quality<->Low-Heat Seekbar, gravity-rotating 44x44 thermal k-m badge, breathing recording shutter pulse, physical top-center HUD recording timer (unrotated glass container), Pause/Resume + in-pause Spatial Photo, Focus reticle EV scrollbar + 1-tap lock, dual-layer zero-crash preview, and zh-Hant/en/ja/ko i18n.",
           "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.3.0/Spatially.ipa",
-          "size": 1559313,
+          "size": 1562990,
           "minOSVersion": "17.4",
-          "sha256": "264d680ec045d208bf4389c90822525ecd1aa1017e840888a907dc7ec1f0f396"
+          "sha256": "8d7ae08b9ec195670d9fa976e931e523d75ad17d5d3f9ebff03d10a5f47549a1"
         },
         {
           "version": "1.2.1",
@@ -92,16 +92,16 @@
       ],
       "version": "1.3.0",
       "versionDate": "2026-12-23",
-      "versionDescription": "Spatially v1.3.0: Smart Auto HDR, Quality<->Low-Heat Seekbar, gravity-rotating 44x44 thermal k-m badge, breathing recording shutter animation, top-HUD recording timer, Pause/Resume + in-pause Spatial Photo, Focus reticle EV scrollbar + 1-tap lock, dual-layer zero-crash preview, and zh-Hant/en/ja/ko i18n.",
+      "versionDescription": "Spatially v1.3.0: Smart Auto HDR, Quality<->Low-Heat Seekbar, gravity-rotating 44x44 thermal k-m badge, breathing recording shutter pulse, physical top-center HUD recording timer (unrotated glass container), Pause/Resume + in-pause Spatial Photo, Focus reticle EV scrollbar + 1-tap lock, dual-layer zero-crash preview, and zh-Hant/en/ja/ko i18n.",
       "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.3.0/Spatially.ipa",
-      "size": 1559313
+      "size": 1562990
     }
   ],
   "news": [
     {
       "title": "Spatially v1.3.0 Released",
       "identifier": "spatially-v1.3.0",
-      "caption": "Spatially v1.3.0: Smart Auto HDR, Quality<->Low-Heat Seekbar, gravity-rotating 44x44 thermal k-m badge, breathing recording shutter animation, top-HUD recording timer, Pause/Resume + in-pause Spatial Photo, Focus reticle EV scrollbar + 1-tap lock, dual-layer zero-crash preview, and zh-Hant/en/ja/ko i18n.",
+      "caption": "Spatially v1.3.0: Smart Auto HDR, Quality<->Low-Heat Seekbar, gravity-rotating 44x44 thermal k-m badge, breathing recording shutter pulse, physical top-center HUD recording timer (unrotated glass container), Pause/Resume + in-pause Spatial Photo, Focus reticle EV scrollbar + 1-tap lock, dual-layer zero-crash preview, and zh-Hant/en/ja/ko i18n.",
       "date": "2026-12-23",
       "tintColor": "#08738A",
       "imageURL": "https://yongjhih.github.io/spatially/assets/app-capture-tools.webp",

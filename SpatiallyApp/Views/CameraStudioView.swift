@@ -275,9 +275,9 @@ struct CameraStudioView: View {
         }
         .overlay(alignment: .top) {
             VStack(spacing: SpatiallyTokens.Spacing.xs) {
-                if viewModel.sessionController.phase.isRecordingOrPaused {
+                if viewModel.sessionController.phase.isRecordingOrPaused, !isLandscapeHUDRotation {
                     recordingTimerLabel
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.92)))
+                        .transition(.opacity)
                 }
                 if showThermalForecastCard {
                     thermalForecastOverlayCard
@@ -291,6 +291,15 @@ struct CameraStudioView: View {
                 }
             }
             .padding(.top, SpatiallyTokens.minTouchTarget + SpatiallyTokens.Spacing.sm)
+        }
+        .overlay(alignment: landscapeHUDPhysicalTopEdgeAlignment) {
+            // In Landscape (horizontal stereo posture), place the recording timer at the physical
+            // TOP-CENTER of the screen (middle of right edge in landscapeLeft, middle of left edge
+            // in landscapeRight), keeping the glass capsule unrotated while rotating only inner text!
+            if viewModel.sessionController.phase.isRecordingOrPaused, isLandscapeHUDRotation {
+                recordingTimerLabel
+                    .transition(.opacity)
+            }
         }
         .padding(.horizontal, SpatiallyTokens.Spacing.md)
         .padding(.vertical, SpatiallyTokens.Spacing.sm)
@@ -1769,6 +1778,23 @@ struct CameraStudioView: View {
         .accessibilityValue(viewModel.previewMode.displayName)
     }
 
+    private var normalizedHUDRotationQuadrant: Int {
+        let mod = Int(viewModel.hudControlRotationDegrees.rounded()) % 360
+        let pos = (mod + 360) % 360
+        if pos >= 45 && pos < 135 { return 90 }
+        if pos >= 225 && pos < 315 { return 270 }
+        return 0
+    }
+
+    private var isLandscapeHUDRotation: Bool {
+        normalizedHUDRotationQuadrant == 90 || normalizedHUDRotationQuadrant == 270
+    }
+
+    /// Physical top-center edge in the portrait window when the iPhone is held in landscape.
+    private var landscapeHUDPhysicalTopEdgeAlignment: Alignment {
+        normalizedHUDRotationQuadrant == 270 ? .leading : .trailing
+    }
+
     private var recordingTimerLabel: some View {
         let isRecording = viewModel.sessionController.phase.isRecording
         let isPaused = viewModel.sessionController.phase.isPaused
@@ -1782,7 +1808,8 @@ struct CameraStudioView: View {
             }
             return formatTime(viewModel.elapsedDisplay)
         }()
-        return HStack(spacing: 6) {
+        let isLandscape = isLandscapeHUDRotation
+        let innerContent = HStack(spacing: 6) {
             Circle()
                 .fill(dotColor)
                 .frame(width: 8, height: 8)
@@ -1794,15 +1821,33 @@ struct CameraStudioView: View {
                 .lineLimit(1)
                 .fixedSize()
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
-        .liquidGlassCapsule(
-            tint: dotColor.opacity(isPaused ? 0.45 : 0.72),
-            interactive: false,
-            fallbackFill: dotColor.opacity(0.65)
-        )
         .rotationEffect(hudRotation)
         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+
+        return Group {
+            if isLandscape {
+                // Unrotated vertical edge-hugging Liquid Glass capsule at physical top-center;
+                // ONLY the inner dot + time rotates smoothly!
+                innerContent
+                    .frame(width: 32, height: isPaused || viewModel.isQuickTakeRecording ? 136 : 92)
+                    .fixedSize()
+                    .liquidGlassCapsule(
+                        tint: dotColor.opacity(isPaused ? 0.45 : 0.72),
+                        interactive: false,
+                        fallbackFill: dotColor.opacity(0.65)
+                    )
+            } else {
+                innerContent
+                    .padding(.horizontal, 14)
+                    .frame(height: 32)
+                    .fixedSize()
+                    .liquidGlassCapsule(
+                        tint: dotColor.opacity(isPaused ? 0.45 : 0.72),
+                        interactive: false,
+                        fallbackFill: dotColor.opacity(0.65)
+                    )
+            }
+        }
         .accessibilityIdentifier("hudRecordingTimer")
         .accessibilityLabel("Recording duration \(formatTime(viewModel.elapsedDisplay))")
     }
