@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-24T06:53:15.405Z",
+  "generatedAt": "2026-12-24T07:34:35.293Z",
   "currentCommit": {
+    "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+    "shortSha": "20b8044",
+    "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+    "author": "yongjhih",
+    "date": "2026-12-24T07:34:35.227Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
     "shortSha": "8836c37",
     "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
@@ -13,31 +21,23 @@
     "date": "2026-12-24T06:53:15.365Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "da0e8de9801f21ae19459063adf019c511ea9b1e",
-    "shortSha": "da0e8de",
-    "message": "feat(icon): update app icon to original cute white seal with dual titanium camera-lens eyes",
-    "author": "yongjhih",
-    "date": "2026-12-24T06:38:49.906Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.06,
-    "functionsPct": 0.5,
+    "linesPct": 0.01,
+    "functionsPct": 0.26,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
-      "total": 4697,
-      "covered": 4238,
-      "skipped": 459,
-      "pct": 90.23
+      "total": 4776,
+      "covered": 4310,
+      "skipped": 466,
+      "pct": 90.24
     },
     "functions": {
-      "total": 652,
-      "covered": 539,
+      "total": 662,
+      "covered": 549,
       "skipped": 113,
-      "pct": 82.67
+      "pct": 82.93
     },
     "branches": {
       "total": 0,
@@ -51,16 +51,16 @@
       "path": "",
       "name": "root",
       "lines": {
-        "total": 4697,
-        "covered": 4238,
-        "skipped": 459,
-        "pct": 90.23
+        "total": 4776,
+        "covered": 4310,
+        "skipped": 466,
+        "pct": 90.24
       },
       "functions": {
-        "total": 652,
-        "covered": 539,
+        "total": 662,
+        "covered": 549,
         "skipped": 113,
-        "pct": 82.67
+        "pct": 82.93
       },
       "branches": {
         "total": 0,
@@ -75,16 +75,16 @@
       "path": "Sources",
       "name": "Sources",
       "lines": {
-        "total": 4697,
-        "covered": 4238,
-        "skipped": 459,
-        "pct": 90.23
+        "total": 4776,
+        "covered": 4310,
+        "skipped": 466,
+        "pct": 90.24
       },
       "functions": {
-        "total": 652,
-        "covered": 539,
+        "total": 662,
+        "covered": 549,
         "skipped": 113,
-        "pct": 82.67
+        "pct": 82.93
       },
       "branches": {
         "total": 0,
@@ -99,16 +99,16 @@
       "path": "Sources/CameraDuoCore",
       "name": "CameraDuoCore",
       "lines": {
-        "total": 4697,
-        "covered": 4238,
-        "skipped": 459,
-        "pct": 90.23
+        "total": 4776,
+        "covered": 4310,
+        "skipped": 466,
+        "pct": 90.24
       },
       "functions": {
-        "total": 652,
-        "covered": 539,
+        "total": 662,
+        "covered": 549,
         "skipped": 113,
-        "pct": 82.67
+        "pct": 82.93
       },
       "branches": {
         "total": 0,
@@ -1926,13 +1926,13 @@
           "hits": 1
         },
         "40": {
-          "hits": 96
+          "hits": 97
         },
         "41": {
-          "hits": 96
+          "hits": 97
         },
         "42": {
-          "hits": 96
+          "hits": 97
         },
         "44": {
           "hits": 2
@@ -2427,7 +2427,7 @@
         {
           "name": "$s13CameraDuoCore7HDRModeO5isHDRSbvg",
           "line": 40,
-          "hits": 96
+          "hits": 97
         },
         {
           "name": "$s13CameraDuoCore7HDRModeO8bitDepthSivg",
@@ -3905,16 +3905,16 @@
     "Sources/CameraDuoCore/HardwareShutterController.swift": {
       "path": "Sources/CameraDuoCore/HardwareShutterController.swift",
       "lines": {
-        "total": 221,
-        "covered": 202,
-        "skipped": 19,
-        "pct": 91.4
+        "total": 300,
+        "covered": 272,
+        "skipped": 28,
+        "pct": 90.67
       },
       "functions": {
-        "total": 24,
-        "covered": 23,
+        "total": 34,
+        "covered": 33,
         "skipped": 1,
-        "pct": 95.83
+        "pct": 97.06
       },
       "branches": {
         "total": 0,
@@ -3923,140 +3923,107 @@
         "pct": 100
       },
       "lineDetails": {
-        "27": {
-          "hits": 29
-        },
-        "34": {
-          "hits": 10
-        },
         "35": {
-          "hits": 10
+          "hits": 49
         },
-        "36": {
-          "hits": 10
+        "42": {
+          "hits": 15
         },
-        "37": {
-          "hits": 10
+        "43": {
+          "hits": 15
         },
-        "38": {
-          "hits": 10
+        "44": {
+          "hits": 15
         },
-        "39": {
-          "hits": 10
+        "45": {
+          "hits": 15
         },
-        "83": {
-          "hits": 7
+        "46": {
+          "hits": 15
         },
-        "85": {
-          "hits": 7
-        },
-        "86": {
-          "hits": 7
-        },
-        "87": {
-          "hits": 7
-        },
-        "89": {
-          "hits": 7
-        },
-        "90": {
-          "hits": 7
-        },
-        "91": {
-          "hits": 7
-        },
-        "96": {
-          "hits": 7
-        },
-        "100": {
-          "hits": 7
+        "47": {
+          "hits": 15
         },
         "101": {
-          "hits": 7
+          "hits": 11
         },
-        "103": {
-          "hits": 7
+        "102": {
+          "hits": 11
+        },
+        "104": {
+          "hits": 11
+        },
+        "105": {
+          "hits": 11
         },
         "106": {
-          "hits": 1
-        },
-        "107": {
-          "hits": 1
+          "hits": 11
         },
         "108": {
-          "hits": 1
+          "hits": 11
         },
         "109": {
-          "hits": 1
+          "hits": 11
         },
         "110": {
-          "hits": 1
+          "hits": 11
         },
         "111": {
-          "hits": 1
+          "hits": 11
         },
-        "112": {
-          "hits": 1
+        "117": {
+          "hits": 11
         },
-        "113": {
-          "hits": 1
+        "121": {
+          "hits": 11
         },
-        "114": {
-          "hits": 1
-        },
-        "115": {
-          "hits": 1
-        },
-        "116": {
-          "hits": 1
-        },
-        "123": {
-          "hits": 29
+        "122": {
+          "hits": 11
         },
         "124": {
-          "hits": 29
-        },
-        "125": {
-          "hits": 29
-        },
-        "126": {
-          "hits": 14
+          "hits": 11
         },
         "127": {
-          "hits": 29
+          "hits": 1
         },
         "128": {
-          "hits": 8
+          "hits": 1
         },
         "129": {
-          "hits": 29
+          "hits": 1
         },
         "130": {
-          "hits": 0
+          "hits": 1
         },
         "131": {
-          "hits": 29
+          "hits": 1
         },
         "132": {
-          "hits": 7
+          "hits": 1
         },
         "133": {
-          "hits": 7
+          "hits": 1
         },
         "134": {
-          "hits": 6
+          "hits": 1
         },
         "135": {
-          "hits": 7
+          "hits": 1
         },
         "136": {
-          "hits": 7
+          "hits": 1
         },
         "137": {
-          "hits": 29
+          "hits": 1
         },
         "138": {
-          "hits": 29
+          "hits": 1
+        },
+        "139": {
+          "hits": 1
+        },
+        "144": {
+          "hits": 1
         },
         "145": {
           "hits": 1
@@ -4074,7 +4041,7 @@
           "hits": 1
         },
         "150": {
-          "hits": 0
+          "hits": 1
         },
         "151": {
           "hits": 1
@@ -4085,17 +4052,14 @@
         "153": {
           "hits": 1
         },
-        "154": {
-          "hits": 1
-        },
         "155": {
-          "hits": 1
+          "hits": 67
         },
         "156": {
-          "hits": 0
+          "hits": 67
         },
         "157": {
-          "hits": 0
+          "hits": 1
         },
         "158": {
           "hits": 1
@@ -4113,115 +4077,121 @@
           "hits": 1
         },
         "163": {
-          "hits": 1
+          "hits": 67
         },
         "164": {
-          "hits": 1
+          "hits": 67
         },
-        "165": {
-          "hits": 1
+        "171": {
+          "hits": 58
         },
         "172": {
-          "hits": 3
+          "hits": 58
         },
         "173": {
-          "hits": 3
+          "hits": 58
         },
         "174": {
-          "hits": 2
+          "hits": 58
         },
         "175": {
-          "hits": 2
+          "hits": 21
         },
         "176": {
-          "hits": 2
+          "hits": 58
         },
         "177": {
-          "hits": 1
+          "hits": 13
         },
         "178": {
-          "hits": 1
+          "hits": 58
         },
         "179": {
-          "hits": 1
+          "hits": 0
         },
         "180": {
-          "hits": 1
+          "hits": 58
         },
         "181": {
-          "hits": 0
+          "hits": 8
         },
         "182": {
-          "hits": 1
+          "hits": 8
+        },
+        "183": {
+          "hits": 8
+        },
+        "184": {
+          "hits": 7
+        },
+        "185": {
+          "hits": 8
+        },
+        "186": {
+          "hits": 8
+        },
+        "187": {
+          "hits": 58
+        },
+        "188": {
+          "hits": 16
+        },
+        "189": {
+          "hits": 16
+        },
+        "190": {
+          "hits": 16
         },
         "191": {
-          "hits": 21
+          "hits": 16
         },
         "192": {
-          "hits": 21
+          "hits": 8
         },
         "193": {
-          "hits": 21
+          "hits": 8
         },
         "194": {
-          "hits": 21
+          "hits": 8
         },
         "195": {
-          "hits": 21
+          "hits": 8
         },
         "196": {
-          "hits": 1
+          "hits": 8
         },
         "197": {
-          "hits": 20
+          "hits": 58
         },
         "198": {
-          "hits": 20
-        },
-        "199": {
-          "hits": 20
-        },
-        "200": {
-          "hits": 0
-        },
-        "201": {
-          "hits": 20
-        },
-        "202": {
-          "hits": 20
-        },
-        "203": {
-          "hits": 20
-        },
-        "204": {
-          "hits": 20
+          "hits": 58
         },
         "205": {
-          "hits": 20
+          "hits": 2
         },
         "206": {
-          "hits": 20
+          "hits": 2
         },
         "207": {
-          "hits": 0
+          "hits": 2
         },
         "208": {
-          "hits": 0
+          "hits": 2
         },
         "209": {
-          "hits": 20
+          "hits": 2
         },
         "210": {
-          "hits": 20
+          "hits": 0
         },
         "211": {
-          "hits": 20
+          "hits": 2
         },
         "212": {
-          "hits": 20
+          "hits": 2
         },
         "213": {
-          "hits": 3
+          "hits": 2
         },
         "214": {
           "hits": 2
@@ -4230,16 +4200,16 @@
           "hits": 2
         },
         "216": {
-          "hits": 17
+          "hits": 0
         },
         "217": {
-          "hits": 17
+          "hits": 0
         },
         "218": {
-          "hits": 17
+          "hits": 2
         },
         "219": {
-          "hits": 17
+          "hits": 2
         },
         "220": {
           "hits": 2
@@ -4259,44 +4229,26 @@
         "225": {
           "hits": 2
         },
-        "226": {
-          "hits": 2
-        },
-        "227": {
-          "hits": 2
-        },
-        "228": {
-          "hits": 2
-        },
-        "229": {
-          "hits": 15
-        },
-        "230": {
-          "hits": 15
-        },
-        "231": {
-          "hits": 15
-        },
         "232": {
-          "hits": 15
+          "hits": 9
         },
         "233": {
-          "hits": 15
+          "hits": 9
         },
         "234": {
-          "hits": 1
+          "hits": 9
         },
         "235": {
-          "hits": 14
+          "hits": 8
         },
         "236": {
-          "hits": 14
+          "hits": 8
         },
         "237": {
-          "hits": 14
+          "hits": 8
         },
         "238": {
-          "hits": 14
+          "hits": 8
         },
         "239": {
           "hits": 6
@@ -4305,410 +4257,727 @@
           "hits": 6
         },
         "241": {
-          "hits": 6
+          "hits": 2
         },
         "242": {
-          "hits": 6
+          "hits": 2
         },
         "243": {
-          "hits": 1
+          "hits": 0
         },
         "244": {
-          "hits": 1
-        },
-        "245": {
-          "hits": 5
-        },
-        "246": {
-          "hits": 13
-        },
-        "247": {
-          "hits": 8
-        },
-        "248": {
-          "hits": 8
-        },
-        "249": {
-          "hits": 8
-        },
-        "250": {
-          "hits": 13
-        },
-        "251": {
-          "hits": 13
-        },
-        "252": {
-          "hits": 13
+          "hits": 2
         },
         "253": {
-          "hits": 13
+          "hits": 37
         },
         "254": {
-          "hits": 13
+          "hits": 37
         },
         "255": {
-          "hits": 13
+          "hits": 37
         },
         "256": {
-          "hits": 13
+          "hits": 37
         },
         "257": {
-          "hits": 13
+          "hits": 37
         },
         "258": {
-          "hits": 13
+          "hits": 37
         },
         "259": {
-          "hits": 13
+          "hits": 37
         },
         "260": {
-          "hits": 13
+          "hits": 37
         },
         "261": {
-          "hits": 13
-        },
-        "262": {
-          "hits": 13
-        },
-        "263": {
-          "hits": 4
-        },
-        "264": {
-          "hits": 4
-        },
-        "265": {
-          "hits": 4
-        },
-        "266": {
-          "hits": 4
-        },
-        "267": {
-          "hits": 4
-        },
-        "268": {
-          "hits": 4
-        },
-        "269": {
           "hits": 3
         },
+        "262": {
+          "hits": 34
+        },
+        "263": {
+          "hits": 34
+        },
+        "264": {
+          "hits": 34
+        },
+        "265": {
+          "hits": 1
+        },
+        "266": {
+          "hits": 33
+        },
+        "267": {
+          "hits": 33
+        },
+        "268": {
+          "hits": 33
+        },
+        "269": {
+          "hits": 33
+        },
         "270": {
-          "hits": 4
+          "hits": 33
         },
         "271": {
-          "hits": 13
+          "hits": 33
         },
         "272": {
-          "hits": 13
+          "hits": 0
         },
         "273": {
-          "hits": 13
+          "hits": 0
         },
         "274": {
-          "hits": 13
+          "hits": 0
         },
         "275": {
-          "hits": 7
+          "hits": 0
         },
         "276": {
-          "hits": 7
+          "hits": 0
         },
         "277": {
-          "hits": 7
+          "hits": 0
         },
         "278": {
-          "hits": 13
+          "hits": 0
         },
         "279": {
-          "hits": 13
+          "hits": 0
         },
         "280": {
-          "hits": 13
+          "hits": 0
         },
         "281": {
-          "hits": 13
+          "hits": 0
+        },
+        "282": {
+          "hits": 0
+        },
+        "283": {
+          "hits": 0
+        },
+        "284": {
+          "hits": 33
+        },
+        "285": {
+          "hits": 33
+        },
+        "286": {
+          "hits": 33
         },
         "287": {
-          "hits": 14
+          "hits": 33
         },
         "288": {
-          "hits": 14
+          "hits": 4
         },
         "289": {
-          "hits": 14
+          "hits": 4
         },
         "290": {
-          "hits": 0
+          "hits": 4
         },
         "291": {
-          "hits": 14
+          "hits": 4
         },
         "292": {
-          "hits": 14
+          "hits": 4
         },
         "293": {
-          "hits": 14
+          "hits": 4
         },
         "294": {
-          "hits": 14
+          "hits": 4
         },
         "295": {
-          "hits": 14
+          "hits": 3
         },
         "296": {
-          "hits": 14
+          "hits": 3
         },
         "297": {
-          "hits": 14
+          "hits": 29
         },
         "298": {
-          "hits": 14
+          "hits": 29
         },
         "299": {
-          "hits": 14
+          "hits": 29
         },
         "300": {
-          "hits": 14
+          "hits": 29
         },
         "301": {
-          "hits": 14
+          "hits": 3
         },
         "302": {
-          "hits": 14
+          "hits": 3
         },
         "303": {
-          "hits": 14
+          "hits": 3
         },
         "304": {
-          "hits": 14
+          "hits": 3
         },
         "305": {
-          "hits": 5
+          "hits": 3
         },
         "306": {
-          "hits": 5
+          "hits": 3
         },
         "307": {
-          "hits": 14
+          "hits": 3
         },
         "308": {
-          "hits": 14
+          "hits": 3
         },
         "309": {
-          "hits": 14
+          "hits": 3
         },
         "310": {
-          "hits": 14
+          "hits": 3
         },
         "311": {
-          "hits": 6
+          "hits": 26
         },
         "312": {
-          "hits": 8
+          "hits": 26
         },
         "313": {
-          "hits": 8
+          "hits": 26
         },
         "314": {
-          "hits": 0
+          "hits": 26
         },
         "315": {
-          "hits": 8
+          "hits": 26
         },
         "316": {
-          "hits": 8
+          "hits": 26
         },
         "317": {
-          "hits": 8
+          "hits": 2
         },
         "318": {
-          "hits": 8
+          "hits": 2
         },
         "319": {
-          "hits": 8
+          "hits": 2
         },
         "320": {
-          "hits": 8
+          "hits": 2
         },
         "321": {
-          "hits": 8
+          "hits": 2
         },
         "322": {
-          "hits": 8
+          "hits": 2
+        },
+        "323": {
+          "hits": 2
         },
         "324": {
-          "hits": 0
+          "hits": 2
         },
         "325": {
-          "hits": 0
+          "hits": 2
         },
         "326": {
-          "hits": 0
+          "hits": 24
         },
         "327": {
-          "hits": 0
+          "hits": 24
         },
         "328": {
-          "hits": 0
+          "hits": 24
         },
         "329": {
-          "hits": 0
+          "hits": 24
         },
         "330": {
-          "hits": 0
+          "hits": 7
         },
         "331": {
-          "hits": 0
+          "hits": 7
         },
         "332": {
-          "hits": 0
+          "hits": 7
+        },
+        "333": {
+          "hits": 7
         },
         "334": {
-          "hits": 15
+          "hits": 1
         },
         "335": {
-          "hits": 15
+          "hits": 1
         },
         "336": {
-          "hits": 15
+          "hits": 6
         },
         "337": {
-          "hits": 15
+          "hits": 23
         },
         "338": {
-          "hits": 15
+          "hits": 17
+        },
+        "339": {
+          "hits": 17
+        },
+        "340": {
+          "hits": 17
+        },
+        "341": {
+          "hits": 23
+        },
+        "342": {
+          "hits": 23
+        },
+        "343": {
+          "hits": 23
+        },
+        "344": {
+          "hits": 23
+        },
+        "345": {
+          "hits": 23
+        },
+        "346": {
+          "hits": 23
+        },
+        "347": {
+          "hits": 23
+        },
+        "348": {
+          "hits": 23
+        },
+        "349": {
+          "hits": 23
+        },
+        "350": {
+          "hits": 23
+        },
+        "351": {
+          "hits": 23
+        },
+        "352": {
+          "hits": 23
+        },
+        "353": {
+          "hits": 23
+        },
+        "354": {
+          "hits": 23
+        },
+        "355": {
+          "hits": 4
+        },
+        "356": {
+          "hits": 4
+        },
+        "357": {
+          "hits": 4
+        },
+        "358": {
+          "hits": 4
+        },
+        "359": {
+          "hits": 4
+        },
+        "360": {
+          "hits": 4
+        },
+        "361": {
+          "hits": 4
+        },
+        "362": {
+          "hits": 4
+        },
+        "363": {
+          "hits": 4
+        },
+        "364": {
+          "hits": 4
+        },
+        "365": {
+          "hits": 23
+        },
+        "366": {
+          "hits": 23
+        },
+        "367": {
+          "hits": 23
+        },
+        "368": {
+          "hits": 23
+        },
+        "369": {
+          "hits": 13
+        },
+        "370": {
+          "hits": 13
+        },
+        "371": {
+          "hits": 13
+        },
+        "372": {
+          "hits": 23
+        },
+        "373": {
+          "hits": 23
+        },
+        "374": {
+          "hits": 23
+        },
+        "375": {
+          "hits": 23
+        },
+        "381": {
+          "hits": 28
+        },
+        "382": {
+          "hits": 28
+        },
+        "383": {
+          "hits": 26
+        },
+        "384": {
+          "hits": 0
+        },
+        "385": {
+          "hits": 26
+        },
+        "386": {
+          "hits": 26
+        },
+        "387": {
+          "hits": 26
+        },
+        "388": {
+          "hits": 26
+        },
+        "389": {
+          "hits": 26
+        },
+        "390": {
+          "hits": 26
+        },
+        "391": {
+          "hits": 26
+        },
+        "392": {
+          "hits": 26
+        },
+        "393": {
+          "hits": 26
+        },
+        "394": {
+          "hits": 26
+        },
+        "395": {
+          "hits": 26
+        },
+        "396": {
+          "hits": 26
+        },
+        "397": {
+          "hits": 26
+        },
+        "398": {
+          "hits": 26
+        },
+        "399": {
+          "hits": 26
+        },
+        "400": {
+          "hits": 10
+        },
+        "401": {
+          "hits": 10
+        },
+        "402": {
+          "hits": 26
+        },
+        "403": {
+          "hits": 26
+        },
+        "404": {
+          "hits": 26
+        },
+        "405": {
+          "hits": 26
+        },
+        "406": {
+          "hits": 26
+        },
+        "407": {
+          "hits": 12
+        },
+        "408": {
+          "hits": 14
+        },
+        "409": {
+          "hits": 14
+        },
+        "410": {
+          "hits": 0
+        },
+        "411": {
+          "hits": 14
+        },
+        "412": {
+          "hits": 14
+        },
+        "413": {
+          "hits": 14
+        },
+        "414": {
+          "hits": 14
+        },
+        "415": {
+          "hits": 14
+        },
+        "416": {
+          "hits": 14
+        },
+        "417": {
+          "hits": 14
+        },
+        "418": {
+          "hits": 14
+        },
+        "419": {
+          "hits": 14
+        },
+        "421": {
+          "hits": 0
+        },
+        "422": {
+          "hits": 0
+        },
+        "423": {
+          "hits": 0
+        },
+        "424": {
+          "hits": 0
+        },
+        "425": {
+          "hits": 0
+        },
+        "426": {
+          "hits": 0
+        },
+        "427": {
+          "hits": 0
+        },
+        "428": {
+          "hits": 0
+        },
+        "429": {
+          "hits": 0
+        },
+        "431": {
+          "hits": 27
+        },
+        "432": {
+          "hits": 27
+        },
+        "433": {
+          "hits": 27
+        },
+        "434": {
+          "hits": 27
+        },
+        "435": {
+          "hits": 27
         }
       },
       "functionDetails": [
         {
           "name": "$s13CameraDuoCore22HardwareShutterContextV19isRecordingOrPausedSbvg",
-          "line": 27,
-          "hits": 29
+          "line": 35,
+          "hits": 49
         },
         {
           "name": "$s13CameraDuoCore22HardwareShutterContextV19isRecordingOrPausedSbvgSbyKXEfu_",
-          "line": 27,
-          "hits": 7
+          "line": 35,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore22HardwareShutterContextV9mediaKind11isRecording0I6Paused0I15CountdownActiveAcA012CaptureMediaH0O_S3btcfC",
-          "line": 34,
-          "hits": 10
+          "line": 42,
+          "hits": 15
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV12isButtonHeld33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSbvpfi",
-          "line": 83,
-          "hits": 7
+          "line": 101,
+          "hits": 11
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV15buttonHeldSince33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSdvpfi",
+          "line": 102,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV29startedRecordingOnCurrentHold33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSbvpfi",
-          "line": 85,
-          "hits": 7
+          "line": 104,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV27longPressFiredOnCurrentHold33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSbvpfi",
-          "line": 86,
-          "hits": 7
+          "line": 105,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV34consumedByDoubleClickOnCurrentHold33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSbvpfi",
-          "line": 87,
-          "hits": 7
+          "line": 106,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV22suppressPostStartUntil33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSdvpfi",
-          "line": 89,
-          "hits": 7
+          "line": 108,
+          "hits": 11
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV28suppressPostDoubleClickUntil33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSdvpfi",
+          "line": 109,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV18lastPhotoTriggerAt33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSdvpfi",
-          "line": 90,
-          "hits": 7
+          "line": 110,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV11lastPressAt33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSdvpfi",
-          "line": 91,
-          "hits": 7
+          "line": 111,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV9nextToken33_7CC87E8EAD8A60B4724AA57F941F5B9FLLs6UInt64Vvpfi",
-          "line": 96,
-          "hits": 7
+          "line": 117,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV17rapidStreakLastAt33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSdvpfi",
-          "line": 100,
-          "hits": 7
+          "line": 121,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16rapidStreakCount33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSivpfi",
-          "line": 101,
-          "hits": 7
+          "line": 122,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineVACycfC",
-          "line": 103,
-          "hits": 7
+          "line": 124,
+          "hits": 11
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV5resetyyF",
-          "line": 106,
+          "line": 127,
           "hits": 1
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV18onRecordingStoppedyyF",
+          "line": 144,
+          "hits": 1
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV23expireStaleHoldIfNeeded33_7CC87E8EAD8A60B4724AA57F941F5B9FLL2atySd_tF",
+          "line": 155,
+          "hits": 67
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV23expireStaleHoldIfNeeded33_7CC87E8EAD8A60B4724AA57F941F5B9FLL2atySd_tFSbyKXEfu_",
+          "line": 156,
+          "hits": 22
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV11handleEvent6source5phase2at7contextSayAA0dE6EffectOGAA0dE6SourceO_AA0dE5PhaseOSdAA0dE7ContextVtF",
-          "line": 123,
-          "hits": 29
+          "line": 171,
+          "hits": 58
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV11handleEvent6source5phase2at7contextSayAA0dE6EffectOGAA0dE6SourceO_AA0dE5PhaseOSdAA0dE7ContextVtFSbyKXEfu_",
+          "line": 183,
+          "hits": 8
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV11handleEvent6source5phase2at7contextSayAA0dE6EffectOGAA0dE6SourceO_AA0dE5PhaseOSdAA0dE7ContextVtFSbyKXEfu0_",
+          "line": 183,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV11handleEvent6source5phase2at7contextSayAA0dE6EffectOGAA0dE6SourceO_AA0dE5PhaseOSdAA0dE7ContextVtFSbyKXEfu1_",
+          "line": 191,
+          "hits": 8
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV22handleLongPressTimeout5token2at7contextSayAA0dE6EffectOGs6UInt64V_SdAA0dE7ContextVtF",
-          "line": 145,
-          "hits": 1
+          "line": 205,
+          "hits": 2
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV24handleSingleClickTimeout5token2at7contextSayAA0dE6EffectOGs6UInt64V_SdAA0dE7ContextVtF",
-          "line": 172,
-          "hits": 3
+          "line": 232,
+          "hits": 9
         },
         {
-          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSayAA0dE6EffectOGAA0dE6SourceO_SdAA0dE7ContextVSbtF",
-          "line": 191,
-          "hits": 21
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSb8accepted_SayAA0dE6EffectOG7effectstAA0dE6SourceO_SdAA0dE7ContextVSbtF",
+          "line": 253,
+          "hits": 37
         },
         {
-          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSayAA0dE6EffectOGAA0dE6SourceO_SdAA0dE7ContextVSbtFSbyKXEfu_",
-          "line": 199,
-          "hits": 13
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSb8accepted_SayAA0dE6EffectOG7effectstAA0dE6SourceO_SdAA0dE7ContextVSbtFSbyKXEfu_",
+          "line": 264,
+          "hits": 22
         },
         {
-          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSayAA0dE6EffectOGAA0dE6SourceO_SdAA0dE7ContextVSbtFSbyKXEfu0_",
-          "line": 212,
-          "hits": 3
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSb8accepted_SayAA0dE6EffectOG7effectstAA0dE6SourceO_SdAA0dE7ContextVSbtFSbyKXEfu0_",
+          "line": 287,
+          "hits": 4
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSb8accepted_SayAA0dE6EffectOG7effectstAA0dE6SourceO_SdAA0dE7ContextVSbtFSbyKXEfu1_",
+          "line": 354,
+          "hits": 4
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSb8accepted_SayAA0dE6EffectOG7effectstAA0dE6SourceO_SdAA0dE7ContextVSbtFSbyKXEfu2_",
+          "line": 368,
+          "hits": 16
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressEnded33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7contextSayAA0dE6EffectOGAA0dE6SourceO_SdAA0dE7ContextVtF",
-          "line": 287,
-          "hits": 14
+          "line": 381,
+          "hits": 28
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV20handlePressCancelled33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSayAA0dE6EffectOGyF",
-          "line": 324,
+          "line": 421,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore27HardwareShutterStateMachineV13allocateToken33_7CC87E8EAD8A60B4724AA57F941F5B9FLLs6UInt64VyF",
-          "line": 334,
-          "hits": 15
+          "line": 431,
+          "hits": 27
         }
       ],
-      "sourceCode": "import Foundation\n\n/// Identifies the physical hardware source of a camera shutter button event.\npublic enum HardwareShutterSource: String, Codable, Sendable, Equatable {\n    /// iPhone Volume Up/Down, Bluetooth HID shutter remote, AirPods stem click, or Camera Control (`AVCaptureEventInteraction`).\n    case systemCaptureEvent\n    /// Motorized gimbal physical shutter button (`DockAccessory.AccessoryEvent.cameraShutter`).\n    case dockKitGimbal\n}\n\n/// Phase reported by a hardware shutter button event.\npublic enum HardwareShutterPhase: String, Codable, Sendable, Equatable {\n    case began\n    case ended\n    case cancelled\n    /// Instant pulse-only hardware button (no separate key-down/key-up release, e.g. DockKit `.cameraShutter`).\n    case instantPulse\n}\n\n/// Snapshot of camera capture state needed by `HardwareShutterStateMachine`.\npublic struct HardwareShutterContext: Equatable, Sendable {\n    public let mediaKind: CaptureMediaKind\n    public let isRecording: Bool\n    public let isPaused: Bool\n    public let isCountdownActive: Bool\n\n    public var isRecordingOrPaused: Bool { isRecording || isPaused }\n\n    public init(\n        mediaKind: CaptureMediaKind,\n        isRecording: Bool,\n        isPaused: Bool,\n        isCountdownActive: Bool = false\n    ) {\n        self.mediaKind = mediaKind\n        self.isRecording = isRecording\n        self.isPaused = isPaused\n        self.isCountdownActive = isCountdownActive\n    }\n}\n\n/// Deterministic actions emitted by `HardwareShutterStateMachine` for the host app to execute.\npublic enum HardwareShutterEffect: Equatable, Sendable {\n    case startVideoOrCountdown\n    case capturePhotoOrCountdown\n    case cancelCountdown\n    case pauseRecording\n    case resumeRecording\n    case captureStillWhileRecording\n    case stopAndSaveRecording\n    case scheduleLongPressCheck(delaySeconds: TimeInterval, token: UInt64)\n    case scheduleSingleClickCommit(delaySeconds: TimeInterval, token: UInt64)\n    case cancelLongPressCheck\n    case cancelSingleClickCommit\n}\n\n/// Pure-Swift, deterministic state machine governing Bluetooth shutter remotes, iPhone Volume buttons,\n/// AirPods stem clicks, and DockKit gimbal shutter buttons:\n///\n/// - **Video Mode — Idle**: Single press starts recording immediately with a `0.65s` post-start bounce shield\n///   so Bluetooth key-release / repeat pulses NEVER prematurely stop a clip after ~1s!\n/// - **Video Mode — Recording**:\n///   - **Single click**: Pauses recording (committed after a `0.36s` double-click check).\n///   - **Double click (within `0.36s`)**: Captures an in-recording photo **without pausing or stopping** the video!\n///   - **Long press (`>= 1.0s` hold, or continuous Bluetooth key-repeat `>= 0.90s`)**: Stops & saves the video!\n/// - **Video Mode — Paused**:\n///   - **Single click**: Resumes recording.\n///   - **Double click**: Captures a still photo while remaining paused.\n///   - **Long press (`>= 1.0s`)**: Stops & saves the video!\n/// - **Photo Mode — Idle**: Instant single-press photo capture with `0.25s` bounce protection.\n/// - **Cross-Source Dedupe**: Simultaneous DockKit + Bluetooth HID shutter triggers within `0.15s` are merged cleanly.\npublic struct HardwareShutterStateMachine: Sendable {\n    public static let longPressDurationSeconds: TimeInterval = 1.0\n    public static let doubleClickWindowSeconds: TimeInterval = 0.46\n    public static let postStartBounceShieldSeconds: TimeInterval = 0.65\n    public static let crossSourceDedupeSeconds: TimeInterval = 0.15\n    public static let sameSourceBounceSeconds: TimeInterval = 0.06\n    public static let photoDebounceSeconds: TimeInterval = 0.25\n    public static let keyRepeatHoldThresholdSeconds: TimeInterval = 0.90\n    public static let keyRepeatMaxGapSeconds: TimeInterval = 0.28\n    public static let keyRepeatMinPulseCount: Int = 5\n\n    private var isButtonHeld: Bool = false\n    private var activeHoldSource: HardwareShutterSource?\n    private var startedRecordingOnCurrentHold: Bool = false\n    private var longPressFiredOnCurrentHold: Bool = false\n    private var consumedByDoubleClickOnCurrentHold: Bool = false\n\n    private var suppressPostStartUntil: TimeInterval = 0\n    private var lastPhotoTriggerAt: TimeInterval = -10\n    private var lastPressAt: TimeInterval = -10\n    private var lastPressSource: HardwareShutterSource?\n\n    private var activeLongPressToken: UInt64?\n    private var pendingSingleClickToken: UInt64?\n    private var nextToken: UInt64 = 1\n\n    // Fallback streak tracker for older Bluetooth HID remotes that emit rapid press+release bursts while held\n    private var rapidStreakStartAt: TimeInterval?\n    private var rapidStreakLastAt: TimeInterval = -10\n    private var rapidStreakCount: Int = 0\n\n    public init() {}\n\n    /// Resets transient press/timer state (e.g. when recording stops via on-screen shutter).\n    public mutating func reset() {\n        isButtonHeld = false\n        activeHoldSource = nil\n        startedRecordingOnCurrentHold = false\n        longPressFiredOnCurrentHold = false\n        consumedByDoubleClickOnCurrentHold = false\n        activeLongPressToken = nil\n        pendingSingleClickToken = nil\n        rapidStreakStartAt = nil\n        rapidStreakCount = 0\n    }\n\n    public mutating func handleEvent(\n        source: HardwareShutterSource,\n        phase: HardwareShutterPhase,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        switch phase {\n        case .began:\n            return handlePressBegan(source: source, at: now, context: context, isInstantPulse: false)\n        case .ended:\n            return handlePressEnded(source: source, at: now, context: context)\n        case .cancelled:\n            return handlePressCancelled()\n        case .instantPulse:\n            var effects = handlePressBegan(source: source, at: now, context: context, isInstantPulse: true)\n            if isButtonHeld {\n                effects.append(contentsOf: handlePressEnded(source: source, at: now, context: context))\n            }\n            return effects\n        }\n    }\n\n    /// Invoked when the scheduled `1.0s` hold timer fires while the hardware button is still held down.\n    public mutating func handleLongPressTimeout(\n        token: UInt64,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        guard activeLongPressToken == token,\n              isButtonHeld,\n              !startedRecordingOnCurrentHold,\n              !longPressFiredOnCurrentHold else {\n            return []\n        }\n        activeLongPressToken = nil\n        longPressFiredOnCurrentHold = true\n        var effects: [HardwareShutterEffect] = []\n        if pendingSingleClickToken != nil {\n            pendingSingleClickToken = nil\n            effects.append(.cancelSingleClickCommit)\n        }\n        rapidStreakStartAt = nil\n        rapidStreakCount = 0\n        if context.isRecordingOrPaused {\n            effects.append(.stopAndSaveRecording)\n        }\n        return effects\n    }\n\n    /// Invoked when the `0.36s` double-click disambiguation window elapses with no second press.\n    public mutating func handleSingleClickTimeout(\n        token: UInt64,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        guard pendingSingleClickToken == token else { return [] }\n        pendingSingleClickToken = nil\n        guard !isButtonHeld else { return [] }\n        if context.isRecording {\n            return [.pauseRecording]\n        } else if context.isPaused {\n            return [.resumeRecording]\n        }\n        return []\n    }\n\n    // MARK: - Private Transitions\n\n    private mutating func handlePressBegan(\n        source: HardwareShutterSource,\n        at now: TimeInterval,\n        context: HardwareShutterContext,\n        isInstantPulse: Bool\n    ) -> [HardwareShutterEffect] {\n        // 1. Cross-source simultaneous trigger deduplication (e.g. Flow 3 Pro firing DockKit + BT Volume together)\n        if let prevSource = lastPressSource,\n           prevSource != source,\n           (now - lastPressAt) <= Self.crossSourceDedupeSeconds {\n            return []\n        }\n        // 2. Mechanical switch micro-bounce filter\n        if lastPressSource == source && (now - lastPressAt) < Self.sameSourceBounceSeconds {\n            return []\n        }\n        lastPressAt = now\n        lastPressSource = source\n\n        // 3. Countdown active -> cancel countdown immediately\n        if context.isCountdownActive {\n            reset()\n            return [.cancelLongPressCheck, .cancelSingleClickCommit, .cancelCountdown]\n        }\n\n        // 4. Photo mode (idle) -> instant photo capture with debounce\n        if context.mediaKind == .spatialPhoto && !context.isRecordingOrPaused {\n            guard (now - lastPhotoTriggerAt) >= Self.photoDebounceSeconds else { return [] }\n            lastPhotoTriggerAt = now\n            return [.capturePhotoOrCountdown]\n        }\n\n        // 5. Video mode — Idle -> start recording immediately & arm post-start bounce shield!\n        if !context.isRecordingOrPaused {\n            isButtonHeld = !isInstantPulse\n            activeHoldSource = isInstantPulse ? nil : source\n            startedRecordingOnCurrentHold = !isInstantPulse\n            longPressFiredOnCurrentHold = false\n            consumedByDoubleClickOnCurrentHold = false\n            suppressPostStartUntil = now + Self.postStartBounceShieldSeconds\n            rapidStreakStartAt = nil\n            rapidStreakCount = 0\n            return [.cancelLongPressCheck, .cancelSingleClickCommit, .startVideoOrCountdown]\n        }\n\n        // 6. Video mode — Recording or Paused\n        // Guard against immediate Bluetooth release/repeat pulses right after starting recording!\n        if now < suppressPostStartUntil {\n            return []\n        }\n\n        // Track rapid key-repeat bursts for older Bluetooth remotes that pulse instead of holding `.began`\n        if let streakStart = rapidStreakStartAt, (now - rapidStreakLastAt) <= Self.keyRepeatMaxGapSeconds {\n            rapidStreakCount += 1\n            rapidStreakLastAt = now\n            if rapidStreakCount >= Self.keyRepeatMinPulseCount,\n               (now - streakStart) >= Self.keyRepeatHoldThresholdSeconds {\n                reset()\n                return [.cancelLongPressCheck, .cancelSingleClickCommit, .stopAndSaveRecording]\n            }\n        } else {\n            rapidStreakStartAt = now\n            rapidStreakLastAt = now\n            rapidStreakCount = 1\n        }\n\n        isButtonHeld = true\n        activeHoldSource = source\n        startedRecordingOnCurrentHold = false\n        longPressFiredOnCurrentHold = false\n        consumedByDoubleClickOnCurrentHold = false\n\n        var effects: [HardwareShutterEffect] = []\n\n        // If a prior single-click is waiting in the 0.46s double-click window -> DOUBLE CLICK!\n        // Cancel pending pause/resume and capture an in-recording photo WITHOUT pausing!\n        if pendingSingleClickToken != nil {\n            pendingSingleClickToken = nil\n            consumedByDoubleClickOnCurrentHold = true\n            effects.append(.cancelSingleClickCommit)\n            // Always snap photo on double-click (even when BLE latency puts gap > 0.28s),\n            // while avoiding repeated photo spam on 3rd+ pulses of a key-repeating hold!\n            if rapidStreakCount <= 2 {\n                effects.append(.captureStillWhileRecording)\n            }\n        }\n\n        // Arm 1.0s long-press timer for true holdable buttons (Volume Up/Down, BT remotes with key-down/up)\n        if !isInstantPulse {\n            let token = allocateToken()\n            activeLongPressToken = token\n            effects.append(.scheduleLongPressCheck(delaySeconds: Self.longPressDurationSeconds, token: token))\n        }\n\n        return effects\n    }\n\n    private mutating func handlePressEnded(\n        source: HardwareShutterSource,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        guard isButtonHeld else { return [] }\n        if let activeSrc = activeHoldSource, activeSrc != source {\n            return []\n        }\n\n        let wasStartHold = startedRecordingOnCurrentHold\n        let wasLongPress = longPressFiredOnCurrentHold\n        let wasDoubleClick = consumedByDoubleClickOnCurrentHold\n\n        isButtonHeld = false\n        activeHoldSource = nil\n        startedRecordingOnCurrentHold = false\n        longPressFiredOnCurrentHold = false\n        consumedByDoubleClickOnCurrentHold = false\n\n        var effects: [HardwareShutterEffect] = []\n        if activeLongPressToken != nil {\n            activeLongPressToken = nil\n            effects.append(.cancelLongPressCheck)\n        }\n\n        // Ignore release if this press started recording, already fired 1s long-press stop, or fired double-click photo\n        guard !wasStartHold, !wasLongPress, !wasDoubleClick else {\n            return effects\n        }\n        guard context.isRecordingOrPaused else {\n            return effects\n        }\n\n        // Schedule 0.36s single-click commit (Pause if recording, Resume if paused); cancelled if 2nd click arrives!\n        let token = allocateToken()\n        pendingSingleClickToken = token\n        effects.append(.scheduleSingleClickCommit(delaySeconds: Self.doubleClickWindowSeconds, token: token))\n        return effects\n    }\n\n    private mutating func handlePressCancelled() -> [HardwareShutterEffect] {\n        let hadLong = activeLongPressToken != nil\n        let hadSingle = pendingSingleClickToken != nil\n        reset()\n        var effects: [HardwareShutterEffect] = []\n        if hadLong { effects.append(.cancelLongPressCheck) }\n        if hadSingle { effects.append(.cancelSingleClickCommit) }\n        return effects\n    }\n\n    private mutating func allocateToken() -> UInt64 {\n        let current = nextToken\n        nextToken &+= 1\n        return current\n    }\n}\n"
+      "sourceCode": "import Foundation\n\n/// Identifies the physical hardware source of a camera shutter button event.\npublic enum HardwareShutterSource: String, Codable, Sendable, Equatable {\n    /// Primary hardware capture button (iPhone Volume Up, Bluetooth HID primary shutter, AirPods stem, Camera Control).\n    case systemPrimary\n    /// Secondary hardware capture button (iPhone Volume Down, Bluetooth HID secondary shutter).\n    case systemSecondary\n    /// Backwards-compatible alias for generic system capture events.\n    public static let systemCaptureEvent: HardwareShutterSource = .systemPrimary\n    /// Motorized gimbal physical shutter button (`DockAccessory.AccessoryEvent.cameraShutter`).\n    case dockKitGimbal\n}\n\n/// Phase reported by a hardware shutter button event.\npublic enum HardwareShutterPhase: String, Codable, Sendable, Equatable {\n    case began\n    case ended\n    case cancelled\n    /// Instant pulse-only hardware button (no separate key-down/key-up release).\n    case instantPulse\n    /// Alternating edge-only button (e.g. Apple DockKit `AccessoryEvent.cameraShutter` on Insta360 Flow 3 Pro,\n    /// which emits one `.cameraShutter` event on physical key-down and a second `.cameraShutter` on key-up\n    /// without a `pressed: Bool` payload). Decoded deterministically into `.began` / `.ended` pairs.\n    case edgeToggle\n}\n\n/// Snapshot of camera capture state needed by `HardwareShutterStateMachine`.\npublic struct HardwareShutterContext: Equatable, Sendable {\n    public let mediaKind: CaptureMediaKind\n    public let isRecording: Bool\n    public let isPaused: Bool\n    public let isCountdownActive: Bool\n\n    public var isRecordingOrPaused: Bool { isRecording || isPaused }\n\n    public init(\n        mediaKind: CaptureMediaKind,\n        isRecording: Bool,\n        isPaused: Bool,\n        isCountdownActive: Bool = false\n    ) {\n        self.mediaKind = mediaKind\n        self.isRecording = isRecording\n        self.isPaused = isPaused\n        self.isCountdownActive = isCountdownActive\n    }\n}\n\n/// Deterministic actions emitted by `HardwareShutterStateMachine` for the host app to execute.\npublic enum HardwareShutterEffect: Equatable, Sendable {\n    case startVideoOrCountdown\n    case capturePhotoOrCountdown\n    case cancelCountdown\n    case pauseRecording\n    case resumeRecording\n    case captureStillWhileRecording\n    case stopAndSaveRecording\n    case scheduleLongPressCheck(delaySeconds: TimeInterval, token: UInt64)\n    case scheduleSingleClickCommit(delaySeconds: TimeInterval, token: UInt64)\n    case cancelLongPressCheck\n    case cancelSingleClickCommit\n}\n\n/// Pure-Swift, deterministic state machine governing Bluetooth shutter remotes, iPhone Volume buttons,\n/// AirPods stem clicks, and DockKit gimbal shutter buttons:\n///\n/// - **Video Mode — Idle**: Single press starts recording immediately with a `0.65s` post-start bounce shield\n///   so Bluetooth key-release / repeat pulses NEVER prematurely stop a clip after ~1s!\n/// - **Video Mode — Recording**:\n///   - **Single click**: Pauses recording (committed after a `0.36s` double-click check).\n///   - **Double click (within `0.36s`)**: Captures an in-recording photo **without pausing or stopping** the video!\n///   - **Long press (`>= 1.0s` hold, or continuous Bluetooth key-repeat `>= 0.90s`)**: Stops & saves the video!\n/// - **Video Mode — Paused**:\n///   - **Single click**: Resumes recording.\n///   - **Double click**: Captures a still photo while remaining paused.\n///   - **Long press (`>= 1.0s`)**: Stops & saves the video!\n/// - **Photo Mode — Idle**: Instant single-press photo capture with `0.25s` bounce protection.\n/// - **Cross-Source Dedupe**: Simultaneous DockKit + Bluetooth HID shutter triggers within `0.15s` are merged cleanly.\npublic struct HardwareShutterStateMachine: Sendable {\n    public static let longPressDurationSeconds: TimeInterval = 1.0\n    public static let doubleClickWindowSeconds: TimeInterval = 0.46\n    public static let postStartBounceShieldSeconds: TimeInterval = 0.65\n    /// Gimbal remotes paired over BOTH Apple DockKit and Bluetooth HID often echo a single physical\n    /// shutter press across both transports 150–450ms apart; deduplicate cross-source echoes cleanly!\n    public static let crossSourceDedupeSeconds: TimeInterval = 0.55\n    /// Sub-80ms same-source repeat `.began` pulses are mechanical switch bounce or BLE multi-packet bursts.\n    public static let sameSourceBounceSeconds: TimeInterval = 0.08\n    /// Sub-15ms edge-toggle release chatter guard (real human thumb taps are >= 40ms, e.g. 87ms on Flow 3 Pro).\n    public static let edgeToggleMinHoldSeconds: TimeInterval = 0.015\n    /// Cooldown after a double-click photo so a 3rd trailing gimbal/BLE packet NEVER triggers a phantom pause!\n    public static let postDoubleClickCooldownSeconds: TimeInterval = 0.55\n    /// Auto-expires any stuck hold state if Bluetooth drops a key-up (`.ended`) packet, while comfortably\n    /// covering long-press stops (1.0s–3.5s) so releasing after stop NEVER starts a new recording.\n    public static let maxHoldDurationSeconds: TimeInterval = 4.0\n    public static let photoDebounceSeconds: TimeInterval = 0.25\n    public static let keyRepeatHoldThresholdSeconds: TimeInterval = 0.90\n    public static let keyRepeatMaxGapSeconds: TimeInterval = 0.28\n    public static let keyRepeatMinPulseCount: Int = 5\n\n    private var isButtonHeld: Bool = false\n    private var buttonHeldSince: TimeInterval = -10\n    private var activeHoldSource: HardwareShutterSource?\n    private var startedRecordingOnCurrentHold: Bool = false\n    private var longPressFiredOnCurrentHold: Bool = false\n    private var consumedByDoubleClickOnCurrentHold: Bool = false\n\n    private var suppressPostStartUntil: TimeInterval = 0\n    private var suppressPostDoubleClickUntil: TimeInterval = 0\n    private var lastPhotoTriggerAt: TimeInterval = -10\n    private var lastPressAt: TimeInterval = -10\n    private var lastPressSource: HardwareShutterSource?\n\n    private var activeLongPressToken: UInt64?\n    private var pendingSingleClickToken: UInt64?\n    private var pendingSingleClickSource: HardwareShutterSource?\n    private var nextToken: UInt64 = 1\n\n    // Fallback streak tracker for older Bluetooth HID remotes that emit rapid press+release bursts while held\n    private var rapidStreakStartAt: TimeInterval?\n    private var rapidStreakLastAt: TimeInterval = -10\n    private var rapidStreakCount: Int = 0\n\n    public init() {}\n\n    /// Resets transient press/timer state completely (e.g. when a gimbal undocks or capture resets).\n    public mutating func reset() {\n        isButtonHeld = false\n        buttonHeldSince = -10\n        activeHoldSource = nil\n        startedRecordingOnCurrentHold = false\n        longPressFiredOnCurrentHold = false\n        consumedByDoubleClickOnCurrentHold = false\n        activeLongPressToken = nil\n        pendingSingleClickToken = nil\n        pendingSingleClickSource = nil\n        rapidStreakStartAt = nil\n        rapidStreakCount = 0\n    }\n\n    /// Called when recording stops (via 1s long-press OR on-screen shutter):\n    /// Cancels pending session timers while preserving an active physical button hold (marking it already consumed)\n    /// so lifting a finger AFTER a 1s long-press stop NEVER triggers a new recording!\n    public mutating func onRecordingStopped() {\n        activeLongPressToken = nil\n        pendingSingleClickToken = nil\n        pendingSingleClickSource = nil\n        rapidStreakStartAt = nil\n        rapidStreakCount = 0\n        if isButtonHeld {\n            longPressFiredOnCurrentHold = true\n        }\n    }\n\n    private mutating func expireStaleHoldIfNeeded(at now: TimeInterval) {\n        if isButtonHeld && (now - buttonHeldSince) > Self.maxHoldDurationSeconds {\n            isButtonHeld = false\n            activeHoldSource = nil\n            startedRecordingOnCurrentHold = false\n            longPressFiredOnCurrentHold = false\n            consumedByDoubleClickOnCurrentHold = false\n            activeLongPressToken = nil\n        }\n    }\n\n    public mutating func handleEvent(\n        source: HardwareShutterSource,\n        phase: HardwareShutterPhase,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        expireStaleHoldIfNeeded(at: now)\n        switch phase {\n        case .began:\n            return handlePressBegan(source: source, at: now, context: context, isInstantPulse: false).effects\n        case .ended:\n            return handlePressEnded(source: source, at: now, context: context)\n        case .cancelled:\n            return handlePressCancelled()\n        case .instantPulse:\n            let began = handlePressBegan(source: source, at: now, context: context, isInstantPulse: true)\n            var effects = began.effects\n            if began.accepted && isButtonHeld && activeHoldSource == source {\n                effects.append(contentsOf: handlePressEnded(source: source, at: now, context: context))\n            }\n            return effects\n        case .edgeToggle:\n            // Paired key-down / key-up hardware event with no `pressed` flag (Apple DockKit `.cameraShutter`):\n            // - While held by this source -> decode as key-up (`.ended`) as long as hold >= 15ms (ignores micro-chatter)\n            // - Otherwise -> decode as key-down (`.began`)\n            if isButtonHeld && activeHoldSource == source {\n                guard (now - buttonHeldSince) >= Self.edgeToggleMinHoldSeconds else { return [] }\n                return handlePressEnded(source: source, at: now, context: context)\n            } else {\n                return handlePressBegan(source: source, at: now, context: context, isInstantPulse: false).effects\n            }\n        }\n    }\n\n    /// Invoked when the scheduled `1.0s` hold timer fires while the hardware button is still held down.\n    public mutating func handleLongPressTimeout(\n        token: UInt64,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        guard activeLongPressToken == token,\n              isButtonHeld,\n              !startedRecordingOnCurrentHold,\n              !longPressFiredOnCurrentHold else {\n            return []\n        }\n        activeLongPressToken = nil\n        longPressFiredOnCurrentHold = true\n        var effects: [HardwareShutterEffect] = []\n        if pendingSingleClickToken != nil {\n            pendingSingleClickToken = nil\n            effects.append(.cancelSingleClickCommit)\n        }\n        rapidStreakStartAt = nil\n        rapidStreakCount = 0\n        if context.isRecordingOrPaused {\n            effects.append(.stopAndSaveRecording)\n        }\n        return effects\n    }\n\n    /// Invoked when the `0.36s` double-click disambiguation window elapses with no second press.\n    public mutating func handleSingleClickTimeout(\n        token: UInt64,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        expireStaleHoldIfNeeded(at: now)\n        guard pendingSingleClickToken == token else { return [] }\n        pendingSingleClickToken = nil\n        pendingSingleClickSource = nil\n        guard !isButtonHeld else { return [] }\n        if context.isRecording {\n            return [.pauseRecording]\n        } else if context.isPaused {\n            return [.resumeRecording]\n        }\n        return []\n    }\n\n    // MARK: - Private Transitions\n\n    private mutating func handlePressBegan(\n        source: HardwareShutterSource,\n        at now: TimeInterval,\n        context: HardwareShutterContext,\n        isInstantPulse: Bool\n    ) -> (accepted: Bool, effects: [HardwareShutterEffect]) {\n        // 1. Cross-source dual-transport echo deduplication (e.g. Flow 3 Pro firing BOTH DockKit `.cameraShutter`\n        //    AND Bluetooth HID VolumeUp/VolumeDown within 0.55s for a single physical press).\n        //    Cleanly drop cross-source echoes WITHOUT mutating `isButtonHeld` so a dropped BLE `.ended`\n        //    can NEVER freeze subsequent clicks!\n        if let prevSource = lastPressSource,\n           prevSource != source,\n           (now - lastPressAt) <= Self.crossSourceDedupeSeconds {\n            return (false, [])\n        }\n        // 2. Mechanical switch micro-bounce / BLE multi-packet burst filter (< 0.12s)\n        if lastPressSource == source && (now - lastPressAt) < Self.sameSourceBounceSeconds {\n            return (false, [])\n        }\n        lastPressAt = now\n        lastPressSource = source\n\n        // 3. Countdown active -> cancel countdown immediately; keep hold marked consumed so key-up never restarts!\n        if context.isCountdownActive {\n            activeLongPressToken = nil\n            pendingSingleClickToken = nil\n            pendingSingleClickSource = nil\n            rapidStreakStartAt = nil\n            rapidStreakCount = 0\n            isButtonHeld = !isInstantPulse\n            buttonHeldSince = isInstantPulse ? -10 : now\n            activeHoldSource = isInstantPulse ? nil : source\n            startedRecordingOnCurrentHold = !isInstantPulse\n            longPressFiredOnCurrentHold = false\n            consumedByDoubleClickOnCurrentHold = false\n            return (true, [.cancelLongPressCheck, .cancelSingleClickCommit, .cancelCountdown])\n        }\n\n        // 4. Photo mode (idle) -> instant photo capture with debounce; preserve hold state so key-up never double-shoots!\n        if context.mediaKind == .spatialPhoto && !context.isRecordingOrPaused {\n            isButtonHeld = !isInstantPulse\n            buttonHeldSince = isInstantPulse ? -10 : now\n            activeHoldSource = isInstantPulse ? nil : source\n            startedRecordingOnCurrentHold = !isInstantPulse\n            longPressFiredOnCurrentHold = false\n            consumedByDoubleClickOnCurrentHold = false\n            guard (now - lastPhotoTriggerAt) >= Self.photoDebounceSeconds else { return (false, []) }\n            lastPhotoTriggerAt = now\n            return (true, [.capturePhotoOrCountdown])\n        }\n\n        // 5. Video mode — Idle -> start recording immediately & arm post-start bounce shield!\n        if !context.isRecordingOrPaused {\n            isButtonHeld = !isInstantPulse\n            buttonHeldSince = isInstantPulse ? -10 : now\n            activeHoldSource = isInstantPulse ? nil : source\n            startedRecordingOnCurrentHold = !isInstantPulse\n            longPressFiredOnCurrentHold = false\n            consumedByDoubleClickOnCurrentHold = false\n            suppressPostStartUntil = now + Self.postStartBounceShieldSeconds\n            rapidStreakStartAt = nil\n            rapidStreakCount = 0\n            return (true, [.cancelLongPressCheck, .cancelSingleClickCommit, .startVideoOrCountdown])\n        }\n\n        // 6. Video mode — Recording or Paused\n        // Guard against immediate Bluetooth release/repeat pulses right after starting recording,\n        // while preserving hold parity so any matching key-up arriving after `suppressPostStartUntil` is swallowed!\n        if now < suppressPostStartUntil {\n            if !isInstantPulse {\n                isButtonHeld = true\n                buttonHeldSince = now\n                activeHoldSource = source\n                startedRecordingOnCurrentHold = true\n                longPressFiredOnCurrentHold = false\n                consumedByDoubleClickOnCurrentHold = false\n            }\n            return (false, [])\n        }\n\n        // Track rapid key-repeat bursts for older Bluetooth remotes that pulse instead of holding `.began`\n        if let streakStart = rapidStreakStartAt, (now - rapidStreakLastAt) <= Self.keyRepeatMaxGapSeconds {\n            rapidStreakCount += 1\n            rapidStreakLastAt = now\n            if rapidStreakCount >= Self.keyRepeatMinPulseCount,\n               (now - streakStart) >= Self.keyRepeatHoldThresholdSeconds {\n                reset()\n                return (true, [.cancelLongPressCheck, .cancelSingleClickCommit, .stopAndSaveRecording])\n            }\n        } else {\n            rapidStreakStartAt = now\n            rapidStreakLastAt = now\n            rapidStreakCount = 1\n        }\n\n        isButtonHeld = true\n        buttonHeldSince = now\n        activeHoldSource = source\n        startedRecordingOnCurrentHold = false\n        longPressFiredOnCurrentHold = false\n        consumedByDoubleClickOnCurrentHold = false\n\n        var effects: [HardwareShutterEffect] = []\n\n        // If a prior single-click from the SAME hardware source is waiting in the 0.46s double-click window -> DOUBLE CLICK!\n        // Cancel pending pause/resume and capture an in-recording photo WITHOUT pausing!\n        if pendingSingleClickToken != nil && pendingSingleClickSource == source {\n            pendingSingleClickToken = nil\n            pendingSingleClickSource = nil\n            consumedByDoubleClickOnCurrentHold = true\n            suppressPostDoubleClickUntil = now + Self.postDoubleClickCooldownSeconds\n            effects.append(.cancelSingleClickCommit)\n            // Always snap photo on double-click (even when BLE latency puts gap > 0.28s),\n            // while avoiding repeated photo spam on 3rd+ pulses of a key-repeating hold!\n            if rapidStreakCount <= 2 {\n                effects.append(.captureStillWhileRecording)\n            }\n        }\n\n        // Arm 1.0s long-press timer for true holdable buttons (Volume Up/Down, BT remotes, DockKit edge-toggle)\n        if !isInstantPulse && !consumedByDoubleClickOnCurrentHold {\n            let token = allocateToken()\n            activeLongPressToken = token\n            effects.append(.scheduleLongPressCheck(delaySeconds: Self.longPressDurationSeconds, token: token))\n        }\n\n        return (true, effects)\n    }\n\n    private mutating func handlePressEnded(\n        source: HardwareShutterSource,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        guard isButtonHeld else { return [] }\n        if let activeSrc = activeHoldSource, activeSrc != source {\n            return []\n        }\n\n        let wasStartHold = startedRecordingOnCurrentHold\n        let wasLongPress = longPressFiredOnCurrentHold\n        let wasDoubleClick = consumedByDoubleClickOnCurrentHold\n\n        isButtonHeld = false\n        buttonHeldSince = -10\n        activeHoldSource = nil\n        startedRecordingOnCurrentHold = false\n        longPressFiredOnCurrentHold = false\n        consumedByDoubleClickOnCurrentHold = false\n\n        var effects: [HardwareShutterEffect] = []\n        if activeLongPressToken != nil {\n            activeLongPressToken = nil\n            effects.append(.cancelLongPressCheck)\n        }\n\n        // Ignore release if this press started recording, already fired 1s long-press stop, fired double-click photo,\n        // OR arrived inside the 0.55s post-double-click cooldown (so a 3rd trailing packet never schedules a phantom Pause!).\n        guard !wasStartHold, !wasLongPress, !wasDoubleClick, now >= suppressPostDoubleClickUntil else {\n            return effects\n        }\n        guard context.isRecordingOrPaused else {\n            return effects\n        }\n\n        // Schedule 0.46s single-click commit (Pause if recording, Resume if paused); cancelled if 2nd click arrives!\n        let token = allocateToken()\n        pendingSingleClickToken = token\n        pendingSingleClickSource = source\n        effects.append(.scheduleSingleClickCommit(delaySeconds: Self.doubleClickWindowSeconds, token: token))\n        return effects\n    }\n\n    private mutating func handlePressCancelled() -> [HardwareShutterEffect] {\n        let hadLong = activeLongPressToken != nil\n        let hadSingle = pendingSingleClickToken != nil\n        reset()\n        var effects: [HardwareShutterEffect] = []\n        if hadLong { effects.append(.cancelLongPressCheck) }\n        if hadSingle { effects.append(.cancelSingleClickCommit) }\n        return effects\n    }\n\n    private mutating func allocateToken() -> UInt64 {\n        let current = nextToken\n        nextToken &+= 1\n        return current\n    }\n}\n"
     },
     "Sources/CameraDuoCore/MCPProtocol.swift": {
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1141,
-        "covered": 1041,
-        "skipped": 100,
-        "pct": 91.24
+        "covered": 1043,
+        "skipped": 98,
+        "pct": 91.41
       },
       "functions": {
         "total": 74,
@@ -4877,10 +5146,10 @@
           "hits": 2
         },
         "71": {
-          "hits": 88
+          "hits": 90
         },
         "72": {
-          "hits": 88
+          "hits": 90
         },
         "73": {
           "hits": 82
@@ -4889,19 +5158,19 @@
           "hits": 82
         },
         "75": {
-          "hits": 6
+          "hits": 8
         },
         "76": {
           "hits": 1
         },
         "77": {
-          "hits": 5
+          "hits": 7
         },
         "78": {
-          "hits": 5
+          "hits": 7
         },
         "79": {
-          "hits": 6
+          "hits": 8
         },
         "96": {
           "hits": 119
@@ -4976,85 +5245,85 @@
           "hits": 1
         },
         "132": {
-          "hits": 1713
+          "hits": 1711
         },
         "133": {
-          "hits": 1713
+          "hits": 1711
         },
         "134": {
-          "hits": 1713
+          "hits": 1711
         },
         "135": {
           "hits": 1
         },
         "136": {
-          "hits": 1713
+          "hits": 1711
         },
         "137": {
           "hits": 149
         },
         "138": {
-          "hits": 1713
+          "hits": 1711
         },
         "139": {
           "hits": 184
         },
         "140": {
-          "hits": 1713
+          "hits": 1711
         },
         "141": {
-          "hits": 725
+          "hits": 726
         },
         "142": {
-          "hits": 1713
+          "hits": 1711
         },
         "143": {
           "hits": 85
         },
         "144": {
-          "hits": 1713
+          "hits": 1711
         },
         "145": {
           "hits": 568
         },
         "146": {
-          "hits": 1713
+          "hits": 1711
         },
         "147": {
-          "hits": 1145
+          "hits": 1143
         },
         "148": {
-          "hits": 1145
+          "hits": 1143
         },
         "149": {
           "hits": 568
         },
         "151": {
-          "hits": 1943
+          "hits": 1944
         },
         "152": {
-          "hits": 1943
+          "hits": 1944
         },
         "153": {
-          "hits": 1943
+          "hits": 1944
         },
         "154": {
-          "hits": 1943
+          "hits": 1944
         },
         "155": {
-          "hits": 1943
+          "hits": 1944
         },
         "156": {
-          "hits": 1943
+          "hits": 1944
         },
         "157": {
-          "hits": 1943
+          "hits": 1944
         },
         "158": {
-          "hits": 1943
+          "hits": 1944
         },
         "159": {
-          "hits": 1943
+          "hits": 1944
         },
         "160": {
           "hits": 1944
@@ -5063,16 +5332,16 @@
           "hits": 1944
         },
         "163": {
-          "hits": 285
+          "hits": 283
         },
         "164": {
-          "hits": 285
+          "hits": 283
         },
         "165": {
-          "hits": 0
+          "hits": 1
         },
         "166": {
-          "hits": 285
+          "hits": 283
         },
         "168": {
           "hits": 8
@@ -5111,16 +5380,16 @@
           "hits": 4
         },
         "183": {
-          "hits": 434
+          "hits": 431
         },
         "184": {
-          "hits": 434
+          "hits": 18446744073709552000
         },
         "185": {
-          "hits": 0
+          "hits": 18446744073709552000
         },
         "186": {
-          "hits": 434
+          "hits": 431
         },
         "205": {
           "hits": 3
@@ -5498,43 +5767,43 @@
           "hits": 6
         },
         "452": {
-          "hits": 87
+          "hits": 88
         },
         "453": {
-          "hits": 87
+          "hits": 88
         },
         "454": {
-          "hits": 87
+          "hits": 88
         },
         "455": {
-          "hits": 6
+          "hits": 8
         },
         "456": {
-          "hits": 3
+          "hits": 5
         },
         "457": {
-          "hits": 6
+          "hits": 8
         },
         "461": {
-          "hits": 95
+          "hits": 96
         },
         "462": {
-          "hits": 95
+          "hits": 96
         },
         "463": {
           "hits": 1
         },
         "464": {
-          "hits": 94
+          "hits": 95
         },
         "465": {
-          "hits": 94
+          "hits": 95
         },
         "466": {
-          "hits": 94
+          "hits": 95
         },
         "467": {
-          "hits": 94
+          "hits": 95
         },
         "468": {
           "hits": 1
@@ -5588,10 +5857,10 @@
           "hits": 1
         },
         "485": {
-          "hits": 94
+          "hits": 95
         },
         "486": {
-          "hits": 94
+          "hits": 95
         },
         "487": {
           "hits": 1
@@ -5603,10 +5872,10 @@
           "hits": 1
         },
         "490": {
-          "hits": 94
+          "hits": 95
         },
         "491": {
-          "hits": 94
+          "hits": 95
         },
         "492": {
           "hits": 2
@@ -5678,10 +5947,10 @@
           "hits": 1
         },
         "515": {
-          "hits": 94
+          "hits": 95
         },
         "516": {
-          "hits": 94
+          "hits": 95
         },
         "517": {
           "hits": 1
@@ -5720,10 +5989,10 @@
           "hits": 1
         },
         "529": {
-          "hits": 94
+          "hits": 95
         },
         "530": {
-          "hits": 94
+          "hits": 95
         },
         "531": {
           "hits": 2
@@ -5786,10 +6055,10 @@
           "hits": 0
         },
         "551": {
-          "hits": 94
+          "hits": 95
         },
         "552": {
-          "hits": 94
+          "hits": 95
         },
         "553": {
           "hits": 1
@@ -5807,10 +6076,10 @@
           "hits": 1
         },
         "558": {
-          "hits": 94
+          "hits": 95
         },
         "559": {
-          "hits": 94
+          "hits": 95
         },
         "560": {
           "hits": 4
@@ -5837,10 +6106,10 @@
           "hits": 3
         },
         "568": {
-          "hits": 94
+          "hits": 95
         },
         "569": {
-          "hits": 94
+          "hits": 95
         },
         "570": {
           "hits": 1
@@ -5864,10 +6133,10 @@
           "hits": 1
         },
         "577": {
-          "hits": 94
+          "hits": 95
         },
         "578": {
-          "hits": 94
+          "hits": 95
         },
         "579": {
           "hits": 2
@@ -5915,10 +6184,10 @@
           "hits": 1
         },
         "594": {
-          "hits": 94
+          "hits": 95
         },
         "595": {
-          "hits": 94
+          "hits": 95
         },
         "596": {
           "hits": 79
@@ -5945,10 +6214,10 @@
           "hits": 78
         },
         "604": {
-          "hits": 94
+          "hits": 95
         },
         "605": {
-          "hits": 94
+          "hits": 95
         },
         "606": {
           "hits": 1
@@ -5966,10 +6235,10 @@
           "hits": 1
         },
         "611": {
-          "hits": 94
+          "hits": 95
         },
         "612": {
-          "hits": 94
+          "hits": 95
         },
         "624": {
           "hits": 3
@@ -8042,7 +8311,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV11bearerTokenSSSgvg",
           "line": 71,
-          "hits": 88
+          "hits": 90
         },
         {
           "name": "$s13CameraDuoCore15MCPHTTPResponseV10statusCode12reasonPhrase11contentType4body12extraHeadersACSi_S2S10Foundation4DataVSDyS2SGtcfC",
@@ -8062,17 +8331,17 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 132,
-          "hits": 1713
+          "hits": 1711
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 151,
-          "hits": 1943
+          "hits": 1944
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 163,
-          "hits": 285
+          "hits": 283
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -8092,7 +8361,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 183,
-          "hits": 434
+          "hits": 431
         },
         {
           "name": "$s13CameraDuoCore14MCPClipSummaryV2id8filename9profileId0H4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -8222,12 +8491,12 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC12isAuthorized33_5B5962CB85BE1DF69E53F8C0180B9BC3LLySbAA14MCPHTTPRequestVF",
           "line": 452,
-          "hits": 87
+          "hits": 88
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF",
           "line": 461,
-          "hits": 95
+          "hits": 96
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF10Foundation4DataVyKXEfu_",
@@ -9421,13 +9690,13 @@
           "hits": 76
         },
         "388": {
-          "hits": 14
+          "hits": 13
         },
         "389": {
           "hits": 76
         },
         "390": {
-          "hits": 62
+          "hits": 63
         },
         "391": {
           "hits": 76
@@ -9942,12 +10211,12 @@
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu3_",
           "line": 388,
-          "hits": 14
+          "hits": 13
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu4_",
           "line": 390,
-          "hits": 61
+          "hits": 62
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV05startD02atSbSd_tF",
@@ -14080,10 +14349,10 @@
           "hits": 85
         },
         "42": {
-          "hits": 54
+          "hits": 55
         },
         "43": {
-          "hits": 54
+          "hits": 55
         },
         "44": {
           "hits": 16
@@ -14092,13 +14361,13 @@
           "hits": 16
         },
         "46": {
-          "hits": 15
+          "hits": 14
         },
         "47": {
-          "hits": 15
+          "hits": 14
         },
         "48": {
-          "hits": 15
+          "hits": 14
         },
         "50": {
           "hits": 0
@@ -14380,25 +14649,25 @@
           "hits": 85
         },
         "209": {
-          "hits": 15
+          "hits": 14
         },
         "210": {
           "hits": 85
         },
         "211": {
-          "hits": 70
+          "hits": 71
         },
         "212": {
           "hits": 41
         },
         "213": {
-          "hits": 70
+          "hits": 71
         },
         "214": {
-          "hits": 28
+          "hits": 29
         },
         "215": {
-          "hits": 70
+          "hits": 71
         },
         "216": {
           "hits": 42
@@ -24380,11 +24649,414 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+        "shortSha": "20b8044",
+        "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+        "author": "yongjhih",
+        "date": "2026-12-24T07:34:35.227Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 4776,
+          "covered": 4310,
+          "skipped": 466,
+          "pct": 90.24
+        },
+        "functions": {
+          "total": 662,
+          "covered": 549,
+          "skipped": 113,
+          "pct": 82.93
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 4776,
+            "covered": 4310,
+            "skipped": 466,
+            "pct": 90.24
+          },
+          "functions": {
+            "total": 662,
+            "covered": 549,
+            "skipped": 113,
+            "pct": 82.93
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 4776,
+            "covered": 4310,
+            "skipped": 466,
+            "pct": 90.24
+          },
+          "functions": {
+            "total": 662,
+            "covered": 549,
+            "skipped": 113,
+            "pct": 82.93
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 4776,
+            "covered": 4310,
+            "skipped": 466,
+            "pct": 90.24
+          },
+          "functions": {
+            "total": 662,
+            "covered": 549,
+            "skipped": 113,
+            "pct": 82.93
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 394,
+            "covered": 352,
+            "skipped": 42,
+            "pct": 89.34
+          },
+          "functions": {
+            "total": 106,
+            "covered": 91,
+            "skipped": 15,
+            "pct": 85.85
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1141,
+            "covered": 1043,
+            "skipped": 98,
+            "pct": 91.41
+          },
+          "functions": {
+            "total": 74,
+            "covered": 47,
+            "skipped": 27,
+            "pct": 63.51
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 349,
+            "covered": 334,
+            "skipped": 15,
+            "pct": 95.7
+          },
+          "functions": {
+            "total": 54,
+            "covered": 51,
+            "skipped": 3,
+            "pct": 94.44
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 113,
+            "covered": 113,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1013,
+            "covered": 864,
+            "skipped": 149,
+            "pct": 85.29
+          },
+          "functions": {
+            "total": 128,
+            "covered": 99,
+            "skipped": 29,
+            "pct": 77.34
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 312,
+            "covered": 268,
+            "skipped": 44,
+            "pct": 85.9
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/20/b8044996544cebcfd8acb432aaeec3b1679a5c.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/20/b8044996544cebcfd8acb432aaeec3b1679a5c.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b"
+      "main": "20b8044996544cebcfd8acb432aaeec3b1679a5c"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -24702,6 +25374,19 @@
         "branchesPct": 100,
         "linesCovered": 4238,
         "linesTotal": 4697
+      },
+      {
+        "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+        "shortSha": "20b8044",
+        "date": "2026-12-24T07:34:35.227Z",
+        "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 90.24,
+        "functionsPct": 82.93,
+        "branchesPct": 100,
+        "linesCovered": 4310,
+        "linesTotal": 4776
       }
     ],
     "folders": {
@@ -25011,6 +25696,19 @@
           "branchesPct": 100,
           "linesCovered": 4238,
           "linesTotal": 4697
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.24,
+          "functionsPct": 82.93,
+          "branchesPct": 100,
+          "linesCovered": 4310,
+          "linesTotal": 4776
         }
       ],
       "Sources": [
@@ -25319,6 +26017,19 @@
           "branchesPct": 100,
           "linesCovered": 4238,
           "linesTotal": 4697
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.24,
+          "functionsPct": 82.93,
+          "branchesPct": 100,
+          "linesCovered": 4310,
+          "linesTotal": 4776
         }
       ],
       "Sources/SpatiallyCore": [
@@ -25629,6 +26340,19 @@
           "branchesPct": 100,
           "linesCovered": 4238,
           "linesTotal": 4697
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.24,
+          "functionsPct": 82.93,
+          "branchesPct": 100,
+          "linesCovered": 4310,
+          "linesTotal": 4776
         }
       ]
     },
@@ -28096,6 +28820,19 @@
           "branchesPct": 100,
           "linesCovered": 352,
           "linesTotal": 394
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.34,
+          "functionsPct": 85.85,
+          "branchesPct": 100,
+          "linesCovered": 352,
+          "linesTotal": 394
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -28169,6 +28906,19 @@
           "shortSha": "8836c37",
           "date": "2026-12-24T06:53:15.365Z",
           "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -28256,6 +29006,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -28329,6 +29092,19 @@
           "shortSha": "8836c37",
           "date": "2026-12-24T06:53:15.365Z",
           "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -28416,6 +29192,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -28496,6 +29285,19 @@
           "branchesPct": 100,
           "linesCovered": 1041,
           "linesTotal": 1141
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.41,
+          "functionsPct": 63.51,
+          "branchesPct": 100,
+          "linesCovered": 1043,
+          "linesTotal": 1141
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -28569,6 +29371,19 @@
           "shortSha": "8836c37",
           "date": "2026-12-24T06:53:15.365Z",
           "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -28656,6 +29471,19 @@
           "branchesPct": 100,
           "linesCovered": 334,
           "linesTotal": 349
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 95.7,
+          "functionsPct": 94.44,
+          "branchesPct": 100,
+          "linesCovered": 334,
+          "linesTotal": 349
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -28729,6 +29557,19 @@
           "shortSha": "8836c37",
           "date": "2026-12-24T06:53:15.365Z",
           "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 113,
+          "linesTotal": 113
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -28816,6 +29657,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -28889,6 +29743,19 @@
           "shortSha": "8836c37",
           "date": "2026-12-24T06:53:15.365Z",
           "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 85.29,
+          "functionsPct": 77.34,
+          "branchesPct": 100,
+          "linesCovered": 864,
+          "linesTotal": 1013
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 85.29,
@@ -28976,6 +29843,19 @@
           "branchesPct": 100,
           "linesCovered": 268,
           "linesTotal": 312
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 85.9,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 268,
+          "linesTotal": 312
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -29049,6 +29929,19 @@
           "shortSha": "8836c37",
           "date": "2026-12-24T06:53:15.365Z",
           "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -29136,6 +30029,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -29151,6 +30057,19 @@
           "branchesPct": 100,
           "linesCovered": 202,
           "linesTotal": 221
+        },
+        {
+          "sha": "20b8044996544cebcfd8acb432aaeec3b1679a5c",
+          "shortSha": "20b8044",
+          "date": "2026-12-24T07:34:35.227Z",
+          "message": "fix(shutter): decode DockKit cameraShutter down/up edges & prevent phantom double-click",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ]
     }
