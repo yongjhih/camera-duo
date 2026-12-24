@@ -58,6 +58,9 @@ public final class VisionSubjectDetector: @unchecked Sendable {
     private var cnNeedsStart = false
     private var cnIsActive = false
     private var cnLowColorStreak = 0
+    private var cnActiveFrameCounter = 0
+    private var cnAuditFailStreak = 0
+    private var cnPendingReacquireBox: CameraDuoCore.NormalizedRect?
     private var cnInitialBufferBox: CameraDuoCore.NormalizedRect?
     private var cnLastBufferBox: CameraDuoCore.NormalizedRect?
     private var cnAnchorColorSignature: SubjectAppearanceSignature?
@@ -147,6 +150,9 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         cnNeedsStart = true
         cnIsActive = false
         cnLowColorStreak = 0
+        cnActiveFrameCounter = 0
+        cnAuditFailStreak = 0
+        cnPendingReacquireBox = nil
         cnAnchorColorSignature = nil
         isCurrentlyOccluded = false
         needsViTTemplateInit = vitTracker.isAvailable
@@ -265,6 +271,9 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         cnNeedsStart = false
         cnIsActive = false
         cnLowColorStreak = 0
+        cnActiveFrameCounter = 0
+        cnAuditFailStreak = 0
+        cnPendingReacquireBox = nil
         cnAnchorColorSignature = nil
         needsViTTemplateInit = false
         isCurrentlyOccluded = false
@@ -763,6 +772,9 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         let localCNNeedsStart = cnNeedsStart
         let localCNIsActive = cnIsActive
         let localCNLowColorStreak = cnLowColorStreak
+        let localCNActiveFrames = cnActiveFrameCounter
+        let localCNAuditFailStreak = cnAuditFailStreak
+        let localCNPendingReacquire = cnPendingReacquireBox
         let localCNInitialBox = cnInitialBufferBox ?? currentSearchBox
         let localCNLastBox = cnLastBufferBox ?? currentSearchBox
         let localCNAnchorSig = cnAnchorColorSignature
@@ -854,7 +866,92 @@ public final class VisionSubjectDetector: @unchecked Sendable {
 
                 switch verdict {
                 case .locked(let verifiedBufBox, let conf, let nextStreak):
-                    let vfRect = verifiedBufBox.bufferToViewfinder(
+                    let nextActiveFrame = localCNActiveFrames + 1
+                    var finalBufBox = verifiedBufBox
+                    var finalConf = conf
+                    var nextAuditFail = localCNAuditFailStreak
+                    var structuralHijacked = false
+
+                    // Periodic 0.7ms immutable Frame-1 `ViTTrack` structural audit (every 3rd frame, or immediately
+                    // whenever CN confidence or color similarity softens!) to prevent gradual drift onto light/neutral
+                    // backgrounds (walls, shirts, curtains, cups) and self-heal if the true target is right beside it!
+                    let shouldRunStructuralAudit = useViT
+                        && vitTracker.isInitialized
+                        && (nextActiveFrame % 3 == 0 || conf < 0.72 || (colorSim ?? 1.0) < 0.72)
+                    if shouldRunStructuralAudit,
+                       let auditStep = vitTracker.trackStep(
+                           pixelBuffer: pixelBuffer,
+                           cgOrientation: cgOrientation,
+                           searchAroundBox: verifiedBufBox,
+                           isOccluded: false,
+                           searchFactorOverride: 3.2
+                       ) {
+                        let vitColorSim: Double? = {
+                            guard let anchor = localCNAnchorSig, !anchor.bins.isEmpty else { return nil }
+                            let curSig = Self.extractColorSignatureFromBGRA(metalPB, normalizedBox: auditStep.rawBufferBox)
+                            return curSig.bins.isEmpty ? nil : anchor.similarity(to: curSig)
+                        }()
+                        let auditVerdict = CinematicTrackingGate.evaluateStructuralAudit(
+                            cnBox: verifiedBufBox,
+                            vitBox: auditStep.rawBufferBox,
+                            vitConfidence: auditStep.rawConfidence,
+                            vitColorSimilarity: vitColorSim,
+                            previousFailStreak: localCNAuditFailStreak
+                        )
+                        switch auditVerdict {
+                        case .confirmed:
+                            nextAuditFail = 0
+                        case .uncertain(let failCount):
+                            nextAuditFail = failCount
+                        case .selfHeal(let correctedBox, let vitConf):
+                            // CN drifted onto adjacent background while ViT clearly sees our real Frame-1 target nearby ->
+                            // restart CNObjectTracker right back onto the real target without losing lock!
+                            let healRect = CGRect(
+                                x: min(max(correctedBox.x, 0.0), 0.98),
+                                y: min(max(correctedBox.y, 0.0), 0.98),
+                                width: min(max(correctedBox.width, 0.02), 1.0),
+                                height: min(max(correctedBox.height, 0.02), 1.0)
+                            )
+                            cnTracker.resetDetectionTrack()
+                            if cnTracker.startTracking(
+                                at: nextCinematicTimestamp(),
+                                within: healRect,
+                                sourceImage: metalPB,
+                                sourceDisparity: dispPB
+                            ) {
+                                finalBufBox = correctedBox
+                                finalConf = max(conf, vitConf)
+                                nextAuditFail = 0
+                            } else {
+                                structuralHijacked = true
+                            }
+                        case .hijacked:
+                            cnTracker.resetDetectionTrack()
+                            structuralHijacked = true
+                        }
+                    }
+
+                    if structuralHijacked {
+                        var brakeNow = false
+                        stateLock.lock()
+                        if trackGeneration == capturedGen && activeTrackObservation != nil {
+                            cnIsActive = false
+                            cnLowColorStreak = 0
+                            cnAuditFailStreak = 0
+                            cnPendingReacquireBox = nil
+                            isCurrentlyOccluded = true
+                            consecutiveTrackMisses = 1
+                            lastTrackConfidence = 0.0
+                            brakeNow = true
+                        }
+                        stateLock.unlock()
+                        if brakeNow {
+                            onReacquiring?()
+                        }
+                        return
+                    }
+
+                    let vfRect = finalBufBox.bufferToViewfinder(
                         bufferAspect: bufferAspect,
                         viewportAspect: viewportAspect
                     )
@@ -864,15 +961,18 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                         stillCurrent = true
                         consecutiveTrackMisses = 0
                         isCurrentlyOccluded = false
-                        cnLastBufferBox = verifiedBufBox
-                        vitSearchBufferBox = verifiedBufBox
+                        cnActiveFrameCounter = nextActiveFrame
+                        cnAuditFailStreak = nextAuditFail
+                        cnPendingReacquireBox = nil
+                        cnLastBufferBox = finalBufBox
+                        vitSearchBufferBox = finalBufBox
                         cnLowColorStreak = nextStreak
                         lastTrackedViewfinderBox = vfRect
-                        lastTrackConfidence = conf
+                        lastTrackConfidence = finalConf
                     }
                     stateLock.unlock()
                     if stillCurrent {
-                        onUpdate?(vfRect, conf)
+                        onUpdate?(vfRect, finalConf)
                     }
                     return
 
@@ -885,6 +985,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     if trackGeneration == capturedGen && activeTrackObservation != nil {
                         cnIsActive = false
                         cnLowColorStreak = 0
+                        cnAuditFailStreak = 0
+                        cnPendingReacquireBox = nil
                         isCurrentlyOccluded = true
                         consecutiveTrackMisses = 1
                         lastTrackConfidence = 0.0
@@ -901,8 +1003,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
 
             // 3. Re-Acquiring State (`cnIsActive == false`):
             //    Run immutable Frame-1 `ViTTrack` multi-scale local + 3-point horizontal global probe (~2ms total),
-            //    verify against Frame-1 BGRA color signature, optionally snap with `CNObjectTracker.findObject`,
-            //    and wake `CNObjectTracker.startTracking` seamlessly!
+            //    verify against Frame-1 BGRA color signature + 2-frame temporal confirmation, strictly validate
+            //    optional `CNObjectTracker.findObject` snap, and wake `CNObjectTracker.startTracking` seamlessly!
             let nextMissCount = localMissedStreak + 1
             if nextMissCount >= maxConsecutiveMissesBeforeDrop {
                 var lost = false
@@ -915,6 +1017,9 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     cnNeedsStart = false
                     cnIsActive = false
                     cnLowColorStreak = 0
+                    cnActiveFrameCounter = 0
+                    cnAuditFailStreak = 0
+                    cnPendingReacquireBox = nil
                     cnAnchorColorSignature = nil
                     isCurrentlyOccluded = false
                     vitTracker.reset()
@@ -931,6 +1036,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 return
             }
 
+            var nextPendingReacquire: CameraDuoCore.NormalizedRect? = nil
             if useViT && vitTracker.isInitialized {
                 let smallLast = CameraDuoCore.NormalizedRect(
                     x: max(0.0, localCNLastBox.center.x - localCNLastBox.width * 0.30),
@@ -958,7 +1064,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     }
                 }
 
-                var bestCand: (box: CameraDuoCore.NormalizedRect, conf: Double)?
+                var bestCand: (box: CameraDuoCore.NormalizedRect, conf: Double, csim: Double?)?
                 for (probeBox, factor) in probes {
                     if let step = vitTracker.trackStep(
                         pixelBuffer: pixelBuffer,
@@ -977,75 +1083,93 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                             colorSimilarity: csim
                         ) {
                             if bestCand == nil || step.rawConfidence > bestCand!.conf {
-                                bestCand = (step.rawBufferBox, step.rawConfidence)
+                                bestCand = (step.rawBufferBox, step.rawConfidence, csim)
                             }
                         }
                     }
                 }
 
                 if let cand = bestCand {
-                    var wakeBox = cand.box
-                    let snapPt = CGPoint(
-                        x: min(max(cand.box.center.x, 0.02), 0.98),
-                        y: min(max(cand.box.center.y, 0.02), 0.98)
+                    let decision = CinematicTrackingGate.evaluateReacquireConfirmation(
+                        candidateBox: cand.box,
+                        vitConfidence: cand.conf,
+                        colorSimilarity: cand.csim,
+                        previousPendingBox: localCNPendingReacquire
                     )
-                    if let snap = cnTracker.findObject(at: snapPt, sourceImage: metalPB),
-                       snap.confidence >= 0.45 {
-                        let sb = snap.normalizedBounds
-                        let snapRect = CameraDuoCore.NormalizedRect(
-                            x: Double(sb.origin.x),
-                            y: Double(sb.origin.y),
-                            width: Double(sb.size.width),
-                            height: Double(sb.size.height)
+                    switch decision {
+                    case .reject:
+                        nextPendingReacquire = nil
+                    case .pendingConfirmation(let pendingBox):
+                        nextPendingReacquire = pendingBox
+                    case .wake(let confirmedBox, let confirmedConf):
+                        var wakeBox = confirmedBox
+                        let snapPt = CGPoint(
+                            x: min(max(confirmedBox.center.x, 0.02), 0.98),
+                            y: min(max(confirmedBox.center.y, 0.02), 0.98)
                         )
-                        if snapRect.iou(with: cand.box) > 0.05 {
-                            let snapSim: Double = {
-                                guard let anchor = localCNAnchorSig, !anchor.bins.isEmpty else { return 1.0 }
+                        if let snap = cnTracker.findObject(at: snapPt, sourceImage: metalPB) {
+                            let sb = snap.normalizedBounds
+                            let snapRect = CameraDuoCore.NormalizedRect(
+                                x: Double(sb.origin.x),
+                                y: Double(sb.origin.y),
+                                width: Double(sb.size.width),
+                                height: Double(sb.size.height)
+                            )
+                            let snapSim: Double? = {
+                                guard let anchor = localCNAnchorSig, !anchor.bins.isEmpty else { return nil }
                                 let s = Self.extractColorSignatureFromBGRA(metalPB, normalizedBox: snapRect)
-                                return s.bins.isEmpty ? 0.0 : anchor.similarity(to: s)
+                                return s.bins.isEmpty ? nil : anchor.similarity(to: s)
                             }()
-                            if snapSim >= 0.58 {
+                            if CinematicTrackingGate.shouldUseFindObjectSnap(
+                                snapBox: snapRect,
+                                snapConfidence: Double(snap.confidence),
+                                snapColorSimilarity: snapSim,
+                                vitCandidateBox: confirmedBox
+                            ) {
                                 wakeBox = snapRect
                             }
                         }
-                    }
 
-                    let wakeCGRect = CGRect(
-                        x: min(max(wakeBox.x, 0.0), 0.98),
-                        y: min(max(wakeBox.y, 0.0), 0.98),
-                        width: min(max(wakeBox.width, 0.02), 1.0),
-                        height: min(max(wakeBox.height, 0.02), 1.0)
-                    )
-                    cnTracker.resetDetectionTrack()
-                    if cnTracker.startTracking(
-                        at: nextCinematicTimestamp(),
-                        within: wakeCGRect,
-                        sourceImage: metalPB,
-                        sourceDisparity: dispPB
-                    ) {
-                        let vfRect = wakeBox.bufferToViewfinder(
-                            bufferAspect: bufferAspect,
-                            viewportAspect: viewportAspect
+                        let wakeCGRect = CGRect(
+                            x: min(max(wakeBox.x, 0.0), 0.98),
+                            y: min(max(wakeBox.y, 0.0), 0.98),
+                            width: min(max(wakeBox.width, 0.02), 1.0),
+                            height: min(max(wakeBox.height, 0.02), 1.0)
                         )
-                        let wakeConf = max(0.85, cand.conf)
-                        var committed = false
-                        stateLock.lock()
-                        if trackGeneration == capturedGen && activeTrackObservation != nil {
-                            cnIsActive = true
-                            cnLastBufferBox = wakeBox
-                            vitSearchBufferBox = wakeBox
-                            cnLowColorStreak = 0
-                            isCurrentlyOccluded = false
-                            consecutiveTrackMisses = 0
-                            lastTrackConfidence = wakeConf
-                            lastTrackedViewfinderBox = vfRect
-                            committed = true
+                        cnTracker.resetDetectionTrack()
+                        if cnTracker.startTracking(
+                            at: nextCinematicTimestamp(),
+                            within: wakeCGRect,
+                            sourceImage: metalPB,
+                            sourceDisparity: dispPB
+                        ) {
+                            let vfRect = wakeBox.bufferToViewfinder(
+                                bufferAspect: bufferAspect,
+                                viewportAspect: viewportAspect
+                            )
+                            let wakeConf = max(0.85, confirmedConf)
+                            var committed = false
+                            stateLock.lock()
+                            if trackGeneration == capturedGen && activeTrackObservation != nil {
+                                cnIsActive = true
+                                cnLastBufferBox = wakeBox
+                                vitSearchBufferBox = wakeBox
+                                cnLowColorStreak = 0
+                                cnActiveFrameCounter = 0
+                                cnAuditFailStreak = 0
+                                cnPendingReacquireBox = nil
+                                isCurrentlyOccluded = false
+                                consecutiveTrackMisses = 0
+                                lastTrackConfidence = wakeConf
+                                lastTrackedViewfinderBox = vfRect
+                                committed = true
+                            }
+                            stateLock.unlock()
+                            if committed {
+                                onUpdate?(vfRect, wakeConf)
+                            }
+                            return
                         }
-                        stateLock.unlock()
-                        if committed {
-                            onUpdate?(vfRect, wakeConf)
-                        }
-                        return
                     }
                 }
             }
@@ -1053,6 +1177,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
             stateLock.lock()
             if trackGeneration == capturedGen && activeTrackObservation != nil {
                 consecutiveTrackMisses = nextMissCount
+                cnPendingReacquireBox = nextPendingReacquire
                 isCurrentlyOccluded = true
                 lastTrackConfidence = 0.0
             }

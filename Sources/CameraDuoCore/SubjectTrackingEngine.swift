@@ -1731,7 +1731,32 @@ public enum CinematicPrimaryVerdict: Equatable, Sendable {
     case hijacked
 }
 
-/// Pure-Swift validation & wake-up thresholds for the Apple Cinematic `CNObjectTracker` + `ViTTrack` hybrid engine.
+/// Decision emitted by the periodic 0.7ms immutable Frame-1 `ViTTrack` structural audit
+/// while Apple's `CNObjectTracker` is actively tracking.
+public enum CinematicStructuralAuditVerdict: Equatable, Sendable {
+    /// `ViTTrack` confirms `CNObjectTracker`'s box still contains the original Frame-1 target.
+    case confirmed
+    /// `CNObjectTracker` slipped onto adjacent background while `ViTTrack` clearly sees the real target
+    /// nearby -> self-heal immediately by restarting `CNObjectTracker` on `correctedBox`!
+    case selfHeal(correctedBox: NormalizedRect, confidence: Double)
+    /// Single ambiguous audit miss (e.g. brief motion blur) -> increment fail streak, hold for 1 more audit.
+    case uncertain(nextFailStreak: Int)
+    /// Confirmed background hijack (2 consecutive failed structural audits) -> brake gimbal & enter re-acquire!
+    case hijacked
+}
+
+/// Decision emitted by temporal re-acquire confirmation so single-frame background glitches cannot wake `CNObjectTracker`.
+public enum CinematicReacquireDecision: Equatable, Sendable {
+    /// Ready to wake `CNObjectTracker` immediately.
+    case wake(box: NormalizedRect, confidence: Double)
+    /// First borderline match observed — wait 1 frame (~40ms) to confirm spatial consistency before waking.
+    case pendingConfirmation(box: NormalizedRect)
+    /// Rejected (background clutter).
+    case reject
+}
+
+/// Pure-Swift validation, structural anti-hijack audit, & wake-up thresholds for the Apple Cinematic
+/// `CNObjectTracker` + immutable Frame-1 `ViTTrack` hybrid engine.
 public enum CinematicTrackingGate {
     /// Evaluates one `CNObjectTracker.continueTracking` output with a 0.05ms Frame-1 color anti-hijack guard.
     public static func evaluatePrimary(
@@ -1753,14 +1778,14 @@ public enum CinematicTrackingGate {
 
         var nextStreak = previousLowColorStreak
         if let csim = colorSimilarity {
-            if csim < 0.44 {
+            if csim < 0.48 {
                 nextStreak += 1
             } else {
                 nextStreak = 0
             }
-            // Reject background hijack after 3 consecutive mismatched frames OR sudden >4.5x blowup on low color match
+            // Reject background hijack after 3 consecutive mismatched frames OR sudden >4.0x blowup on low color match
             let areaRatio = box.area / max(0.0005, initialArea)
-            if nextStreak >= 3 || (areaRatio > 4.5 && csim < 0.52) {
+            if nextStreak >= 3 || (areaRatio > 4.0 && csim < 0.56) {
                 return .hijacked
             }
         } else {
@@ -1776,18 +1801,98 @@ public enum CinematicTrackingGate {
         return .locked(box: clampedBox, confidence: min(1.0, conf), nextLowColorStreak: nextStreak)
     }
 
-    /// Determines whether an immutable Frame-1 `ViTTrack` candidate is strong enough to wake up
-    /// `CNObjectTracker.resetDetectionTrack()` + `startTracking(...)` without false-locking on background clutter.
+    /// Periodic 0.7ms structural audit comparing `CNObjectTracker`'s active box against the immutable Frame-1 `ViTTrack` anchor.
+    /// Prevents `CNObjectTracker` from drifting onto light/neutral backgrounds (walls, shirts, curtains, cups) that share
+    /// brightness histograms with the subject, and self-heals immediately if the true target is right next to the drifted box.
+    public static func evaluateStructuralAudit(
+        cnBox: NormalizedRect,
+        vitBox: NormalizedRect,
+        vitConfidence: Double,
+        vitColorSimilarity: Double?,
+        previousFailStreak: Int
+    ) -> CinematicStructuralAuditVerdict {
+        let overlap = cnBox.iou(with: vitBox)
+        let centerDist = hypot(cnBox.center.x - vitBox.center.x, cnBox.center.y - vitBox.center.y)
+        let spatiallyAligned = overlap >= 0.22 || centerDist <= max(cnBox.width, cnBox.height) * 0.55
+
+        // 1. Healthy agreement: ViT confirms the Frame-1 subject is right inside CN's box
+        if vitConfidence >= 0.38 && spatiallyAligned {
+            return .confirmed
+        }
+
+        // 2. Self-healing anti-drift: CN slipped onto adjacent background, while ViT clearly locks the real Frame-1 target nearby!
+        if !spatiallyAligned && vitConfidence >= 0.56 && (vitColorSimilarity ?? 0.75) >= 0.66 {
+            let clamped = NormalizedRect(
+                x: min(max(vitBox.x, 0.0), 1.0 - vitBox.width),
+                y: min(max(vitBox.y, 0.0), 1.0 - vitBox.height),
+                width: vitBox.width,
+                height: vitBox.height
+            )
+            return .selfHeal(correctedBox: clamped, confidence: vitConfidence)
+        }
+
+        // 3. Structural mismatch (CN is on empty wall/shirt/background) -> 2 consecutive failed audits = confirmed hijack!
+        let nextFail = previousFailStreak + 1
+        if nextFail >= 2 || vitConfidence < 0.24 {
+            return .hijacked
+        }
+        return .uncertain(nextFailStreak: nextFail)
+    }
+
+    /// Determines whether an immutable Frame-1 `ViTTrack` candidate passes baseline quality to wake `CNObjectTracker`.
     public static func shouldAcceptReacquire(
         vitConfidence: Double,
         colorSimilarity: Double?
     ) -> Bool {
         guard vitConfidence.isFinite else { return false }
         guard let csim = colorSimilarity else {
-            return vitConfidence >= 0.62
+            return vitConfidence >= 0.64
         }
         // Either strong transformer match + solid color agreement,
         // or moderate transformer match (e.g. object pulled far away) + very strong color match
-        return (vitConfidence >= 0.54 && csim >= 0.64) || (vitConfidence >= 0.44 && csim >= 0.76)
+        return (vitConfidence >= 0.54 && csim >= 0.66) || (vitConfidence >= 0.45 && csim >= 0.78)
+    }
+
+    /// Applies 2-frame temporal confirmation for borderline re-acquire candidates so single-frame background
+    /// noise can NEVER falsely wake `CNObjectTracker`, while high-confidence re-entries wake in 1 frame (~35 ms).
+    public static func evaluateReacquireConfirmation(
+        candidateBox: NormalizedRect,
+        vitConfidence: Double,
+        colorSimilarity: Double?,
+        previousPendingBox: NormalizedRect?
+    ) -> CinematicReacquireDecision {
+        guard shouldAcceptReacquire(vitConfidence: vitConfidence, colorSimilarity: colorSimilarity) else {
+            return .reject
+        }
+        // High-confidence re-entry -> instant 1-frame wake!
+        if vitConfidence >= 0.64 && (colorSimilarity ?? 0.75) >= 0.72 {
+            return .wake(box: candidateBox, confidence: vitConfidence)
+        }
+        // Borderline / distant re-entry -> require 2 spatially consistent consecutive frames (~40ms)
+        if let prev = previousPendingBox {
+            let dist = hypot(candidateBox.center.x - prev.center.x, candidateBox.center.y - prev.center.y)
+            if candidateBox.iou(with: prev) >= 0.20 || dist <= 0.14 {
+                return .wake(box: candidateBox, confidence: vitConfidence)
+            }
+        }
+        return .pendingConfirmation(box: candidateBox)
+    }
+
+    /// Strictly validates whether `CNObjectTracker.findObject` snapped onto the same target as `ViTTrack`
+    /// (prevents `findObject` from expanding a clean re-acquired target box onto a larger background chair/shirt/wall!).
+    public static func shouldUseFindObjectSnap(
+        snapBox: NormalizedRect,
+        snapConfidence: Double,
+        snapColorSimilarity: Double?,
+        vitCandidateBox: NormalizedRect
+    ) -> Bool {
+        guard snapConfidence.isFinite, snapConfidence >= 0.48 else { return false }
+        let overlap = snapBox.iou(with: vitCandidateBox)
+        let areaRatio = snapBox.area / max(0.0005, vitCandidateBox.area)
+        guard overlap >= 0.35, areaRatio >= 0.45, areaRatio <= 2.0 else { return false }
+        if let sim = snapColorSimilarity {
+            return sim >= 0.66
+        }
+        return true
     }
 }

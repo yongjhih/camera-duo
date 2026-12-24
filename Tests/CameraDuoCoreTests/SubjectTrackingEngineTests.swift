@@ -994,5 +994,92 @@ final class SubjectTrackingEngineTests: XCTestCase {
         )
         XCTAssertLessThan(responsive.width, initialBox.width - 0.015, "Responsive Z-depth scaling must shrink promptly")
         XCTAssertLessThan(responsive.height, initialBox.height - 0.030, "Responsive Z-depth scaling must shrink height promptly")
+
+        // 6. Structural ViTTrack audit catches background drift even on neutral/similar-brightness backgrounds
+        //    (a) Aligned strong ViT -> confirmed
+        XCTAssertEqual(
+            CinematicTrackingGate.evaluateStructuralAudit(
+                cnBox: initialBox,
+                vitBox: NormalizedRect(x: 0.41, y: 0.38, width: 0.15, height: 0.30),
+                vitConfidence: 0.76,
+                vitColorSimilarity: 0.91,
+                previousFailStreak: 0
+            ),
+            .confirmed
+        )
+        //    (b) CN drifted onto yellow shirt while ViT clearly sees the real plushie nearby -> selfHeal!
+        let driftedShirt = NormalizedRect(x: 0.12, y: 0.48, width: 0.18, height: 0.32)
+        let realPlushie = NormalizedRect(x: 0.58, y: 0.44, width: 0.16, height: 0.31)
+        XCTAssertEqual(
+            CinematicTrackingGate.evaluateStructuralAudit(
+                cnBox: driftedShirt,
+                vitBox: realPlushie,
+                vitConfidence: 0.72,
+                vitColorSimilarity: 0.88,
+                previousFailStreak: 0
+            ),
+            .selfHeal(correctedBox: realPlushie, confidence: 0.72)
+        )
+        //    (c) CN stuck on plain wall/desk (low ViT 0.21) -> immediate hijacked!
+        XCTAssertEqual(
+            CinematicTrackingGate.evaluateStructuralAudit(
+                cnBox: driftedShirt,
+                vitBox: driftedShirt,
+                vitConfidence: 0.21,
+                vitColorSimilarity: 0.52,
+                previousFailStreak: 0
+            ),
+            .hijacked
+        )
+
+        // 7. Re-acquire temporal confirmation: borderline match requires 2 consistent frames; high conf wakes in 1!
+        let cand1 = NormalizedRect(x: 0.30, y: 0.40, width: 0.12, height: 0.24)
+        let cand2 = NormalizedRect(x: 0.32, y: 0.41, width: 0.12, height: 0.24)
+        XCTAssertEqual(
+            CinematicTrackingGate.evaluateReacquireConfirmation(
+                candidateBox: cand1,
+                vitConfidence: 0.56,
+                colorSimilarity: 0.68,
+                previousPendingBox: nil
+            ),
+            .pendingConfirmation(box: cand1)
+        )
+        XCTAssertEqual(
+            CinematicTrackingGate.evaluateReacquireConfirmation(
+                candidateBox: cand2,
+                vitConfidence: 0.56,
+                colorSimilarity: 0.68,
+                previousPendingBox: cand1
+            ),
+            .wake(box: cand2, confidence: 0.56)
+        )
+        XCTAssertEqual(
+            CinematicTrackingGate.evaluateReacquireConfirmation(
+                candidateBox: cand1,
+                vitConfidence: 0.71,
+                colorSimilarity: 0.84,
+                previousPendingBox: nil
+            ),
+            .wake(box: cand1, confidence: 0.71)
+        )
+
+        // 8. Strict findObject snap guard rejects huge background chair box expanding a clean plushie re-acquire!
+        let hugeBackgroundChair = NormalizedRect(x: 0.22, y: 0.25, width: 0.42, height: 0.52)
+        XCTAssertFalse(
+            CinematicTrackingGate.shouldUseFindObjectSnap(
+                snapBox: hugeBackgroundChair,
+                snapConfidence: 0.70,
+                snapColorSimilarity: 0.60,
+                vitCandidateBox: cand1
+            )
+        )
+        XCTAssertTrue(
+            CinematicTrackingGate.shouldUseFindObjectSnap(
+                snapBox: NormalizedRect(x: 0.29, y: 0.39, width: 0.13, height: 0.25),
+                snapConfidence: 0.78,
+                snapColorSimilarity: 0.82,
+                vitCandidateBox: cand1
+            )
+        )
     }
 }
