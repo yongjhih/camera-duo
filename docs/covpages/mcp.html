@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Covpages coverage metrics and high-value target prioritization WebMCP endpoint" />
   <meta name="color-scheme" content="light dark" />
-  <title>Spatially Coverage · covpages</title>
+  <title>CameraDuo Coverage · covpages</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -777,7 +777,7 @@
       <div style="display:flex;align-items:center;gap:10px;">
         <button class="btn btn-sm btn-primary" id="ask-ai-trigger" type="button">Ask AI</button>
         <button class="btn btn-sm" id="theme-toggle" type="button" title="Toggle theme"><svg height="16" aria-hidden="true" viewBox="0 0 16 16" version="1.1" width="16" fill="currentColor"><path d="M9.598 1.591a.749.749 0 0 1 .785-.175 7.001 7.001 0 1 1-8.953 8.953.75.75 0 0 1 .62-1.036 5.501 5.501 0 0 0 8.04-8.04.75.75 0 0 1-.492-.702Z"></path></svg> Theme</button>
-        <a href="https://github.com/yongjhih/spatially" class="btn btn-sm" target="_blank" rel="noopener">GitHub <svg height="14" aria-hidden="true" viewBox="0 0 16 16" version="1.1" width="14" fill="currentColor"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"></path></svg></a>
+        <a href="https://github.com/yongjhih/camera-duo" class="btn btn-sm" target="_blank" rel="noopener">GitHub <svg height="14" aria-hidden="true" viewBox="0 0 16 16" version="1.1" width="14" fill="currentColor"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"></path></svg></a>
       </div>
     </div>
   </header>
@@ -785,7 +785,7 @@
   <!-- Main Content -->
   <main class="main-container">
     <section class="intro-section">
-      <h1 class="intro-title">Spatially Coverage</h1>
+      <h1 class="intro-title">CameraDuo Coverage</h1>
       <p class="intro-subtitle">
         Zero backend required. This page runs in your browser and registers 11 client-side WebMCP tools via <code>navigator.modelContext</code> (including coverage analysis, high-value test targets, multi-commit trends, badges, CLI reference, and setup advisor). AI assistants can fetch ready-to-use workflows, analyze coverage metrics, and navigate pages directly from Claude, Cursor, or ai-proxy.
       </p>
@@ -1095,7 +1095,7 @@
         cleanUrl += 'mcp';
       }
 
-      var defaultName = 'spatially';
+      var defaultName = 'camera-duo';
       var siteName = defaultName;
       try {
         var parsed = new URL(cleanUrl);
@@ -2297,8 +2297,8 @@
 
     const IS_COVERAGE_MODE = true;
     const PRESETS = {"flutter":{"name":"Flutter / Dart","language":"dart","testCmd":"flutter test --coverage","coverageFile":"coverage/lcov.info","description":"Flutter and Dart applications using built-in lcov test runner","workflowStep":"      - name: Setup Flutter\n        uses: subosito/flutter-action@v2\n        with:\n          channel: 'stable'\n\n      - name: Run Tests with Coverage\n        run: flutter test --coverage"},"dart":{"name":"Dart (Standalone)","language":"dart","testCmd":"dart test --coverage=coverage && dart pub run coverage:format_coverage --packages=.dart_tool/package_config.json --report-on=lib --lcov -i coverage -o coverage/lcov.info","coverageFile":"coverage/lcov.info","description":"Pure Dart packages and CLI applications","workflowStep":"      - name: Setup Dart\n        uses: dart-lang/setup-dart@v1\n\n      - name: Run Tests with Coverage\n        run: |\n          dart pub get\n          dart test --coverage=coverage\n          dart pub run coverage:format_coverage --packages=.dart_tool/package_config.json --report-on=lib --lcov -i coverage -o coverage/lcov.info"},"vitest":{"name":"Vitest (JavaScript / TypeScript)","language":"javascript","testCmd":"npx vitest run --coverage","coverageFile":"coverage/lcov.info","description":"Vite / Vitest projects with @vitest/coverage-v8 or istanbul","workflowStep":"      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '22'\n\n      - name: Run Tests with Coverage\n        run: |\n          npm ci\n          npx vitest run --coverage"},"jest":{"name":"Jest (JavaScript / TypeScript)","language":"javascript","testCmd":"npx jest --coverage --coverageReporters=\"lcov\"","coverageFile":"coverage/lcov.info","description":"Jest test suites configured with lcov reporter","workflowStep":"      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '22'\n\n      - name: Run Tests with Coverage\n        run: |\n          npm ci\n          npx jest --coverage --coverageReporters=\"lcov\""},"rust":{"name":"Rust (cargo-llvm-cov)","language":"rust","testCmd":"cargo llvm-cov --lcov --output-path coverage/lcov.info","coverageFile":"coverage/lcov.info","description":"Rust crates using cargo-llvm-cov source-based coverage","workflowStep":"      - name: Install Rust toolchain\n        uses: dtolnay/rust-toolchain@stable\n\n      - name: Install cargo-llvm-cov\n        uses: taiki-e/install-action@cargo-llvm-cov\n\n      - name: Run Tests with Coverage\n        run: |\n          mkdir -p coverage\n          cargo llvm-cov --lcov --output-path coverage/lcov.info"},"python":{"name":"Python (pytest-cov)","language":"python","testCmd":"pytest --cov --cov-report=lcov:coverage/lcov.info","coverageFile":"coverage/lcov.info","description":"Python projects using pytest and pytest-cov lcov output","workflowStep":"      - name: Setup Python\n        uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n\n      - name: Run Tests with Coverage\n        run: |\n          pip install pytest pytest-cov\n          pytest --cov --cov-report=lcov:coverage/lcov.info"},"go":{"name":"Go","language":"go","testCmd":"go test -coverprofile=coverage.out ./... && npx covpages coverage.out","coverageFile":"coverage.out","description":"Go projects using standard coverprofile","workflowStep":"      - name: Setup Go\n        uses: actions/setup-go@v5\n        with:\n          go-version: 'stable'\n\n      - name: Run Tests with Coverage\n        run: go test -v -coverprofile=coverage.out ./..."},"cpp":{"name":"C / C++ (gcov / lcov)","language":"cpp","testCmd":"lcov --capture --directory . --output-file coverage/lcov.info","coverageFile":"coverage/lcov.info","description":"C/C++ projects compiled with --coverage","workflowStep":"      - name: Install lcov\n        run: sudo apt-get update && sudo apt-get install -y lcov\n\n      - name: Run Tests and Generate LCOV\n        run: |\n          mkdir -p coverage\n          lcov --capture --directory . --output-file coverage/lcov.info"}};
-    const title = "Spatially Coverage";
-    const repo = "yongjhih/spatially";
+    const title = "CameraDuo Coverage";
+    const repo = "yongjhih/camera-duo";
 
     let cachedCoverageData = null;
     async function loadCoverageData(signal) {
