@@ -6808,5 +6808,388 @@
         }
       ]
     }
+  },
+  {
+    "commit": {
+      "sha": "da0e8de9801f21ae19459063adf019c511ea9b1e",
+      "shortSha": "da0e8de",
+      "message": "feat(icon): update app icon to original cute white seal with dual titanium camera-lens eyes",
+      "author": "yongjhih",
+      "date": "2026-12-24T06:38:49.906Z",
+      "branch": "main"
+    },
+    "summary": {
+      "lines": {
+        "total": 4476,
+        "covered": 4036,
+        "skipped": 440,
+        "pct": 90.17
+      },
+      "functions": {
+        "total": 628,
+        "covered": 516,
+        "skipped": 112,
+        "pct": 82.17
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "folderSummaries": {
+      "": {
+        "lines": {
+          "total": 4476,
+          "covered": 4036,
+          "skipped": 440,
+          "pct": 90.17
+        },
+        "functions": {
+          "total": 628,
+          "covered": 516,
+          "skipped": 112,
+          "pct": 82.17
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources": {
+        "lines": {
+          "total": 4476,
+          "covered": 4036,
+          "skipped": 440,
+          "pct": 90.17
+        },
+        "functions": {
+          "total": 628,
+          "covered": 516,
+          "skipped": 112,
+          "pct": 82.17
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore": {
+        "lines": {
+          "total": 4476,
+          "covered": 4036,
+          "skipped": 440,
+          "pct": 90.17
+        },
+        "functions": {
+          "total": 628,
+          "covered": 516,
+          "skipped": 112,
+          "pct": 82.17
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    },
+    "fileSummaries": {
+      "Sources/CameraDuoCore/AIChatEngine.swift": {
+        "lines": {
+          "total": 394,
+          "covered": 352,
+          "skipped": 42,
+          "pct": 89.34
+        },
+        "functions": {
+          "total": 106,
+          "covered": 91,
+          "skipped": 15,
+          "pct": 85.85
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+        "lines": {
+          "total": 76,
+          "covered": 67,
+          "skipped": 9,
+          "pct": 88.16
+        },
+        "functions": {
+          "total": 17,
+          "covered": 9,
+          "skipped": 8,
+          "pct": 52.94
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/CaptureProfile.swift": {
+        "lines": {
+          "total": 177,
+          "covered": 164,
+          "skipped": 13,
+          "pct": 92.66
+        },
+        "functions": {
+          "total": 30,
+          "covered": 28,
+          "skipped": 2,
+          "pct": 93.33
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/CinemaProControls.swift": {
+        "lines": {
+          "total": 208,
+          "covered": 157,
+          "skipped": 51,
+          "pct": 75.48
+        },
+        "functions": {
+          "total": 48,
+          "covered": 38,
+          "skipped": 10,
+          "pct": 79.17
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/DockKitControl.swift": {
+        "lines": {
+          "total": 127,
+          "covered": 124,
+          "skipped": 3,
+          "pct": 97.64
+        },
+        "functions": {
+          "total": 24,
+          "covered": 21,
+          "skipped": 3,
+          "pct": 87.5
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/MCPProtocol.swift": {
+        "lines": {
+          "total": 1141,
+          "covered": 1041,
+          "skipped": 100,
+          "pct": 91.24
+        },
+        "functions": {
+          "total": 74,
+          "covered": 47,
+          "skipped": 27,
+          "pct": 63.51
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+        "lines": {
+          "total": 93,
+          "covered": 93,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/RecordingSessionState.swift": {
+        "lines": {
+          "total": 349,
+          "covered": 334,
+          "skipped": 15,
+          "pct": 95.7
+        },
+        "functions": {
+          "total": 54,
+          "covered": 51,
+          "skipped": 3,
+          "pct": 94.44
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/StereoCalibration.swift": {
+        "lines": {
+          "total": 113,
+          "covered": 113,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 15,
+          "covered": 15,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/StereoExportConfig.swift": {
+        "lines": {
+          "total": 72,
+          "covered": 72,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+        "lines": {
+          "total": 1013,
+          "covered": 864,
+          "skipped": 149,
+          "pct": 85.29
+        },
+        "functions": {
+          "total": 128,
+          "covered": 99,
+          "skipped": 29,
+          "pct": 77.34
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+        "lines": {
+          "total": 312,
+          "covered": 268,
+          "skipped": 44,
+          "pct": 85.9
+        },
+        "functions": {
+          "total": 32,
+          "covered": 29,
+          "skipped": 3,
+          "pct": 90.63
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/ViewfinderControls.swift": {
+        "lines": {
+          "total": 263,
+          "covered": 261,
+          "skipped": 2,
+          "pct": 99.24
+        },
+        "functions": {
+          "total": 65,
+          "covered": 65,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+        "lines": {
+          "total": 138,
+          "covered": 126,
+          "skipped": 12,
+          "pct": 91.3
+        },
+        "functions": {
+          "total": 23,
+          "covered": 11,
+          "skipped": 12,
+          "pct": 47.83
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    },
+    "artifacts": {
+      "lcov": "objects/da/0e8de9801f21ae19459063adf019c511ea9b1e.lcov",
+      "sources": [
+        {
+          "format": "lcov",
+          "path": "objects/da/0e8de9801f21ae19459063adf019c511ea9b1e.lcov.info"
+        }
+      ]
+    }
   }
 ]
