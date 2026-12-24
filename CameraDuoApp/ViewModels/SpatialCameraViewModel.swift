@@ -590,6 +590,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func syncIdlePowerSavingState(forceWakeVideoData: Bool = false, forceWakeStereo: Bool = false) {
         guard !isFakeCameraActive else { return }
         let isRec = sessionController.phase.isRecording
+        let isRecOrPaused = sessionController.phase.isRecordingOrPaused
         let isSpatial3D = sessionController.isCapturingSpatial3D
         let previewingUW = viewfinderTools.zoomFactor < 0.99
         let needsVideoData = forceWakeVideoData
@@ -598,7 +599,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             || subjectTracker.isEnabled
         let needsStereoRightEye = forceWakeStereo
             || (isRec && isSpatial3D)
-        let needsAudio = isRec || cinemaControls.showCinemaHUD
+        // Keep audio connection continuously enabled across Pause -> Resume (and off whenever idle!)
+        // so pausing/resuming or taking a photo while paused never causes a mic timeline discontinuity.
+        let needsAudio = isRecOrPaused || cinemaControls.showCinemaHUD
         routeBEngine.setIdlePowerSavingState(
             needsVideoData: needsVideoData,
             needsStereoRightEye: needsStereoRightEye,
@@ -1069,14 +1072,17 @@ public final class SpatialCameraViewModel: ObservableObject {
             wakePausedViewfinder()
         }
         captureFlashToken += 1
+        let photoTimestamp = Date()
         let isUltraWideSub1x = viewfinderTools.zoomFactor < 0.99
         let isSpatial3D = sessionController.orientation.isHorizontalStereoAligned && !isUltraWideSub1x
         let activeOrientation = sessionController.orientation
         let zoomLabel = viewfinderTools.formattedZoom
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withYear, .withMonth, .withDay, .withTime]
-        let stamp = formatter.string(from: Date()).replacingOccurrences(of: ":", with: "")
+        formatter.formatOptions = [.withYear, .withMonth, .withDay, .withTime, .withFractionalSeconds]
+        let stamp = formatter.string(from: photoTimestamp)
+            .replacingOccurrences(of: ":", with: "")
+            .replacingOccurrences(of: ".", with: "-")
         let prefix = isSpatial3D ? "CameraDuo_Photo_" : "CameraDuo_2D_Photo_"
         let outURL = docs.appendingPathComponent("\(prefix)\(stamp).heic")
         let isRunningTestsOrFake = isFakeCameraActive
@@ -1127,17 +1133,21 @@ public final class SpatialCameraViewModel: ObservableObject {
                     )
                     let report = try SpatialMediaVerifier.verifySpatialPhoto(at: outURL)
                     let thumb = Self.makeImageThumbnail(from: outURL)
-                    latestCapturedMedia = LatestCapturedMedia(
-                        url: outURL,
-                        isVideo: false,
-                        createdAt: Date(),
-                        thumbnail: thumb,
-                        verificationBadge: report.summaryBadge
-                    )
+                    if latestCapturedMedia == nil || (latestCapturedMedia?.createdAt ?? .distantPast) <= photoTimestamp {
+                        latestCapturedMedia = LatestCapturedMedia(
+                            url: outURL,
+                            isVideo: false,
+                            createdAt: photoTimestamp,
+                            thumbnail: thumb,
+                            verificationBadge: report.summaryBadge
+                        )
+                    }
                     if shouldSaveToPhotos {
                         try await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: outURL)
                     }
-                    statusMessage = nil
+                    if !(statusMessage?.hasPrefix("⚠️") ?? false) && !sessionController.phase.isPaused {
+                        statusMessage = nil
+                    }
                 } catch {
                     statusMessage = "⚠️ 空間照片儲存失敗：\(error.localizedDescription)"
                 }
@@ -1178,17 +1188,21 @@ public final class SpatialCameraViewModel: ObservableObject {
                         to: outURL
                     )
                     let thumb = Self.makeImageThumbnail(from: outURL)
-                    latestCapturedMedia = LatestCapturedMedia(
-                        url: outURL,
-                        isVideo: false,
-                        createdAt: Date(),
-                        thumbnail: thumb,
-                        verificationBadge: isUltraWideSub1x ? "Ultra-Wide \(zoomLabel) Photo · HEIC" : "2D \(zoomLabel) Photo · HEIC"
-                    )
+                    if latestCapturedMedia == nil || (latestCapturedMedia?.createdAt ?? .distantPast) <= photoTimestamp {
+                        latestCapturedMedia = LatestCapturedMedia(
+                            url: outURL,
+                            isVideo: false,
+                            createdAt: photoTimestamp,
+                            thumbnail: thumb,
+                            verificationBadge: isUltraWideSub1x ? "Ultra-Wide \(zoomLabel) Photo · HEIC" : "2D \(zoomLabel) Photo · HEIC"
+                        )
+                    }
                     if shouldSaveToPhotos {
                         try await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: outURL)
                     }
-                    statusMessage = nil
+                    if !(statusMessage?.hasPrefix("⚠️") ?? false) && !sessionController.phase.isPaused {
+                        statusMessage = nil
+                    }
                 } catch {
                     statusMessage = "⚠️ 照片儲存失敗：\(error.localizedDescription)"
                 }
@@ -1479,9 +1493,16 @@ public final class SpatialCameraViewModel: ObservableObject {
                     enabledCategories: cats,
                     previewRotationAngle: previewAngle,
                     viewportSize: vpSize,
+                    skipBackgroundDiscoveryWhenPinned: !self.subjectTracker.autoZoomEnabled,
                     onTrackedObjectUpdate: { [weak self] vfRect, confidence in
                         Task { @MainActor [weak self] in
                             self?.handleTrackedObjectBoxUpdate(vfRect, confidence: confidence)
+                        }
+                    },
+                    onTrackedObjectReacquiring: { [weak self] in
+                        Task { @MainActor [weak self] in
+                            guard let self, self.dockKitState.isDocked else { return }
+                            await self.dockKitController.stopVelocityImmediately()
                         }
                     },
                     onTrackedObjectLost: { [weak self] in
@@ -1758,7 +1779,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             visionDetector.startTrackingObject(
                 atViewfinderBox: target.boundingBox,
                 viewportSize: lastViewportSize,
-                isCustomObject: isCustomOrObject
+                isCustomObject: isCustomOrObject,
+                initialPixelBuffer: latestBuf,
+                previewRotationAngle: previewVideoRotationAngle
             )
             // Always fire 2.6x Zoomed-ROI Neural Engine Foreground Instance Mask + Contour segmentation
             // (~15-25ms) for custom/salient object taps so small figurines snap tightly to their true contour!
@@ -1787,7 +1810,9 @@ public final class SpatialCameraViewModel: ObservableObject {
                             self.visionDetector.startTrackingObject(
                                 atViewfinderBox: refined.boundingBox,
                                 viewportSize: self.lastViewportSize,
-                                isCustomObject: true
+                                isCustomObject: true,
+                                initialPixelBuffer: latestBuf,
+                                previewRotationAngle: previewAngle
                             )
                             self.applyAutoFocusFollowIfNeeded(targetBox: refined.boundingBox, force: true)
                             self.dispatchDockKitFollowIfNeeded(self.subjectTracker.lastFollowCommand, forceImmediate: true)
@@ -1946,7 +1971,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     private func currentDockKitMaxVelocity() -> Double {
-        dockKitState.stereoSafeSpeedLimitEnabled ? 32.0 : 90.0
+        dockKitState.stereoSafeSpeedLimitEnabled ? 58.0 : 110.0
     }
 
     private func resolvedCaptureDevicePoint(for viewfinderPoint: NormalizedPoint) -> CGPoint {

@@ -295,4 +295,58 @@ final class RecordingSessionStateTests: XCTestCase {
         XCTAssertEqual(finalDuration, 22, accuracy: 0.001)
         XCTAssertEqual(ctrl.phase, .finishing)
     }
+
+    func testPauseResumeTimelineAdjusterGuaranteesStrictlyMonotonicVideoAndAudioPTS() {
+        var timeline = PauseResumeTimelineAdjuster(frameRate: 30)
+        let dt = 1.0 / 30.0
+        var videoPTSList: [Double] = []
+        var audioPTSList: [Double] = []
+
+        // 1. Record 10 frames before first pause
+        for i in 0..<10 {
+            let raw = 100.0 + Double(i) * dt
+            if let v = timeline.nextVideoPTS(forRawPTS: raw) {
+                videoPTSList.append(v)
+            }
+            if let a = timeline.nextAudioPTS(forRawPTS: raw + 0.010) {
+                audioPTSList.append(a)
+            }
+        }
+        XCTAssertEqual(videoPTSList.count, 10)
+        let lastBeforePause1 = videoPTSList.last!
+
+        // 2. Pause for 5 seconds (user snaps photos while paused -> writer ignores frames)
+        timeline.pause()
+        XCTAssertNil(timeline.nextVideoPTS(forRawPTS: 102.0))
+        XCTAssertNil(timeline.nextAudioPTS(forRawPTS: 102.01))
+
+        // 3. Resume at t = 105.0 -> first resumed frame MUST be strictly > lastBeforePause1 (never duplicate!)
+        timeline.resume()
+        let firstAfterPause1 = try! XCTUnwrap(timeline.nextVideoPTS(forRawPTS: 105.0))
+        XCTAssertGreaterThan(firstAfterPause1, lastBeforePause1, "Resumed video PTS must be strictly greater than pre-pause PTS")
+        XCTAssertEqual(firstAfterPause1 - lastBeforePause1, dt, accuracy: 1e-6)
+        videoPTSList.append(firstAfterPause1)
+
+        // Overlapping audio packet slightly behind pre-pause audio (104.97 - 4.6667 = 100.3033 <= 100.310)
+        // must be dropped cleanly instead of failing AVAssetWriter
+        XCTAssertNil(timeline.nextAudioPTS(forRawPTS: 104.97))
+        let resumedAudio = try! XCTUnwrap(timeline.nextAudioPTS(forRawPTS: 105.015))
+        XCTAssertGreaterThan(resumedAudio, audioPTSList.last!)
+        audioPTSList.append(resumedAudio)
+
+        // 4. Second pause/resume cycle
+        timeline.pause()
+        timeline.resume()
+        let firstAfterPause2 = try! XCTUnwrap(timeline.nextVideoPTS(forRawPTS: 112.0))
+        XCTAssertGreaterThan(firstAfterPause2, videoPTSList.last!)
+        videoPTSList.append(firstAfterPause2)
+
+        // Verify entire sequence is strictly monotonically increasing
+        for idx in 1..<videoPTSList.count {
+            XCTAssertGreaterThan(videoPTSList[idx], videoPTSList[idx - 1])
+        }
+        for idx in 1..<audioPTSList.count {
+            XCTAssertGreaterThan(audioPTSList[idx], audioPTSList[idx - 1])
+        }
+    }
 }

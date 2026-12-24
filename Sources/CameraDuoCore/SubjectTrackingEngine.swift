@@ -818,7 +818,8 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         width: Int,
         height: Int,
         bytesPerRow: Int,
-        tapBufferPoint: NormalizedPoint
+        tapBufferPoint: NormalizedPoint,
+        outlierTrimPercent: Int = 0
     ) -> NormalizedRect? {
         guard width > 4, height > 4, bytesPerRow >= width else { return nil }
         let cx = min(max(Int((tapBufferPoint.x * Double(width - 1)).rounded()), 0), width - 1)
@@ -855,6 +856,9 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         var maxX = -1
         var minY = height
         var maxY = -1
+        var xHist = outlierTrimPercent > 0 ? [Int](repeating: 0, count: width) : []
+        var yHist = outlierTrimPercent > 0 ? [Int](repeating: 0, count: height) : []
+        var pixelCount = 0
 
         var y = 0
         while y < height {
@@ -866,6 +870,11 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
                     if x > maxX { maxX = x }
                     if y < minY { minY = y }
                     if y > maxY { maxY = y }
+                    if outlierTrimPercent > 0 {
+                        xHist[x] += 1
+                        yHist[y] += 1
+                        pixelCount += 1
+                    }
                 }
                 x += stride
             }
@@ -873,10 +882,36 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         }
         guard maxX >= minX, maxY >= minY else { return nil }
 
+        // Optional O(W+H) percentile trim removes stray clear-bag edges or thin fingers holding a plushie!
+        if outlierTrimPercent > 0, pixelCount >= 40 {
+            let trimCount = max(1, (pixelCount * min(outlierTrimPercent, 15)) / 100)
+            var acc = 0
+            for xi in minX...maxX {
+                acc += xHist[xi]
+                if acc >= trimCount { minX = xi; break }
+            }
+            acc = 0
+            for xi in (minX...maxX).reversed() {
+                acc += xHist[xi]
+                if acc >= trimCount { maxX = xi; break }
+            }
+            acc = 0
+            for yi in minY...maxY {
+                acc += yHist[yi]
+                if acc >= trimCount { minY = yi; break }
+            }
+            acc = 0
+            for yi in (minY...maxY).reversed() {
+                acc += yHist[yi]
+                if acc >= trimCount { maxY = yi; break }
+            }
+            guard maxX >= minX, maxY >= minY else { return nil }
+        }
+
         let w = Double(maxX - minX + stride) / Double(width)
         let h = Double(maxY - minY + stride) / Double(height)
         let area = w * h
-        guard area >= 0.0025, area <= 0.82 else { return nil }
+        guard area >= 0.0005, area <= 0.82 else { return nil }
 
         // Subtle 1% margin so tracking corner ticks hug the bottle/package without clipping its rim
         let padX = min(0.012, w * 0.05)
@@ -885,6 +920,187 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         let top = max(0.0, Double(minY) / Double(height) - padY)
         let right = min(1.0, Double(maxX + stride) / Double(width) + padX)
         let bottom = min(1.0, Double(maxY + stride) / Double(height) + padY)
+        return NormalizedRect(x: left, y: top, width: right - left, height: bottom - top)
+    }
+
+    /// Standard YCbCr human skin-tone predicate (robust across indoor/outdoor lighting while sparing white/blue/black/green/yellow objects).
+    public static func isHumanSkinPixel(r: UInt8, g: UInt8, b: UInt8) -> Bool {
+        guard r > g && r > b else { return false }
+        let rf = Double(r), gf = Double(g), bf = Double(b)
+        let y  =  0.299 * rf + 0.587 * gf + 0.114 * bf
+        let cb = 128.0 - 0.168736 * rf - 0.331264 * gf + 0.5 * bf
+        let cr = 128.0 + 0.5 * rf - 0.418688 * gf - 0.081312 * bf
+        return y > 38.0 && cb >= 75.0 && cb <= 128.0 && cr >= 131.0 && cr <= 176.0
+    }
+
+    /// Hand-severing foreground segmentation (~2–3 ms on a 128×128 grid):
+    /// When a user holds a plushie, bottle, or figurine and taps on the object (non-skin pixels),
+    /// removes skin-colored hand/finger pixels from the Apple Neural Engine foreground mask and runs a
+    /// connected-component BFS from the tap point — completely detaching the holding arm & fingers so
+    /// ONLY the whole held object is boxed!
+    public static func extractHandSeparatedInstanceBox(
+        maskBytes: UnsafePointer<UInt8>,
+        maskWidth: Int,
+        maskHeight: Int,
+        maskBytesPerRow: Int,
+        rgbaBytes: UnsafePointer<UInt8>,
+        rgbaWidth: Int,
+        rgbaHeight: Int,
+        rgbaBytesPerRow: Int,
+        tapBufferPoint: NormalizedPoint
+    ) -> NormalizedRect? {
+        guard maskWidth > 4, maskHeight > 4, rgbaWidth >= 16, rgbaHeight >= 16 else { return nil }
+        let tapMX = min(max(Int((tapBufferPoint.x * Double(maskWidth - 1)).rounded()), 0), maskWidth - 1)
+        let tapMY = min(max(Int((tapBufferPoint.y * Double(maskHeight - 1)).rounded()), 0), maskHeight - 1)
+        let targetID = maskBytes[tapMY * maskBytesPerRow + tapMX]
+        if targetID == 0 {
+            // Fall back to standard radius search if tap landed right on the edge
+            return extractInstanceBoundingBox(
+                maskBytes: maskBytes,
+                width: maskWidth,
+                height: maskHeight,
+                bytesPerRow: maskBytesPerRow,
+                tapBufferPoint: tapBufferPoint,
+                outlierTrimPercent: 4
+            )
+        }
+
+        let gw = rgbaWidth
+        let gh = rgbaHeight
+        let tapGX = min(max(Int((tapBufferPoint.x * Double(gw - 1)).rounded()), 0), gw - 1)
+        let tapGY = min(max(Int((tapBufferPoint.y * Double(gh - 1)).rounded()), 0), gh - 1)
+
+        // Check if the user intentionally tapped on skin (e.g., face/hand) — if so, preserve skin!
+        var skinHits = 0
+        var tapSamples = 0
+        for dy in -3...3 {
+            let py = min(max(tapGY + dy, 0), gh - 1)
+            let row = rgbaBytes.advanced(by: py * rgbaBytesPerRow)
+            for dx in -3...3 {
+                let px = min(max(tapGX + dx, 0), gw - 1)
+                let o = px * 4
+                if isHumanSkinPixel(r: row[o], g: row[o + 1], b: row[o + 2]) {
+                    skinHits += 1
+                }
+                tapSamples += 1
+            }
+        }
+        let tapIsSkin = tapSamples > 0 && (Double(skinHits) / Double(tapSamples)) > 0.35
+        if tapIsSkin {
+            return extractInstanceBoundingBox(
+                maskBytes: maskBytes,
+                width: maskWidth,
+                height: maskHeight,
+                bytesPerRow: maskBytesPerRow,
+                tapBufferPoint: tapBufferPoint,
+                outlierTrimPercent: 4
+            )
+        }
+
+        // Build non-skin passable grid on the foreground instance and count raw vs non-skin pixels
+        var passable = [Bool](repeating: false, count: gw * gh)
+        var rawCount = 0
+        for y in 0..<gh {
+            let my = min(maskHeight - 1, (y * maskHeight) / gh)
+            let mRow = maskBytes.advanced(by: my * maskBytesPerRow)
+            let rRow = rgbaBytes.advanced(by: y * rgbaBytesPerRow)
+            for x in 0..<gw {
+                let mx = min(maskWidth - 1, (x * maskWidth) / gw)
+                if mRow[mx] == targetID {
+                    rawCount += 1
+                    let o = x * 4
+                    if !isHumanSkinPixel(r: rRow[o], g: rRow[o + 1], b: rRow[o + 2]) {
+                        passable[y * gw + x] = true
+                    }
+                }
+            }
+        }
+
+        // Find nearest passable seed near tap (in case tap center grazed a shadow/finger edge)
+        var seedIdx: Int?
+        if passable[tapGY * gw + tapGX] {
+            seedIdx = tapGY * gw + tapGX
+        } else {
+            outer: for r in 1...4 {
+                for dy in -r...r {
+                    for dx in -r...r {
+                        let nx = tapGX + dx, ny = tapGY + dy
+                        if nx >= 0 && nx < gw && ny >= 0 && ny < gh && passable[ny * gw + nx] {
+                            seedIdx = ny * gw + nx
+                            break outer
+                        }
+                    }
+                }
+            }
+        }
+        guard let startIdx = seedIdx, rawCount >= 12 else {
+            return extractInstanceBoundingBox(
+                maskBytes: maskBytes,
+                width: maskWidth,
+                height: maskHeight,
+                bytesPerRow: maskBytesPerRow,
+                tapBufferPoint: tapBufferPoint,
+                outlierTrimPercent: 4
+            )
+        }
+
+        // Connected-component BFS from the tapped non-skin object -> severs holding arm/fingers cleanly!
+        var visited = [Bool](repeating: false, count: gw * gh)
+        var queue = [Int]()
+        queue.reserveCapacity(min(rawCount, gw * gh))
+        queue.append(startIdx)
+        visited[startIdx] = true
+        var head = 0
+        var minX = gw, maxX = -1, minY = gh, maxY = -1
+        while head < queue.count {
+            let cur = queue[head]
+            head += 1
+            let cx = cur % gw
+            let cy = cur / gw
+            if cx < minX { minX = cx }
+            if cx > maxX { maxX = cx }
+            if cy < minY { minY = cy }
+            if cy > maxY { maxY = cy }
+            if cx > 0 {
+                let ni = cur - 1
+                if !visited[ni] && passable[ni] { visited[ni] = true; queue.append(ni) }
+            }
+            if cx + 1 < gw {
+                let ni = cur + 1
+                if !visited[ni] && passable[ni] { visited[ni] = true; queue.append(ni) }
+            }
+            if cy > 0 {
+                let ni = cur - gw
+                if !visited[ni] && passable[ni] { visited[ni] = true; queue.append(ni) }
+            }
+            if cy + 1 < gh {
+                let ni = cur + gw
+                if !visited[ni] && passable[ni] { visited[ni] = true; queue.append(ni) }
+            }
+        }
+
+        // Only adopt BFS hand-severed box if it kept a meaningful coherent object (>= 12% of raw mask)
+        guard queue.count >= max(10, rawCount / 9), maxX >= minX, maxY >= minY else {
+            return extractInstanceBoundingBox(
+                maskBytes: maskBytes,
+                width: maskWidth,
+                height: maskHeight,
+                bytesPerRow: maskBytesPerRow,
+                tapBufferPoint: tapBufferPoint,
+                outlierTrimPercent: 4
+            )
+        }
+
+        let w = Double(maxX - minX + 1) / Double(gw)
+        let h = Double(maxY - minY + 1) / Double(gh)
+        let area = w * h
+        guard area >= 0.0005, area <= 0.82 else { return nil }
+        let padX = min(0.018, w * 0.06)
+        let padY = min(0.018, h * 0.08)
+        let left = max(0.0, Double(minX) / Double(gw) - padX)
+        let top = max(0.0, Double(minY) / Double(gh) - padY)
+        let right = min(1.0, Double(maxX + 1) / Double(gw) + padX)
+        let bottom = min(1.0, Double(maxY + 1) / Double(gh) + padY)
         return NormalizedRect(x: left, y: top, width: right - left, height: bottom - top)
     }
 
@@ -957,25 +1173,60 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         roiContourBoxes: [NormalizedRect] = [],
         salientBoxes: [NormalizedRect]
     ) -> NormalizedRect? {
-        if let inst = instanceBox, inst.area >= 0.0015, inst.area <= 0.82 {
+        if let inst = instanceBox, inst.area >= 0.0005, inst.area <= 0.82 {
             return inst
         }
         if let bestRect = rectangleBoxes
-            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.002 && $0.area <= 0.72 })
+            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.001 && $0.area <= 0.72 })
             .min(by: { $0.area < $1.area }) {
             return bestRect
         }
         if let bestContour = roiContourBoxes
-            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.0015 && $0.area <= 0.24 })
+            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.0005 && $0.area <= 0.24 })
             .min(by: { $0.area < $1.area }) {
             return bestContour
         }
         if let bestSalient = salientBoxes
-            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.004 && $0.area <= 0.28 })
+            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.004 && $0.area <= 0.36 && $0.width <= 0.84 && $0.height <= 0.78 })
             .min(by: { $0.area < $1.area }) {
             return bestSalient
         }
         return nil
+    }
+
+    /// Fuses Apple's native Cinematic Mode `CNObjectTracker.findObject` bounding box (2.6ms, ignores holding hands
+    /// and background clutter) with our hand-severed foreground mask box:
+    /// - If `cinematicBox` is valid and `maskBox` extends significantly into background/arm (`> 1.45×` taller/wider
+    ///   in the orthogonal axis or `> 2.2×` larger), prefers the crisp `cinematicBox`.
+    /// - If `cinematicBox` locked only onto a plushie's face/head inside a clean, same-height whole-body `maskBox`,
+    ///   expands cleanly to the whole-object `maskBox`.
+    public static func fuseCinematicAndMaskBox(
+        cinematicBox: NormalizedRect?,
+        cinematicConfidence: Double,
+        maskBox: NormalizedRect?
+    ) -> NormalizedRect? {
+        guard let cn = cinematicBox, cinematicConfidence >= 0.45, cn.area >= 0.001, cn.area <= 0.65 else {
+            return maskBox
+        }
+        guard let mask = maskBox else {
+            return cn
+        }
+        // Only expand `cn` into `mask` when `cn` locked onto a compact near-square sub-part (e.g. a plushie's
+        // round face 0.20×0.20) inside a clean same-thickness whole-object mask (e.g. 0.59×0.20).
+        // When `cn` already returned a well-proportioned elongated whole-object box (e.g. 0.30×0.13), trust Cinematic!
+        let cnAspect = cn.width / max(0.01, cn.height)
+        let isCompactSquareSubpart = (cnAspect >= 0.72 && cnAspect <= 1.38)
+        let overlapsCN = mask.iou(with: cn) >= 0.15 || mask.contains(cn.center)
+        let widthRatio = mask.width / max(0.02, cn.width)
+        let heightRatio = mask.height / max(0.02, cn.height)
+        let cleanSingleAxisExpansion = (
+            (heightRatio <= 1.35 && widthRatio >= 1.40 && widthRatio <= 3.20)
+            || (widthRatio <= 1.35 && heightRatio >= 1.40 && heightRatio <= 3.20)
+        )
+        if isCompactSquareSubpart && overlapsCN && cleanSingleAxisExpansion && mask.area <= 0.28 {
+            return mask
+        }
+        return cn
     }
 
     /// Releases manual tap-to-follow pin and returns to automatic AI subject selection.
@@ -1126,13 +1377,17 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
                 isCentered: true
             )
         }
-        // Critically-damped proportional gain clamped to stereo-safe angular velocity
+        // Critically-damped proportional gain with progressive edge acceleration:
+        // stays silky near the center while ramping briskly on pitch & pan when the subject nears
+        // the narrow vertical or horizontal frame edges so fast up/down movement never outruns the gimbal!
         let effectivePan = abs(panError) <= deadzone ? 0.0 : panError
         let effectiveTilt = abs(tiltError) <= deadzone ? 0.0 : tiltError
-        let rawPan = effectivePan * 72.0
-        let rawTilt = effectiveTilt * 55.0
+        let panEdgeBoost = abs(effectivePan) > 0.16 ? 1.45 : 1.0
+        let tiltEdgeBoost = abs(effectiveTilt) > 0.14 ? 1.65 : 1.15
+        let rawPan = effectivePan * 82.0 * panEdgeBoost
+        let rawTilt = effectiveTilt * 88.0 * tiltEdgeBoost
         let pan = min(max(rawPan, -maxVelocityDegPerSec), maxVelocityDegPerSec)
-        let tilt = min(max(rawTilt, -maxVelocityDegPerSec * 0.70), maxVelocityDegPerSec * 0.70)
+        let tilt = min(max(rawTilt, -maxVelocityDegPerSec * 0.95), maxVelocityDegPerSec * 0.95)
         return GimbalFollowCommand(
             targetPoint: subjectCenter,
             panVelocityDegPerSec: (pan * 10.0).rounded() / 10.0,
@@ -1155,5 +1410,297 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
             let scoreB = b.confidence * 0.6 + max(0.0, 1.0 - hypot(b.center.x - target.x, b.center.y - target.y)) * 0.4
             return scoreA < scoreB
         }
+    }
+}
+
+/// Compact 20-bin rotation-invariant HSV + Luma color signature (12 chromatic hue bins + 8 achromatic luma bins).
+/// Immune to 90°/180° plushie rotation, deformation, and specular clear-bag reflections while executing in ~1 ms.
+public struct SubjectAppearanceSignature: Equatable, Sendable {
+    public let bins: [Double]
+
+    public init(bins: [Double]) {
+        self.bins = bins
+    }
+
+    public static func extract(
+        rgbaBytes: UnsafePointer<UInt8>,
+        width: Int,
+        height: Int,
+        bytesPerRow: Int
+    ) -> SubjectAppearanceSignature {
+        guard width > 0, height > 0 else { return SubjectAppearanceSignature(bins: []) }
+        var hist = [Double](repeating: 0, count: 20)
+        for y in 0..<height {
+            let row = rgbaBytes.advanced(by: y * bytesPerRow)
+            for x in 0..<width {
+                let offset = x * 4
+                let r = Double(row[offset]) / 255.0
+                let g = Double(row[offset + 1]) / 255.0
+                let b = Double(row[offset + 2]) / 255.0
+                let mx = max(r, max(g, b))
+                let mn = min(r, min(g, b))
+                let delta = mx - mn
+                let sat = mx > 0.001 ? (delta / mx) : 0.0
+                if sat >= 0.22 && mx >= 0.15 {
+                    var hue: Double = 0
+                    if delta > 0.0001 {
+                        if mx == r {
+                            hue = ((g - b) / delta).truncatingRemainder(dividingBy: 6.0)
+                        } else if mx == g {
+                            hue = (b - r) / delta + 2.0
+                        } else {
+                            hue = (r - g) / delta + 4.0
+                        }
+                        if hue < 0 { hue += 6.0 }
+                    }
+                    let bin = min(11, max(0, Int((hue / 6.0) * 12.0)))
+                    hist[bin] += 1.6
+                } else {
+                    let luma = 0.299 * r + 0.587 * g + 0.114 * b
+                    let bin = min(7, max(0, Int(luma * 8.0)))
+                    hist[12 + bin] += 1.0
+                }
+            }
+        }
+        let norm = sqrt(hist.reduce(0.0) { $0 + $1 * $1 })
+        guard norm > 0 else { return SubjectAppearanceSignature(bins: hist) }
+        return SubjectAppearanceSignature(bins: hist.map { $0 / norm })
+    }
+
+    /// Cosine similarity (`0...1`, higher = closer visual color match).
+    public func similarity(to other: SubjectAppearanceSignature) -> Double {
+        guard bins.count == other.bins.count, !bins.isEmpty else { return 0.0 }
+        let dot = zip(bins, other.bins).reduce(0.0) { $0 + $1.0 * $1.1 }
+        return min(max(dot, 0.0), 1.0)
+    }
+}
+
+/// Candidate window scored by the Hybrid Neural Foreground + Color/FeaturePrint Re-ID engine.
+public struct HybridReIDCandidate: Equatable, Sendable {
+    public let box: NormalizedRect
+    /// Rotation-invariant HSV+Luma cosine similarity (`0...1`, higher = better).
+    public let colorSimilarity: Double
+    /// Optional Apple Vision `VNFeaturePrintObservation` (Revision 2) distance (`0...2`, lower = better).
+    public let featureDistance: Double?
+    /// True when candidate originates from Apple Neural Engine foreground/depth instance segmentation.
+    public let isForegroundInstance: Bool
+
+    public init(
+        box: NormalizedRect,
+        colorSimilarity: Double,
+        featureDistance: Double? = nil,
+        isForegroundInstance: Bool = true
+    ) {
+        self.box = box
+        self.colorSimilarity = colorSimilarity
+        self.featureDistance = featureDistance
+        self.isForegroundInstance = isForegroundInstance
+    }
+}
+
+public extension SubjectTrackerState {
+    /// Generates candidate Re-ID windows from Apple Neural Engine foreground/depth instance masks.
+    /// Crucial real-world behavior: when a hand holds a plushie or bottle, `VNGenerateForegroundInstanceMaskRequest`
+    /// often merges `hand + object` into a single wide/tall blob. Instead of discarding that blob, we slide
+    /// `lockedSize`-proportioned sub-windows across the foreground mask so Re-ID cleanly isolates the plushie from the hand!
+    static func generateForegroundReIDProposalBoxes(
+        foregroundInstances: [NormalizedRect],
+        lockedSize: (width: Double, height: Double),
+        lastKnownBox: NormalizedRect,
+        maxProposals: Int = 14
+    ) -> [NormalizedRect] {
+        let targetW = min(max(lockedSize.width, 0.06), 0.72)
+        let targetH = min(max(lockedSize.height, 0.06), 0.72)
+        var proposals: [NormalizedRect] = []
+
+        func appendDeduped(_ rect: NormalizedRect) {
+            guard rect.width >= 0.04, rect.height >= 0.04, proposals.count < maxProposals else { return }
+            if !proposals.contains(where: { $0.iou(with: rect) >= 0.78 }) {
+                proposals.append(rect)
+            }
+        }
+
+        for inst in foregroundInstances {
+            let widerThanLocked = inst.width > targetW * 1.32
+            let tallerThanLocked = inst.height > targetH * 1.32
+
+            if !widerThanLocked && !tallerThanLocked {
+                // Compact foreground instance (e.g. standalone plushie/bottle) — check plausible scale
+                let areaRatio = inst.area / max(0.0005, targetW * targetH)
+                if areaRatio >= 0.30 && areaRatio <= 2.80 {
+                    appendDeduped(inst)
+                }
+            } else {
+                // Merged foreground blob (e.g. hand holding plushie!): slide lockedSize sub-windows across it!
+                let winW = min(inst.width, targetW)
+                let winH = min(inst.height, targetH)
+                let xSteps = widerThanLocked ? min(5, max(3, Int(ceil(inst.width / max(0.08, winW * 0.45))))) : 1
+                let ySteps = tallerThanLocked ? min(4, max(3, Int(ceil(inst.height / max(0.08, winH * 0.45))))) : 1
+                let spanX = max(0.0, inst.width - winW)
+                let spanY = max(0.0, inst.height - winH)
+                for yi in 0..<ySteps {
+                    let fracY = ySteps > 1 ? Double(yi) / Double(ySteps - 1) : 0.5
+                    let y = inst.y + fracY * spanY
+                    for xi in 0..<xSteps {
+                        let fracX = xSteps > 1 ? Double(xi) / Double(xSteps - 1) : 0.5
+                        let x = inst.x + fracX * spanX
+                        appendDeduped(NormalizedRect(x: x, y: y, width: winW, height: winH))
+                    }
+                }
+            }
+        }
+
+        // Local motion fallback if foreground mask missed an edge-clipped or flat object
+        if proposals.isEmpty {
+            let stepX = max(0.08, targetW * 0.55)
+            let stepY = max(0.08, targetH * 0.55)
+            let offsets: [(Double, Double)] = [
+                (0, 0), (-stepX, 0), (stepX, 0), (0, -stepY), (0, stepY)
+            ]
+            for (dx, dy) in offsets {
+                let x = min(max(lastKnownBox.x + dx, 0.0), 1.0 - targetW)
+                let y = min(max(lastKnownBox.y + dy, 0.0), 1.0 - targetH)
+                appendDeduped(NormalizedRect(x: x, y: y, width: targetW, height: targetH))
+            }
+        }
+
+        return proposals
+    }
+
+    /// Selects the highest-confidence Re-ID rescue match fusing rotation-invariant HSV+Luma color similarity,
+    /// Apple Neural Engine `VNFeaturePrintObservation` distance, foreground/depth mask prior, and soft motion proximity.
+    static func selectBestHybridReIDMatch(
+        candidates: [HybridReIDCandidate],
+        lastKnownBox: NormalizedRect,
+        baselineBox: NormalizedRect
+    ) -> (candidate: HybridReIDCandidate, score: Double)? {
+        let baseArea = max(0.0005, baselineBox.area)
+        var best: (HybridReIDCandidate, Double)?
+
+        for cand in candidates {
+            // Hard color gate: rejects hands, dark keyboards, and mismatched objects even if nearby
+            guard cand.colorSimilarity >= 0.48 else { continue }
+            let areaRatio = cand.box.area / baseArea
+            guard areaRatio >= 0.30 && areaRatio <= 2.80 else { continue }
+
+            let dist = hypot(cand.box.center.x - lastKnownBox.center.x, cand.box.center.y - lastKnownBox.center.y)
+            let proximity = max(0.0, 1.0 - dist * 1.15)
+            let fgBonus = cand.isForegroundInstance ? 0.07 : 0.0
+
+            let fused: Double
+            if let fpDist = cand.featureDistance {
+                let fpSim = min(max(1.0 - (fpDist / 1.15), 0.0), 1.0)
+                fused = cand.colorSimilarity * 0.58 + fpSim * 0.23 + proximity * 0.12 + fgBonus
+            } else {
+                fused = cand.colorSimilarity * 0.78 + proximity * 0.15 + fgBonus
+            }
+
+            // Require strong visual match (especially stricter if candidate wasn't depth-segmented as foreground)
+            let minFused = cand.isForegroundInstance ? 0.52 : 0.62
+            guard fused >= minFused else { continue }
+
+            if best == nil || fused > best!.1 {
+                best = (cand, min(0.99, fused))
+            }
+        }
+        return best
+    }
+
+    /// Removes or down-selects foreground Re-ID proposals that heavily overlap a detected human hand
+    /// (`VNDetectHumanHandPoseRequest`), preventing a hand holding or passing in front of a plushie/bottle
+    /// from stealing the tracking lock.
+    static func filterHandExcludedProposals(
+        proposals: [NormalizedRect],
+        handBoxes: [NormalizedRect],
+        targetWasHand: Bool = false
+    ) -> [NormalizedRect] {
+        guard !targetWasHand, !handBoxes.isEmpty else { return proposals }
+        let filtered = proposals.filter { prop in
+            let propArea = max(0.0001, prop.area)
+            for hand in handBoxes {
+                if prop.iou(with: hand) >= 0.52 {
+                    return false
+                }
+                let interL = max(prop.x, hand.x)
+                let interT = max(prop.y, hand.y)
+                let interR = min(prop.x + prop.width, hand.x + hand.width)
+                let interB = min(prop.y + prop.height, hand.y + hand.height)
+                let interArea = max(0.0, interR - interL) * max(0.0, interB - interT)
+                if (interArea / propArea) >= 0.62 {
+                    return false
+                }
+            }
+            return true
+        }
+        return filtered.isEmpty ? proposals : filtered
+    }
+}
+
+/// Decision emitted by `ViTTrackOcclusionGate` after evaluating a single Vision-Transformer frame.
+public enum ViTTrackOcclusionVerdict: Equatable, Sendable {
+    /// Verified match against the immutable anchor template & appearance gallery.
+    case locked(box: NormalizedRect, confidence: Double)
+    /// Foreground object passed in front or appearance mismatched: FREEZE last verified box,
+    /// brake gimbal velocity, keep immutable template untouched, and widen search window!
+    case occluded
+}
+
+/// Pure-Swift foreground-occlusion & anti-hijack guardrail for `ViTTrackCoreMLTracker`.
+/// Prevents a passing hand, person, or foreground obstacle from hijacking or poisoning the tracking lock,
+/// while enabling instant 1-frame (~30 ms) re-lock the moment the occluder clears.
+public enum ViTTrackOcclusionGate {
+    public static func evaluate(
+        rawConfidence: Double,
+        hanningConfidence: Double,
+        colorSimilarity: Double?,
+        rawBox: NormalizedRect,
+        lastVerifiedBox: NormalizedRect,
+        lockedSize: (width: Double, height: Double),
+        isCurrentlyOccluded: Bool
+    ) -> ViTTrackOcclusionVerdict {
+        // 1. Hard transformer confidence floor (ViTTrack drops sharply on real occlusion: ~0.95 -> ~0.18-0.28)
+        let minRaw = isCurrentlyOccluded ? 0.42 : 0.30
+        guard rawConfidence >= minRaw else {
+            return .occluded
+        }
+        if !isCurrentlyOccluded && hanningConfidence < 0.24 {
+            return .occluded
+        }
+
+        // 2. Reject catastrophic scale blowup/collapse (relax lower bound to 0.26 when target is partially clipped
+        //    at a screen border, e.g. when the gimbal reaches its physical pitch/tilt stop!)
+        let isBorderClipped = rawBox.x < 0.035 || rawBox.y < 0.035
+            || (rawBox.x + rawBox.width) > 0.965 || (rawBox.y + rawBox.height) > 0.965
+        let minScale = isBorderClipped ? 0.26 : 0.42
+        let scaleW = rawBox.width / max(0.03, lockedSize.width)
+        let scaleH = rawBox.height / max(0.03, lockedSize.height)
+        guard scaleW >= minScale && scaleW <= 2.15 && scaleH >= minScale && scaleH <= 2.15 else {
+            return .occluded
+        }
+
+        // 3. Appearance anti-hijack gate (blocks passing hand/jacket with low HSV+Luma color similarity!)
+        if let colorSim = colorSimilarity {
+            if isCurrentlyOccluded {
+                // Re-locking after foreground occlusion requires solid visual agreement
+                guard colorSim >= 0.48 else { return .occluded }
+            } else if rawConfidence < 0.62 {
+                // Ambiguous / partial occlusion -> require clear color agreement
+                guard colorSim >= 0.50 else { return .occluded }
+            } else {
+                // High transformer confidence -> light sanity floor (allows shadow/glare without letting a hand hijack)
+                guard colorSim >= 0.36 else { return .occluded }
+            }
+        }
+
+        // 4. Clamp scale smoothly within anti-inflation bounds & apply light EMA damping on position
+        let clamped = SubjectTrackerState.clampTrackedTemplateBox(raw: rawBox, lockedSize: lockedSize).box
+        let alpha = isCurrentlyOccluded ? 0.72 : (rawConfidence >= 0.72 ? 0.65 : 0.45)
+        let smoothedX = lastVerifiedBox.x + (clamped.x - lastVerifiedBox.x) * alpha
+        let smoothedY = lastVerifiedBox.y + (clamped.y - lastVerifiedBox.y) * alpha
+        let smoothedW = lastVerifiedBox.width + (clamped.width - lastVerifiedBox.width) * 0.35
+        let smoothedH = lastVerifiedBox.height + (clamped.height - lastVerifiedBox.height) * 0.35
+        let finalBox = NormalizedRect(x: smoothedX, y: smoothedY, width: smoothedW, height: smoothedH)
+        let effectiveConf = min(0.99, max(rawConfidence, (colorSimilarity ?? rawConfidence) * 0.85))
+        return .locked(box: finalBox, confidence: effectiveConf)
     }
 }

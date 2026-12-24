@@ -661,4 +661,255 @@ final class SubjectTrackingEngineTests: XCTestCase {
         // Passive hint is still available in detectedSubjects if the user explicitly taps it
         XCTAssertEqual(tracker.detectedSubjects.count, 1)
     }
+
+    func testHybridNeuralForegroundReIDRescuesPlushieFromMergedHandInstance() {
+        // 1. Appearance signature distinguishes white+blue plushie from warm skin hand and dark laptop
+        func makeSolidPatch(r1: UInt8, g1: UInt8, b1: UInt8, r2: UInt8, g2: UInt8, b2: UInt8) -> SubjectAppearanceSignature {
+            let side = 16
+            var rgba = [UInt8](repeating: 255, count: side * side * 4)
+            for y in 0..<side {
+                for x in 0..<side {
+                    let i = (y * side + x) * 4
+                    let useFirst = (x < side / 2)
+                    rgba[i] = useFirst ? r1 : r2
+                    rgba[i + 1] = useFirst ? g1 : g2
+                    rgba[i + 2] = useFirst ? b1 : b2
+                }
+            }
+            return rgba.withUnsafeBufferPointer { ptr in
+                SubjectAppearanceSignature.extract(rgbaBytes: ptr.baseAddress!, width: side, height: side, bytesPerRow: side * 4)
+            }
+        }
+        let plushieRef = makeSolidPatch(r1: 235, g1: 235, b1: 238, r2: 30, g2: 95, b2: 195) // white + blue jersey
+        let plushieRotated = makeSolidPatch(r1: 28, g1: 92, b1: 190, r2: 230, g2: 232, b2: 235) // rotated 180 deg!
+        let handPatch = makeSolidPatch(r1: 195, g1: 145, b1: 118, r2: 175, g2: 125, b2: 98) // warm skin tone
+        let laptopPatch = makeSolidPatch(r1: 42, g1: 44, b1: 48, r2: 75, g2: 78, b2: 82) // dark gray laptop
+
+        XCTAssertGreaterThan(plushieRef.similarity(to: plushieRotated), 0.92, "Color signature must be rotation-invariant!")
+        XCTAssertLessThan(plushieRef.similarity(to: handPatch), 0.35, "Warm hand must score low against white+blue plushie")
+        XCTAssertLessThan(plushieRef.similarity(to: laptopPatch), 0.35, "Dark laptop must score low against white+blue plushie")
+
+        // 2. When ForegroundInstanceMask merges hand + plushie into a wide (0.00, 0.01, 1.00 x 0.33) blob,
+        //    generateForegroundReIDProposalBoxes MUST slide locked-size sub-windows across the blob!
+        let mergedHandAndPlushie = NormalizedRect(x: 0.00, y: 0.01, width: 1.00, height: 0.33)
+        let lastBox = NormalizedRect(x: 0.02, y: 0.22, width: 0.56, height: 0.28)
+        let proposals = SubjectTrackerState.generateForegroundReIDProposalBoxes(
+            foregroundInstances: [mergedHandAndPlushie],
+            lockedSize: (width: 0.56, height: 0.28),
+            lastKnownBox: lastBox
+        )
+        XCTAssertGreaterThanOrEqual(proposals.count, 3, "Merged hand+plushie blob must generate sliding sub-windows")
+        XCTAssertTrue(proposals.contains(where: { $0.x >= 0.40 }), "Must propose right-side sub-window over plushie")
+
+        // 3. Hybrid Re-ID selector picks the right-side plushie sub-window over the left-side hand!
+        let handCand = HybridReIDCandidate(
+            box: NormalizedRect(x: 0.00, y: 0.03, width: 0.56, height: 0.28),
+            colorSimilarity: 0.17,
+            featureDistance: 0.92,
+            isForegroundInstance: true
+        )
+        let plushieCand = HybridReIDCandidate(
+            box: NormalizedRect(x: 0.44, y: 0.03, width: 0.56, height: 0.28),
+            colorSimilarity: 0.72,
+            featureDistance: 0.45,
+            isForegroundInstance: true
+        )
+        let match = SubjectTrackerState.selectBestHybridReIDMatch(
+            candidates: [handCand, plushieCand],
+            lastKnownBox: lastBox,
+            baselineBox: lastBox
+        )
+        XCTAssertEqual(match?.candidate.box, plushieCand.box, "Must rescue the plushie instead of snapping to hand")
+        XCTAssertGreaterThan(match?.score ?? 0, 0.65)
+    }
+
+    func testViTTrackOcclusionGateBlocksForegroundPassThroughHijackAndRecoversInstantly() {
+        let lockedSize = (width: 0.30, height: 0.28)
+        let lastBox = NormalizedRect(x: 0.35, y: 0.35, width: 0.30, height: 0.28)
+
+        // 1. Steady tracking on plushie -> locked cleanly
+        let steady = ViTTrackOcclusionGate.evaluate(
+            rawConfidence: 0.92,
+            hanningConfidence: 0.89,
+            colorSimilarity: 0.78,
+            rawBox: NormalizedRect(x: 0.37, y: 0.36, width: 0.31, height: 0.29),
+            lastVerifiedBox: lastBox,
+            lockedSize: lockedSize,
+            isCurrentlyOccluded: false
+        )
+        guard case .locked(let steadyBox, let steadyConf) = steady else {
+            return XCTFail("Expected steady plushie frame to stay locked")
+        }
+        XCTAssertGreaterThan(steadyConf, 0.85)
+        XCTAssertEqual(steadyBox.width, 0.30, accuracy: 0.04)
+
+        // 2. Foreground hand sweeps in front (drops transformer confidence to 0.22) -> occluded (freeze!)
+        let fullOcclusion = ViTTrackOcclusionGate.evaluate(
+            rawConfidence: 0.22,
+            hanningConfidence: 0.20,
+            colorSimilarity: 0.18,
+            rawBox: NormalizedRect(x: 0.42, y: 0.35, width: 0.45, height: 0.40),
+            lastVerifiedBox: lastBox,
+            lockedSize: lockedSize,
+            isCurrentlyOccluded: false
+        )
+        XCTAssertEqual(fullOcclusion, .occluded, "Low ViTTrack confidence during foreground sweep must freeze as occluded")
+
+        // 3. Foreground hand gets medium false score (0.50) with low color similarity (0.19) -> blocked from hijacking!
+        let handHijack = ViTTrackOcclusionGate.evaluate(
+            rawConfidence: 0.50,
+            hanningConfidence: 0.45,
+            colorSimilarity: 0.19,
+            rawBox: NormalizedRect(x: 0.50, y: 0.35, width: 0.32, height: 0.30),
+            lastVerifiedBox: lastBox,
+            lockedSize: lockedSize,
+            isCurrentlyOccluded: false
+        )
+        XCTAssertEqual(handHijack, .occluded, "Passing foreground hand with mismatched appearance must NEVER hijack lock")
+
+        // 4. Foreground clears -> plushie re-emerges slightly shifted with high confidence & matching color -> instant re-lock!
+        let recovered = ViTTrackOcclusionGate.evaluate(
+            rawConfidence: 0.76,
+            hanningConfidence: 0.62,
+            colorSimilarity: 0.74,
+            rawBox: NormalizedRect(x: 0.44, y: 0.32, width: 0.30, height: 0.28),
+            lastVerifiedBox: lastBox,
+            lockedSize: lockedSize,
+            isCurrentlyOccluded: true
+        )
+        guard case .locked(let recBox, _) = recovered else {
+            return XCTFail("Must instantly re-lock once foreground occluder clears")
+        }
+        XCTAssertGreaterThan(recBox.x, lastBox.x)
+
+        // 5. Hand-exclusion filter strips proposals overlapping a passing hand while keeping the plushie proposal
+        let handProp = NormalizedRect(x: 0.02, y: 0.03, width: 0.40, height: 0.28)
+        let plushProp = NormalizedRect(x: 0.48, y: 0.03, width: 0.44, height: 0.28)
+        let detectedHand = NormalizedRect(x: 0.00, y: 0.02, width: 0.42, height: 0.30)
+        let kept = SubjectTrackerState.filterHandExcludedProposals(
+            proposals: [handProp, plushProp],
+            handBoxes: [detectedHand]
+        )
+        XCTAssertEqual(kept, [plushProp], "Hand-exclusion must remove passing/holding hand proposal and keep plushie")
+
+        // 6. 4% outlier trim strips thin stray clear-bag edges while preserving the whole plushie body!
+        let mw = 100, mh = 100
+        var plushMask = [UInt8](repeating: 0, count: mw * mh)
+        // Main whole plushie body: x=18..76, y=32..68 (58x36 = 2088 px)
+        for y in 32..<68 {
+            for x in 18..<76 { plushMask[y * mw + x] = 1 }
+        }
+        // Thin stray bag edge pixels at x=0..4 and x=95..99 (~30 px total, < 2%)
+        for y in 45..<51 {
+            for x in 0..<4 { plushMask[y * mw + x] = 1 }
+            for x in 96..<100 { plushMask[y * mw + x] = 1 }
+        }
+        let trimmedBox = plushMask.withUnsafeBufferPointer { ptr in
+            SubjectTrackerState.extractInstanceBoundingBox(
+                maskBytes: ptr.baseAddress!,
+                width: mw,
+                height: mh,
+                bytesPerRow: mw,
+                tapBufferPoint: NormalizedPoint(x: 0.48, y: 0.50),
+                outlierTrimPercent: 4
+            )
+        }
+        XCTAssertNotNil(trimmedBox)
+        XCTAssertLessThan(trimmedBox?.width ?? 1.0, 0.68, "4% outlier trim must strip thin clear-bag tails")
+        XCTAssertGreaterThan(trimmedBox?.width ?? 0.0, 0.50, "4% outlier trim must keep the whole plushie body, not just face")
+
+        // 7. Border-clipped plushie at physical gimbal pitch stop (y=0.00, height shrunk to 32% of lockedSize) stays locked!
+        let edgeClipped = ViTTrackOcclusionGate.evaluate(
+            rawConfidence: 0.68,
+            hanningConfidence: 0.55,
+            colorSimilarity: 0.65,
+            rawBox: NormalizedRect(x: 0.36, y: 0.00, width: 0.28, height: 0.10),
+            lastVerifiedBox: NormalizedRect(x: 0.36, y: 0.05, width: 0.30, height: 0.28),
+            lockedSize: (width: 0.30, height: 0.28),
+            isCurrentlyOccluded: false
+        )
+        guard case .locked = edgeClipped else {
+            return XCTFail("Partially visible border-clipped target at gimbal pitch stop must stay locked")
+        }
+
+        // 8. Pitch velocity ramps briskly near top/bottom edges so vertical motion doesn't outrun the gimbal
+        let topEdgeFollow = SubjectTrackerState.computeFollowCommand(
+            subjectCenter: NormalizedPoint(x: 0.50, y: 0.12),
+            maxVelocityDegPerSec: 58.0,
+            orientation: .portrait
+        )
+        XCTAssertGreaterThan(topEdgeFollow.tiltVelocityDegPerSec, 45.0, "Edge tilt speed must ramp briskly to keep up with vertical motion")
+
+        // 9. Hand-severing BFS separates a warm skin forearm/fingers holding a white+blue plushie!
+        let gw = 64, gh = 64
+        var fgMask = [UInt8](repeating: 0, count: gw * gh)
+        var rgba = [UInt8](repeating: 255, count: gw * gh * 4)
+        for y in 0..<gh {
+            for x in 0..<gw {
+                let o = (y * gw + x) * 4
+                // Arm/hand above (y=8..28, x=14..48) in warm skin tone, touching plushie below (y=29..46, x=10..50)
+                if y >= 8 && y <= 28 && x >= 14 && x <= 48 {
+                    fgMask[y * gw + x] = 1
+                    rgba[o] = 195; rgba[o + 1] = 142; rgba[o + 2] = 115 // human skin
+                } else if y >= 29 && y <= 46 && x >= 10 && x <= 50 {
+                    fgMask[y * gw + x] = 1
+                    rgba[o] = 235; rgba[o + 1] = 238; rgba[o + 2] = 245 // white plushie
+                } else {
+                    rgba[o] = 60; rgba[o + 1] = 62; rgba[o + 2] = 65 // background desk
+                }
+            }
+        }
+        let severed = fgMask.withUnsafeBufferPointer { mPtr in
+            rgba.withUnsafeBufferPointer { rPtr in
+                SubjectTrackerState.extractHandSeparatedInstanceBox(
+                    maskBytes: mPtr.baseAddress!,
+                    maskWidth: gw,
+                    maskHeight: gh,
+                    maskBytesPerRow: gw,
+                    rgbaBytes: rPtr.baseAddress!,
+                    rgbaWidth: gw,
+                    rgbaHeight: gh,
+                    rgbaBytesPerRow: gw * 4,
+                    tapBufferPoint: NormalizedPoint(x: 0.45, y: 0.58)
+                )
+            }
+        }
+        XCTAssertNotNil(severed)
+        XCTAssertGreaterThan(severed?.y ?? 0, 0.38, "Hand-severing BFS must detach the holding arm/hand above the plushie!")
+        XCTAssertLessThan(severed?.height ?? 1.0, 0.40, "Box height must hug only the plushie, not the holding arm!")
+
+        // 10. Distant zoo animal (~3% x 3% of frame) is accepted by extractInstanceBoundingBox & selectBestSegmentedObjectBox
+        var zooMask = [UInt8](repeating: 0, count: 100 * 100)
+        for y in 48..<51 { for x in 48..<51 { zooMask[y * 100 + x] = 1 } } // 3% x 3% = 0.0009 area
+        let distantAnimal = zooMask.withUnsafeBufferPointer { ptr in
+            SubjectTrackerState.extractInstanceBoundingBox(
+                maskBytes: ptr.baseAddress!,
+                width: 100,
+                height: 100,
+                bytesPerRow: 100,
+                tapBufferPoint: NormalizedPoint(x: 0.49, y: 0.49)
+            )
+        }
+        XCTAssertNotNil(distantAnimal, "Distant 3%x3% zoo animal must not be filtered out by minimum area threshold")
+
+        // 11. Cinematic CNObjectTracker + Hand-Severed Mask fusion:
+        //     (a) Mid-distance handheld plushie: CNObjectTracker returns exact (0.54,0.52 0.30x0.13) without arm/shirt,
+        //         while mask bled vertically (0.36x0.31) -> prefers crisp Cinematic box!
+        let midCN = NormalizedRect(x: 0.54, y: 0.52, width: 0.30, height: 0.13)
+        let midMaskWithShirt = NormalizedRect(x: 0.52, y: 0.32, width: 0.36, height: 0.31)
+        XCTAssertEqual(
+            SubjectTrackerState.fuseCinematicAndMaskBox(cinematicBox: midCN, cinematicConfidence: 0.835, maskBox: midMaskWithShirt),
+            midCN,
+            "Mid-distance handheld plushie must pick crisp Cinematic box over taller background-bleeding mask"
+        )
+        //     (b) Close-up plushie: CNObjectTracker locked on face (0.20x0.20) inside clean same-height whole-plushie mask (0.59x0.20)
+        //         -> expands to whole plushie!
+        let closeCNHead = NormalizedRect(x: 0.41, y: 0.37, width: 0.20, height: 0.20)
+        let closeMaskWholePlushie = NormalizedRect(x: 0.08, y: 0.41, width: 0.59, height: 0.20)
+        XCTAssertEqual(
+            SubjectTrackerState.fuseCinematicAndMaskBox(cinematicBox: closeCNHead, cinematicConfidence: 0.966, maskBox: closeMaskWholePlushie),
+            closeMaskWholePlushie,
+            "Close-up plushie must expand face-only Cinematic box to clean same-height whole-plushie mask"
+        )
+    }
 }

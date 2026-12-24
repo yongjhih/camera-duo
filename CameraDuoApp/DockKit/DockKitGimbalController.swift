@@ -124,7 +124,7 @@ public final class DockKitGimbalController {
                   maximumSpeed: state.maxYawSpeedRadPerSec
               ),
               let pitchLim = try? DockAccessory.Limits.Limit(
-                  positionRange: (-Double.pi / 3)..<(Double.pi / 3),
+                  positionRange: (-Double.pi * 0.75)..<(Double.pi * 0.75),
                   maximumSpeed: state.maxPitchSpeedRadPerSec
               ) else { return }
         try? accessory.setLimits(DockAccessory.Limits(yaw: yawLim, pitch: pitchLim, roll: nil))

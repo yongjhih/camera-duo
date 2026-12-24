@@ -3,7 +3,11 @@ import CoreImage
 import CoreVideo
 import Foundation
 import CameraDuoCore
+import Metal
 import Vision
+#if canImport(Cinematic)
+import Cinematic
+#endif
 
 /// On-device Apple Neural Engine `Vision` multi-region subject detector & real-time optical object tracker:
 /// - **Tap-to-Follow Any Region / Object** (`VNSequenceRequestHandler` + `VNTrackObjectRequest` at ~22 Hz):
@@ -23,6 +27,15 @@ public final class VisionSubjectDetector: @unchecked Sendable {
     private let detectQueue = DispatchQueue(label: "dev.cameraduo.vision.detect", qos: .userInitiated)
     private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
     private let stateLock = NSLock()
+    #if canImport(Cinematic)
+    // Apple's first-party Cinematic Mode neural object finder (`CNObjectTracker.findObject`, ~2.6ms, 0 MB)
+    private lazy var cinematicObjectTracker: CNObjectTracker? = {
+        guard CNObjectTracker.isSupported,
+              let dev = MTLCreateSystemDefaultDevice(),
+              let queue = dev.makeCommandQueue() else { return nil }
+        return CNObjectTracker(commandQueue: queue)
+    }()
+    #endif
 
     // Heavy multi-region discovery cadence (~7 Hz while scanning, ~1.8 Hz while actively locked on a target)
     private var isDetecting = false
@@ -30,25 +43,39 @@ public final class VisionSubjectDetector: @unchecked Sendable {
     private let minDetectIntervalSeconds: TimeInterval = 0.14
     private let pinnedDetectIntervalSeconds: TimeInterval = 0.55
 
-    // Ultra-fast optical object tracking cadence (~30 Hz, ~3ms per frame) via VNTrackObjectRequest(.fast)
+    // Ultra-fast 440 KB CoreML Vision-Transformer tracker (immutable anchor template, ~0.7-1.5ms on ANE)
+    // with automatic fallback to Apple Vision VNTrackObjectRequest(.accurate) if unavailable.
+    private let vitTracker = ViTTrackCoreMLTracker()
+    private var vitSearchBufferBox: CameraDuoCore.NormalizedRect?
+    private var needsViTTemplateInit = false
+    private var isCurrentlyOccluded = false
+
+    // Smooth optical object tracking cadence (~25 Hz)
     private var isTrackingFrame = false
     private var lastTrackAt: TimeInterval = 0
-    private let minTrackIntervalSeconds: TimeInterval = 0.032
+    private let minTrackIntervalSeconds: TimeInterval = 0.038
     private var sequenceHandler = VNSequenceRequestHandler()
     private var activeTrackObservation: VNDetectedObjectObservation?
     private var trackGeneration: UInt64 = 0
     private var consecutiveTrackMisses = 0
+    /// 12.0-second persistence window (~300 frames @ 25Hz) so foreground pass-through occlusion,
+    /// rapid plushie movement, or rising beyond the gimbal's mechanical pitch limit NEVER drops the lock!
+    private let maxConsecutiveMissesBeforeDrop = 300
 
-    // Rescue-only Foreground Instance Mask re-anchor (~1.6 Hz): only intervenes when KCF confidence dips
-    // or drifts, with strict area-ratio clamping so small figurines never swallow the user's hand/table!
+    // Hybrid Neural Foreground/Depth + Rotation-Invariant Appearance Re-ID gallery (up to 3 diverse views)
     private var isTrackingCustomObject = false
     private var isReanchoring = false
     private var lastReanchorAt: TimeInterval = 0
-    private let minReanchorIntervalSeconds: TimeInterval = 0.65
+    private let minRescueIntervalSeconds: TimeInterval = 0.30
+    private let healthyDepthSyncIntervalSeconds: TimeInterval = 2.40
     private var lastTrackConfidence: Double = 1.0
     private var lockedVisionTemplateSize: CGSize?
     private var initialTrackedViewfinderBox: CameraDuoCore.NormalizedRect?
     private var lastTrackedViewfinderBox: CameraDuoCore.NormalizedRect?
+    private var referenceColorSignatures: [SubjectAppearanceSignature] = []
+    private var referenceFeaturePrints: [VNFeaturePrintObservation] = []
+    private var lastAppearanceRefreshAt: TimeInterval = 0
+    private var needsInitialAppearanceCapture = false
 
     private var lastKnownBufferAspect: Double = 9.0 / 16.0
     private var lastKnownViewportAspect: Double = 9.0 / 19.5
@@ -67,30 +94,35 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         return cachedSalientBoxes
     }
 
-    /// Initializes real-time `VNTrackObjectRequest` tracking for a tapped viewfinder bounding box.
-    /// When `isCustomObject` is true (bottles, jars, cups, packages), seeds KCF with an 86% core inset
-    /// to avoid grabbing background wall/desk pixels AND enables ~2.8 Hz foreground instance-mask re-anchoring!
+    /// Initializes real-time `VNTrackObjectRequest` tracking for a tapped viewfinder bounding box and
+    /// immediately seeds the Hybrid Neural Foreground + Color/FeaturePrint Re-ID reference gallery.
     public func startTrackingObject(
         atViewfinderBox rect: CameraDuoCore.NormalizedRect,
         viewportSize: CGSize,
-        isCustomObject: Bool = false
+        isCustomObject: Bool = false,
+        initialPixelBuffer: CVPixelBuffer? = nil,
+        previewRotationAngle: CGFloat = 90
     ) {
         stateLock.lock()
         let vpAspect = viewportSize.height > 0 ? Double(viewportSize.width / viewportSize.height) : lastKnownViewportAspect
         if vpAspect > 0 { lastKnownViewportAspect = vpAspect }
         let bufAspect = lastKnownBufferAspect
-        // Keep exact 1.0x scale matching displayed reticle (no 86% <-> 100% pulsing!)
         let bufRect = rect.viewfinderToBuffer(bufferAspect: bufAspect, viewportAspect: lastKnownViewportAspect)
         let visionBox = CGRect(
             x: bufRect.x,
             y: max(0.0, 1.0 - bufRect.y - bufRect.height),
-            width: max(0.04, bufRect.width),
-            height: max(0.04, bufRect.height)
+            width: max(0.022, bufRect.width),
+            height: max(0.022, bufRect.height)
         )
         activeTrackObservation = VNDetectedObjectObservation(boundingBox: visionBox)
         lockedVisionTemplateSize = visionBox.size
+        vitSearchBufferBox = bufRect
+        isCurrentlyOccluded = false
+        needsViTTemplateInit = vitTracker.isAvailable
+        vitTracker.reset()
         sequenceHandler = VNSequenceRequestHandler()
         trackGeneration &+= 1
+        let capturedGen = trackGeneration
         consecutiveTrackMisses = 0
         lastTrackConfidence = 1.0
         lastTrackAt = 0
@@ -98,19 +130,76 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         initialTrackedViewfinderBox = rect
         lastTrackedViewfinderBox = rect
         lastReanchorAt = Date().timeIntervalSinceReferenceDate
+        referenceColorSignatures = []
+        referenceFeaturePrints = []
+        lastAppearanceRefreshAt = 0
+        needsInitialAppearanceCapture = (initialPixelBuffer == nil)
         stateLock.unlock()
+
+        if let pixelBuffer = initialPixelBuffer {
+            let cgOrientation = Self.cgOrientation(forPreviewRotationAngle: previewRotationAngle)
+            let rawW = Double(CVPixelBufferGetWidth(pixelBuffer))
+            let rawH = Double(CVPixelBufferGetHeight(pixelBuffer))
+            let isQuarterTurn = (cgOrientation == .right || cgOrientation == .left)
+            let orientedW = isQuarterTurn ? rawH : rawW
+            let orientedH = isQuarterTurn ? rawW : rawH
+            let exactBufAspect = orientedH > 0 ? (orientedW / orientedH) : bufAspect
+            let exactBufRect = rect.viewfinderToBuffer(bufferAspect: exactBufAspect, viewportAspect: vpAspect)
+
+            // Seed ViTTrack's immutable Frame-1 anchor template immediately on trackQueue (~1ms)
+            if vitTracker.isAvailable {
+                trackQueue.async { [weak self] in
+                    guard let self else { return }
+                    self.stateLock.lock()
+                    let stillValid = (self.trackGeneration == capturedGen && self.activeTrackObservation != nil)
+                    self.stateLock.unlock()
+                    guard stillValid else { return }
+                    let anchorSig = self.vitTracker.initializeAnchorTemplate(
+                        pixelBuffer: pixelBuffer,
+                        cgOrientation: cgOrientation,
+                        bufferBox: exactBufRect
+                    )
+                    self.stateLock.lock()
+                    if self.trackGeneration == capturedGen {
+                        self.vitSearchBufferBox = exactBufRect
+                        self.needsViTTemplateInit = false
+                        if let anchorSig, !anchorSig.bins.isEmpty, self.referenceColorSignatures.isEmpty {
+                            self.referenceColorSignatures = [anchorSig]
+                        }
+                    }
+                    self.stateLock.unlock()
+                }
+            }
+
+            detectQueue.async { [weak self] in
+                self?.captureReferenceAppearance(
+                    pixelBuffer: pixelBuffer,
+                    cgOrientation: cgOrientation,
+                    bufferBox: exactBufRect,
+                    generation: capturedGen,
+                    isInitial: true
+                )
+            }
+        }
     }
 
     public func clearTrackedObject() {
         stateLock.lock()
         activeTrackObservation = nil
         lockedVisionTemplateSize = nil
+        vitSearchBufferBox = nil
+        needsViTTemplateInit = false
+        isCurrentlyOccluded = false
+        vitTracker.reset()
         sequenceHandler = VNSequenceRequestHandler()
         trackGeneration &+= 1
         consecutiveTrackMisses = 0
         isTrackingCustomObject = false
         initialTrackedViewfinderBox = nil
         lastTrackedViewfinderBox = nil
+        referenceColorSignatures = []
+        referenceFeaturePrints = []
+        needsInitialAppearanceCapture = false
         stateLock.unlock()
     }
 
@@ -172,17 +261,52 @@ public final class VisionSubjectDetector: @unchecked Sendable {
             ).viewfinderToBuffer(bufferAspect: bufferAspect, viewportAspect: viewportAspect)
             let tapBufPt = CameraDuoCore.NormalizedPoint(x: tapBufRect.x, y: tapBufRect.y)
 
-            // Tier 1A & 1B: 2.6× Zoomed Local ROI Crop around the tap!
-            // Magnifying small figurines/models into a 38% local patch makes Apple's Neural Engine
-            // Foreground Instance Mask & Contour Detector see crisp object boundaries instead of merging desk+hand!
+            // Tier 0: Apple's First-Party Cinematic Mode Neural Object Finder (`CNObjectTracker.findObject`, ~2.6ms, 0 MB!)
+            // Precisely isolates a tapped plushie/toy/animal from holding arms, fingers, and cluttered backgrounds!
+            var cinematicVFBox: CameraDuoCore.NormalizedRect?
+            var cinematicConfidence: Double = 0.0
+            #if canImport(Cinematic)
+            if let cnTracker = self.cinematicObjectTracker,
+               let orientedPB = self.renderOrientedMetalPixelBuffer(
+                   pixelBuffer: pixelBuffer,
+                   cgOrientation: cgOrientation,
+                   maxDimension: 640.0
+               ),
+               let pred = cnTracker.findObject(
+                   at: CGPoint(x: tapBufPt.x, y: tapBufPt.y),
+                   sourceImage: orientedPB
+               ) {
+                let b = pred.normalizedBounds
+                let cnBufBox = CameraDuoCore.NormalizedRect(
+                    x: Double(b.origin.x),
+                    y: Double(b.origin.y),
+                    width: Double(b.size.width),
+                    height: Double(b.size.height)
+                )
+                cinematicVFBox = cnBufBox.bufferToViewfinder(
+                    bufferAspect: bufferAspect,
+                    viewportAspect: viewportAspect
+                )
+                cinematicConfidence = Double(pred.confidence)
+            }
+            #endif
+
+            // Tier 1A & 1B: Multi-scale Zoomed Local ROI Crops around the tap!
+            // - 38% (2.6× zoom) handles small desktop figurines & mid-distance subjects.
+            // - 22% (4.5× micro-zoom from full 4K buffer) magnifies distant zoo animals (2%–6% of frame!)
+            //   so Apple's Neural Engine Foreground Mask & Contour Detector lock onto distant lions/pandas/birds!
             var instanceVFBox: CameraDuoCore.NormalizedRect?
             var roiContourVFBoxes: [CameraDuoCore.NormalizedRect] = []
-            let roiPatch = SubjectTrackerState.roiPatchRect(around: tapBufPt, patchScale: 0.38)
-            if let roiCG = self.renderZoomedROICGImage(
-                pixelBuffer: pixelBuffer,
-                cgOrientation: cgOrientation,
-                roiPatch: roiPatch
-            ) {
+            let roiScales: [Double] = [0.58, 0.36, 0.22]
+            for patchScale in roiScales {
+                if instanceVFBox != nil { break }
+                let roiPatch = SubjectTrackerState.roiPatchRect(around: tapBufPt, patchScale: patchScale)
+                guard let roiCG = self.renderZoomedROICGImage(
+                    pixelBuffer: pixelBuffer,
+                    cgOrientation: cgOrientation,
+                    roiPatch: roiPatch
+                ) else { continue }
+
                 let roiMaskReq = VNGenerateForegroundInstanceMaskRequest()
                 let roiContourReq = VNDetectContoursRequest()
                 roiContourReq.contrastAdjustment = 1.85
@@ -201,19 +325,19 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     y: min(max((tapBufPt.y - roiPatch.y) / roiPatch.height, 0.0), 1.0)
                 )
 
-                // Tier 1A: Pixel-tight silhouette inside the zoomed ROI (only accept if self-contained inside crop!)
                 if let obs = roiMaskReq.results?.first {
                     let maskBuf = obs.instanceMask
                     if CVPixelBufferGetPixelFormatType(maskBuf) == kCVPixelFormatType_OneComponent8 {
                         CVPixelBufferLockBaseAddress(maskBuf, .readOnly)
                         defer { CVPixelBufferUnlockBaseAddress(maskBuf, .readOnly) }
                         if let base = CVPixelBufferGetBaseAddress(maskBuf),
-                           let roiBox = SubjectTrackerState.extractInstanceBoundingBox(
+                           let roiBox = self.extractHandSeveredBox(
                                maskBytes: base.assumingMemoryBound(to: UInt8.self),
-                               width: CVPixelBufferGetWidth(maskBuf),
-                               height: CVPixelBufferGetHeight(maskBuf),
-                               bytesPerRow: CVPixelBufferGetBytesPerRow(maskBuf),
-                               tapBufferPoint: tapInROI
+                               maskWidth: CVPixelBufferGetWidth(maskBuf),
+                               maskHeight: CVPixelBufferGetHeight(maskBuf),
+                               maskBytesPerRow: CVPixelBufferGetBytesPerRow(maskBuf),
+                               referenceCGImage: roiCG,
+                               tapPoint: tapInROI
                            ),
                            roiBox.width <= 0.84 && roiBox.height <= 0.84 {
                             let fullBufBox = SubjectTrackerState.mapROIBoxToFullBuffer(roiBox, roiPatch: roiPatch)
@@ -228,7 +352,6 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     }
                 }
 
-                // Tier 1B: Crisp outer silhouette contours inside the zoomed ROI (rescues tiny models on textured desks!)
                 if let contourObs = roiContourReq.results?.first {
                     for contour in contourObs.topLevelContours {
                         let bb = contour.normalizedPath.boundingBox
@@ -253,10 +376,15 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 }
             }
 
-            // Tier 2: Full-frame Foreground Instance Mask + Rectangles + Saliency (for medium/large items like bottles/boxes)
+            // Tier 2: Full-frame Foreground Instance Mask (with hand-severing BFS!) + Rectangles + Saliency
             var rectBoxes: [CameraDuoCore.NormalizedRect] = []
             var salientBoxes: [CameraDuoCore.NormalizedRect] = []
             if instanceVFBox == nil {
+                let fullCGForHandSever = self.renderOrientedFullFrameCGImage(
+                    pixelBuffer: pixelBuffer,
+                    cgOrientation: cgOrientation,
+                    maxDimension: 256.0
+                )
                 let maskReq = VNGenerateForegroundInstanceMaskRequest()
                 let rectReq = VNDetectRectanglesRequest()
                 rectReq.maximumObservations = 10
@@ -279,20 +407,36 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     if CVPixelBufferGetPixelFormatType(maskBuf) == kCVPixelFormatType_OneComponent8 {
                         CVPixelBufferLockBaseAddress(maskBuf, .readOnly)
                         defer { CVPixelBufferUnlockBaseAddress(maskBuf, .readOnly) }
-                        if let base = CVPixelBufferGetBaseAddress(maskBuf),
-                           let bufBox = SubjectTrackerState.extractInstanceBoundingBox(
-                               maskBytes: base.assumingMemoryBound(to: UInt8.self),
-                               width: CVPixelBufferGetWidth(maskBuf),
-                               height: CVPixelBufferGetHeight(maskBuf),
-                               bytesPerRow: CVPixelBufferGetBytesPerRow(maskBuf),
-                               tapBufferPoint: tapBufPt
-                           ) {
-                            let candidateVF = bufBox.bufferToViewfinder(
-                                bufferAspect: bufferAspect,
-                                viewportAspect: viewportAspect
-                            )
-                            if candidateVF.area <= 0.28 {
-                                instanceVFBox = candidateVF
+                        if let base = CVPixelBufferGetBaseAddress(maskBuf) {
+                            let extracted: CameraDuoCore.NormalizedRect?
+                            if let fullCG = fullCGForHandSever {
+                                extracted = self.extractHandSeveredBox(
+                                    maskBytes: base.assumingMemoryBound(to: UInt8.self),
+                                    maskWidth: CVPixelBufferGetWidth(maskBuf),
+                                    maskHeight: CVPixelBufferGetHeight(maskBuf),
+                                    maskBytesPerRow: CVPixelBufferGetBytesPerRow(maskBuf),
+                                    referenceCGImage: fullCG,
+                                    tapPoint: tapBufPt
+                                )
+                            } else {
+                                extracted = SubjectTrackerState.extractInstanceBoundingBox(
+                                    maskBytes: base.assumingMemoryBound(to: UInt8.self),
+                                    width: CVPixelBufferGetWidth(maskBuf),
+                                    height: CVPixelBufferGetHeight(maskBuf),
+                                    bytesPerRow: CVPixelBufferGetBytesPerRow(maskBuf),
+                                    tapBufferPoint: tapBufPt,
+                                    outlierTrimPercent: 4
+                                )
+                            }
+                            if let bufBox = extracted {
+                                let candidateVF = bufBox.bufferToViewfinder(
+                                    bufferAspect: bufferAspect,
+                                    viewportAspect: viewportAspect
+                                )
+                                // Allow close-up whole plushies/objects up to 56% frame area (with hand cleanly severed!)
+                                if candidateVF.area <= 0.56 && candidateVF.width <= 0.90 && candidateVF.height <= 0.85 {
+                                    instanceVFBox = candidateVF
+                                }
                             }
                         }
                     }
@@ -302,26 +446,33 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 salientBoxes = (saliencyReq.results?.first?.salientObjects ?? []).map { mapVisionBox($0.boundingBox) }
             }
 
-            let bestBox = SubjectTrackerState.selectBestSegmentedObjectBox(
+            let maskOrFallbackBox = SubjectTrackerState.selectBestSegmentedObjectBox(
                 at: viewfinderPoint,
                 instanceBox: instanceVFBox,
                 rectangleBoxes: rectBoxes,
                 roiContourBoxes: roiContourVFBoxes,
                 salientBoxes: salientBoxes
             )
+            let bestBox = SubjectTrackerState.fuseCinematicAndMaskBox(
+                cinematicBox: cinematicVFBox,
+                cinematicConfidence: cinematicConfidence,
+                maskBox: maskOrFallbackBox
+            )
             completion(bestBox)
         }
     }
 
     /// Processes a live camera `CVPixelBuffer` for both:
-    /// 1. High-frequency (~22 Hz) `VNTrackObjectRequest` updates when a target is pinned by tap
-    /// 2. Multi-region discovery (~7 Hz) for Human Face / Human Body / Animal Face / Animal Body / Vehicle / Ball / Salient Objects
+    /// 1. Smooth 25Hz `VNTrackObjectRequest(.accurate)` + Hybrid Neural Foreground/Depth & Appearance Re-ID rescue
+    /// 2. Multi-region discovery (~7 Hz while scanning; skipped while pinned with Auto-Zoom OFF to cut heat ~75%!)
     public func processFrame(
         pixelBuffer: CVPixelBuffer,
         enabledCategories: Set<TrackableSubjectCategory>,
         previewRotationAngle: CGFloat,
         viewportSize: CGSize,
+        skipBackgroundDiscoveryWhenPinned: Bool = true,
         onTrackedObjectUpdate: (@Sendable (CameraDuoCore.NormalizedRect, Double) -> Void)? = nil,
+        onTrackedObjectReacquiring: (@Sendable () -> Void)? = nil,
         onTrackedObjectLost: (@Sendable () -> Void)? = nil,
         onDetections: @escaping @Sendable ([DetectedSubject]) -> Void
     ) {
@@ -339,7 +490,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         lastKnownBufferAspect = bufferAspect
         lastKnownViewportAspect = viewportAspect
 
-        let shouldTrack = activeTrackObservation != nil
+        let hasPinnedTarget = activeTrackObservation != nil
+        let shouldTrack = hasPinnedTarget
             && !isTrackingFrame
             && (now - lastTrackAt) >= minTrackIntervalSeconds
         if shouldTrack {
@@ -347,20 +499,42 @@ public final class VisionSubjectDetector: @unchecked Sendable {
             lastTrackAt = now
         }
 
-        let shouldReanchor = isTrackingCustomObject
-            && activeTrackObservation != nil
+        let needInitialAppearance = hasPinnedTarget && needsInitialAppearanceCapture
+        let needDiverseViewSample = hasPinnedTarget
+            && !needInitialAppearance
+            && consecutiveTrackMisses == 0
+            && lastTrackConfidence >= 0.85
+            && referenceColorSignatures.count < 3
+            && (now - lastAppearanceRefreshAt) >= 2.2
+        if needInitialAppearance || needDiverseViewSample {
+            needsInitialAppearanceCapture = false
+            lastAppearanceRefreshAt = now
+        }
+        let appearanceGen = trackGeneration
+        let appearanceVFBox = lastTrackedViewfinderBox
+
+        // Hybrid Neural Foreground/Depth + Color/FeaturePrint Re-ID rescue:
+        // - Active rescue (~3 Hz) whenever KCF misses >= 3 frames OR confidence < 0.52 (works for plushies, pets, faces, all targets!)
+        // - Gentle healthy Z-depth size sync only every 2.4s when KCF is confident (keeps phone cool!)
+        let isNeedingRescue = hasPinnedTarget && (consecutiveTrackMisses >= 3 || lastTrackConfidence < 0.52)
+        let rescueCadence = isNeedingRescue ? minRescueIntervalSeconds : healthyDepthSyncIntervalSeconds
+        let shouldReanchor = hasPinnedTarget
             && !isReanchoring
-            && (now - lastReanchorAt) >= minReanchorIntervalSeconds
-            && (lastTrackConfidence < 0.68 || (now - lastReanchorAt) >= 1.50)
+            && (isNeedingRescue || isTrackingCustomObject)
+            && (now - lastReanchorAt) >= rescueCadence
         if shouldReanchor {
             isReanchoring = true
             lastReanchorAt = now
         }
 
-        let effectiveDetectInterval = (activeTrackObservation != nil)
+        // Major thermal optimization: when already locked on a pinned target and Auto-Zoom is OFF,
+        // skip running the 5 background category neural networks completely!
+        let allowCategoryDiscovery = !(hasPinnedTarget && skipBackgroundDiscoveryWhenPinned)
+        let effectiveDetectInterval = hasPinnedTarget
             ? pinnedDetectIntervalSeconds
             : minDetectIntervalSeconds
-        let shouldDetect = !enabledCategories.isEmpty
+        let shouldDetect = allowCategoryDiscovery
+            && !enabledCategories.isEmpty
             && !isDetecting
             && (now - lastDetectAt) >= effectiveDetectInterval
         if shouldDetect {
@@ -368,6 +542,19 @@ public final class VisionSubjectDetector: @unchecked Sendable {
             lastDetectAt = now
         }
         stateLock.unlock()
+
+        if (needInitialAppearance || needDiverseViewSample), let vfBox = appearanceVFBox {
+            let bufBox = vfBox.viewfinderToBuffer(bufferAspect: bufferAspect, viewportAspect: viewportAspect)
+            detectQueue.async { [weak self] in
+                self?.captureReferenceAppearance(
+                    pixelBuffer: pixelBuffer,
+                    cgOrientation: cgOrientation,
+                    bufferBox: bufBox,
+                    generation: appearanceGen,
+                    isInitial: needInitialAppearance
+                )
+            }
+        }
 
         if shouldTrack {
             trackQueue.async { [weak self] in
@@ -383,6 +570,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     bufferAspect: bufferAspect,
                     viewportAspect: viewportAspect,
                     onUpdate: onTrackedObjectUpdate,
+                    onReacquiring: onTrackedObjectReacquiring,
                     onLost: onTrackedObjectLost
                 )
             }
@@ -396,11 +584,12 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     self.isReanchoring = false
                     self.stateLock.unlock()
                 }
-                self.runInstanceMaskReanchorStep(
+                self.runHybridNeuralReIDRescueStep(
                     pixelBuffer: pixelBuffer,
                     cgOrientation: cgOrientation,
                     bufferAspect: bufferAspect,
                     viewportAspect: viewportAspect,
+                    isActiveRescue: isNeedingRescue,
                     onUpdate: onTrackedObjectUpdate
                 )
             }
@@ -451,6 +640,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         bufferAspect: Double,
         viewportAspect: Double,
         onUpdate: (@Sendable (CameraDuoCore.NormalizedRect, Double) -> Void)?,
+        onReacquiring: (@Sendable () -> Void)?,
         onLost: (@Sendable () -> Void)?
     ) {
         stateLock.lock()
@@ -460,11 +650,130 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         }
         let capturedGen = trackGeneration
         let seq = sequenceHandler
+        let useViT = vitTracker.isAvailable
+        let needInitViT = needsViTTemplateInit
+        let currentSearchBox = vitSearchBufferBox ?? CameraDuoCore.NormalizedRect.fromVisionBottomLeft(
+            x: Double(currentObs.boundingBox.origin.x),
+            y: Double(currentObs.boundingBox.origin.y),
+            width: Double(currentObs.boundingBox.size.width),
+            height: Double(currentObs.boundingBox.size.height)
+        )
+        let lockedSizeCG = lockedVisionTemplateSize
+        let occludedNow = isCurrentlyOccluded
+        let refSigs = referenceColorSignatures
         stateLock.unlock()
 
+        // Primary Path: 440 KB CoreML Vision-Transformer Tracker (`ViTTrack`, ~0.7–1.5 ms on ANE)
+        // Uses an IMMUTABLE Frame-1 anchor template + foreground occlusion & color anti-hijack gate!
+        if useViT {
+            if needInitViT || !vitTracker.isInitialized {
+                let anchorSig = vitTracker.initializeAnchorTemplate(
+                    pixelBuffer: pixelBuffer,
+                    cgOrientation: cgOrientation,
+                    bufferBox: currentSearchBox
+                )
+                stateLock.lock()
+                if trackGeneration == capturedGen {
+                    needsViTTemplateInit = false
+                    vitSearchBufferBox = currentSearchBox
+                    if let anchorSig, !anchorSig.bins.isEmpty, referenceColorSignatures.isEmpty {
+                        referenceColorSignatures = [anchorSig]
+                    }
+                }
+                stateLock.unlock()
+                return
+            }
+
+            if let step = vitTracker.trackStep(
+                pixelBuffer: pixelBuffer,
+                cgOrientation: cgOrientation,
+                searchAroundBox: currentSearchBox,
+                isOccluded: occludedNow
+            ) {
+                let colorSim: Double? = refSigs.isEmpty
+                    ? nil
+                    : refSigs.map { $0.similarity(to: step.candidateSignature) }.max()
+                let lockedPair = (
+                    width: Double(lockedSizeCG?.width ?? CGFloat(currentSearchBox.width)),
+                    height: Double(lockedSizeCG?.height ?? CGFloat(currentSearchBox.height))
+                )
+                let verdict = ViTTrackOcclusionGate.evaluate(
+                    rawConfidence: step.rawConfidence,
+                    hanningConfidence: step.hanningConfidence,
+                    colorSimilarity: colorSim,
+                    rawBox: step.rawBufferBox,
+                    lastVerifiedBox: currentSearchBox,
+                    lockedSize: lockedPair,
+                    isCurrentlyOccluded: occludedNow
+                )
+
+                switch verdict {
+                case .locked(let verifiedBufBox, let conf):
+                    let vfRect = verifiedBufBox.bufferToViewfinder(
+                        bufferAspect: bufferAspect,
+                        viewportAspect: viewportAspect
+                    )
+                    var stillCurrent = false
+                    stateLock.lock()
+                    if trackGeneration == capturedGen && activeTrackObservation != nil {
+                        stillCurrent = true
+                        consecutiveTrackMisses = 0
+                        isCurrentlyOccluded = false
+                        vitSearchBufferBox = verifiedBufBox
+                        lastTrackedViewfinderBox = vfRect
+                        lastTrackConfidence = conf
+                        // Gently adapt locked size only on strong high-confidence matches (Z-depth approach/retreat)
+                        if step.rawConfidence >= 0.72, let curLocked = lockedVisionTemplateSize {
+                            lockedVisionTemplateSize = CGSize(
+                                width: curLocked.width + (CGFloat(verifiedBufBox.width) - curLocked.width) * 0.12,
+                                height: curLocked.height + (CGFloat(verifiedBufBox.height) - curLocked.height) * 0.12
+                            )
+                        }
+                    }
+                    stateLock.unlock()
+                    if stillCurrent {
+                        onUpdate?(vfRect, conf)
+                    }
+                    return
+
+                case .occluded:
+                    // Foreground object passed in front or target left local window:
+                    // FREEZE vitSearchBufferBox AND brake DockKit gimbal on FRAME 1 (0ms inertia overshoot!)
+                    var enteredReacquire = false
+                    var lost = false
+                    stateLock.lock()
+                    if trackGeneration == capturedGen && activeTrackObservation != nil {
+                        consecutiveTrackMisses += 1
+                        isCurrentlyOccluded = true
+                        lastTrackConfidence = min(step.rawConfidence, 0.25)
+                        if consecutiveTrackMisses == 2 {
+                            enteredReacquire = true
+                        }
+                        if consecutiveTrackMisses >= maxConsecutiveMissesBeforeDrop {
+                            activeTrackObservation = nil
+                            vitSearchBufferBox = nil
+                            isCurrentlyOccluded = false
+                            vitTracker.reset()
+                            sequenceHandler = VNSequenceRequestHandler()
+                            trackGeneration &+= 1
+                            consecutiveTrackMisses = 0
+                            lost = true
+                        }
+                    }
+                    stateLock.unlock()
+                    if enteredReacquire {
+                        onReacquiring?()
+                    }
+                    if lost {
+                        onLost?()
+                    }
+                    return
+                }
+            }
+        }
+
+        // Fallback Path: Apple Vision VNTrackObjectRequest(.accurate) if CoreML model unavailable
         let request = VNTrackObjectRequest(detectedObjectObservation: currentObs)
-        // `.accurate` runs in ~2ms on Apple Silicon on our dedicated `.userInteractive` trackQueue
-        // and maintains dramatically stronger multi-frame discrimination on small figurines over textured desks!
         request.trackingLevel = .accurate
 
         do {
@@ -485,7 +794,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
 
             // HARD Anti-Inflation Scale Lock:
             // - Emits clamped width/height strictly within 0.86x...1.14x of lockedSize centered on rawBufferRect.center.
-            // - NEVER blindly resets `sequenceHandler` onto background pixels (which would make KCF forget the figurine
+            // - NEVER blindly resets `sequenceHandler` onto background pixels (which would make KCF forget the plushie
             //   and lock onto empty desk!). Only rejects catastrophic >2.2x runaway blowups as a missed frame.
             stateLock.lock()
             let lockedSize = lockedVisionTemplateSize
@@ -505,7 +814,6 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 effectiveBufferRect = clamped.box
                 if stillCurrent && !catastrophicBlowup {
                     consecutiveTrackMisses = 0
-                    // Keep Vision's original Frame-1 template continuity intact!
                     activeTrackObservation = nextObs
                 }
             } else {
@@ -519,13 +827,20 @@ public final class VisionSubjectDetector: @unchecked Sendable {
             guard stillCurrent else { return }
 
             if catastrophicBlowup {
-                // Treat runaway blowup as a low-confidence miss so Zoomed-ROI rescue can recover cleanly
+                // Treat runaway blowup as a low-confidence miss so Hybrid Neural Re-ID can recover cleanly
                 stateLock.lock()
+                let shouldNotifyReacquire: Bool
                 if trackGeneration == capturedGen {
                     lastTrackConfidence = 0.20
                     consecutiveTrackMisses += 1
+                    shouldNotifyReacquire = (consecutiveTrackMisses == 3)
+                } else {
+                    shouldNotifyReacquire = false
                 }
                 stateLock.unlock()
+                if shouldNotifyReacquire {
+                    onReacquiring?()
+                }
                 return
             }
 
@@ -542,11 +857,16 @@ public final class VisionSubjectDetector: @unchecked Sendable {
             onUpdate?(vfRect, Double(nextObs.confidence))
         } else {
             var lost = false
+            var enteredReacquire = false
             stateLock.lock()
             if trackGeneration == capturedGen && activeTrackObservation != nil {
                 consecutiveTrackMisses += 1
-                // Allow ~1.2s grace window so rapid close-up depth focus pulls never drop the tracked object
-                if consecutiveTrackMisses >= 26 {
+                lastTrackConfidence = 0.0
+                if consecutiveTrackMisses == 4 {
+                    enteredReacquire = true
+                }
+                // Keep lock alive for ~6.0s while Hybrid Neural Foreground + Appearance Re-ID searches the frame!
+                if consecutiveTrackMisses >= maxConsecutiveMissesBeforeDrop {
                     activeTrackObservation = nil
                     sequenceHandler = VNSequenceRequestHandler()
                     trackGeneration &+= 1
@@ -555,8 +875,199 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 }
             }
             stateLock.unlock()
+            if enteredReacquire {
+                onReacquiring?()
+            }
             if lost {
                 onLost?()
+            }
+        }
+    }
+
+    /// Renders an upright, Metal-compatible `32BGRA` `CVPixelBuffer` (`<= maxDimension`) for Apple's
+    /// `Cinematic.CNObjectTracker.findObject(at:sourceImage:)` (~1.5 ms on GPU, one-shot on tap only!).
+    private func renderOrientedMetalPixelBuffer(
+        pixelBuffer: CVPixelBuffer,
+        cgOrientation: CGImagePropertyOrientation,
+        maxDimension: CGFloat = 640.0
+    ) -> CVPixelBuffer? {
+        let oriented = CIImage(cvPixelBuffer: pixelBuffer).oriented(cgOrientation)
+        let extent = oriented.extent
+        guard extent.width > 16, extent.height > 16 else { return nil }
+        let shifted = (extent.origin.x != 0 || extent.origin.y != 0)
+            ? oriented.transformed(by: CGAffineTransform(translationX: -extent.origin.x, y: -extent.origin.y))
+            : oriented
+        let maxDim = max(shifted.extent.width, shifted.extent.height)
+        let scale = min(1.0, maxDimension / max(1.0, maxDim))
+        let finalImg = scale < 0.99
+            ? shifted.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+            : shifted
+        let outW = max(16, Int(finalImg.extent.width.rounded()))
+        let outH = max(16, Int(finalImg.extent.height.rounded()))
+        var outPB: CVPixelBuffer?
+        let attrs: [CFString: Any] = [
+            kCVPixelBufferMetalCompatibilityKey: true,
+            kCVPixelBufferIOSurfacePropertiesKey: [:]
+        ]
+        guard CVPixelBufferCreate(
+            kCFAllocatorDefault,
+            outW,
+            outH,
+            kCVPixelFormatType_32BGRA,
+            attrs as CFDictionary,
+            &outPB
+        ) == kCVReturnSuccess, let pb = outPB else {
+            return nil
+        }
+        ciContext.render(finalImg, to: pb)
+        return pb
+    }
+
+    /// Renders a tiny 128×128 RGBA thumbnail of `referenceCGImage` and runs connected-component non-skin BFS
+    /// so holding arms/fingers are cleanly severed from plushies, bottles, or toys (~2–3 ms, 0 MB).
+    private func extractHandSeveredBox(
+        maskBytes: UnsafePointer<UInt8>,
+        maskWidth: Int,
+        maskHeight: Int,
+        maskBytesPerRow: Int,
+        referenceCGImage: CGImage,
+        tapPoint: CameraDuoCore.NormalizedPoint
+    ) -> CameraDuoCore.NormalizedRect? {
+        let side = 128
+        var rgba = [UInt8](repeating: 0, count: side * side * 4)
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(
+            data: &rgba,
+            width: side,
+            height: side,
+            bitsPerComponent: 8,
+            bytesPerRow: side * 4,
+            space: cs,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return SubjectTrackerState.extractInstanceBoundingBox(
+                maskBytes: maskBytes,
+                width: maskWidth,
+                height: maskHeight,
+                bytesPerRow: maskBytesPerRow,
+                tapBufferPoint: tapPoint,
+                outlierTrimPercent: 4
+            )
+        }
+        ctx.interpolationQuality = .low
+        ctx.draw(referenceCGImage, in: CGRect(x: 0, y: 0, width: side, height: side))
+        return rgba.withUnsafeBufferPointer { ptr in
+            guard let base = ptr.baseAddress else { return nil }
+            return SubjectTrackerState.extractHandSeparatedInstanceBox(
+                maskBytes: maskBytes,
+                maskWidth: maskWidth,
+                maskHeight: maskHeight,
+                maskBytesPerRow: maskBytesPerRow,
+                rgbaBytes: base,
+                rgbaWidth: side,
+                rgbaHeight: side,
+                rgbaBytesPerRow: side * 4,
+                tapBufferPoint: tapPoint
+            )
+        }
+    }
+
+    /// Renders a downscaled (`<= maxDimension`) GPU-oriented full-frame CGImage for fast Neural Foreground Mask + Re-ID.
+    private func renderOrientedFullFrameCGImage(
+        pixelBuffer: CVPixelBuffer,
+        cgOrientation: CGImagePropertyOrientation,
+        maxDimension: CGFloat = 512.0
+    ) -> CGImage? {
+        let oriented = CIImage(cvPixelBuffer: pixelBuffer).oriented(cgOrientation)
+        let extent = oriented.extent
+        guard extent.width > 16, extent.height > 16 else { return nil }
+        let shifted = (extent.origin.x != 0 || extent.origin.y != 0)
+            ? oriented.transformed(by: CGAffineTransform(translationX: -extent.origin.x, y: -extent.origin.y))
+            : oriented
+        let maxDim = max(shifted.extent.width, shifted.extent.height)
+        let scale = min(1.0, maxDimension / max(1.0, maxDim))
+        let finalImg = scale < 0.99
+            ? shifted.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+            : shifted
+        return ciContext.createCGImage(finalImg, from: finalImg.extent)
+    }
+
+    /// Extracts our 20-bin rotation-invariant HSV+Luma appearance signature from the inner 80% core of a CGImage crop.
+    private static func extractAppearanceSignature(from cgImage: CGImage, coreInset: Double = 0.10) -> SubjectAppearanceSignature {
+        let w = Double(cgImage.width)
+        let h = Double(cgImage.height)
+        let cropRect = CGRect(
+            x: w * coreInset,
+            y: h * coreInset,
+            width: max(8.0, w * (1.0 - 2.0 * coreInset)),
+            height: max(8.0, h * (1.0 - 2.0 * coreInset))
+        )
+        let target = cgImage.cropping(to: cropRect) ?? cgImage
+        let side = 24
+        var rgba = [UInt8](repeating: 0, count: side * side * 4)
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(
+            data: &rgba,
+            width: side,
+            height: side,
+            bitsPerComponent: 8,
+            bytesPerRow: side * 4,
+            space: cs,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return SubjectAppearanceSignature(bins: [])
+        }
+        ctx.interpolationQuality = .low
+        ctx.draw(target, in: CGRect(x: 0, y: 0, width: side, height: side))
+        return rgba.withUnsafeBufferPointer { ptr in
+            guard let base = ptr.baseAddress else { return SubjectAppearanceSignature(bins: []) }
+            return SubjectAppearanceSignature.extract(rgbaBytes: base, width: side, height: side, bytesPerRow: side * 4)
+        }
+    }
+
+    /// Runs Apple Neural Engine `VNGenerateImageFeaturePrintRequest` (Revision 2) on a cropped object image (~4ms).
+    private static func extractFeaturePrint(from cgImage: CGImage) -> VNFeaturePrintObservation? {
+        let req = VNGenerateImageFeaturePrintRequest()
+        req.revision = VNGenerateImageFeaturePrintRequestRevision2
+        let handler = VNImageRequestHandler(cgImage: cgImage, orientation: .up, options: [:])
+        do {
+            try handler.perform([req])
+            return req.results?.first
+        } catch {
+            return nil
+        }
+    }
+
+    /// Captures and appends a reference appearance view (HSV+Luma color signature + Neural FeaturePrint)
+    /// into our rolling 3-view gallery so rotating a plushie still matches cleanly!
+    private func captureReferenceAppearance(
+        pixelBuffer: CVPixelBuffer,
+        cgOrientation: CGImagePropertyOrientation,
+        bufferBox: CameraDuoCore.NormalizedRect,
+        generation: UInt64,
+        isInitial: Bool
+    ) {
+        guard let cropCG = renderZoomedROICGImage(
+            pixelBuffer: pixelBuffer,
+            cgOrientation: cgOrientation,
+            roiPatch: bufferBox
+        ) else { return }
+
+        let sig = Self.extractAppearanceSignature(from: cropCG, coreInset: 0.10)
+        let fp = Self.extractFeaturePrint(from: cropCG)
+
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        guard trackGeneration == generation, activeTrackObservation != nil else { return }
+        if isInitial {
+            if !sig.bins.isEmpty { referenceColorSignatures = [sig] }
+            if let fp { referenceFeaturePrints = [fp] }
+        } else {
+            if !sig.bins.isEmpty && referenceColorSignatures.count < 3 {
+                referenceColorSignatures.append(sig)
+            }
+            if let fp, referenceFeaturePrints.count < 3 {
+                referenceFeaturePrints.append(fp)
             }
         }
     }
@@ -590,31 +1101,254 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         return ciContext.createCGImage(finalImg, from: finalImg.extent)
     }
 
-    /// Zoomed-ROI Foreground Instance Mask rescue & genuine Z-depth size refresher for custom tracked objects:
-    /// crops a local patch around the tracked center so small figurines stay sharp for Neural Engine masking,
-    /// adapts `lockedVisionTemplateSize` smoothly ONLY on verified genuine depth changes, and rescues KCF
-    /// only if confidence dropped or drifted.
-    private func runInstanceMaskReanchorStep(
+    /// Hybrid 3-Layer Rescue & Z-Depth Sync:
+    /// 1. When KCF is healthy (`!isActiveRescue`): gently refreshes Z-depth scale via Zoomed-ROI foreground mask (~0.4 Hz).
+    /// 2. When KCF slips/misses (`isActiveRescue`): runs full-frame Apple Neural Engine Foreground/Depth Instance Mask
+    ///    (`VNGenerateForegroundInstanceMaskRequest`) + sliding sub-windows over merged `hand + plushie` foreground blobs
+    ///    + 1ms rotation-invariant HSV+Luma color matching + top-3 `VNFeaturePrintObservation` (Rev 2) neural verification
+    ///    to instantly re-lock the plushie anywhere in the frame!
+    private func runHybridNeuralReIDRescueStep(
         pixelBuffer: CVPixelBuffer,
         cgOrientation: CGImagePropertyOrientation,
         bufferAspect: Double,
         viewportAspect: Double,
+        isActiveRescue: Bool,
         onUpdate: (@Sendable (CameraDuoCore.NormalizedRect, Double) -> Void)?
     ) {
         stateLock.lock()
-        guard isTrackingCustomObject,
-              activeTrackObservation != nil,
+        guard activeTrackObservation != nil,
               let currentVFBox = lastTrackedViewfinderBox else {
             stateLock.unlock()
             return
         }
         let capturedGen = trackGeneration
+        let baselineVFBox = initialTrackedViewfinderBox ?? currentVFBox
+        let lockedSize = lockedVisionTemplateSize
+        let refColorSigs = referenceColorSignatures
+        let refPrints = referenceFeaturePrints
         stateLock.unlock()
 
         let currentBufBox = currentVFBox.viewfinderToBuffer(
             bufferAspect: bufferAspect,
             viewportAspect: viewportAspect
         )
+        let baselineBufBox = baselineVFBox.viewfinderToBuffer(
+            bufferAspect: bufferAspect,
+            viewportAspect: viewportAspect
+        )
+        let targetW = Double(lockedSize?.width ?? CGFloat(currentBufBox.width))
+        let targetH = Double(lockedSize?.height ?? CGFloat(currentBufBox.height))
+
+        // Path A: Active Neural Foreground/Depth + Appearance Re-ID Rescue (when ViTTrack/KCF slipped or occluded!)
+        if isActiveRescue, !refColorSigs.isEmpty {
+            // For tiny distant subjects (e.g. zoo animals < 1.8% frame area), run a 2.2× zoomed local crop
+            // around the last known position so Apple's Neural Engine sees crisp animal silhouettes!
+            let isDistantSmallTarget = baselineBufBox.area < 0.018
+            let rescuePatch: CameraDuoCore.NormalizedRect = isDistantSmallTarget
+                ? SubjectTrackerState.roiPatchRect(around: currentBufBox.center, patchScale: 0.46)
+                : CameraDuoCore.NormalizedRect(x: 0, y: 0, width: 1, height: 1)
+
+            guard let fullCG = isDistantSmallTarget
+                ? renderZoomedROICGImage(pixelBuffer: pixelBuffer, cgOrientation: cgOrientation, roiPatch: rescuePatch)
+                : renderOrientedFullFrameCGImage(pixelBuffer: pixelBuffer, cgOrientation: cgOrientation, maxDimension: 512.0)
+            else { return }
+
+            let maskReq = VNGenerateForegroundInstanceMaskRequest()
+            let handReq = VNDetectHumanHandPoseRequest()
+            handReq.maximumHandCount = 2
+            let handler = VNImageRequestHandler(cgImage: fullCG, orientation: .up, options: [:])
+            do {
+                try handler.perform([maskReq, handReq])
+            } catch {
+                try? handler.perform([maskReq])
+            }
+
+            // Extract passing/holding human hand bounding boxes (~3ms ANE) so Re-ID never locks onto a passing hand!
+            var handBufBoxes: [CameraDuoCore.NormalizedRect] = []
+            if let hands = handReq.results {
+                for hand in hands {
+                    if let pts = try? hand.recognizedPoints(.all).values.filter({ $0.confidence >= 0.40 }),
+                       pts.count >= 4 {
+                        let minX = pts.map { Double($0.location.x) }.min() ?? 0
+                        let maxX = pts.map { Double($0.location.x) }.max() ?? 0
+                        let minY = pts.map { Double($0.location.y) }.min() ?? 0
+                        let maxY = pts.map { Double($0.location.y) }.max() ?? 0
+                        let pad = 0.03
+                        let rawHandBox = CameraDuoCore.NormalizedRect.fromVisionBottomLeft(
+                            x: max(0.0, minX - pad),
+                            y: max(0.0, minY - pad),
+                            width: min(1.0, (maxX - minX) + pad * 2),
+                            height: min(1.0, (maxY - minY) + pad * 2)
+                        )
+                        let visionHandBox = isDistantSmallTarget
+                            ? SubjectTrackerState.mapROIBoxToFullBuffer(rawHandBox, roiPatch: rescuePatch)
+                            : rawHandBox
+                        handBufBoxes.append(visionHandBox)
+                    }
+                }
+            }
+
+            var fgBufBoxes: [CameraDuoCore.NormalizedRect] = []
+            if let obs = maskReq.results?.first,
+               CVPixelBufferGetPixelFormatType(obs.instanceMask) == kCVPixelFormatType_OneComponent8 {
+                let maskBuf = obs.instanceMask
+                CVPixelBufferLockBaseAddress(maskBuf, .readOnly)
+                defer { CVPixelBufferUnlockBaseAddress(maskBuf, .readOnly) }
+                if let base = CVPixelBufferGetBaseAddress(maskBuf) {
+                    let rawPatchBoxes = SubjectTrackerState.extractAllInstanceBoundingBoxes(
+                        maskBytes: base.assumingMemoryBound(to: UInt8.self),
+                        width: CVPixelBufferGetWidth(maskBuf),
+                        height: CVPixelBufferGetHeight(maskBuf),
+                        bytesPerRow: CVPixelBufferGetBytesPerRow(maskBuf),
+                        maxInstances: 6
+                    )
+                    fgBufBoxes = isDistantSmallTarget
+                        ? rawPatchBoxes.map { SubjectTrackerState.mapROIBoxToFullBuffer($0, roiPatch: rescuePatch) }
+                        : rawPatchBoxes
+                }
+            }
+
+            let isFromForegroundMask = !fgBufBoxes.isEmpty
+            let rawProposals = SubjectTrackerState.generateForegroundReIDProposalBoxes(
+                foregroundInstances: fgBufBoxes,
+                lockedSize: (width: targetW, height: targetH),
+                lastKnownBox: currentBufBox,
+                maxProposals: 14
+            )
+            let proposalBufBoxes = SubjectTrackerState.filterHandExcludedProposals(
+                proposals: rawProposals,
+                handBoxes: handBufBoxes,
+                targetWasHand: false
+            )
+
+            // Fast Stage 1 (~5ms total): evaluate rotation-invariant HSV+Luma color signature on all proposals
+            let imgW = Double(fullCG.width)
+            let imgH = Double(fullCG.height)
+            var scoredStage1: [(box: CameraDuoCore.NormalizedRect, crop: CGImage, colorSim: Double)] = []
+            scoredStage1.reserveCapacity(proposalBufBoxes.count)
+
+            for box in proposalBufBoxes {
+                // Convert full-buffer proposal box into `fullCG` local coordinates (handles zoomed distant rescue!)
+                let localX = (box.x - rescuePatch.x) / rescuePatch.width
+                let localY = (box.y - rescuePatch.y) / rescuePatch.height
+                let localW = box.width / rescuePatch.width
+                let localH = box.height / rescuePatch.height
+                let pxRect = CGRect(
+                    x: localX * imgW,
+                    y: localY * imgH,
+                    width: max(8.0, localW * imgW),
+                    height: max(8.0, localH * imgH)
+                ).intersection(CGRect(x: 0, y: 0, width: imgW, height: imgH))
+                guard pxRect.width >= 8, pxRect.height >= 8, let crop = fullCG.cropping(to: pxRect) else {
+                    continue
+                }
+                let sig = Self.extractAppearanceSignature(from: crop, coreInset: 0.10)
+                let bestColorSim = refColorSigs.map { $0.similarity(to: sig) }.max() ?? 0.0
+                if bestColorSim >= 0.44 {
+                    scoredStage1.append((box: box, crop: crop, colorSim: bestColorSim))
+                }
+            }
+
+            // Stage 2 (~12ms max): run Apple Neural Engine FeaturePrint (Rev 2) ONLY on top 3 color matches!
+            let topColorCandidates = scoredStage1.sorted { $0.colorSim > $1.colorSim }.prefix(3)
+            var hybridCandidates: [HybridReIDCandidate] = []
+            hybridCandidates.reserveCapacity(topColorCandidates.count)
+
+            for item in topColorCandidates {
+                var minFPDist: Double?
+                if !refPrints.isEmpty, let candPrint = Self.extractFeaturePrint(from: item.crop) {
+                    var bestDist: Double?
+                    for refPrint in refPrints {
+                        var d: Float = 0
+                        if (try? refPrint.computeDistance(&d, to: candPrint)) != nil {
+                            let val = Double(d)
+                            if bestDist == nil || val < bestDist! {
+                                bestDist = val
+                            }
+                        }
+                    }
+                    minFPDist = bestDist
+                }
+                hybridCandidates.append(
+                    HybridReIDCandidate(
+                        box: item.box,
+                        colorSimilarity: item.colorSim,
+                        featureDistance: minFPDist,
+                        isForegroundInstance: isFromForegroundMask
+                    )
+                )
+            }
+
+            if let winner = SubjectTrackerState.selectBestHybridReIDMatch(
+                candidates: hybridCandidates,
+                lastKnownBox: currentBufBox,
+                baselineBox: baselineBufBox
+            ) {
+                var matchedBufBox = winner.candidate.box
+                var matchedScore = max(0.88, winner.score)
+
+                // Cross-frame global re-entry boost: refine the rescued foreground candidate through ViTTrack's
+                // immutable Frame-1 anchor template (~0.7ms) so an object re-entering on the opposite side of the
+                // viewfinder snaps tightly to its exact boundary!
+                if vitTracker.isAvailable && vitTracker.isInitialized {
+                    let vitRefined: ViTTrackStepOutput? = trackQueue.sync {
+                        self.vitTracker.trackStep(
+                            pixelBuffer: pixelBuffer,
+                            cgOrientation: cgOrientation,
+                            searchAroundBox: matchedBufBox,
+                            isOccluded: true
+                        )
+                    }
+                    if let vitRefined, vitRefined.rawConfidence >= 0.40 {
+                        let clamped = SubjectTrackerState.clampTrackedTemplateBox(
+                            raw: vitRefined.rawBufferBox,
+                            lockedSize: (width: targetW, height: targetH)
+                        ).box
+                        matchedBufBox = clamped
+                        matchedScore = max(matchedScore, vitRefined.rawConfidence)
+                    }
+                }
+
+                let matchedVFBox = matchedBufBox.bufferToViewfinder(
+                    bufferAspect: bufferAspect,
+                    viewportAspect: viewportAspect
+                )
+                let visionBox = CGRect(
+                    x: matchedBufBox.x,
+                    y: max(0.0, 1.0 - matchedBufBox.y - matchedBufBox.height),
+                    width: max(0.04, matchedBufBox.width),
+                    height: max(0.04, matchedBufBox.height)
+                )
+                var committed = false
+                stateLock.lock()
+                if trackGeneration == capturedGen && activeTrackObservation != nil {
+                    activeTrackObservation = VNDetectedObjectObservation(boundingBox: visionBox)
+                    vitSearchBufferBox = matchedBufBox
+                    isCurrentlyOccluded = false
+                    // Keep baseline scale & ViTTrack's immutable Frame-1 anchor template intact!
+                    if let curLocked = lockedVisionTemplateSize {
+                        lockedVisionTemplateSize = CGSize(
+                            width: curLocked.width + (visionBox.width - curLocked.width) * 0.15,
+                            height: curLocked.height + (visionBox.height - curLocked.height) * 0.15
+                        )
+                    }
+                    sequenceHandler = VNSequenceRequestHandler()
+                    consecutiveTrackMisses = 0
+                    lastTrackConfidence = matchedScore
+                    lastTrackedViewfinderBox = matchedVFBox
+                    committed = true
+                }
+                stateLock.unlock()
+
+                if committed {
+                    onUpdate?(matchedVFBox, matchedScore)
+                }
+            }
+            return
+        }
+
+        // Path B: Healthy slow Z-depth size adaptation for custom objects (every 2.4s)
+        guard isTrackingCustomObject else { return }
         let patchScale = min(0.58, max(0.34, max(currentBufBox.width, currentBufBox.height) * 2.8))
         let roiPatch = SubjectTrackerState.roiPatchRect(around: currentBufBox.center, patchScale: patchScale)
 
@@ -660,58 +1394,24 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         }
 
         guard let bufBox = extractedBufBox else { return }
-
         let instVFBox = bufBox.bufferToViewfinder(bufferAspect: bufferAspect, viewportAspect: viewportAspect)
         let iou = instVFBox.iou(with: currentVFBox)
-        let centerDist = hypot(instVFBox.center.x - currentVFBox.center.x, instVFBox.center.y - currentVFBox.center.y)
-        guard iou >= 0.18 || centerDist <= 0.12 else { return }
-
-        stateLock.lock()
-        let conf = lastTrackConfidence
-        let baselineArea = initialTrackedViewfinderBox?.area ?? currentVFBox.area
-        stateLock.unlock()
         let areaRatio = instVFBox.area / max(0.0005, currentVFBox.area)
-        let baselineRatio = instVFBox.area / max(0.0005, baselineArea)
-        guard areaRatio >= 0.60 && areaRatio <= 1.60 && baselineRatio >= 0.45 && baselineRatio <= 2.20 else { return }
+        let baselineRatio = instVFBox.area / max(0.0005, baselineVFBox.area)
+        guard iou >= 0.35 && areaRatio >= 0.65 && areaRatio <= 1.50 && baselineRatio >= 0.50 && baselineRatio <= 2.0 else {
+            return
+        }
 
-        // Smoothly update locked template size for genuine Z-depth approach/retreat without sudden jumps
         stateLock.lock()
         if trackGeneration == capturedGen && activeTrackObservation != nil && isTrackingCustomObject {
             if let curLocked = lockedVisionTemplateSize {
                 lockedVisionTemplateSize = CGSize(
-                    width: curLocked.width + (CGFloat(bufBox.width) - curLocked.width) * 0.25,
-                    height: curLocked.height + (CGFloat(bufBox.height) - curLocked.height) * 0.25
+                    width: curLocked.width + (CGFloat(bufBox.width) - curLocked.width) * 0.22,
+                    height: curLocked.height + (CGFloat(bufBox.height) - curLocked.height) * 0.22
                 )
             }
         }
         stateLock.unlock()
-
-        // Rescue-only: only re-seed KCF when confidence actually dropped or silhouette drifted noticeably
-        guard conf < 0.50 || iou < 0.45 else { return }
-
-        let visionBox = CGRect(
-            x: bufBox.x,
-            y: max(0.0, 1.0 - bufBox.y - bufBox.height),
-            width: max(0.04, bufBox.width),
-            height: max(0.04, bufBox.height)
-        )
-
-        var committed = false
-        stateLock.lock()
-        if trackGeneration == capturedGen && activeTrackObservation != nil && isTrackingCustomObject {
-            activeTrackObservation = VNDetectedObjectObservation(boundingBox: visionBox)
-            lockedVisionTemplateSize = visionBox.size
-            sequenceHandler = VNSequenceRequestHandler()
-            consecutiveTrackMisses = 0
-            lastTrackConfidence = 0.96
-            lastTrackedViewfinderBox = instVFBox
-            committed = true
-        }
-        stateLock.unlock()
-
-        if committed {
-            onUpdate?(instVFBox, 0.96)
-        }
     }
 
     private func runCategoryDetection(

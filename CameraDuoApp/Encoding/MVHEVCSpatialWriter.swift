@@ -39,11 +39,18 @@ public final class MVHEVCSpatialWriter {
     private let audioInput: AVAssetWriterInput?
     private var hasStartedSession = false
     public private(set) var isPaused = false
-    private var pauseStartedPTS: CMTime = .invalid
+    private var pausePendingResumeSync = false
+    private var sessionStartPTS: CMTime = .invalid
     private var lastRawVideoPTS: CMTime = .invalid
+    private var lastAppendedVideoPTS: CMTime = .invalid
+    private var lastAppendedAudioPTS: CMTime = .invalid
     private var accumulatedPausedOffset: CMTime = .zero
     public private(set) var appendedFrameCount: Int = 0
     public private(set) var lastAppendFailureReason: String?
+
+    private var nominalFrameDuration: CMTime {
+        CMTime(value: 1, timescale: CMTimeScale(max(1, descriptor.frameRate)))
+    }
 
     public init(
         outputURL: URL,
@@ -192,14 +199,53 @@ public final class MVHEVCSpatialWriter {
     public func pause() {
         guard !isPaused else { return }
         isPaused = true
-        if !pauseStartedPTS.isValid && lastRawVideoPTS.isValid {
-            pauseStartedPTS = lastRawVideoPTS
-        }
+        pausePendingResumeSync = true
     }
 
-    /// Resumes appending seamlessly; the paused gap is subtracted from subsequent video & audio PTS.
+    /// Resumes appending seamlessly; the paused gap is subtracted so the first resumed frame lands
+    /// strictly one frame duration AFTER `lastAppendedVideoPTS` (never colliding with previous PTS!).
     public func resume() {
         isPaused = false
+    }
+
+    /// Computes a strictly monotonically increasing video PTS across any number of Pause/Resume cycles.
+    private func computeAdjustedVideoPTS(for presentationTime: CMTime) -> CMTime? {
+        guard presentationTime.isValid && !presentationTime.isIndefinite else { return nil }
+        if isPaused {
+            pausePendingResumeSync = true
+            return nil
+        }
+        // Drop duplicate/out-of-order raw camera timestamps
+        if lastRawVideoPTS.isValid && CMTimeCompare(presentationTime, lastRawVideoPTS) <= 0 {
+            return nil
+        }
+        if pausePendingResumeSync {
+            if lastAppendedVideoPTS.isValid {
+                // Land the first resumed frame strictly 1 frame after the last appended video frame
+                // so AVAssetWriter NEVER fails with duplicate PTS (-11800 / -16364)!
+                let desiredNextPTS = CMTimeAdd(lastAppendedVideoPTS, nominalFrameDuration)
+                let newOffset = CMTimeSubtract(presentationTime, desiredNextPTS)
+                if CMTimeCompare(newOffset, accumulatedPausedOffset) > 0 {
+                    accumulatedPausedOffset = newOffset
+                }
+            }
+            pausePendingResumeSync = false
+        }
+
+        var adjustedPTS = CMTimeCompare(accumulatedPausedOffset, .zero) > 0
+            ? CMTimeSubtract(presentationTime, accumulatedPausedOffset)
+            : presentationTime
+
+        // Final hard monotonic guardrail: adjustedPTS MUST be strictly > lastAppendedVideoPTS
+        if lastAppendedVideoPTS.isValid && CMTimeCompare(adjustedPTS, lastAppendedVideoPTS) <= 0 {
+            let bumped = CMTimeAdd(lastAppendedVideoPTS, nominalFrameDuration)
+            let extraOffset = CMTimeSubtract(presentationTime, bumped)
+            if CMTimeCompare(extraOffset, accumulatedPausedOffset) > 0 {
+                accumulatedPausedOffset = extraOffset
+            }
+            adjustedPTS = bumped
+        }
+        return adjustedPTS
     }
 
     /// Appends a synchronized pair of left & right eye pixel buffers into a single MV-HEVC frame.
@@ -210,12 +256,6 @@ public final class MVHEVCSpatialWriter {
         presentationTime: CMTime
     ) -> Bool {
         guard assetWriter.status == .writing else { return false }
-        if isPaused {
-            if !pauseStartedPTS.isValid {
-                pauseStartedPTS = presentationTime
-            }
-            return false
-        }
         // AVAssetWriterInputTaggedPixelBufferGroupAdaptor requires IOSurface-backed buffers.
         guard CVPixelBufferGetIOSurface(leftPixelBuffer) != nil,
               CVPixelBufferGetIOSurface(rightPixelBuffer) != nil
@@ -223,24 +263,17 @@ public final class MVHEVCSpatialWriter {
             return false
         }
 
-        if pauseStartedPTS.isValid {
-            let gap = CMTimeSubtract(presentationTime, pauseStartedPTS)
-            if CMTimeCompare(gap, .zero) > 0 {
-                accumulatedPausedOffset = CMTimeAdd(accumulatedPausedOffset, gap)
-            }
-            pauseStartedPTS = .invalid
-        }
+        guard let taggedAdaptor, videoInput.isReadyForMoreMediaData else { return false }
 
-        let adjustedPTS = CMTimeCompare(accumulatedPausedOffset, .zero) > 0
-            ? CMTimeSubtract(presentationTime, accumulatedPausedOffset)
-            : presentationTime
+        guard let adjustedPTS = computeAdjustedVideoPTS(for: presentationTime) else {
+            return false
+        }
 
         if !hasStartedSession {
             assetWriter.startSession(atSourceTime: adjustedPTS)
+            sessionStartPTS = adjustedPTS
             hasStartedSession = true
         }
-
-        guard let taggedAdaptor, videoInput.isReadyForMoreMediaData else { return false }
 
         let leftTagged = CMTaggedBuffer(
             tags: [.videoLayerID(0), .stereoView(.leftEye)],
@@ -257,6 +290,7 @@ public final class MVHEVCSpatialWriter {
         )
         if ok {
             lastRawVideoPTS = presentationTime
+            lastAppendedVideoPTS = adjustedPTS
             appendedFrameCount += 1
         } else {
             lastAppendFailureReason = assetWriter.error?.localizedDescription ?? "AVAssetWriter status=\(assetWriter.status.rawValue)"
@@ -270,31 +304,21 @@ public final class MVHEVCSpatialWriter {
         pixelBuffer: CVPixelBuffer,
         presentationTime: CMTime
     ) -> Bool {
-        guard !isSpatial3D, let standard2DAdaptor, assetWriter.status == .writing else { return false }
-        if isPaused {
-            if !pauseStartedPTS.isValid {
-                pauseStartedPTS = presentationTime
-            }
+        guard !isSpatial3D, let standard2DAdaptor, assetWriter.status == .writing, videoInput.isReadyForMoreMediaData else {
             return false
         }
-        if pauseStartedPTS.isValid {
-            let gap = CMTimeSubtract(presentationTime, pauseStartedPTS)
-            if CMTimeCompare(gap, .zero) > 0 {
-                accumulatedPausedOffset = CMTimeAdd(accumulatedPausedOffset, gap)
-            }
-            pauseStartedPTS = .invalid
+        guard let adjustedPTS = computeAdjustedVideoPTS(for: presentationTime) else {
+            return false
         }
-        let adjustedPTS = CMTimeCompare(accumulatedPausedOffset, .zero) > 0
-            ? CMTimeSubtract(presentationTime, accumulatedPausedOffset)
-            : presentationTime
         if !hasStartedSession {
             assetWriter.startSession(atSourceTime: adjustedPTS)
+            sessionStartPTS = adjustedPTS
             hasStartedSession = true
         }
-        guard videoInput.isReadyForMoreMediaData else { return false }
         let ok = standard2DAdaptor.append(pixelBuffer, withPresentationTime: adjustedPTS)
         if ok {
             lastRawVideoPTS = presentationTime
+            lastAppendedVideoPTS = adjustedPTS
             appendedFrameCount += 1
         } else {
             lastAppendFailureReason = assetWriter.error?.localizedDescription ?? "AVAssetWriter status=\(assetWriter.status.rawValue)"
@@ -306,18 +330,43 @@ public final class MVHEVCSpatialWriter {
     public func appendAudioSampleBuffer(_ sampleBuffer: CMSampleBuffer) -> Bool {
         guard hasStartedSession,
               !isPaused,
-              !pauseStartedPTS.isValid,
+              !pausePendingResumeSync,
               assetWriter.status == .writing,
               let audioInput,
               audioInput.isReadyForMoreMediaData
         else {
             return false
         }
-        if CMTimeCompare(accumulatedPausedOffset, .zero) > 0,
-           let shifted = Self.shiftSampleBufferTiming(sampleBuffer, by: CMTimeMultiply(accumulatedPausedOffset, multiplier: -1)) {
-            return audioInput.append(shifted)
+        let rawPTS = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+        guard rawPTS.isValid && !rawPTS.isIndefinite else { return false }
+        let shiftedPTS = CMTimeCompare(accumulatedPausedOffset, .zero) > 0
+            ? CMTimeSubtract(rawPTS, accumulatedPausedOffset)
+            : rawPTS
+
+        // Guard against audio packets landing before session start or overlapping previous audio PTS after resume!
+        if sessionStartPTS.isValid && CMTimeCompare(shiftedPTS, sessionStartPTS) < 0 {
+            return false
         }
-        return audioInput.append(sampleBuffer)
+        if lastAppendedAudioPTS.isValid && CMTimeCompare(shiftedPTS, lastAppendedAudioPTS) <= 0 {
+            return false
+        }
+
+        let ok: Bool
+        if CMTimeCompare(accumulatedPausedOffset, .zero) > 0 {
+            guard let shifted = Self.shiftSampleBufferTiming(
+                sampleBuffer,
+                by: CMTimeMultiply(accumulatedPausedOffset, multiplier: -1)
+            ) else {
+                return false
+            }
+            ok = audioInput.append(shifted)
+        } else {
+            ok = audioInput.append(sampleBuffer)
+        }
+        if ok {
+            lastAppendedAudioPTS = shiftedPTS
+        }
+        return ok
     }
 
     private static func shiftSampleBufferTiming(_ sampleBuffer: CMSampleBuffer, by delta: CMTime) -> CMSampleBuffer? {
@@ -353,7 +402,11 @@ public final class MVHEVCSpatialWriter {
     }
 
     public func finish() async throws -> URL {
-        guard hasStartedSession else {
+        if assetWriter.status == .failed {
+            throw assetWriter.error
+                ?? MVHEVCWriterError.writerInitializationFailed(lastAppendFailureReason ?? "AVAssetWriter failed")
+        }
+        guard hasStartedSession, assetWriter.status == .writing else {
             assetWriter.cancelWriting()
             throw MVHEVCWriterError.notStarted
         }

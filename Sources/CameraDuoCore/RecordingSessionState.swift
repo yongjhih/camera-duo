@@ -513,3 +513,86 @@ public struct RecordingSessionController: Equatable, Sendable {
         }
     }
 }
+
+/// Pure-Swift deterministic video/audio timestamp offset calculator across Pause -> Resume cycles.
+/// Guarantees strictly increasing video and audio PTS so `AVAssetWriter` NEVER fails with duplicate PTS
+/// (`-11800 / -16364`) even after multiple pause/photo/resume cycles.
+public struct PauseResumeTimelineAdjuster: Sendable, Equatable {
+    public let nominalFrameDurationSeconds: Double
+    public private(set) var isPaused: Bool = false
+    private var pausePendingResumeSync: Bool = false
+    public private(set) var sessionStartPTS: Double?
+    public private(set) var lastRawVideoPTS: Double?
+    public private(set) var lastAppendedVideoPTS: Double?
+    public private(set) var lastAppendedAudioPTS: Double?
+    public private(set) var accumulatedPausedOffset: Double = 0
+
+    public init(frameRate: Int) {
+        self.nominalFrameDurationSeconds = 1.0 / Double(max(1, frameRate))
+    }
+
+    public mutating func pause() {
+        guard !isPaused else { return }
+        isPaused = true
+        pausePendingResumeSync = true
+    }
+
+    public mutating func resume() {
+        isPaused = false
+    }
+
+    /// Returns the strictly increasing adjusted video PTS to append, or `nil` if paused / duplicate raw frame.
+    public mutating func nextVideoPTS(forRawPTS rawPTS: Double) -> Double? {
+        guard rawPTS.isFinite else { return nil }
+        if isPaused {
+            pausePendingResumeSync = true
+            return nil
+        }
+        if let lastRaw = lastRawVideoPTS, rawPTS <= lastRaw {
+            return nil
+        }
+        if pausePendingResumeSync {
+            if let lastAppended = lastAppendedVideoPTS {
+                let desiredNext = lastAppended + nominalFrameDurationSeconds
+                let newOffset = rawPTS - desiredNext
+                if newOffset > accumulatedPausedOffset {
+                    accumulatedPausedOffset = newOffset
+                }
+            }
+            pausePendingResumeSync = false
+        }
+        var adjusted = rawPTS - accumulatedPausedOffset
+        if let lastAppended = lastAppendedVideoPTS, adjusted <= lastAppended {
+            let bumped = lastAppended + nominalFrameDurationSeconds
+            let extraOffset = rawPTS - bumped
+            if extraOffset > accumulatedPausedOffset {
+                accumulatedPausedOffset = extraOffset
+            }
+            adjusted = bumped
+        }
+        if sessionStartPTS == nil {
+            sessionStartPTS = adjusted
+        }
+        lastRawVideoPTS = rawPTS
+        lastAppendedVideoPTS = adjusted
+        return adjusted
+    }
+
+    /// Returns the strictly increasing adjusted audio PTS to append, or `nil` if paused / before session start / overlapping.
+    public mutating func nextAudioPTS(forRawPTS rawPTS: Double) -> Double? {
+        guard rawPTS.isFinite,
+              let sessionStart = sessionStartPTS,
+              !isPaused,
+              !pausePendingResumeSync
+        else {
+            return nil
+        }
+        let shifted = rawPTS - accumulatedPausedOffset
+        guard shifted >= sessionStart else { return nil }
+        if let lastAudio = lastAppendedAudioPTS, shifted <= lastAudio {
+            return nil
+        }
+        lastAppendedAudioPTS = shifted
+        return shifted
+    }
+}

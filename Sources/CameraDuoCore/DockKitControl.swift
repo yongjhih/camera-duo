@@ -76,8 +76,8 @@ public struct DockKitGimbalState: Equatable, Codable, Sendable {
     public var rollDegrees: Double
     public var lastHardwareEvent: String?
 
-    public static let defaultStereoSafeYawSpeed: Double = 0.65   // ~37 deg/s smooth cinema pan
-    public static let defaultStereoSafePitchSpeed: Double = 0.45 // ~26 deg/s smooth cinema tilt
+    public static let defaultStereoSafeYawSpeed: Double = 1.10   // ~63 deg/s responsive cinema pan
+    public static let defaultStereoSafePitchSpeed: Double = 0.95 // ~54 deg/s fast pitch so vertical moves never escape narrow 16:9 FOV
 
     public init(
         isDocked: Bool = false,

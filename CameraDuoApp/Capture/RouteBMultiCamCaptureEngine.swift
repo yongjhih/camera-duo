@@ -1069,6 +1069,7 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
 
         var rectifiedRight = rawRightBuffer
         if let writer,
+           !writer.isPaused,
            let rectifier,
            let pooledRight = writer.makeReusablePixelBuffer(),
            CVPixelBufferGetPixelFormatType(rawRightBuffer) == kCVPixelFormatType_32BGRA,
