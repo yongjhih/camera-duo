@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "Spatially",
+    name: "CameraDuo",
     platforms: [
         .iOS(.v17),
         .macOS(.v14),
@@ -10,19 +10,19 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "SpatiallyCore",
-            targets: ["SpatiallyCore"]
+            name: "CameraDuoCore",
+            targets: ["CameraDuoCore"]
         )
     ],
     targets: [
         .target(
-            name: "SpatiallyCore",
-            path: "Sources/SpatiallyCore"
+            name: "CameraDuoCore",
+            path: "Sources/CameraDuoCore"
         ),
         .testTarget(
-            name: "SpatiallyCoreTests",
-            dependencies: ["SpatiallyCore"],
-            path: "Tests/SpatiallyCoreTests"
+            name: "CameraDuoCoreTests",
+            dependencies: ["CameraDuoCore"],
+            path: "Tests/CameraDuoCoreTests"
         )
     ]
 )

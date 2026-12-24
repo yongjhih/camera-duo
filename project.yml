@@ -1,34 +1,34 @@
-name: Spatially
+name: CameraDuo
 options:
-  bundleIdPrefix: dev.spatially
+  bundleIdPrefix: dev.cameraduo
   deploymentTarget:
     iOS: "17.4"
 packages:
-  SpatiallyCore:
+  CameraDuoCore:
     path: .
 targets:
-  Spatially:
+  CameraDuo:
     type: application
     platform: iOS
     deploymentTarget: "17.4"
     sources:
-      - path: SpatiallyApp
+      - path: CameraDuoApp
         excludes:
           - Resources/web
-      - path: SpatiallyApp/Resources/web
+      - path: CameraDuoApp/Resources/web
         buildPhase: resources
         type: folder
     info:
-      path: SpatiallyApp/Info.plist
+      path: CameraDuoApp/Info.plist
     dependencies:
-      - package: SpatiallyCore
-        product: SpatiallyCore
-      - target: SpatiallyWatch
+      - package: CameraDuoCore
+        product: CameraDuoCore
+      - target: CameraDuoWatch
         embed: true
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        PRODUCT_BUNDLE_IDENTIFIER: com.github.yongjhih.spatially
+        PRODUCT_BUNDLE_IDENTIFIER: com.github.yongjhih.cameraduo
         SWIFT_VERSION: "5.10"
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
@@ -36,21 +36,44 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: NO
-        INFOPLIST_FILE: SpatiallyApp/Info.plist
+        INFOPLIST_FILE: CameraDuoApp/Info.plist
         ENABLE_PREVIEWS: YES
-  SpatiallyAppTests:
+  CameraDuoWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: CameraDuoWatchApp
+    info:
+      path: CameraDuoWatchApp/Info.plist
+    dependencies:
+      - package: CameraDuoCore
+        product: CameraDuoCore
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PRODUCT_BUNDLE_IDENTIFIER: com.github.yongjhih.cameraduo.watchkitapp
+        SWIFT_VERSION: "5.10"
+        TARGETED_DEVICE_FAMILY: "4"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: CameraDuoWatchApp/Info.plist
+  CameraDuoAppTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: SpatiallyAppTests
+      - path: CameraDuoAppTests
     dependencies:
-      - target: Spatially
-      - package: SpatiallyCore
-        product: SpatiallyCore
-  SpatiallyUITests:
+      - target: CameraDuo
+      - package: CameraDuoCore
+        product: CameraDuoCore
+  CameraDuoUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: SpatiallyUITests
+      - path: CameraDuoUITests
     dependencies:
-      - target: Spatially
+      - target: CameraDuo

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-24T00:35:00+08:00",
-  "title": "Design System: Spatially",
+  "title": "Design System: Camera Duo",
   "extensions": {
     "colorMeta": {
       "optical-teal-dark": {
@@ -90,7 +90,7 @@
   ],
   "narrative": {
     "northStar": "The Optical Bench",
-    "overview": "Spatially treats the iPhone 15 Pro as a calibrated stereo cinema instrument rather than a toy camera filter. On iOS, every screen obeys Apple Human Interface Guidelines so a fluent iPhone user trusts the navigation, touch targets, Dynamic Type scaling, and light/dark adaptation immediately. Only the live camera viewfinder locks to an optically pure black canvas so ambient chrome never skews HDR exposure judgment; the Spatial Library and Optics & Calibration screens live in native Light and Dark semantic system appearances.",
+    "overview": "Camera Duo treats the iPhone 15 Pro as a calibrated stereo cinema instrument rather than a toy camera filter. On iOS, every screen obeys Apple Human Interface Guidelines so a fluent iPhone user trusts the navigation, touch targets, Dynamic Type scaling, and light/dark adaptation immediately. Only the live camera viewfinder locks to an optically pure black canvas so ambient chrome never skews HDR exposure judgment; the Spatial Library and Optics & Calibration screens live in native Light and Dark semantic system appearances.",
     "keyCharacteristics": [
       "Native iOS HIG architecture (TabView, NavigationStack, inset grouped lists, SF Symbols, system materials)",
       "Size-class-driven landscape pro side-rail camera layout (verticalSizeClass == .compact)",

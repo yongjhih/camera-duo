@@ -1,5 +1,5 @@
 ---
-name: Spatially
+name: Camera Duo
 description: Optical spatial video studio for iPhone 15 Pro and Apple Vision Pro — native iOS HIG precision paired with a high-contrast engineering companion site.
 colors:
   optical-teal-dark: "#38ccdb"
@@ -86,13 +86,13 @@ components:
     padding: "20px"
 ---
 
-# Design System: Spatially
+# Design System: Camera Duo
 
 ## Overview
 
 **Creative North Star: "The Optical Bench"**
 
-Spatially treats the iPhone 15 Pro as a calibrated stereo cinema instrument rather than a toy camera filter. On iOS, every screen obeys Apple Human Interface Guidelines so a fluent iPhone user trusts the navigation, touch targets, Dynamic Type scaling, and light/dark adaptation immediately. Only the live camera viewfinder locks to an optically pure black canvas so ambient chrome never skews HDR exposure judgment; the Spatial Library and Optics & Calibration screens live in native Light and Dark semantic system appearances.
+Camera Duo treats the iPhone 15 Pro as a calibrated stereo cinema instrument rather than a toy camera filter. On iOS, every screen obeys Apple Human Interface Guidelines so a fluent iPhone user trusts the navigation, touch targets, Dynamic Type scaling, and light/dark adaptation immediately. Only the live camera viewfinder locks to an optically pure black canvas so ambient chrome never skews HDR exposure judgment; the Spatial Library and Optics & Calibration screens live in native Light and Dark semantic system appearances.
 
 On the companion documentation site (`docs/`), the same optical-instrument restraint carries through: crisp structural diagrams (Mermaid), real iPhone 15 Pro Simulator captures, tabular telemetry benchmarks, and high-contrast light/dark surfaces with zero decorative fluff.
 

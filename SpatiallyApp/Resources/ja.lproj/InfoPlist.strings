@@ -1,5 +1,0 @@
-"NSCameraUsageDescription" = "Spatially は広角と超広角のデュアルカメラを同時に使用し、Apple Vision Pro 向けの 4K / 60fps HDR 空間ビデオと空間写真を撮影します。";
-"NSMicrophoneUsageDescription" = "Spatially は空間ビデオ撮影時にステレオ音声を同時録音します。";
-"NSLocalNetworkUsageDescription" = "Spatially は同一 Wi-Fi 上の Mac や AI アシスタントからカメラを制御できるローカル MCP Service / MCP Page を提供します。";
-"NSPhotoLibraryAddUsageDescription" = "Spatially は撮影した MV-HEVC 空間ビデオと空間写真を「写真」に直接保存し、iCloud 経由で Apple Vision Pro へ同期します。";
-"NSPhotoLibraryUsageDescription" = "Spatially は保存済みの空間ビデオを読み込み、サイドバイサイド（SBS）や上下 3D 形式へ変換します。";

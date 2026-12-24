@@ -1,5 +1,5 @@
 {
-  "name": "Spatially Devcontainer (Swift + Covpages + MCP Pages)",
+  "name": "CameraDuo Devcontainer (Swift + Covpages + MCP Pages)",
   "build": {
     "dockerfile": "Dockerfile",
     "context": "."

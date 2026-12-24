@@ -1,0 +1,3519 @@
+import AVFoundation
+import AVKit
+import CameraDuoCore
+import SwiftUI
+
+struct CameraSessionPreviewRepresentable: UIViewRepresentable {
+    let route: CaptureRoute
+    let routeASession: AVCaptureSession
+    let routeBEngine: RouteBMultiCamCaptureEngine
+    let videoRotationAngle: CGFloat
+    let useUltraWidePreview: Bool
+
+    func makeUIView(context: Context) -> PreviewContainerView {
+        let view = PreviewContainerView(routeASession: routeASession, routeBEngine: routeBEngine)
+        view.apply(route: route, rotationAngle: videoRotationAngle, useUltraWide: useUltraWidePreview)
+        return view
+    }
+
+    func updateUIView(_ uiView: PreviewContainerView, context: Context) {
+        uiView.apply(route: route, rotationAngle: videoRotationAngle, useUltraWide: useUltraWidePreview)
+    }
+
+    /// Hosts three dedicated permanent `AVCaptureVideoPreviewLayer`s:
+    /// - `routeALayer` (Route A official Dual-Wide session)
+    /// - `routeBWideLayer` (Route B Wide 1×/2×/3× port)
+    /// - `routeBUltraWideLayer` (Route B Ultra-Wide 0.5× port)
+    /// Switching Route A ↔ B OR switching `.5× ↔ 1×/2×/3×` ONLY toggles `isHidden` on the Main Thread —
+    /// ZERO `session.beginConfiguration()` / `removeConnection` rebuilds, completely eliminating zoom freezes & SIGKILL!
+    final class PreviewContainerView: UIView {
+        private let routeALayer = AVCaptureVideoPreviewLayer()
+        private let routeBWideLayer = AVCaptureVideoPreviewLayer()
+        private let routeBUltraWideLayer = AVCaptureVideoPreviewLayer()
+        private weak var routeBEngine: RouteBMultiCamCaptureEngine?
+        private var lastRoute: CaptureRoute?
+        private var lastAngle: CGFloat?
+        private var lastUseUltraWide: Bool?
+
+        init(routeASession: AVCaptureSession, routeBEngine: RouteBMultiCamCaptureEngine) {
+            self.routeBEngine = routeBEngine
+            super.init(frame: .zero)
+            backgroundColor = .black
+
+            routeALayer.videoGravity = .resizeAspectFill
+            routeALayer.session = routeASession
+            layer.addSublayer(routeALayer)
+
+            routeBWideLayer.videoGravity = .resizeAspectFill
+            routeBWideLayer.setSessionWithNoConnection(routeBEngine.session)
+            routeBWideLayer.opacity = 1.0
+            layer.addSublayer(routeBWideLayer)
+
+            routeBUltraWideLayer.videoGravity = .resizeAspectFill
+            routeBUltraWideLayer.setSessionWithNoConnection(routeBEngine.session)
+            routeBUltraWideLayer.opacity = 0.0
+            layer.addSublayer(routeBUltraWideLayer)
+
+            routeBEngine.attachPreviewLayers(wideLayer: routeBWideLayer, ultraWideLayer: routeBUltraWideLayer)
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            routeALayer.frame = bounds
+            routeBWideLayer.frame = bounds
+            routeBUltraWideLayer.frame = bounds
+            CATransaction.commit()
+        }
+
+        func apply(route: CaptureRoute, rotationAngle: CGFloat, useUltraWide: Bool) {
+            let routeChanged = route != lastRoute
+            let angleChanged = rotationAngle != lastAngle
+            let lensChanged = useUltraWide != lastUseUltraWide
+            guard routeChanged || angleChanged || lensChanged else { return }
+            let hadPriorLens = lastUseUltraWide != nil
+            lastRoute = route
+            lastAngle = rotationAngle
+            lastUseUltraWide = useUltraWide
+
+            CATransaction.begin()
+            if routeChanged || !hadPriorLens {
+                CATransaction.setDisableActions(true)
+                routeALayer.isHidden = (route != .routeANativeAPI)
+                routeBWideLayer.isHidden = (route != .routeBCustomMultiCam || useUltraWide)
+                routeBUltraWideLayer.isHidden = (route != .routeBCustomMultiCam || !useUltraWide)
+                routeBWideLayer.opacity = (route == .routeBCustomMultiCam && !useUltraWide) ? 1.0 : 0.0
+                routeBUltraWideLayer.opacity = (route == .routeBCustomMultiCam && useUltraWide) ? 1.0 : 0.0
+            } else if lensChanged {
+                // Smooth 0.20s optical cross-fade between Ultra-Wide (0.5x) and Wide (1x),
+                // then hide the inactive 4K preview layer immediately to cut GPU compositing power in half!
+                routeBWideLayer.isHidden = false
+                routeBUltraWideLayer.isHidden = false
+                CATransaction.setAnimationDuration(0.20)
+                CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeInEaseOut))
+                CATransaction.setCompletionBlock { [weak self] in
+                    guard let self, self.lastUseUltraWide == useUltraWide else { return }
+                    CATransaction.begin()
+                    CATransaction.setDisableActions(true)
+                    self.routeBWideLayer.isHidden = useUltraWide
+                    self.routeBUltraWideLayer.isHidden = !useUltraWide
+                    CATransaction.commit()
+                }
+                routeBWideLayer.opacity = useUltraWide ? 0.0 : 1.0
+                routeBUltraWideLayer.opacity = useUltraWide ? 1.0 : 0.0
+            }
+            CATransaction.commit()
+
+            if routeChanged || angleChanged {
+                if route == .routeANativeAPI {
+                    if let conn = routeALayer.connection,
+                       conn.isVideoRotationAngleSupported(rotationAngle),
+                       conn.videoRotationAngle != rotationAngle {
+                        conn.videoRotationAngle = rotationAngle
+                    }
+                } else {
+                    routeBEngine?.updateVideoRotationAngle(rotationAngle)
+                }
+            }
+        }
+    }
+}
+
+/// Captures physical iPhone Volume Up / Volume Down button presses via iOS 17.2+ `AVCaptureEventInteraction`
+/// so hardware buttons act as an authentic Apple Native Camera shutter without interfering with touch hit-testing.
+private struct HardwareVolumeShutterRepresentable: UIViewRepresentable {
+    let onTrigger: () -> Void
+
+    final class Coordinator {
+        var onTrigger: () -> Void
+        init(onTrigger: @escaping () -> Void) {
+            self.onTrigger = onTrigger
+        }
+    }
+
+    final class PassthroughVolumeView: UIView {
+        override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+            nil
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onTrigger: onTrigger)
+    }
+
+    func makeUIView(context: Context) -> PassthroughVolumeView {
+        let view = PassthroughVolumeView(frame: .zero)
+        view.backgroundColor = .clear
+        #if os(iOS)
+        if #available(iOS 17.2, *) {
+            let coordinator = context.coordinator
+            let interaction = AVCaptureEventInteraction { event in
+                if event.phase == .began {
+                    Task { @MainActor in
+                        coordinator.onTrigger()
+                    }
+                }
+            }
+            view.addInteraction(interaction)
+        }
+        #endif
+        return view
+    }
+
+    func updateUIView(_ uiView: PassthroughVolumeView, context: Context) {
+        context.coordinator.onTrigger = onTrigger
+    }
+}
+
+/// Spatialify-inspired Native iOS Pro Spatial Camera Studio.
+/// - Top quick-toggle strip: 1-tap Resolution/FPS cycle, HDR toggle, Save Destination & Thermal/Rate telemetry.
+/// - Interactive viewfinder: tap-to-focus, long-press AE/AF Lock reticle, stereo horizon grid, Zebra & Focus Peaking badges.
+/// - Collapsible pro tool drawer: EV exposure slider, Torch, Timer, Zebra, Focus Peaking, Grid.
+/// - Media mode switcher (`SPATIAL VIDEO` / `SPATIAL PHOTO`) above a tactile 68pt shutter.
+/// - Adapts via `verticalSizeClass`: Landscape switches to a pro side-rail layout.
+struct CameraStudioView: View {
+    @EnvironmentObject private var viewModel: SpatialCameraViewModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var reticleIconSize: CGFloat = 42
+
+    private enum ProToolsPage {
+        case standard
+        case cinema
+        case tracker
+    }
+
+    @State private var showProToolsDrawer = false
+    @State private var proToolsPage: ProToolsPage = .standard
+    @State private var showThermalForecastCard = false
+    @State private var showFocusReticle = false
+    @State private var isDraggingEV = false
+    @State private var evDragStartBias: Double?
+    @State private var lastHapticEV: Double = 0
+    @State private var focusAutoHideTask: Task<Void, Never>?
+    @State private var viewportSize: CGSize = .zero
+    @State private var currentBottomSafeAreaInset: CGFloat = 0
+    @State private var idleBottomSafeAreaInset: CGFloat = 0
+    @State private var isPressingPhotoShutter = false
+    @State private var didStartHoldRecording = false
+    @State private var isShutterPulsing = false
+    @State private var quickTakeHoldTask: Task<Void, Never>?
+    @State private var shutterFlashOpacity: Double = 0
+    @State private var presentedCapturedMedia: LatestCapturedMedia?
+    @State private var pinchZoomStart: Double?
+    @State private var zoomScrubStart: Double?
+    @State private var zoomIndicatorDragIndex: CGFloat?
+    @State private var lastZoomHapticMark: Double = 1.0
+    @State private var modeInteractiveProgress: CGFloat?
+    @State private var modeDragStartProgress: CGFloat?
+    @State private var isPhotoCaptureFadingIndicator = false
+    @State private var indicatorFadeRestoreTask: Task<Void, Never>?
+    @Namespace private var modePillNamespace
+
+    private var formFactor: StudioFormFactor {
+        let isMac: Bool
+        #if targetEnvironment(macCatalyst)
+        isMac = true
+        #else
+        isMac = ProcessInfo.processInfo.isiOSAppOnMac
+        #endif
+        return StudioFormFactor.classify(
+            width: Double(viewportSize.width),
+            height: Double(viewportSize.height),
+            isRegularWidth: horizontalSizeClass == .regular,
+            isRegularHeight: verticalSizeClass == .regular,
+            isMac: isMac
+        )
+    }
+
+    var body: some View {
+        ZStack {
+            CameraDuoTokens.viewfinderCanvas
+                .ignoresSafeArea()
+
+            previewBackdrop
+
+            if viewModel.pausedViewfinderSleep != .awake {
+                let isAsleep = viewModel.pausedViewfinderSleep == .asleep
+                Color.black
+                    .opacity(isAsleep ? 0.98 : 0.56)
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        viewModel.wakePausedViewfinder()
+                    }
+                    .overlay(alignment: .center) {
+                        VStack(spacing: 8) {
+                            Image(systemName: isAsleep ? "eye.slash.fill" : "eye.slash")
+                                .font(.title2.weight(.light))
+                                .foregroundStyle(Color.white.opacity(isAsleep ? 0.42 : 0.80))
+                            Text(viewModel.t(isAsleep ? .pausedViewfinderSleepingHint : .pausedViewfinderDimmingHint))
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(Color.white.opacity(isAsleep ? 0.45 : 0.85))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 6)
+                                .background(Color.black.opacity(isAsleep ? 0.0 : 0.45), in: Capsule())
+                        }
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .allowsHitTesting(false)
+                    }
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.5), value: viewModel.pausedViewfinderSleep)
+                    .transition(.opacity)
+            } else if viewModel.isScreenDimmedForCooling {
+                Color.black
+                    .opacity(0.58)
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        viewModel.wakeScreenFromCoolingDim()
+                    }
+                    .overlay(alignment: .center) {
+                        Text(viewModel.t(.coolingDimTapToWake))
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(Color.white.opacity(0.45))
+                            .rotationEffect(hudRotation)
+                            .allowsHitTesting(false)
+                    }
+                    .transition(.opacity)
+            }
+
+            if let remaining = viewModel.activeCountdownSeconds {
+                ZStack {
+                    Color.black.opacity(0.28)
+                        .ignoresSafeArea()
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            viewModel.cancelShutterCountdown()
+                        }
+                    Text("\(remaining)")
+                        .font(.system(size: 112, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.65), radius: 12)
+                        .contentTransition(.numericText())
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .allowsHitTesting(false)
+                }
+                .accessibilityIdentifier("shutterCountdownOverlay")
+                .transition(.opacity)
+            }
+
+            Color.white
+                .opacity(shutterFlashOpacity)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+
+            switch formFactor {
+            case .phonePortrait:
+                portraitStudioLayout
+            case .phoneLandscape:
+                landscapeStudioLayout
+            case .foldableUnfolded:
+                foldableDuoLayout
+            case .tabletOrTouchMac:
+                tabletAndTouchMacLayout
+            }
+        }
+        .statusBarHidden(true)
+        .persistentSystemOverlays(.hidden)
+        .environment(\.colorScheme, .dark)
+        .liquidGlassViewfinderTabBar()
+        .background {
+            // Physical Volume Up/Down shutter via iOS 17.2+ AVCaptureEventInteraction
+            HardwareVolumeShutterRepresentable {
+                viewModel.triggerPrimaryShutter()
+            }
+            // Hardware keyboard shortcuts for iPad Magic Keyboard & Touch MacBook
+            Group {
+                Button("") { viewModel.triggerPrimaryShutter() }.keyboardShortcut(.space, modifiers: [])
+                Button("") { viewModel.toggleQuickHDR() }.keyboardShortcut("h", modifiers: [])
+                Button("") { viewModel.cycleQuickResolution() }.keyboardShortcut("r", modifiers: [])
+                Button("") {
+                    guard !viewModel.sessionController.phase.isRecordingOrPaused else { return }
+                    showProToolsDrawer.toggle()
+                }.keyboardShortcut("t", modifiers: [])
+                Button("") { viewModel.viewfinderTools.showHorizonLevel.toggle() }.keyboardShortcut("l", modifiers: [])
+                Button("") { viewModel.viewfinderTools.showHorizonGrid.toggle() }.keyboardShortcut("g", modifiers: [])
+                Button("") { viewModel.toggleFocusLock() }.keyboardShortcut("f", modifiers: [])
+            }
+            .opacity(0.001)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+        .onChange(of: viewModel.sessionController.phase.isRecording) { _, recording in
+            guard !reduceMotion else {
+                isShutterPulsing = false
+                return
+            }
+            if recording {
+                withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) {
+                    isShutterPulsing = true
+                }
+            } else {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    isShutterPulsing = false
+                }
+            }
+        }
+        .onChange(of: viewModel.sessionController.phase.isRecordingOrPaused) { _, isActive in
+            if isActive {
+                showProToolsDrawer = false
+                showThermalForecastCard = false
+            }
+        }
+        .onChange(of: viewModel.captureFlashToken) { _, _ in
+            indicatorFadeRestoreTask?.cancel()
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.20)) {
+                isPhotoCaptureFadingIndicator = true
+            }
+            indicatorFadeRestoreTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 1_100_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(reduceMotion ? nil : .easeIn(duration: 0.35)) {
+                    isPhotoCaptureFadingIndicator = false
+                }
+            }
+            guard !reduceMotion else { return }
+            shutterFlashOpacity = 0.72
+            withAnimation(.easeOut(duration: 0.22)) {
+                shutterFlashOpacity = 0
+            }
+        }
+        .sheet(item: $presentedCapturedMedia) { media in
+            CapturedMediaViewerSheet(media: media)
+        }
+        .onAppear {
+            #if targetEnvironment(simulator)
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-ui-demo-paused") {
+                var demoCtrl = RecordingSessionController(
+                    profile: viewModel.activeProfile,
+                    calibration: viewModel.calibration,
+                    capabilities: .iPhone15ProIOS18
+                )
+                demoCtrl.updateOrientation(.landscapeLeft)
+                let now = Date().timeIntervalSince1970
+                _ = demoCtrl.startRecording(at: now - 14)
+                _ = demoCtrl.pauseRecording(at: now)
+                viewModel.sessionController = demoCtrl
+                viewModel.elapsedDisplay = 14
+            }
+            if args.contains("-ui-thermal-card") {
+                showThermalForecastCard = true
+            }
+            if args.contains("-ui-track-open") {
+                showProToolsDrawer = true
+                proToolsPage = .tracker
+                viewModel.subjectTracker.isEnabled = true
+            } else if args.contains("-ui-cinema-open") {
+                showProToolsDrawer = true
+                proToolsPage = .cinema
+                viewModel.cinemaControls.shutterAngle = .deg180
+                viewModel.cinemaControls.setManualISO(400)
+                viewModel.cinemaControls.whiteBalancePreset = .daylight5600K
+                viewModel.cinemaControls.whiteBalanceKelvin = 5600
+                viewModel.cinemaControls.colorSpace = .appleLog
+                viewModel.cinemaControls.frameGuide = .scope239
+                viewModel.cinemaControls.showCinemaHUD = true
+            } else if args.contains("-ui-tools-open") {
+                showProToolsDrawer = true
+                proToolsPage = .standard
+                showFocusReticle = true
+                viewModel.viewfinderTools.showZebraOverexposure = true
+                viewModel.viewfinderTools.showFocusPeaking = true
+                viewModel.viewfinderTools.setExposureBias(-0.3)
+                viewModel.focusViewfinder(at: NormalizedPoint(x: 0.5, y: 0.44), lockAEAF: true)
+            } else if args.contains("-ui-demo-tour") {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    withAnimation(.easeOut(duration: 0.25)) {
+                        viewModel.setZoomFactor(2.0)
+                    }
+                    try? await Task.sleep(nanoseconds: 900_000_000)
+                    withAnimation(.easeOut(duration: 0.25)) {
+                        viewModel.setZoomFactor(1.0)
+                        showProToolsDrawer = true
+                        proToolsPage = .standard
+                        showFocusReticle = true
+                        viewModel.viewfinderTools.setExposureBias(-0.3)
+                        viewModel.focusViewfinder(at: NormalizedPoint(x: 0.5, y: 0.44), lockAEAF: true)
+                    }
+                    try? await Task.sleep(nanoseconds: 1_800_000_000)
+                    withAnimation(.easeOut(duration: 0.25)) {
+                        proToolsPage = .cinema
+                        showFocusReticle = false
+                        viewModel.cinemaControls.shutterAngle = .deg180
+                        viewModel.cinemaControls.setManualISO(400)
+                        viewModel.cinemaControls.whiteBalancePreset = .daylight5600K
+                        viewModel.cinemaControls.colorSpace = .appleLog
+                        viewModel.cinemaControls.frameGuide = .scope239
+                        viewModel.cinemaControls.showCinemaHUD = true
+                    }
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        showProToolsDrawer = false
+                    }
+                }
+            }
+            #endif
+        }
+    }
+
+    // MARK: - Portrait Layout
+
+    private static let fixedBottomDeckHeight: CGFloat = 160
+
+    private var portraitStudioLayout: some View {
+        // Compensate for the hidden TabBar height while recording/paused so the shutter button,
+        // Pause/Still buttons, and zoom wheel stay pinned at the EXACT same screen Y position (0pt jump)!
+        let tabBarCompensation: CGFloat = viewModel.sessionController.phase.isRecordingOrPaused
+            ? max(0, idleBottomSafeAreaInset - currentBottomSafeAreaInset)
+            : 0
+        return VStack(spacing: CameraDuoTokens.Spacing.sm) {
+            topQuickBar
+
+            Spacer(minLength: CameraDuoTokens.Spacing.sm)
+
+            // Floating status toast (only when non-empty) + Apple Native Camera circular [.5 · 1× · 2 · 3] zoom selector
+            if !showProToolsDrawer && !viewModel.isQuickTakeRecording {
+                VStack(spacing: 6) {
+                    if let status = viewModel.statusMessage, !status.isEmpty {
+                        Text(status)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.white.opacity(0.92))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .liquidGlassCapsule(interactive: false)
+                    }
+                    floatingZoomSelector
+                }
+                .transition(.opacity)
+            }
+
+            // Bottom control dock: Pro Tools config panel swaps cleanly IN-PLACE inside the exact
+            // same 160pt shutter deck footprint (Apple Native Camera UX — zero viewfinder push!).
+            ZStack {
+                if showProToolsDrawer {
+                    proToolsDrawer
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.98)))
+                } else {
+                    bottomShutterDeck
+                        .transition(.opacity)
+                }
+            }
+            .frame(height: Self.fixedBottomDeckHeight)
+        }
+        .overlay(alignment: .top) {
+            VStack(spacing: CameraDuoTokens.Spacing.xs) {
+                if viewModel.sessionController.phase.isRecordingOrPaused {
+                    recordingTimerLabel
+                        .transition(.opacity)
+                }
+                if viewModel.cinemaControls.showCinemaHUD {
+                    cinemaTelemetryStrip
+                        .transition(.opacity)
+                }
+                if showThermalForecastCard {
+                    thermalForecastOverlayCard
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
+                }
+                if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.isFocusLocked || viewModel.dockKitState.isDocked {
+                    monitoringBadgesRow
+                }
+                if !viewModel.sessionController.warnings.isEmpty {
+                    warningStack
+                }
+            }
+            .padding(.top, CameraDuoTokens.minTouchTarget + CameraDuoTokens.Spacing.sm)
+        }
+        .padding(.horizontal, CameraDuoTokens.Spacing.md)
+        .padding(.top, CameraDuoTokens.Spacing.sm)
+        .padding(.bottom, CameraDuoTokens.Spacing.sm + tabBarCompensation)
+    }
+
+    // MARK: - Landscape Layout (Spatialify-Clean Primary Spatial Video Posture)
+
+    private var landscapeStudioLayout: some View {
+        LiquidGlassCluster(spacing: CameraDuoTokens.Spacing.md) {
+            HStack(spacing: CameraDuoTokens.Spacing.md) {
+                // Left minimal floating Liquid Glass telemetry pills (no cluttered preset list!)
+                VStack(alignment: .leading, spacing: CameraDuoTokens.Spacing.xs) {
+                    HStack(spacing: 6) {
+                        quickResolutionButton
+                        quickHDRButton
+                    }
+                    thermalAndRateBadge
+
+                    if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.isFocusLocked || viewModel.dockKitState.isDocked {
+                        monitoringBadgesRow
+                    }
+                    Spacer()
+                }
+                .frame(maxWidth: 210, alignment: .leading)
+
+                // Center 100% unobstructed optical viewfinder + precision horizon level
+                VStack {
+                    if !viewModel.sessionController.warnings.isEmpty {
+                        warningStack
+                    }
+                    Spacer()
+                    if !showProToolsDrawer && !viewModel.isQuickTakeRecording {
+                        VStack(spacing: 6) {
+                            if let status = viewModel.statusMessage, !status.isEmpty {
+                                Text(status)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, CameraDuoTokens.Spacing.sm)
+                                    .padding(.vertical, CameraDuoTokens.Spacing.xxs)
+                                    .liquidGlassCapsule(interactive: false)
+                            }
+                            floatingZoomSelector
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                // Right clean Apple Camera / Spatialify shutter rail
+                VStack(spacing: CameraDuoTokens.Spacing.sm) {
+                    if viewModel.sessionController.phase.isRecordingOrPaused && !viewModel.isQuickTakeRecording {
+                        inRecordingSpatialPhotoButton
+                    } else {
+                        cornerPreviewButton
+                    }
+                    Spacer()
+                    shutterButton
+                    if viewModel.sessionController.phase.isRecordingOrPaused {
+                        recordingTimerLabel
+                    } else {
+                        Text(viewModel.viewfinderTools.mediaKind == .spatialVideo ? "\(viewModel.activeProfile.frameRate) FPS" : "PHOTO")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    if viewModel.sessionController.phase.isRecordingOrPaused && !viewModel.isQuickTakeRecording {
+                        pauseResumeButton
+                    } else {
+                        proToolsToggleButton
+                    }
+                }
+                .padding(.horizontal, CameraDuoTokens.Spacing.sm)
+                .padding(.vertical, CameraDuoTokens.Spacing.md)
+                .liquidGlassPanel()
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if showProToolsDrawer {
+                    proToolsDrawer
+                        .frame(maxWidth: 420)
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.98, anchor: .bottomTrailing)))
+                }
+            }
+            .padding(.horizontal, CameraDuoTokens.Spacing.md)
+            .padding(.vertical, CameraDuoTokens.Spacing.xs)
+        }
+    }
+
+    // MARK: - Foldable iPhone Duo / Fold Unfolded Layout (Hinge-Safe Split Liquid Glass HUD)
+
+    private var foldableDuoLayout: some View {
+        let isSessionActive = viewModel.sessionController.phase.isRecordingOrPaused
+        return LiquidGlassCluster(spacing: CameraDuoTokens.Spacing.md) {
+            VStack(spacing: CameraDuoTokens.Spacing.sm) {
+                topQuickBar
+
+                if isSessionActive {
+                    recordingTimerLabel
+                }
+                if viewModel.cinemaControls.showCinemaHUD {
+                    cinemaTelemetryStrip
+                }
+                if showThermalForecastCard {
+                    thermalForecastOverlayCard
+                        .frame(maxWidth: 420)
+                }
+                if !viewModel.sessionController.warnings.isEmpty {
+                    warningStack
+                }
+
+                Spacer()
+
+                // Keep center fold/hinge corridor (>= 56pt) completely unobstructed; split controls left & right
+                HStack(alignment: .bottom, spacing: CameraDuoTokens.Spacing.lg) {
+                    ZStack(alignment: .bottomLeading) {
+                        if showProToolsDrawer {
+                            proToolsDrawer
+                                .frame(maxWidth: 380)
+                        } else {
+                            VStack(alignment: .leading, spacing: 10) {
+                                floatingZoomSelector
+                                if !isSessionActive {
+                                    nativeCameraModePill
+                                        .frame(maxWidth: 240)
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(minLength: 56)
+
+                    VStack(spacing: 12) {
+                        HStack(spacing: 12) {
+                            if isSessionActive {
+                                pauseResumeButton
+                            } else {
+                                quickFocusLockButton
+                            }
+                            shutterButton
+                            if isSessionActive {
+                                inRecordingSpatialPhotoButton
+                            } else {
+                                proToolsToggleButton
+                            }
+                        }
+                        if !isSessionActive {
+                            HStack(spacing: 18) {
+                                cornerPreviewButton
+                                quickTimerButton
+                            }
+                        }
+                    }
+                    .padding(CameraDuoTokens.Spacing.md)
+                    .liquidGlassPanel()
+                }
+            }
+            .padding(CameraDuoTokens.Spacing.md)
+        }
+    }
+
+    // MARK: - iPad & Touch MacBook Immersive Cinema Studio Layout
+
+    private var tabletAndTouchMacLayout: some View {
+        let isSessionActive = viewModel.sessionController.phase.isRecordingOrPaused
+        return LiquidGlassCluster(spacing: CameraDuoTokens.Spacing.md) {
+            HStack(spacing: CameraDuoTokens.Spacing.md) {
+                VStack(alignment: .leading, spacing: CameraDuoTokens.Spacing.sm) {
+                    topQuickBar
+
+                    if viewModel.cinemaControls.showCinemaHUD {
+                        cinemaTelemetryStrip
+                    }
+                    if showThermalForecastCard {
+                        thermalForecastOverlayCard
+                            .frame(maxWidth: 440)
+                    }
+                    if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.isFocusLocked || viewModel.dockKitState.isDocked {
+                        monitoringBadgesRow
+                    }
+                    if !viewModel.sessionController.warnings.isEmpty {
+                        warningStack
+                    }
+
+                    Spacer()
+
+                    HStack {
+                        Spacer()
+                        VStack(spacing: 6) {
+                            if let status = viewModel.statusMessage, !status.isEmpty {
+                                Text(status)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, CameraDuoTokens.Spacing.sm)
+                                    .padding(.vertical, CameraDuoTokens.Spacing.xxs)
+                                    .liquidGlassCapsule(interactive: false)
+                            }
+                            floatingZoomSelector
+                        }
+                        Spacer()
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                // Floating right Apple Camera + Blackmagic Cinema Command Rail
+                VStack(spacing: CameraDuoTokens.Spacing.md) {
+                    if !isSessionActive {
+                        nativeCameraModePill
+                    } else {
+                        recordingTimerLabel
+                    }
+
+                    Spacer()
+
+                    if isSessionActive {
+                        inRecordingSpatialPhotoButton
+                    } else {
+                        quickFocusLockButton
+                    }
+                    shutterButton
+                    if isSessionActive {
+                        pauseResumeButton
+                    } else {
+                        proToolsToggleButton
+                    }
+
+                    Spacer()
+
+                    if !isSessionActive {
+                        HStack(spacing: 16) {
+                            cornerPreviewButton
+                            quickTimerButton
+                        }
+                        Text("\(viewModel.activeProfile.frameRate) FPS · Space")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(width: 210)
+                .padding(CameraDuoTokens.Spacing.md)
+                .liquidGlassPanel()
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if showProToolsDrawer {
+                    proToolsDrawer
+                        .frame(maxWidth: 440)
+                }
+            }
+            .padding(CameraDuoTokens.Spacing.lg)
+        }
+    }
+
+    // MARK: - Interactive Optical Viewfinder
+
+    private var previewBackdrop: some View {
+        GeometryReader { geo in
+            ZStack {
+                if let fakeImage = viewModel.fakeCameraPreviewImage, viewModel.isFakeCameraActive {
+                    fakeCameraViewfinder(image: fakeImage)
+                } else {
+                    #if targetEnvironment(simulator)
+                    LinearGradient(
+                        colors: [Color(white: 0.11), Color(white: 0.03)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .ignoresSafeArea()
+                    #else
+                    CameraSessionPreviewRepresentable(
+                        route: viewModel.activeProfile.route,
+                        routeASession: viewModel.routeAEngine.session,
+                        routeBEngine: viewModel.routeBEngine,
+                        videoRotationAngle: viewModel.previewVideoRotationAngle,
+                        useUltraWidePreview: viewModel.viewfinderTools.zoomFactor < 0.99
+                    )
+                    .ignoresSafeArea()
+                    #endif
+                }
+
+                if viewModel.cinemaControls.frameGuide != .off {
+                    cinemaFrameGuideOverlay(size: geo.size)
+                }
+
+                if viewModel.viewfinderTools.showHorizonGrid {
+                    stereoGridOverlay(size: geo.size)
+                }
+
+                if viewModel.viewfinderTools.showHorizonLevel {
+                    horizonLevelOverlay(reading: viewModel.horizonLevel)
+                }
+
+                if !viewModel.isFakeCameraActive && viewModel.subjectTracker.isEnabled
+                    && (!viewModel.subjectTracker.detectedSubjects.isEmpty || viewModel.subjectTracker.activeTarget != nil) {
+                    subjectTrackingBoxesOverlay(size: geo.size)
+                }
+
+                #if targetEnvironment(simulator)
+                if !viewModel.isFakeCameraActive {
+                    VStack(spacing: CameraDuoTokens.Spacing.xs) {
+                        Image(systemName: "visionpro")
+                            .font(.system(size: reticleIconSize, weight: .light))
+                            .foregroundStyle(CameraDuoTokens.accent)
+                            .accessibilityHidden(true)
+
+                        Text("Dual-Camera Stereo Preview")
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+
+                        Text("Wide 1× (Left) · Ultra-Wide 0.5× Rectified (Right)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+
+                        Text("\(viewModel.previewMode.displayName) · \(viewModel.activeProfile.dimensions.label) · \(viewModel.viewfinderTools.formattedEV)")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(CameraDuoTokens.accent)
+                            .padding(.top, 2)
+                    }
+                    .padding(.horizontal, CameraDuoTokens.Spacing.lg)
+                }
+                #endif
+
+                if showFocusReticle || viewModel.viewfinderTools.isAEAFLocked {
+                    focusReticleWithEVScrollbar(in: geo.size)
+                }
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                SpatialTapGesture(coordinateSpace: .local)
+                    .onEnded { value in
+                        if showProToolsDrawer || showThermalForecastCard {
+                            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+                                showProToolsDrawer = false
+                                showThermalForecastCard = false
+                            }
+                        }
+                        let nx = value.location.x / max(1, geo.size.width)
+                        let ny = value.location.y / max(1, geo.size.height)
+                        let tapPoint = NormalizedPoint(x: nx, y: ny)
+                        // When AI object-follow is enabled, tapping designates the follow target so the
+                        // selection window locks onto and moves continuously with that object!
+                        if viewModel.subjectTracker.isEnabled {
+                            focusAutoHideTask?.cancel()
+                            showFocusReticle = false
+                            let resolvedTap: NormalizedPoint
+                            if viewModel.isFakeCameraActive, let fakeImage = viewModel.fakeCameraPreviewImage {
+                                resolvedTap = Self.normalizedPointInFittedImage(
+                                    tapLocation: value.location,
+                                    containerSize: geo.size,
+                                    imageSize: fakeImage.size
+                                )
+                            } else {
+                                resolvedTap = tapPoint
+                            }
+                            viewModel.pinTrackingTarget(at: resolvedTap)
+                            return
+                        }
+                        viewModel.setExposureBias(0.0)
+                        viewModel.focusViewfinder(at: tapPoint, lockAEAF: false)
+                        showFocusReticle = true
+                        scheduleFocusReticleAutoHide()
+                    }
+            )
+            .simultaneousGesture(
+                LongPressGesture(minimumDuration: 0.45)
+                    .onEnded { _ in
+                        focusAutoHideTask?.cancel()
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        viewModel.focusViewfinder(at: viewModel.viewfinderTools.focusPoint, lockAEAF: true)
+                        showFocusReticle = true
+                    }
+            )
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 8, coordinateSpace: .local)
+                    .onChanged { value in
+                        if showFocusReticle || viewModel.viewfinderTools.isAEAFLocked {
+                            if evDragStartBias == nil {
+                                evDragStartBias = viewModel.viewfinderTools.exposureBiasEV
+                                lastHapticEV = viewModel.viewfinderTools.exposureBiasEV
+                                isDraggingEV = true
+                                focusAutoHideTask?.cancel()
+                            }
+                            guard let startEV = evDragStartBias else { return }
+                            let nextEV = ViewfinderToolsState.exposureBiasFromReticleDrag(
+                                startEV: startEV,
+                                translationX: Double(value.translation.width),
+                                translationY: Double(value.translation.height),
+                                hudRotationDegrees: viewModel.hudControlRotationDegrees
+                            )
+                            if nextEV != viewModel.viewfinderTools.exposureBiasEV {
+                                let crossedZero = (lastHapticEV < 0 && nextEV >= 0)
+                                    || (lastHapticEV > 0 && nextEV <= 0)
+                                    || (lastHapticEV != 0 && nextEV == 0)
+                                if crossedZero {
+                                    UISelectionFeedbackGenerator().selectionChanged()
+                                }
+                                lastHapticEV = nextEV
+                                viewModel.setExposureBias(nextEV)
+                            }
+                            return
+                        }
+                        // Apple Native Camera live-interpolated viewfinder swipe: mode pill glides 1:1 with finger!
+                        guard !viewModel.sessionController.phase.isRecordingOrPaused,
+                              !showProToolsDrawer,
+                              !showThermalForecastCard else { return }
+                        let dx = value.translation.width
+                        let dy = value.translation.height
+                        if modeInteractiveProgress != nil || (abs(dx) > 14 && abs(dx) > abs(dy) * 1.25) {
+                            let base: CGFloat = viewModel.viewfinderTools.mediaKind == .spatialVideo ? 0.0 : 1.0
+                            let raw = base - (dx / 150.0)
+                            modeInteractiveProgress = rubberBandUnitProgress(raw)
+                        }
+                    }
+                    .onEnded { value in
+                        if evDragStartBias != nil {
+                            evDragStartBias = nil
+                            isDraggingEV = false
+                            scheduleFocusReticleAutoHide()
+                            return
+                        }
+                        guard !viewModel.sessionController.phase.isRecordingOrPaused,
+                              !showProToolsDrawer,
+                              !showThermalForecastCard else {
+                            modeInteractiveProgress = nil
+                            return
+                        }
+                        let base: CGFloat = viewModel.viewfinderTools.mediaKind == .spatialVideo ? 0.0 : 1.0
+                        let projected = base - (value.predictedEndTranslation.width / 150.0)
+                        let current = modeInteractiveProgress ?? (base - (value.translation.width / 150.0))
+                        let target: CaptureMediaKind = {
+                            if viewModel.viewfinderTools.mediaKind == .spatialVideo {
+                                // Forgiving threshold: 18% drag (~27pt) or gentle leftward flick commits switch
+                                return (current > 0.18 || projected > 0.28) ? .spatialPhoto : .spatialVideo
+                            } else {
+                                return (current < 0.82 || projected < 0.72) ? .spatialVideo : .spatialPhoto
+                            }
+                        }()
+                        if viewModel.viewfinderTools.mediaKind != target {
+                            UISelectionFeedbackGenerator().selectionChanged()
+                        }
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                            viewModel.viewfinderTools.mediaKind = target
+                            modeInteractiveProgress = nil
+                        }
+                    }
+            )
+            .simultaneousGesture(
+                MagnificationGesture()
+                    .onChanged { scale in
+                        if pinchZoomStart == nil {
+                            pinchZoomStart = viewModel.viewfinderTools.zoomFactor
+                            lastZoomHapticMark = viewModel.viewfinderTools.zoomFactor
+                        }
+                        guard let start = pinchZoomStart else { return }
+                        let nextZoom = start * Double(scale)
+                        viewModel.setZoomFactor(nextZoom, animated: false)
+                        let current = viewModel.viewfinderTools.zoomFactor
+                        for mark in [0.5, 1.0, 2.0, 3.0] {
+                            if abs(current - mark) < 0.05 && abs(lastZoomHapticMark - mark) >= 0.05 {
+                                UISelectionFeedbackGenerator().selectionChanged()
+                                lastZoomHapticMark = mark
+                                break
+                            }
+                        }
+                    }
+                    .onEnded { _ in
+                        pinchZoomStart = nil
+                    }
+            )
+            .onAppear {
+                viewportSize = geo.size
+                currentBottomSafeAreaInset = geo.safeAreaInsets.bottom
+                if !viewModel.sessionController.phase.isRecordingOrPaused {
+                    idleBottomSafeAreaInset = max(idleBottomSafeAreaInset, geo.safeAreaInsets.bottom)
+                }
+                viewModel.updateViewportSize(geo.size)
+            }
+            .onChange(of: geo.size) { _, newSize in
+                viewportSize = newSize
+                viewModel.updateViewportSize(newSize)
+            }
+            .onChange(of: geo.safeAreaInsets.bottom) { _, newInset in
+                currentBottomSafeAreaInset = newInset
+                if !viewModel.sessionController.phase.isRecordingOrPaused {
+                    idleBottomSafeAreaInset = max(idleBottomSafeAreaInset, newInset)
+                }
+            }
+        }
+    }
+
+    private func scheduleFocusReticleAutoHide() {
+        focusAutoHideTask?.cancel()
+        guard !viewModel.viewfinderTools.isAEAFLocked, !isDraggingEV else { return }
+        focusAutoHideTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 4_500_000_000)
+            guard !Task.isCancelled, !isDraggingEV, !viewModel.viewfinderTools.isAEAFLocked else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) {
+                showFocusReticle = false
+            }
+        }
+    }
+
+    /// Apple Native Camera-style yellow focus reticle with an adjacent vertical sun-icon EV scrollbar.
+    /// Tap anywhere to focus, then drag up/down anywhere on the viewfinder to dial exposure bias (`±2.0 EV`).
+    private func focusReticleWithEVScrollbar(in size: CGSize) -> some View {
+        let pt = viewModel.viewfinderTools.focusPoint
+        let ev = viewModel.viewfinderTools.exposureBiasEV
+        let progress = CGFloat(viewModel.viewfinderTools.normalizedExposureProgress)
+        let trackHeight: CGFloat = 96
+        let sunOffsetY = (0.5 - progress) * trackHeight
+        let placeOnLeading = ViewfinderToolsState.shouldPlaceEVBarOnLeadingSide(
+            focusPoint: pt,
+            hudRotationDegrees: viewModel.hudControlRotationDegrees
+        )
+        let showActiveTrack = isDraggingEV || abs(ev) >= 0.05
+        let upperTrackLength = max(0, (trackHeight / 2.0 + sunOffsetY) - 11)
+        let lowerTrackLength = max(0, (trackHeight / 2.0 - sunOffsetY) - 11)
+
+        return ZStack {
+            // Classic Apple Camera 68x68 yellow focus square with subtle center edge ticks
+            ZStack {
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .stroke(Color.yellow, lineWidth: 1.5)
+                    .frame(width: 68, height: 68)
+                // Inner center ticks on all four edges
+                VStack {
+                    Rectangle().fill(Color.yellow).frame(width: 1.5, height: 5)
+                    Spacer()
+                    Rectangle().fill(Color.yellow).frame(width: 1.5, height: 5)
+                }
+                .frame(height: 68)
+                HStack {
+                    Rectangle().fill(Color.yellow).frame(width: 5, height: 1.5)
+                    Spacer()
+                    Rectangle().fill(Color.yellow).frame(width: 5, height: 1.5)
+                }
+                .frame(width: 68)
+            }
+            .shadow(color: .black.opacity(0.45), radius: 2)
+
+            // Adjacent vertical sun-icon EV exposure scrollbar (flips to leading side near screen edge)
+            ZStack {
+                // Upper & lower hairline track with clean break around the sun glyph
+                VStack(spacing: 0) {
+                    Capsule()
+                        .fill(Color.yellow.opacity(showActiveTrack ? 0.92 : 0.42))
+                        .frame(width: 1.5, height: upperTrackLength)
+                    Spacer(minLength: 22)
+                    Capsule()
+                        .fill(Color.yellow.opacity(showActiveTrack ? 0.92 : 0.42))
+                        .frame(width: 1.5, height: lowerTrackLength)
+                }
+                .frame(height: trackHeight)
+                .shadow(color: .black.opacity(0.45), radius: 1.5)
+
+                Image(systemName: "sun.max.fill")
+                    .font(.system(size: isDraggingEV ? 17 : 15, weight: .regular))
+                    .foregroundStyle(Color.yellow)
+                    .shadow(color: .black.opacity(0.55), radius: 2)
+                    .offset(y: sunOffsetY)
+            }
+            .frame(width: 28, height: trackHeight + 16)
+            .offset(x: placeOnLeading ? -52 : 52)
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("focusReticleEVScrollbar")
+            .accessibilityLabel("Viewfinder exposure bias scrollbar")
+            .accessibilityValue(viewModel.viewfinderTools.formattedEV)
+
+            // 1-tap Focus / Exposure Lock toggle button right below the focus square
+            let isLocked = viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.isFocusLocked
+            Button {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                if isLocked {
+                    viewModel.unlockAEAF()
+                    scheduleFocusReticleAutoHide()
+                } else {
+                    focusAutoHideTask?.cancel()
+                    viewModel.focusViewfinder(at: pt, lockAEAF: true)
+                    showFocusReticle = true
+                }
+            } label: {
+                Image(systemName: isLocked ? "lock.fill" : "lock.open")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(isLocked ? Color.black : Color.yellow)
+                    .frame(width: 28, height: 28)
+                    .background(
+                        isLocked ? Color.yellow : Color.black.opacity(0.55),
+                        in: Circle()
+                    )
+                    .overlay(
+                        Circle()
+                            .stroke(Color.yellow.opacity(isLocked ? 0 : 0.75), lineWidth: 1)
+                    )
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .offset(y: 52)
+            .accessibilityIdentifier("focusReticleLockButton")
+            .accessibilityLabel(isLocked ? "Unlock focus and exposure" : "Lock focus and exposure")
+            .accessibilityValue(isLocked ? "Locked" : "Unlocked")
+        }
+        .rotationEffect(hudRotation)
+        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+        .position(x: pt.x * size.width, y: pt.y * size.height)
+    }
+
+    /// Continuous gravity-driven Apple Vision Pro posture indicator aligned directly inside `topQuickBar`:
+    /// Always displays a bold, unmistakable solid `visionpro.fill` inside a `44×44` circle matching all
+    /// sibling top controls — dashed border in Portrait 2D, continuously rotating & brightening toward
+    /// a solid luminous cyan halo in Horizontal Landscape 3D, and smoothly fading out when capturing.
+    private var spatialVisionProIndicator: some View {
+        let shouldFadeOut = viewModel.sessionController.phase.isRecordingOrPaused
+            || isPhotoCaptureFadingIndicator
+            || viewModel.activeCountdownSeconds != nil
+        let p = viewModel.spatialLandscapeProximity
+        let isSpatialReady = p >= 0.85
+        let iconColor: Color = isSpatialReady
+            ? CameraDuoTokens.accent
+            : Color.white.opacity(0.88 + 0.12 * p)
+        let borderStyle: StrokeStyle = isSpatialReady
+            ? StrokeStyle(lineWidth: 1.8)
+            : StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 3])
+        let borderColor: Color = isSpatialReady
+            ? CameraDuoTokens.accent
+            : Color.white.opacity(0.68 + 0.32 * p)
+        let glowOpacity = p * p * 0.90
+        let targetOpacity = shouldFadeOut ? 0.0 : 1.0
+
+        return Image(systemName: "visionpro.fill")
+            .font(.system(size: 18, weight: .semibold))
+            .foregroundStyle(iconColor)
+            .shadow(color: CameraDuoTokens.accent.opacity(glowOpacity), radius: 2 + 8 * p)
+            .rotationEffect(.degrees(viewModel.continuousTiltDegrees))
+            .animation(reduceMotion ? nil : .interactiveSpring(response: 0.16, dampingFraction: 0.85), value: viewModel.continuousTiltDegrees)
+            .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
+            .fixedSize()
+            .liquidGlassCircle(
+                tint: isSpatialReady ? CameraDuoTokens.accent.opacity(0.28) : nil,
+                interactive: false,
+                fallbackFill: isSpatialReady ? CameraDuoTokens.accent.opacity(0.26) : Color.white.opacity(0.14)
+            )
+            .overlay(
+                Circle()
+                    .stroke(borderColor, style: borderStyle)
+            )
+            .shadow(color: CameraDuoTokens.accent.opacity(glowOpacity), radius: 4 + 10 * p)
+            .opacity(targetOpacity)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: shouldFadeOut)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: p)
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("visionProSpatialIndicator")
+            .accessibilityLabel(isSpatialReady ? "Spatial 3D landscape ready" : "Rotate horizontally for Apple Vision Pro 3D Spatial capture")
+    }
+
+    private var hudRotation: Angle {
+        .degrees(viewModel.hudControlRotationDegrees)
+    }
+
+    private var hudRotationAnimation: Animation? {
+        reduceMotion ? nil : .spring(duration: 0.40, bounce: 0.06)
+    }
+
+    /// Apple Native Camera-style precision optical horizon level (輔助水平線).
+    /// Rotates smoothly with the physical device posture while the preview surface stays rock-solid.
+    private func horizonLevelOverlay(reading: HorizonLevelReading) -> some View {
+        let color: Color = reading.isLevel ? .yellow : .white.opacity(0.85)
+        return Group {
+            if reading.isTopDownFlat {
+                ZStack {
+                    Image(systemName: "plus")
+                        .font(.system(size: 26, weight: .ultraLight))
+                        .foregroundStyle(Color.white.opacity(0.6))
+                    Image(systemName: "plus")
+                        .font(.system(size: 26, weight: .regular))
+                        .foregroundStyle(color)
+                        .offset(x: reading.topDownOffsetX * 36, y: reading.topDownOffsetY * 36)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: reading)
+                }
+            } else {
+                ZStack {
+                    HStack(spacing: 112) {
+                        Capsule()
+                            .fill(reading.isLevel ? Color.yellow : Color.white.opacity(0.55))
+                            .frame(width: 24, height: 1.5)
+                        Capsule()
+                            .fill(reading.isLevel ? Color.yellow : Color.white.opacity(0.55))
+                            .frame(width: 24, height: 1.5)
+                    }
+
+                    Capsule()
+                        .fill(color)
+                        .frame(width: reading.isLevel ? 112 : 96, height: reading.isLevel ? 2.0 : 1.5)
+                        .shadow(color: reading.isLevel ? .yellow.opacity(0.5) : .black.opacity(0.45), radius: 3)
+                        .rotationEffect(.degrees(reading.isLevel ? 0 : reading.rollDegrees))
+                        .animation(reduceMotion ? nil : .interactiveSpring(response: 0.14, dampingFraction: 0.85), value: reading.rollDegrees)
+                }
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Hairline Blackmagic Camera-style aspect ratio frame guide (`2.39:1`, `1.85:1`, `16:9`, `4:3`, `1:1`).
+    /// Invisible by default so the outermost Apple Native Camera viewfinder stays 100% pure.
+    private func cinemaFrameGuideOverlay(size: CGSize) -> some View {
+        let guide = viewModel.cinemaControls.frameGuide
+        let ratio = guide.aspectRatio ?? 1.0
+        let isHorizontal = viewModel.sessionController.orientation.isHorizontalStereoAligned
+        // On a portrait-locked iPhone window held horizontally, the cinema aspect ratio is rotated 90°
+        let effectiveRatio = isHorizontal ? (1.0 / ratio) : ratio
+        let maxW = size.width * 0.94
+        let maxH = size.height * 0.68
+        let rectW: CGFloat
+        let rectH: CGFloat
+        if maxW / maxH > effectiveRatio {
+            rectH = maxH
+            rectW = maxH * effectiveRatio
+        } else {
+            rectW = maxW
+            rectH = maxW / effectiveRatio
+        }
+        return ZStack {
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .stroke(Color.white.opacity(0.65), lineWidth: 1.0)
+                .frame(width: rectW, height: rectH)
+            Text(guide.label)
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .foregroundStyle(Color.white.opacity(0.72))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Color.black.opacity(0.45), in: Capsule())
+                .rotationEffect(hudRotation)
+                .offset(y: -rectH / 2 + 16)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Optional Blackmagic Camera compact cinema telemetry strip (`FPS · SHUTTER · ISO · WB · COLOR · dB`).
+    /// Strictly OFF by default so the outermost native Apple Camera UX stays uncluttered.
+    private var cinemaTelemetryStrip: some View {
+        let c = viewModel.cinemaControls
+        let fps = viewModel.activeProfile.frameRate
+        let audioLevel = CinemaProControlsState.normalizedAudioLevel(decibels: viewModel.liveAudioLevelDB)
+        return HStack(spacing: 8) {
+            Text("\(fps)P")
+            Text(c.shutterAngle.formattedShutterSpeed(forFrameRate: fps))
+                .foregroundStyle(c.isManualExposure ? Color.yellow : Color.white)
+            Text(c.formattedISO)
+                .foregroundStyle(c.isManualExposure ? Color.yellow : Color.white.opacity(0.85))
+            Text(c.formattedWB)
+                .foregroundStyle(c.isManualWhiteBalance ? Color.yellow : Color.white.opacity(0.85))
+            Text(c.colorSpace.shortLabel)
+                .foregroundStyle(c.colorSpace == .appleLog ? CameraDuoTokens.accent : Color.white.opacity(0.85))
+            // Compact live stereo peak audio bar
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.18)).frame(width: 34, height: 5)
+                Capsule()
+                    .fill(audioLevel > 0.85 ? Color.red : (audioLevel > 0.65 ? Color.yellow : Color.green))
+                    .frame(width: max(3, 34 * CGFloat(audioLevel)), height: 5)
+            }
+        }
+        .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 5)
+        .liquidGlassCapsule(interactive: false)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("cinemaTelemetryStrip")
+    }
+
+    private func subjectTrackingColor(for category: TrackableSubjectCategory) -> Color {
+        switch category {
+        case .face: return CameraDuoTokens.accent
+        case .animal: return .green
+        case .vehicle: return .orange
+        case .ball: return .yellow
+        }
+    }
+
+    @ViewBuilder
+    private func fakeCameraViewfinder(image: UIImage) -> some View {
+        let visualScale = max(0.85, min(2.2, CGFloat(viewModel.viewfinderTools.zoomFactor)))
+        Color.black.ignoresSafeArea()
+        Image(uiImage: image)
+            .resizable()
+            .scaledToFit()
+            .overlay {
+                GeometryReader { imgGeo in
+                    if viewModel.subjectTracker.isEnabled
+                        && (!viewModel.subjectTracker.detectedSubjects.isEmpty || viewModel.subjectTracker.activeTarget != nil) {
+                        subjectTrackingBoxesOverlay(size: imgGeo.size)
+                    }
+                }
+            }
+            .scaleEffect(visualScale)
+            .animation(reduceMotion ? nil : .interactiveSpring(response: 0.28, dampingFraction: 0.86), value: viewModel.viewfinderTools.zoomFactor)
+            .accessibilityIdentifier("fakeCameraLivePreview")
+    }
+
+    private static func normalizedPointInFittedImage(
+        tapLocation: CGPoint,
+        containerSize: CGSize,
+        imageSize: CGSize
+    ) -> NormalizedPoint {
+        guard containerSize.width > 0, containerSize.height > 0,
+              imageSize.width > 0, imageSize.height > 0 else {
+            return NormalizedPoint(
+                x: Double(tapLocation.x / max(1, containerSize.width)),
+                y: Double(tapLocation.y / max(1, containerSize.height))
+            )
+        }
+        let imgAspect = imageSize.width / imageSize.height
+        let viewAspect = containerSize.width / containerSize.height
+        let fittedW: CGFloat
+        let fittedH: CGFloat
+        if imgAspect > viewAspect {
+            fittedW = containerSize.width
+            fittedH = containerSize.width / imgAspect
+        } else {
+            fittedH = containerSize.height
+            fittedW = containerSize.height * imgAspect
+        }
+        let originX = (containerSize.width - fittedW) / 2.0
+        let originY = (containerSize.height - fittedH) / 2.0
+        let nx = Double((tapLocation.x - originX) / max(1, fittedW))
+        let ny = Double((tapLocation.y - originY) / max(1, fittedH))
+        return NormalizedPoint(x: min(max(nx, 0.0), 1.0), y: min(max(ny, 0.0), 1.0))
+    }
+
+    private var localizedTrackingFollowLabel: String {
+        switch viewModel.language.resolved {
+        case .en: return "Tracking"
+        case .ja: return "追尾中"
+        case .ko: return "추적 중"
+        default: return "跟隨中"
+        }
+    }
+
+    /// Real-time Apple Vision / FakeCamera subject tracking & moving tap-to-follow selection window.
+    /// Locked / user-pinned active target glides continuously with the moving object using Camera Duo's
+    /// optical-teal accent + precision focus-reticle corner ticks (zero drop shadow per DESIGN.md).
+    private func subjectTrackingBoxesOverlay(size: CGSize) -> some View {
+        let activeTarget = viewModel.subjectTracker.activeTarget
+        let activeID = activeTarget?.id
+        let isUserPinned = viewModel.subjectTracker.isUserPinned
+        var displayedSubjects = viewModel.subjectTracker.detectedSubjects
+        if let activeTarget, !displayedSubjects.contains(where: { $0.id == activeTarget.id }) {
+            displayedSubjects.append(activeTarget)
+        }
+        let trackingSpring: Animation? = reduceMotion ? nil : .interactiveSpring(response: 0.14, dampingFraction: 0.88)
+
+        return ZStack(alignment: .topLeading) {
+            ForEach(displayedSubjects) { subject in
+                let isLocked = subject.id == activeID
+                let isPinnedActive = isLocked && isUserPinned
+                let color = isLocked ? CameraDuoTokens.accent : subjectTrackingColor(for: subject.category)
+                let boxW = max(48, CGFloat(subject.boundingBox.width) * size.width)
+                let boxH = max(48, CGFloat(subject.boundingBox.height) * size.height)
+                let centerX = CGFloat(subject.boundingBox.center.x) * size.width
+                let centerY = CGFloat(subject.boundingBox.center.y) * size.height
+                let regionTitle = subject.regionKind.localizedName(for: viewModel.language)
+                let pillTitle: String = {
+                    if isPinnedActive {
+                        return "\(localizedTrackingFollowLabel) · \(regionTitle)"
+                    }
+                    return "\(regionTitle) \(Int((subject.confidence * 100).rounded()))%"
+                }()
+                let boxAccessibilityID: String = {
+                    if isPinnedActive {
+                        return "pinnedTrackingReticle"
+                    }
+                    switch subject.regionKind {
+                    case .humanFace: return "trackedSubjectBox_face"
+                    case .humanBody: return "trackedSubjectBox_human_body"
+                    case .animalFace: return "trackedSubjectBox_animal_face"
+                    case .animalBody: return "trackedSubjectBox_animal"
+                    case .vehicle: return "trackedSubjectBox_vehicle"
+                    case .ball: return "trackedSubjectBox_ball"
+                    case .salientObject: return "trackedSubjectBox_object"
+                    case .customPoint: return "trackedSubjectBox_target"
+                    }
+                }()
+
+                ZStack(alignment: .top) {
+                    // Selection / tracking reticle frame (moves smoothly with object)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: isPinnedActive ? 6 : 8, style: .continuous)
+                            .stroke(color, lineWidth: isPinnedActive ? 2.5 : (isLocked ? 2.2 : 1.3))
+                            .frame(width: boxW, height: boxH)
+
+                        if isLocked {
+                            // Precision camera focus-tracking edge ticks + center optical pip
+                            VStack {
+                                Rectangle().fill(color).frame(width: 2, height: 6)
+                                Spacer()
+                                Rectangle().fill(color).frame(width: 2, height: 6)
+                            }
+                            .frame(height: boxH)
+                            HStack {
+                                Rectangle().fill(color).frame(width: 6, height: 2)
+                                Spacer()
+                                Rectangle().fill(color).frame(width: 6, height: 2)
+                            }
+                            .frame(width: boxW)
+                            Circle()
+                                .fill(color.opacity(0.9))
+                                .frame(width: 4, height: 4)
+                        }
+                    }
+                    .allowsHitTesting(false)
+
+                    // Top floating badge (includes 1-tap unpin '×' button when user-pinned, cleanly above subject box)
+                    HStack(spacing: 4) {
+                        Image(systemName: subject.regionKind.systemImage)
+                            .font(.caption2.weight(.bold))
+                        Text(pillTitle)
+                            .font(.caption2.weight(.bold).monospacedDigit())
+                            .lineLimit(1)
+                        if isPinnedActive {
+                            Button {
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                viewModel.clearPinnedTrackingTarget()
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(Color.black.opacity(0.75))
+                                    .frame(width: 22, height: 22)
+                                    .contentShape(Circle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("clearPinnedSubjectButton")
+                            .accessibilityLabel("Cancel pinned target follow")
+                        }
+                    }
+                    .foregroundStyle(isLocked ? Color.black : Color.white)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(isLocked ? CameraDuoTokens.accent : color.opacity(0.88), in: Capsule())
+                    .offset(y: -30)
+                    .allowsHitTesting(isPinnedActive)
+                }
+                .frame(width: boxW, height: boxH)
+                .position(x: centerX, y: centerY)
+                .opacity(isUserPinned && !isLocked ? 0.28 : 1.0)
+                .animation(trackingSpring, value: subject.boundingBox)
+                .accessibilityElement(children: isPinnedActive ? .contain : .ignore)
+                .accessibilityIdentifier(boxAccessibilityID)
+                .accessibilityLabel(isPinnedActive ? "Pinned follow target: \(regionTitle)" : "Tracked \(regionTitle): \(subject.label)")
+                .accessibilityValue(subject.regionKind.rawValue)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("subjectTrackingOverlay")
+    }
+
+    private func stereoGridOverlay(size: CGSize) -> some View {
+        Path { path in
+            // Rule of thirds
+            for factor in [1.0 / 3.0, 2.0 / 3.0] {
+                path.move(to: CGPoint(x: size.width * factor, y: size.height * 0.14))
+                path.addLine(to: CGPoint(x: size.width * factor, y: size.height * 0.82))
+                path.move(to: CGPoint(x: size.width * 0.08, y: size.height * factor))
+                path.addLine(to: CGPoint(x: size.width * 0.92, y: size.height * factor))
+            }
+            // Center optical horizon level
+            path.move(to: CGPoint(x: size.width * 0.36, y: size.height * 0.5))
+            path.addLine(to: CGPoint(x: size.width * 0.45, y: size.height * 0.5))
+            path.move(to: CGPoint(x: size.width * 0.55, y: size.height * 0.5))
+            path.addLine(to: CGPoint(x: size.width * 0.64, y: size.height * 0.5))
+        }
+        .stroke(Color.white.opacity(0.16), lineWidth: 0.75)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: - Top Apple iOS 26 Native Camera Quick Bar (1:1 Circular Rotating Controls — Zero Clipping at ±90°)
+
+    private var topQuickBar: some View {
+        let isPhotoMode = viewModel.viewfinderTools.mediaKind == .spatialPhoto && !viewModel.isQuickTakeRecording
+        return LiquidGlassCluster(spacing: CameraDuoTokens.Spacing.xs) {
+            HStack(spacing: CameraDuoTokens.Spacing.xs) {
+                quickFlashButton
+                if isPhotoMode {
+                    let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D && viewModel.viewfinderTools.zoomFactor >= 0.99
+                    VStack(spacing: 0) {
+                        Text("12M")
+                            .font(.system(size: 11, weight: .bold, design: .rounded).monospacedDigit())
+                        Text(isSpatial3D ? "3D" : "2D")
+                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                    }
+                    .foregroundStyle(isSpatial3D ? Color.yellow : Color.white)
+                    .rotationEffect(hudRotation)
+                    .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                    .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
+                    .fixedSize()
+                    .liquidGlassCircle(tint: isSpatial3D ? Color.yellow.opacity(0.25) : nil, interactive: false)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(isSpatial3D ? "12 megapixel Spatial Photo HEIC" : "12 megapixel 2D Photo HEIC")
+                } else {
+                    quickResolutionButton
+                    quickHDRButton
+                }
+                Spacer(minLength: 4)
+                spatialVisionProIndicator
+                thermalAndRateBadge
+            }
+            .frame(height: CameraDuoTokens.minTouchTarget)
+            .background {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { }
+            }
+        }
+    }
+
+    /// Apple Native Camera-style top-left Flash / Torch assist circle (`bolt.slash` / `bolt.badge.a` / `bolt.fill`).
+    private var quickFlashButton: some View {
+        let mode = viewModel.viewfinderTools.torchMode
+        let iconName: String = {
+            switch mode {
+            case .off: return "bolt.slash.fill"
+            case .auto: return "bolt.badge.a.fill"
+            case .on: return "bolt.fill"
+            }
+        }()
+        return Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            viewModel.cycleTorch()
+        } label: {
+            Image(systemName: iconName)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(mode == .on ? Color.yellow : (mode == .auto ? Color.white : Color.white.opacity(0.68)))
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
+                .fixedSize()
+                .liquidGlassCircle(
+                    tint: mode == .on ? Color.yellow.opacity(0.24) : nil,
+                    interactive: true
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("quickFlashButton")
+        .accessibilityLabel("Flash and torch")
+        .accessibilityValue(mode.label)
+        .accessibilityHint("Tap to cycle flash and torch mode between off, auto, and on")
+    }
+
+    /// Soft iOS rubber-band damping past `[0, 1]` edges during live finger drag.
+    private func rubberBandUnitProgress(_ raw: CGFloat) -> CGFloat {
+        if raw < 0 { return max(-0.10, raw * 0.22) }
+        if raw > 1 { return min(1.10, 1.0 + (raw - 1.0) * 0.22) }
+        return raw
+    }
+
+    /// Piecewise-linear continuous stop index across zoom stops (e.g. `[0.5, 1.0, 2.0, 3.0] -> 0...3`)
+    /// so the active zoom highlight glides pixel-by-pixel with thumb-scrub & pinch gestures.
+    private func continuousZoomStopIndex(for zoom: Double, stops: [Double]) -> CGFloat {
+        guard stops.count >= 2 else { return 0 }
+        if zoom <= stops[0] { return 0 }
+        if zoom >= stops[stops.count - 1] { return CGFloat(stops.count - 1) }
+        for i in 0..<(stops.count - 1) {
+            let lo = stops[i]
+            let hi = stops[i + 1]
+            if zoom >= lo && zoom <= hi {
+                let frac = (zoom - lo) / max(0.001, hi - lo)
+                return CGFloat(i) + CGFloat(frac)
+            }
+        }
+        return 0
+    }
+
+    /// Apple iOS 26 Native Camera floating centered-indicator zoom wheel (`.5 · 1 · 2 · 3` in Photo & 2D Portrait,
+    /// `1 · 2 · 3` in Landscape 3D Spatial Video):
+    /// - The active zoom circle stays DEAD-CENTER directly above the shutter button!
+    /// - Dragging the indicator glides the track 1:1 under your finger and snaps cleanly to `.5 / 1 / 2 / 3`
+    ///   while the viewfinder transitions smoothly via GPU optical ramp (`animated: true`).
+    /// - Two-finger pinch interpolates smoothly across continuous `.x` zoom factors (`1.3×`, `2.4×`, etc.),
+    ///   displaying the live decimal zoom inside the centered circle while gliding the stop track underneath!
+    private var floatingZoomSelector: some View {
+        let zoom = viewModel.viewfinderTools.zoomFactor
+        let showUltraWide = viewModel.supportsUltraWideZoom
+        let stops: [(value: Double, idleLabel: String, id: String, a11y: String)] = showUltraWide
+            ? [
+                (0.5, ".5", "zoomFactor_05x", "0.5x ultra wide zoom"),
+                (1.0, "1", "zoomFactor_1x", "1x wide zoom"),
+                (2.0, "2", "zoomFactor_2x", "2x zoom"),
+                (3.0, "3", "zoomFactor_3x", "3x telephoto zoom")
+            ]
+            : [
+                (1.0, "1", "zoomFactor_1x", "1x wide stereo zoom"),
+                (2.0, "2", "zoomFactor_2x", "2x stereo zoom"),
+                (3.0, "3", "zoomFactor_3x", "3x telephoto stereo zoom")
+            ]
+
+        let stopValues = stops.map(\.value)
+        let stopIndex = continuousZoomStopIndex(for: zoom, stops: stopValues)
+        let isPinching = (pinchZoomStart != nil)
+        let isScrubbingPill = (zoomIndicatorDragIndex != nil)
+        let visualIndex = zoomIndicatorDragIndex ?? stopIndex
+        let buttonPitch: CGFloat = 44 // Apple HIG 44×44 hit target with zero overlap
+        let pillWidth: CGFloat = showUltraWide ? 228 : 188
+        let indicatorSize: CGFloat = (isPinching || isScrubbingPill) ? 40 : 38
+        // Center `visualIndex` dead-center (x = 0) inside the capsule!
+        let centerIndex = CGFloat(stops.count - 1) / 2.0
+        let trackOffsetX = (centerIndex - visualIndex) * buttonPitch
+
+        // Nearest stop for accessibility selection state & showing continuous `.x` while pinching
+        let nearestIdx = Int(stopIndex.rounded())
+        let isBetweenStops = abs(stopIndex - CGFloat(nearestIdx)) > 0.06
+
+        return ZStack {
+            // Fixed DEAD-CENTER Liquid Glass active zoom circle (no outer bar — Apple Native Camera!)
+            Color.clear
+                .frame(width: indicatorSize, height: indicatorSize)
+                .liquidGlassCircle(
+                    tint: Color.black.opacity(0.38),
+                    interactive: true,
+                    fallbackFill: Color.black.opacity(0.62)
+                )
+                .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.84), value: isPinching || isScrubbingPill)
+                .allowsHitTesting(false)
+
+            // Continuously sliding stops track centered under the fixed Liquid Glass circle
+            // Uses pure Text labels (zero child Button competition!) so tap AND drag work instantaneously with 0 conflict.
+            HStack(spacing: 0) {
+                ForEach(Array(stops.enumerated()), id: \.element.id) { idx, stop in
+                    let proximity = max(0.0, 1.0 - abs(visualIndex - CGFloat(idx)))
+                    let isSelected = idx == nearestIdx
+                    let labelText: String = {
+                        if isBetweenStops {
+                            return stop.idleLabel
+                        }
+                        return isSelected ? viewModel.viewfinderTools.formattedZoom : stop.idleLabel
+                    }()
+                    let hideForLiveReadout = isBetweenStops && proximity > 0.45
+                    zoomStopLabel(
+                        label: labelText,
+                        isSelected: isSelected,
+                        highlightProximity: isBetweenStops ? 0 : proximity,
+                        opacity: hideForLiveReadout ? 0.0 : 1.0,
+                        identifier: stop.id,
+                        accessibilityText: stop.a11y
+                    ) {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                            viewModel.setZoomFactor(stop.value, animated: true)
+                        }
+                    }
+                }
+            }
+            .offset(x: trackOffsetX)
+            .animation(
+                reduceMotion || isScrubbingPill
+                    ? nil
+                    : (isPinching ? .interactiveSpring(response: 0.14, dampingFraction: 0.90) : .spring(response: 0.28, dampingFraction: 0.84)),
+                value: visualIndex
+            )
+
+            // Live interpolated `.x` decimal readout centered in the active circle while pinching between stops
+            if isBetweenStops {
+                Text(viewModel.viewfinderTools.formattedZoom)
+                    .font(.system(size: 12.5, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(Color.yellow)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize()
+                    .rotationEffect(hudRotation)
+                    .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                    .allowsHitTesting(false)
+            }
+        }
+        .frame(width: pillWidth, height: 46)
+        .contentShape(Rectangle())
+        .clipShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                .onChanged { value in
+                    if zoomScrubStart == nil {
+                        zoomScrubStart = viewModel.viewfinderTools.zoomFactor
+                        lastZoomHapticMark = viewModel.viewfinderTools.zoomFactor
+                    }
+                    guard abs(value.translation.width) >= 6, let start = zoomScrubStart else { return }
+                    // Natural Apple dial drag: dragging left slides higher stops (2, 3) into dead-center;
+                    // dragging right slides lower stops (1, .5) into dead-center.
+                    let startIdx = continuousZoomStopIndex(for: start, stops: stopValues)
+                    let rawIdx = min(max(startIdx - value.translation.width / buttonPitch, 0), CGFloat(stopValues.count - 1))
+                    zoomIndicatorDragIndex = rawIdx
+                    let snappedIdx = Int(rawIdx.rounded())
+                    let targetStop = stopValues[snappedIdx]
+                    if abs(viewModel.viewfinderTools.zoomFactor - targetStop) > 0.01 {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        lastZoomHapticMark = targetStop
+                        viewModel.setZoomFactor(targetStop, animated: true)
+                    }
+                }
+                .onEnded { value in
+                    let wasTap = abs(value.translation.width) < 8 && abs(value.translation.height) < 8
+                    zoomScrubStart = nil
+                    if wasTap {
+                        // Exact tap-to-stop resolution from local x coordinate (zero Button gesture fight!)
+                        let dxFromCenter = value.location.x - (pillWidth / 2.0)
+                        let tappedIdx = Int((stopIndex + dxFromCenter / buttonPitch).rounded())
+                        let clampedIdx = min(max(tappedIdx, 0), stopValues.count - 1)
+                        let targetStop = stopValues[clampedIdx]
+                        if abs(viewModel.viewfinderTools.zoomFactor - targetStop) > 0.01 {
+                            UISelectionFeedbackGenerator().selectionChanged()
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                                viewModel.setZoomFactor(targetStop, animated: true)
+                            }
+                        }
+                    }
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                        zoomIndicatorDragIndex = nil
+                    }
+                }
+        )
+        .onChange(of: viewModel.supportsUltraWideZoom) { _, allowed in
+            if !allowed && viewModel.viewfinderTools.zoomFactor < 1.0 {
+                viewModel.setZoomFactor(1.0)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("floatingZoomSelector")
+    }
+
+    private func zoomStopLabel(
+        label: String,
+        isSelected: Bool,
+        highlightProximity: CGFloat,
+        opacity: Double = 1.0,
+        identifier: String,
+        accessibilityText: String,
+        onAccessibilityActivate: @escaping () -> Void
+    ) -> some View {
+        let fontSize: CGFloat = 11.5 + highlightProximity * 1.2
+        let textColor: Color = highlightProximity > 0.5 ? .yellow : Color.white.opacity(0.90)
+
+        return ZStack {
+            Text(label)
+                .font(.system(size: fontSize, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(textColor)
+                .opacity(opacity)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .fixedSize()
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+        }
+        .frame(width: 44, height: 44)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier(identifier)
+        .accessibilityLabel(accessibilityText)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
+        .accessibilityAction(.default, onAccessibilityActivate)
+    }
+
+    private var quickResolutionButton: some View {
+        Button {
+            if reduceMotion {
+                viewModel.cycleQuickResolution()
+            } else {
+                withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+                    viewModel.cycleQuickResolution()
+                }
+            }
+        } label: {
+            let tier = viewModel.activeProfile.qualityTier
+            let resolvedShort = tier == .uhd4K ? "4K" : (tier == .smooth60fps ? "60" : "1K")
+            let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
+            VStack(spacing: 0) {
+                if !isSpatial3D {
+                    Text("2D")
+                        .font(.system(size: 8.5, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.white.opacity(0.75))
+                        .lineLimit(1)
+                        .fixedSize()
+                    Text(resolvedShort)
+                        .font(.system(size: 12, weight: .bold, design: .rounded).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .fixedSize()
+                } else if viewModel.isAutoQualityEnabled {
+                    Text(viewModel.t(.autoModeShort))
+                        .font(.system(size: 8.5, weight: .heavy, design: .rounded))
+                        .foregroundStyle(CameraDuoTokens.accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .fixedSize()
+                    Text(resolvedShort)
+                        .font(.system(size: 12, weight: .bold, design: .rounded).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .fixedSize()
+                } else {
+                    Text(tier == .uhd4K ? "4K" : (tier == .smooth60fps ? "60" : viewModel.t(.qualityStandardShort)))
+                        .font(.system(size: tier == .standard ? 11 : 12, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .fixedSize()
+                    Text(tier == .uhd4K ? "30" : (tier == .smooth60fps ? "FPS" : "30"))
+                        .font(.system(size: 9, weight: .semibold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+            .contentTransition(.numericText())
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
+            .fixedSize()
+            .liquidGlassCircle(
+                tint: viewModel.isAutoQualityEnabled ? CameraDuoTokens.accent.opacity(0.22) : nil,
+                interactive: true
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(viewModel.sessionController.phase.isRecordingOrPaused)
+        .accessibilityLabel("Resolution and frame rate")
+        .accessibilityValue("\(viewModel.activeProfile.dimensions.label), \(viewModel.activeProfile.frameRate) frames per second")
+        .accessibilityHint("Tap to cycle spatial capture resolution and frame rate")
+    }
+
+    private var quickHDRButton: some View {
+        let isHDR = viewModel.activeProfile.hdrMode.isHDR
+        return Button {
+            if reduceMotion {
+                viewModel.toggleQuickHDR()
+            } else {
+                withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+                    viewModel.toggleQuickHDR()
+                }
+            }
+        } label: {
+            // Apple Native Camera style: always displays "HDR" — lit yellow when ON, dimmed + diagonal slash when OFF
+            ZStack {
+                Text("HDR")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(isHDR ? Color.yellow : Color.white.opacity(0.42))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize()
+                if !isHDR {
+                    Capsule()
+                        .fill(Color.white.opacity(0.60))
+                        .frame(width: 24, height: 1.5)
+                        .rotationEffect(.degrees(-32))
+                }
+            }
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
+            .fixedSize()
+            .liquidGlassCircle(
+                tint: isHDR ? Color.yellow.opacity(0.24) : nil,
+                interactive: true,
+                fallbackFill: isHDR ? Color.yellow.opacity(0.28) : Color.white.opacity(0.10)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(viewModel.sessionController.phase.isRecordingOrPaused)
+        .accessibilityLabel("Dynamic range")
+        .accessibilityValue(viewModel.activeProfile.hdrMode.label)
+        .accessibilityHint("Tap to toggle 10-bit HLG HDR")
+    }
+
+    private var thermalAndRateBadge: some View {
+        let estimate = viewModel.sessionController.currentStorageEstimate(at: Date().timeIntervalSince1970)
+        let forecast = viewModel.thermalForecast
+        let tierColor = powerTierColor(forecast.powerTier)
+        let iconName: String = {
+            if forecast.limitingFactor == .storage { return "internaldrive" }
+            if forecast.thermalLevel >= .serious { return "flame.fill" }
+            switch forecast.powerTier {
+            case .highPower: return "flame.fill"
+            case .balanced: return "thermometer.medium"
+            case .coolConservative: return "snowflake"
+            }
+        }()
+        let badgeTint = forecast.riskLevel == .comfortable ? tierColor : thermalColor
+        return Button {
+            if reduceMotion {
+                showThermalForecastCard.toggle()
+            } else {
+                withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+                    showThermalForecastCard.toggle()
+                }
+            }
+        } label: {
+            // 1:1 44x44 Liquid Glass circle — inner thermal icon + k-m range rotates smoothly with gravity (zero clip!)
+            VStack(spacing: 1) {
+                Image(systemName: iconName)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(badgeTint)
+                    .accessibilityHidden(true)
+                Text(forecast.compactRangeBadge)
+                    .font(.system(size: 9.5, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(forecast.riskLevel == .comfortable ? Color.primary : thermalColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .fixedSize()
+            }
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
+            .fixedSize()
+            .liquidGlassCircle(
+                tint: showThermalForecastCard ? badgeTint.opacity(0.28) : nil,
+                interactive: true
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("thermalForecastBadge")
+        .accessibilityLabel("Thermal forecast: \(forecast.powerTier.localizedLabel(in: viewModel.language)), \(forecast.hotCountdownText(language: viewModel.language)), \(forecast.remainingRecordingText(language: viewModel.language)), \(Int(estimate.megabytesPerMinute)) megabytes per minute")
+        .accessibilityHint("Tap to adjust quality versus low heat and inspect remaining recording time")
+    }
+
+    private func powerTierColor(_ tier: ThermalPowerTier) -> Color {
+        switch tier {
+        case .highPower: return .orange
+        case .balanced: return CameraDuoTokens.accent
+        case .coolConservative: return .green
+        }
+    }
+
+    /// Floating Liquid Glass Thermal Overheat, Power Tier & Remaining Recording Time forecast card.
+    /// Anchored below `topQuickBar` in the top overlay layer — zero layout push!
+    private var thermalForecastOverlayCard: some View {
+        let forecast = viewModel.thermalForecast
+        let estimate = viewModel.sessionController.currentStorageEstimate(at: Date().timeIntervalSince1970)
+        let freeGB = Double(viewModel.sessionController.capabilities.availableStorageBytes) / 1_000_000_000.0
+        let limitLabel = forecast.limitingFactor == .thermal
+            ? viewModel.t(.thermalLimitByHeat)
+            : viewModel.t(.thermalLimitByStorage)
+
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Label("\(viewModel.activeProfile.name) · \(forecast.powerTier.localizedLabel(in: viewModel.language))", systemImage: "thermometer.medium")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(powerTierColor(forecast.powerTier))
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                Button {
+                    if viewModel.isAutoQualityEnabled {
+                        viewModel.setQualityLadderIndex(viewModel.qualityLadderIndex)
+                    } else {
+                        viewModel.enableSmartAutoQuality()
+                    }
+                } label: {
+                    Text(viewModel.t(.autoModeShort))
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(viewModel.isAutoQualityEnabled ? Color.black : Color.secondary)
+                        .padding(.horizontal, 8)
+                        .frame(height: 24)
+                        .background(
+                            viewModel.isAutoQualityEnabled ? CameraDuoTokens.accent : Color.white.opacity(0.1),
+                            in: Capsule()
+                        )
+                }
+                .buttonStyle(.plain)
+                .disabled(viewModel.sessionController.phase.isRecordingOrPaused)
+                .accessibilityIdentifier("smartAutoToggleButton")
+
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                        showThermalForecastCard = false
+                    }
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close thermal forecast")
+            }
+
+            // Single intuitive Quality ↔ Low-Heat Seekbar with Cool (-) and High Quality (+) step buttons
+            HStack(spacing: 10) {
+                Button {
+                    viewModel.stepQualityDown()
+                } label: {
+                    Image(systemName: "snowflake")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.green)
+                        .frame(width: 30, height: 30)
+                        .background(Color.green.opacity(0.16), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(viewModel.sessionController.phase.isRecordingOrPaused || viewModel.qualityLadderIndex <= 0)
+                .accessibilityIdentifier("qualityStepDownButton")
+                .accessibilityLabel("Lower quality and heat")
+
+                Slider(
+                    value: Binding(
+                        get: { Double(viewModel.qualityLadderIndex) },
+                        set: { viewModel.setQualityLadderIndex(Int($0.rounded())) }
+                    ),
+                    in: 0...Double(SpatialCaptureProfile.qualityHeatLadder.count - 1),
+                    step: 1
+                )
+                .tint(powerTierColor(forecast.powerTier))
+                .disabled(viewModel.sessionController.phase.isRecordingOrPaused)
+                .accessibilityIdentifier("qualityThermalSeekbar")
+                .accessibilityLabel("Quality versus low heat balance")
+                .accessibilityValue("\(viewModel.activeProfile.name), \(forecast.powerTier.localizedLabel(in: viewModel.language))")
+
+                Button {
+                    viewModel.stepQualityUp()
+                } label: {
+                    Image(systemName: "sparkles")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.orange)
+                        .frame(width: 30, height: 30)
+                        .background(Color.orange.opacity(0.16), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(viewModel.sessionController.phase.isRecordingOrPaused || viewModel.qualityLadderIndex >= SpatialCaptureProfile.qualityHeatLadder.count - 1)
+                .accessibilityIdentifier("qualityStepUpButton")
+                .accessibilityLabel("Higher quality")
+            }
+
+            if viewModel.isAutoQualityEnabled {
+                Text(viewModel.smartAutoDecision.reason.localizedSummary(in: viewModel.language))
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(CameraDuoTokens.accent)
+                    .lineLimit(1)
+            }
+
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(viewModel.t(.thermalHotPredictionLabel))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Text(forecast.hotCountdownText(language: viewModel.language))
+                        .font(.subheadline.monospacedDigit().weight(.bold))
+                        .foregroundStyle(forecast.riskLevel == .comfortable ? Color.primary : thermalColor)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(viewModel.t(.thermalRemainingLabel))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Text(forecast.remainingRecordingText(language: viewModel.language))
+                        .font(.subheadline.monospacedDigit().weight(.bold))
+                        .foregroundStyle(CameraDuoTokens.accent)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            HStack(spacing: 8) {
+                Text("\(viewModel.t(.thermalCurrentStateLabel)): \(forecast.thermalLevel.localizedLabel(in: viewModel.language))")
+                Text("·")
+                Text("\(viewModel.t(.thermalBottleneckLabel)): \(limitLabel)")
+                Spacer()
+                Text(String(format: "%.0f GB · %.0f MB/m", freeGB, estimate.megabytesPerMinute))
+                    .monospacedDigit()
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .liquidGlassPanel(cornerRadius: 18, tint: Color.black.opacity(0.5))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("thermalForecastCard")
+    }
+
+    private var monitoringBadgesRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LiquidGlassCluster(spacing: CameraDuoTokens.Spacing.xs) {
+                HStack(spacing: CameraDuoTokens.Spacing.xs) {
+                    if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.isFocusLocked {
+                        Button {
+                            viewModel.unlockAEAF()
+                            showFocusReticle = false
+                        } label: {
+                            Text(viewModel.viewfinderTools.isAEAFLocked ? "AE/AF LOCK" : "FOCUS LOCK · \(viewModel.viewfinderTools.formattedFocusDistance)")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .liquidGlassCapsule(tint: Color.yellow.opacity(0.65), interactive: true, fallbackFill: Color.yellow)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Tap to unlock focus and exposure")
+                    }
+
+                    if viewModel.dockKitState.isDocked {
+                        Menu {
+                            Picker("Tracking", selection: Binding(
+                                get: { viewModel.dockKitState.trackingMode },
+                                set: { viewModel.setDockKitTrackingMode($0) }
+                            )) {
+                                ForEach(DockKitTrackingMode.allCases) { mode in
+                                    Text(mode.displayName).tag(mode)
+                                }
+                            }
+                            Picker("Framing", selection: Binding(
+                                get: { viewModel.dockKitState.framingPosition },
+                                set: { viewModel.setDockKitFraming($0) }
+                            )) {
+                                ForEach(DockKitFramingPosition.allCases) { pos in
+                                    Text(pos.displayName).tag(pos)
+                                }
+                            }
+                            Divider()
+                            Button("Recenter Gimbal", systemImage: "scope") {
+                                viewModel.recenterDockKitGimbal()
+                            }
+                        } label: {
+                            Label(viewModel.dockKitState.statusBadgeText, systemImage: "gyroscope")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(CameraDuoTokens.accent)
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 5)
+                                .liquidGlassCapsule(interactive: true)
+                        }
+                        .accessibilityLabel("Apple DockKit Gimbal: \(viewModel.dockKitState.statusBadgeText)")
+                    }
+
+                    if viewModel.viewfinderTools.showZebraOverexposure {
+                        Label("Zebra", systemImage: "sun.max.trianglebadge.exclamationmark")
+                            .font(.caption2.weight(.semibold))
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .liquidGlassCapsule(interactive: false)
+                    }
+
+                    if viewModel.viewfinderTools.showFocusPeaking {
+                        Label("Peaking", systemImage: "viewfinder.circle")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(CameraDuoTokens.accent)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .liquidGlassCapsule(interactive: false)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - In-Place Pro Tools Config Overlay (Directly Covers Control Deck, Apple Camera UX)
+
+    private var proToolsDrawer: some View {
+        VStack(spacing: 6) {
+            // Subtle iOS 26 Camera sheet grabber bar
+            Capsule()
+                .fill(Color.white.opacity(0.32))
+                .frame(width: 36, height: 4)
+                .accessibilityHidden(true)
+
+            // Row 1 (fixed 34pt): All 1:1 circular buttons — zero clipping when rotated ±90°!
+            HStack(spacing: CameraDuoTokens.Spacing.xs) {
+                Button {
+                    viewModel.viewfinderTools.showHorizonLevel.toggle()
+                } label: {
+                    Image(systemName: "level")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(viewModel.viewfinderTools.showHorizonLevel ? Color.yellow : .secondary)
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .frame(width: 34, height: 34)
+                        .fixedSize()
+                        .liquidGlassCircle(interactive: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Horizon spirit level")
+                .accessibilityValue(viewModel.viewfinderTools.showHorizonLevel ? "On" : "Off")
+
+                Button {
+                    viewModel.viewfinderTools.showHorizonGrid.toggle()
+                } label: {
+                    Image(systemName: viewModel.viewfinderTools.showHorizonGrid ? "grid" : "grid.circle")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(viewModel.viewfinderTools.showHorizonGrid ? CameraDuoTokens.accent : .secondary)
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .frame(width: 34, height: 34)
+                        .fixedSize()
+                        .liquidGlassCircle(interactive: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Stereo horizon grid")
+                .accessibilityValue(viewModel.viewfinderTools.showHorizonGrid ? "On" : "Off")
+
+                previewModeMenu
+
+                Spacer(minLength: 4)
+
+                // Compact 3-page switcher inside the 160pt drawer: PRO (Camera) · CINE (Blackmagic) · AI (Subject Track)
+                HStack(spacing: 2) {
+                    Button {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        proToolsPage = .standard
+                    } label: {
+                        Text("PRO")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(proToolsPage == .standard ? Color.black : Color.white.opacity(0.72))
+                            .padding(.horizontal, 8)
+                            .frame(minWidth: 44, minHeight: 28)
+                            .background(proToolsPage == .standard ? Color.white : Color.clear, in: Capsule())
+                            .frame(minHeight: CameraDuoTokens.minTouchTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("proToolsTabStandard")
+                    .accessibilityLabel("Standard pro camera tools")
+                    .accessibilityAddTraits(proToolsPage == .standard ? [.isSelected] : [])
+
+                    Button {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        proToolsPage = .cinema
+                    } label: {
+                        Text("CINE")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(proToolsPage == .cinema ? Color.black : (viewModel.cinemaControls.hasActiveOverrides ? Color.yellow : Color.white.opacity(0.72)))
+                            .padding(.horizontal, 8)
+                            .frame(minWidth: 44, minHeight: 28)
+                            .background(proToolsPage == .cinema ? Color.yellow : Color.clear, in: Capsule())
+                            .frame(minHeight: CameraDuoTokens.minTouchTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("proToolsTabCinema")
+                    .accessibilityLabel("Blackmagic Cinema controls")
+                    .accessibilityAddTraits(proToolsPage == .cinema ? [.isSelected] : [])
+
+                    Button {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        proToolsPage = .tracker
+                    } label: {
+                        Text(localizedTrackerTabTitle)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(proToolsPage == .tracker ? Color.black : (viewModel.subjectTracker.isEnabled ? CameraDuoTokens.accent : Color.white.opacity(0.72)))
+                            .padding(.horizontal, 8)
+                            .frame(minWidth: 44, minHeight: 28)
+                            .background(proToolsPage == .tracker ? CameraDuoTokens.accent : Color.clear, in: Capsule())
+                            .frame(minHeight: CameraDuoTokens.minTouchTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("proToolsTabTracker")
+                    .accessibilityLabel("AI subject tracking and DockKit follow")
+                    .accessibilityAddTraits(proToolsPage == .tracker ? [.isSelected] : [])
+                }
+                .padding(.horizontal, 3)
+                .frame(height: 32)
+                .background(Color.white.opacity(0.12), in: Capsule())
+
+                Button {
+                    if reduceMotion {
+                        showProToolsDrawer = false
+                    } else {
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            showProToolsDrawer = false
+                        }
+                    }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.white)
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .frame(width: 34, height: 34)
+                        .fixedSize()
+                        .liquidGlassCircle(tint: CameraDuoTokens.accent.opacity(0.6), interactive: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Pro camera tools")
+                .accessibilityValue("Expanded")
+                .accessibilityHint("Close pro camera controls and return to shutter")
+            }
+            .frame(height: 34)
+
+            // Row 2 (fixed 56pt): 5 1:1 circular tiles — Standard Pro, Blackmagic Cinema, OR AI Vision Subject Tracking
+            if proToolsPage == .tracker {
+                HStack(spacing: 6) {
+                    ForEach(TrackableSubjectCategory.allCases) { category in
+                        let isSelected = viewModel.subjectTracker.isEnabled && viewModel.subjectTracker.enabledCategories.contains(category)
+                        toolPill(
+                            title: viewModel.language == .en ? category.displayName : category.shortLocalizedName,
+                            accessibilityTitle: "Track \(category.displayName)",
+                            systemImage: category.systemImage,
+                            active: isSelected
+                        ) {
+                            if !viewModel.subjectTracker.isEnabled {
+                                viewModel.subjectTracker.isEnabled = true
+                                viewModel.subjectTracker.enabledCategories = [category]
+                                if viewModel.isFakeCameraActive {
+                                    viewModel.ingestSubjectDetections(viewModel.fakeCameraEngine.latestSyntheticDetections())
+                                }
+                            } else {
+                                viewModel.toggleSubjectCategory(category)
+                            }
+                        }
+                        .accessibilityIdentifier("trackCategory_\(category.rawValue)")
+                    }
+
+                    toolPill(
+                        title: viewModel.language == .en ? "Follow" : "跟隨",
+                        accessibilityTitle: "DockKit gimbal auto-follow",
+                        systemImage: "gyroscope",
+                        active: viewModel.subjectTracker.isEnabled && viewModel.subjectTracker.autoFollowDockKit
+                    ) {
+                        if !viewModel.subjectTracker.isEnabled {
+                            viewModel.toggleSubjectTracker()
+                        } else {
+                            viewModel.toggleSubjectAutoFollow()
+                        }
+                    }
+                    .accessibilityIdentifier("trackDockKitFollowButton")
+                }
+                .frame(height: 56)
+
+                // Row 3 (fixed 32pt): Live Vision + DockKit Auto-Follow telemetry summary
+                subjectTrackerStatusRow
+                    .frame(height: 32)
+            } else if proToolsPage == .cinema {
+                HStack(spacing: 6) {
+                    toolPill(
+                        title: viewModel.cinemaControls.shutterAngle.shortLabel,
+                        accessibilityTitle: "Cinema shutter angle",
+                        systemImage: "camera.aperture",
+                        active: viewModel.cinemaControls.isManualExposure
+                    ) {
+                        viewModel.cycleCinemaShutterAngle()
+                    }
+
+                    toolPill(
+                        title: viewModel.cinemaControls.formattedWB,
+                        accessibilityTitle: "Cinema white balance",
+                        systemImage: "thermometer.sun.fill",
+                        active: viewModel.cinemaControls.isManualWhiteBalance
+                    ) {
+                        viewModel.cycleCinemaWhiteBalance()
+                    }
+
+                    toolPill(
+                        title: viewModel.cinemaControls.colorSpace.shortLabel,
+                        accessibilityTitle: "Cinema color space",
+                        systemImage: "film",
+                        active: viewModel.cinemaControls.colorSpace == .appleLog
+                    ) {
+                        viewModel.cycleCinemaColorSpace()
+                    }
+
+                    toolPill(
+                        title: viewModel.cinemaControls.frameGuide.label,
+                        accessibilityTitle: "Cinema frame guide",
+                        systemImage: "rectangle.dashed",
+                        active: viewModel.cinemaControls.frameGuide != .off
+                    ) {
+                        viewModel.cycleCinemaFrameGuide()
+                    }
+
+                    toolPill(
+                        title: "HUD",
+                        accessibilityTitle: "Cinema HUD telemetry",
+                        systemImage: "waveform",
+                        active: viewModel.cinemaControls.showCinemaHUD
+                    ) {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        viewModel.cinemaControls.showCinemaHUD.toggle()
+                    }
+                }
+                .frame(height: 56)
+
+                // Row 3 (fixed 32pt): Context Cinema Slider (Manual ISO / Manual Kelvin / Quick Reset)
+                HStack(spacing: CameraDuoTokens.Spacing.sm) {
+                    if viewModel.cinemaControls.isManualExposure {
+                        Text(viewModel.cinemaControls.formattedISO)
+                            .font(.caption.monospacedDigit().weight(.bold))
+                            .foregroundStyle(.yellow)
+                            .frame(width: 68, alignment: .leading)
+
+                        Slider(
+                            value: Binding(
+                                get: { viewModel.cinemaControls.manualISO },
+                                set: { viewModel.setCinemaManualISO($0) }
+                            ),
+                            in: CinemaProControlsState.isoRange,
+                            step: 10
+                        )
+                        .tint(.yellow)
+                        .accessibilityIdentifier("cinemaISOSlider")
+                        .accessibilityLabel("Cinema manual ISO")
+
+                        Text(viewModel.cinemaControls.shutterAngle.formattedShutterSpeed(forFrameRate: viewModel.activeProfile.frameRate))
+                            .font(.caption2.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    } else if viewModel.cinemaControls.isManualWhiteBalance {
+                        Text(viewModel.cinemaControls.formattedWB)
+                            .font(.caption.monospacedDigit().weight(.bold))
+                            .foregroundStyle(.yellow)
+                            .frame(width: 56, alignment: .leading)
+
+                        Slider(
+                            value: Binding(
+                                get: { viewModel.cinemaControls.whiteBalanceKelvin },
+                                set: { viewModel.setCinemaWhiteBalanceKelvin($0) }
+                            ),
+                            in: CinemaProControlsState.kelvinRange,
+                            step: 50
+                        )
+                        .tint(.yellow)
+                        .accessibilityIdentifier("cinemaKelvinSlider")
+                        .accessibilityLabel("Cinema white balance Kelvin")
+                    } else {
+                        Text("Blackmagic Cinema · 180° · ISO · WB · Log")
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        Spacer()
+                        if viewModel.cinemaControls.hasActiveOverrides {
+                            Button("Reset") {
+                                viewModel.resetCinemaControls()
+                            }
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.yellow)
+                        }
+                    }
+                }
+                .frame(height: 32)
+            } else {
+                HStack(spacing: 6) {
+                    toolPill(
+                        title: viewModel.viewfinderTools.isFocusLocked ? viewModel.t(.toolMFLock) : viewModel.t(.toolFocus),
+                        accessibilityTitle: viewModel.viewfinderTools.isFocusLocked ? "MF Lock" : "Focus",
+                        systemImage: viewModel.viewfinderTools.isFocusLocked ? "lock.fill" : "camera.metering.center.weighted",
+                        active: viewModel.viewfinderTools.isFocusLocked
+                    ) {
+                        viewModel.toggleFocusLock()
+                    }
+
+                    toolPill(
+                        title: viewModel.viewfinderTools.torchMode == .off ? viewModel.t(.toolTorch) : viewModel.viewfinderTools.torchMode.label,
+                        accessibilityTitle: viewModel.viewfinderTools.torchMode == .off ? "Torch" : "Torch \(viewModel.viewfinderTools.torchMode.label)",
+                        systemImage: viewModel.viewfinderTools.torchMode == .off ? "bolt.slash" : "bolt.fill",
+                        active: viewModel.viewfinderTools.torchMode != .off
+                    ) {
+                        viewModel.cycleTorch()
+                    }
+
+                    toolPill(
+                        title: viewModel.viewfinderTools.timerOption == .off ? viewModel.t(.toolTimer) : viewModel.viewfinderTools.timerOption.label,
+                        accessibilityTitle: viewModel.viewfinderTools.timerOption == .off ? "Timer" : viewModel.viewfinderTools.timerOption.label,
+                        systemImage: "timer",
+                        active: viewModel.viewfinderTools.timerOption != .off
+                    ) {
+                        viewModel.viewfinderTools.cycleTimer()
+                    }
+
+                    toolPill(
+                        title: viewModel.t(.toolZebra),
+                        accessibilityTitle: "Zebra",
+                        systemImage: "sun.max",
+                        active: viewModel.viewfinderTools.showZebraOverexposure
+                    ) {
+                        viewModel.viewfinderTools.showZebraOverexposure.toggle()
+                    }
+
+                    toolPill(
+                        title: viewModel.t(.toolPeaking),
+                        accessibilityTitle: "Peaking",
+                        systemImage: "scope",
+                        active: viewModel.viewfinderTools.showFocusPeaking
+                    ) {
+                        viewModel.viewfinderTools.showFocusPeaking.toggle()
+                    }
+                }
+                .frame(height: 56)
+
+                // Row 3 (fixed 32pt): Context precision slider — Manual Focus when MF locked, else EV
+                HStack(spacing: CameraDuoTokens.Spacing.sm) {
+                    if viewModel.viewfinderTools.isFocusLocked {
+                        Label(viewModel.viewfinderTools.formattedFocusDistance, systemImage: "lock.fill")
+                            .font(.caption.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.yellow)
+                            .lineLimit(1)
+                            .frame(width: 96, alignment: .leading)
+
+                        Slider(
+                            value: Binding(
+                                get: { viewModel.viewfinderTools.manualLensPosition },
+                                set: { viewModel.setManualFocusPosition($0) }
+                            ),
+                            in: ViewfinderToolsState.lensPositionRange,
+                            step: 0.01
+                        )
+                        .tint(.yellow)
+                        .accessibilityLabel("Manual fixed focus distance")
+                        .accessibilityValue(viewModel.viewfinderTools.formattedFocusDistance)
+                    } else {
+                        Label(viewModel.viewfinderTools.formattedEV, systemImage: "sun.max.fill")
+                            .font(.caption.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.yellow)
+                            .lineLimit(1)
+                            .frame(width: 82, alignment: .leading)
+
+                        Slider(
+                            value: Binding(
+                                get: { viewModel.viewfinderTools.exposureBiasEV },
+                                set: { viewModel.setExposureBias($0) }
+                            ),
+                            in: ViewfinderToolsState.evRange,
+                            step: 0.1
+                        )
+                        .tint(.yellow)
+                        .accessibilityLabel("Exposure compensation")
+                        .accessibilityValue(viewModel.viewfinderTools.formattedEV)
+                    }
+                }
+                .frame(height: 32)
+            }
+        }
+        .padding(.horizontal, CameraDuoTokens.Spacing.md)
+        .padding(.vertical, 8)
+        .frame(height: Self.fixedBottomDeckHeight)
+        .liquidGlassPanel(tint: Color.black.opacity(0.45))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("proToolsOverlay")
+    }
+
+    private var localizedTrackerTabTitle: String {
+        switch viewModel.language.resolved {
+        case .en: return "Track"
+        case .ja: return "追尾"
+        case .ko: return "추적"
+        default: return "追蹤"
+        }
+    }
+
+    private var localizedTrackerHintLine: String {
+        switch viewModel.language.resolved {
+        case .en: return "Track · Face/Body · Pet · Object · DockKit"
+        case .ja: return "追尾 · 顔／人物 · 動物 · 物体 · DockKit"
+        case .ko: return "추적 · 얼굴/인물 · 동물 · 물체 · DockKit"
+        default: return "追蹤 · 人臉／人體 · 動物 · 物品 · DockKit"
+        }
+    }
+
+    private var localizedAutoZoomTitle: String {
+        switch viewModel.language.resolved {
+        case .en: return "Auto Zoom"
+        case .ja: return "自動ズーム"
+        case .ko: return "자동 줌"
+        default: return "自動變焦"
+        }
+    }
+
+    private var subjectTrackerStatusRow: some View {
+        let isTrackEnabled = viewModel.subjectTracker.isEnabled
+        let isAutoZoomOn = viewModel.subjectTracker.autoZoomEnabled
+        let fg: Color = isTrackEnabled ? .black : .white
+        let bg: Color = isTrackEnabled ? CameraDuoTokens.accent : Color.white.opacity(0.16)
+        let zoomFg: Color = isAutoZoomOn ? .black : .white.opacity(0.82)
+        let zoomBg: Color = isAutoZoomOn ? .yellow : Color.white.opacity(0.14)
+        return HStack(spacing: CameraDuoTokens.Spacing.xs) {
+            Button {
+                viewModel.toggleSubjectTracker()
+            } label: {
+                Text(isTrackEnabled ? "\(localizedTrackerTabTitle) ON" : "\(localizedTrackerTabTitle) OFF")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(fg)
+                    .padding(.horizontal, 9)
+                    .frame(minWidth: 54, minHeight: 26)
+                    .background(bg, in: Capsule())
+                    .frame(minHeight: CameraDuoTokens.minTouchTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("subjectTrackerMasterToggle")
+            .accessibilityLabel("Subject tracking")
+            .accessibilityValue(isTrackEnabled ? "On" : "Off")
+            .accessibilityAddTraits(isTrackEnabled ? [.isSelected] : [])
+
+            if let target = viewModel.subjectTracker.activeTarget {
+                let followText: String = {
+                    if let cmd = viewModel.subjectTracker.lastFollowCommand, viewModel.subjectTracker.autoFollowDockKit {
+                        return cmd.isCentered ? "Centered" : String(format: "Pan %.0f°/s", cmd.panVelocityDegPerSec)
+                    }
+                    return "Locked"
+                }()
+                let regionTitle = target.regionKind.localizedName(for: viewModel.language)
+                Text("\(regionTitle) · \(followText)")
+                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(CameraDuoTokens.accent)
+                    .lineLimit(1)
+            } else {
+                Text(localizedTrackerHintLine)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+
+            // Opt-in tracking Auto-Zoom pill (default OFF)
+            Button {
+                viewModel.toggleSubjectAutoZoom()
+            } label: {
+                HStack(spacing: 3) {
+                    Image(systemName: "plus.magnifyingglass")
+                        .font(.system(size: 10, weight: .bold))
+                    Text(localizedAutoZoomTitle)
+                        .font(.caption2.weight(.bold))
+                }
+                .foregroundStyle(zoomFg)
+                .padding(.horizontal, 8)
+                .frame(minHeight: 26)
+                .background(zoomBg, in: Capsule())
+                .frame(minHeight: CameraDuoTokens.minTouchTarget)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("trackAutoZoomToggle")
+            .accessibilityLabel("Auto zoom during tracking")
+            .accessibilityValue(isAutoZoomOn ? "On" : "Off")
+            .accessibilityAddTraits(isAutoZoomOn ? [.isSelected] : [])
+        }
+    }
+
+    /// 1:1 square circular tool button matching Apple iOS 26 Camera's bottom control sheet:
+    /// rotates cleanly at ±90° without ever colliding with sibling buttons or clipping outside the card!
+    private func toolPill(
+        title: String,
+        accessibilityTitle: String,
+        systemImage: String,
+        active: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(active ? Color.black : Color.white)
+                    .frame(width: 34, height: 34)
+                    .background(
+                        active ? Color.yellow : Color.white.opacity(0.14),
+                        in: Circle()
+                    )
+                Text(title)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(active ? Color.yellow : Color.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            .frame(width: 56, height: 56)
+            .fixedSize()
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibilityTitle)
+        .accessibilityAddTraits(active ? [.isSelected] : [])
+    }
+
+    // MARK: - Bottom Shutter Deck (Apple iOS 26 Native Camera 1:1 Outermost Chrome)
+
+    private var bottomShutterDeck: some View {
+        let isPaused = viewModel.sessionController.phase.isPaused
+        let isSessionActive = viewModel.sessionController.phase.isRecordingOrPaused
+        let showPauseAndPhotoButtons = isSessionActive && !viewModel.isQuickTakeRecording
+
+        return VStack(spacing: 12) {
+            // Row 1 (fixed 76pt) — Apple iOS 26 Native Camera Shutter Row:
+            // - Idle: [MF Focus Circle (48×48)] · (Shutter 76×76) · [Pro Tools Circle (48×48)]
+            // - Recording / Paused: [Pause/Resume (50×50)] · (Stop 76×76) · [Still Spatial Photo (50×50)]
+            HStack(alignment: .center) {
+                if showPauseAndPhotoButtons {
+                    pauseResumeButton
+                } else {
+                    quickFocusLockButton
+                }
+                Spacer()
+                shutterButton
+                Spacer()
+                if showPauseAndPhotoButtons {
+                    inRecordingSpatialPhotoButton
+                } else {
+                    proToolsToggleButton
+                }
+            }
+            .frame(height: 76)
+
+            // Row 2 (fixed 52pt) — Apple iOS 26 Native Camera Bottom Row:
+            // - Idle: [Round 46×46 Thumbnail] · [ 空間影片 | 空間照片 ] Liquid Glass Pill · [Timer 46×46 Circle]
+            // - Recording / Paused: mode switcher strictly hidden & locked, keeps exact 52pt height!
+            ZStack {
+                if !isSessionActive {
+                    HStack(spacing: 10) {
+                        cornerPreviewButton
+                        Spacer(minLength: 4)
+                        nativeCameraModePill
+                        Spacer(minLength: 4)
+                        quickTimerButton
+                    }
+                } else {
+                    Text(
+                        isPaused
+                            ? viewModel.t(.hintRecordingPaused)
+                            : (viewModel.isQuickTakeRecording ? viewModel.t(.hintQuickTakeRelease) : viewModel.t(.hintRecordingActive))
+                    )
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                }
+            }
+            .frame(height: 52)
+        }
+        .padding(.horizontal, CameraDuoTokens.Spacing.sm)
+        .padding(.vertical, 10)
+        .frame(height: Self.fixedBottomDeckHeight)
+        .background {
+            LinearGradient(
+                colors: [Color.black.opacity(0.0), Color.black.opacity(0.72), Color.black.opacity(0.88)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .contentShape(Rectangle())
+            .onTapGesture { } // Absorb taps on bottom dock so focus reticle never pops behind shutter/mode bar
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("bottomShutterDeck")
+    }
+
+    /// Apple iOS 26 Native Camera-style floating Liquid Glass mode carousel:
+    /// Outer capsule is compact (exact 3 elements wide), dead-center glass selection pill is 1 element wide,
+    /// and the mode labels (`影片` / `照片` or `空間影片` / `空間照片`) glide 1:1 with finger drag or viewfinder swipe!
+    private var nativeCameraModePill: some View {
+        let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
+        let restingProgress: CGFloat = viewModel.viewfinderTools.mediaKind == .spatialVideo ? 0.0 : 1.0
+        let activeProgress: CGFloat = modeInteractiveProgress ?? restingProgress
+        let isDraggingPill = (modeInteractiveProgress != nil)
+        // Exact 3-element outer capsule width, 1-element centered selection pill width (1:1 Apple iOS 26 Camera!)
+        let itemWidth: CGFloat = isSpatial3D ? 72 : 62
+        let pillTotalWidth: CGFloat = itemWidth * 3 + 8
+        let stripOffsetX = (0.5 - activeProgress) * itemWidth
+
+        return ZStack {
+            // Fixed dead-center Apple iOS 26 Liquid Glass selection pill (1 element wide, directly below shutter!)
+            Color.clear
+                .frame(width: itemWidth, height: 36)
+                .liquidGlassCapsule(
+                    tint: Color.white.opacity(isDraggingPill ? 0.16 : 0.08),
+                    interactive: true,
+                    fallbackFill: Color.white.opacity(isDraggingPill ? 0.22 : 0.16)
+                )
+                .overlay(
+                    Capsule()
+                        .stroke(Color.white.opacity(isDraggingPill ? 0.36 : 0.22), lineWidth: 0.75)
+                )
+                .scaleEffect(x: isDraggingPill ? 1.04 : 1.0, y: isDraggingPill ? 0.96 : 1.0)
+                .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.82), value: isDraggingPill)
+                .allowsHitTesting(false)
+
+            // Continuously sliding mode label track centered under the fixed 1-element Liquid Glass indicator.
+            // Uses pure Text labels (ZERO child Button competition!) + unified DragGesture(minimumDistance: 0)
+            // with LIVE mode commit as you cross center so releasing your finger can NEVER snap back!
+            HStack(spacing: 0) {
+                ForEach(Array(CaptureMediaKind.allCases.enumerated()), id: \.element.id) { idx, kind in
+                    let selected = viewModel.viewfinderTools.mediaKind == kind
+                    let proximity = max(0.0, 1.0 - abs(activeProgress - CGFloat(idx)))
+                    let modeLabel: String = {
+                        if kind == .spatialPhoto {
+                            return isSpatial3D ? viewModel.t(.modeSpatialPhoto) : viewModel.t(.modeStandardPhoto)
+                        } else {
+                            return isSpatial3D ? viewModel.t(.modeSpatialVideo) : viewModel.t(.modeStandardVideo)
+                        }
+                    }()
+                    Text(modeLabel)
+                        .font(.subheadline.weight(proximity > 0.5 ? .semibold : .medium))
+                        .foregroundStyle(proximity > 0.5 ? Color.yellow : Color.white.opacity(0.68 + 0.24 * proximity))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.76)
+                        .frame(width: itemWidth, height: 36)
+                        .contentShape(Rectangle())
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(kind.accessibilityName)
+                        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : [.isButton])
+                        .accessibilityAction(.default) {
+                            guard !viewModel.sessionController.phase.isRecordingOrPaused else { return }
+                            UISelectionFeedbackGenerator().selectionChanged()
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                                viewModel.viewfinderTools.mediaKind = kind
+                                modeInteractiveProgress = nil
+                                modeDragStartProgress = nil
+                            }
+                        }
+                }
+            }
+            .offset(x: stripOffsetX)
+            .animation(
+                reduceMotion || isDraggingPill
+                    ? nil
+                    : .spring(response: 0.28, dampingFraction: 0.84),
+                value: activeProgress
+            )
+        }
+        .frame(width: pillTotalWidth, height: 44)
+        .liquidGlassCapsule(
+            tint: Color.black.opacity(0.32),
+            interactive: false,
+            fallbackFill: Color.black.opacity(0.46)
+        )
+        .clipShape(Capsule())
+        .contentShape(Capsule())
+        .gesture(
+            DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                .onChanged { value in
+                    guard !viewModel.sessionController.phase.isRecordingOrPaused else { return }
+                    if modeDragStartProgress == nil {
+                        modeDragStartProgress = restingProgress
+                    }
+                    guard abs(value.translation.width) >= 5, let startProgress = modeDragStartProgress else { return }
+                    // Natural 1:1 scroll-wheel direction anchored to `startProgress`:
+                    // drag left pulls Photo (1.0) into dead-center; drag right pulls Video (0.0) into dead-center.
+                    let deltaProgress = -value.translation.width / max(40, itemWidth)
+                    let nextProgress = rubberBandUnitProgress(startProgress + deltaProgress)
+                    modeInteractiveProgress = nextProgress
+                    // LIVE COMMIT the instant the target label enters the center Liquid Glass pill!
+                    // Shutter & top badges update immediately while dragging — releasing NEVER snaps back!
+                    let liveTarget: CaptureMediaKind = nextProgress >= 0.5 ? .spatialPhoto : .spatialVideo
+                    if viewModel.viewfinderTools.mediaKind != liveTarget {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) {
+                            viewModel.viewfinderTools.mediaKind = liveTarget
+                        }
+                    }
+                }
+                .onEnded { value in
+                    let startProgress = modeDragStartProgress ?? restingProgress
+                    let wasTap = abs(value.translation.width) < 8 && abs(value.translation.height) < 8
+                    modeDragStartProgress = nil
+
+                    guard !viewModel.sessionController.phase.isRecordingOrPaused else {
+                        modeInteractiveProgress = nil
+                        return
+                    }
+
+                    let target: CaptureMediaKind
+                    if wasTap {
+                        // Tap on left or right side of the pill selects the tapped mode directly
+                        let dxFromCenter = value.location.x - (pillTotalWidth / 2.0)
+                        if dxFromCenter > itemWidth * 0.30 {
+                            target = .spatialPhoto
+                        } else if dxFromCenter < -itemWidth * 0.30 {
+                            target = .spatialVideo
+                        } else {
+                            target = viewModel.viewfinderTools.mediaKind
+                        }
+                    } else {
+                        let current = modeInteractiveProgress ?? startProgress
+                        let projected = startProgress - (value.predictedEndTranslation.width / max(40, itemWidth))
+                        if startProgress < 0.5 {
+                            target = (current > 0.25 || projected > 0.35) ? .spatialPhoto : .spatialVideo
+                        } else {
+                            target = (current < 0.75 || projected < 0.65) ? .spatialVideo : .spatialPhoto
+                        }
+                    }
+
+                    if viewModel.viewfinderTools.mediaKind != target {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                    }
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                        viewModel.viewfinderTools.mediaKind = target
+                        modeInteractiveProgress = nil
+                    }
+                }
+        )
+    }
+
+    /// Left shutter-row 48×48 circle mirroring Apple iOS 26 Camera's `[f]` circle: 1-tap Manual Focus Lock.
+    private var quickFocusLockButton: some View {
+        let locked = viewModel.viewfinderTools.isFocusLocked
+        return Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            viewModel.toggleFocusLock()
+        } label: {
+            Image(systemName: locked ? "lock.fill" : "camera.metering.center.weighted")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(locked ? Color.yellow : Color.white)
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                .frame(width: 48, height: 48)
+                .fixedSize()
+                .liquidGlassCircle(
+                    tint: locked ? Color.yellow.opacity(0.26) : nil,
+                    interactive: true
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("quickFocusLockButton")
+        .accessibilityLabel(locked ? "Unlock fixed focus" : "Lock fixed focus")
+        .accessibilityValue(locked ? viewModel.viewfinderTools.formattedFocusDistance : "Auto")
+    }
+
+    /// Right bottom-row 46×46 circle mirroring Apple iOS 26 Camera's bottom-right circle: 1-tap Self-Timer (`Off / 3s / 10s`).
+    private var quickTimerButton: some View {
+        let timer = viewModel.viewfinderTools.timerOption
+        let active = timer != .off
+        return Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            viewModel.viewfinderTools.cycleTimer()
+        } label: {
+            Group {
+                if active {
+                    Text(timer.label)
+                        .font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(Color.yellow)
+                } else {
+                    Image(systemName: "timer")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(.white)
+                }
+            }
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            .frame(width: 46, height: 46)
+            .fixedSize()
+            .liquidGlassCircle(
+                tint: active ? Color.yellow.opacity(0.24) : nil,
+                interactive: true
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("quickTimerButton")
+        .accessibilityLabel("Shutter timer")
+        .accessibilityValue(timer.label)
+        .accessibilityHint("Tap to cycle self-timer between off, 3 seconds, and 10 seconds")
+    }
+
+    /// Apple iOS 18+/26 Native Camera-style Pause / Resume button (`50×50` 1:1 circle — zero rotation clip).
+    private var pauseResumeButton: some View {
+        let isPaused = viewModel.sessionController.phase.isPaused
+        return Button {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            viewModel.togglePauseRecording()
+        } label: {
+            ZStack {
+                if isPaused {
+                    Circle()
+                        .fill(CameraDuoTokens.tallyRed)
+                        .frame(width: 22, height: 22)
+                } else {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+            }
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            .frame(width: 50, height: 50)
+            .fixedSize()
+            .liquidGlassCircle(
+                tint: isPaused ? CameraDuoTokens.tallyRed.opacity(0.28) : nil,
+                interactive: true
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("pauseResumeRecordingButton")
+        .accessibilityLabel(isPaused ? "Resume spatial video recording" : "Pause spatial video recording")
+    }
+
+    /// Apple Camera-style secondary white shutter button for capturing verified StereoPair HEIC Spatial Photos
+    /// BOTH during active recording AND while paused (exceeding Apple Native Camera!).
+    private var inRecordingSpatialPhotoButton: some View {
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            viewModel.captureSpatialPhoto()
+        } label: {
+            ZStack {
+                Circle()
+                    .stroke(Color.white, lineWidth: 2.5)
+                    .frame(width: 50, height: 50)
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: 40, height: 40)
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.black.opacity(0.75))
+                    .rotationEffect(hudRotation)
+                    .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            }
+            .frame(width: 50, height: 50)
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("stillPhotoDuringRecordingButton")
+        .accessibilityLabel("Capture spatial photo while recording or paused")
+    }
+
+    /// 1:1 circular Apple iOS 26 Camera-style Tools button (`50×50` circle — rotates ±90° with zero overflow).
+    /// Subtly glows yellow when any pro assist (Focus Lock, Torch, Timer, Zebra, Peaking) is active so
+    /// the viewfinder stays clean without floating clutter badges.
+    private var proToolsToggleButton: some View {
+        let hasActiveAssist = viewModel.viewfinderTools.isFocusLocked
+            || viewModel.viewfinderTools.torchMode != .off
+            || viewModel.viewfinderTools.timerOption != .off
+            || viewModel.viewfinderTools.showZebraOverexposure
+            || viewModel.viewfinderTools.showFocusPeaking
+            || viewModel.cinemaControls.hasActiveOverrides
+            || viewModel.subjectTracker.isEnabled
+        return Button {
+            if reduceMotion {
+                showProToolsDrawer.toggle()
+            } else {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    showProToolsDrawer.toggle()
+                }
+            }
+        } label: {
+            Image(systemName: showProToolsDrawer ? "xmark" : "circle.grid.2x2.fill")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(showProToolsDrawer || hasActiveAssist ? Color.yellow : Color.white)
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                .frame(width: 48, height: 48)
+                .fixedSize()
+                .liquidGlassCircle(
+                    tint: showProToolsDrawer || hasActiveAssist ? Color.yellow.opacity(0.26) : nil,
+                    interactive: true
+                )
+                .overlay(
+                    Circle()
+                        .stroke(showProToolsDrawer || hasActiveAssist ? Color.yellow.opacity(0.85) : Color.clear, lineWidth: 1.5)
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Pro camera tools")
+        .accessibilityValue(showProToolsDrawer ? "Expanded" : "Collapsed")
+        .accessibilityHint("Toggle exposure bias, torch, timer, zebra, and focus peaking controls")
+    }
+
+    private var warningStack: some View {
+        VStack(alignment: .leading, spacing: CameraDuoTokens.Spacing.xxs) {
+            ForEach(Array(viewModel.sessionController.warnings).sorted(by: { $0.rawValue < $1.rawValue }), id: \.self) { warning in
+                HStack(alignment: .top, spacing: CameraDuoTokens.Spacing.xs) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.yellow)
+                        .accessibilityHidden(true)
+                    Text(warning.localizedMessage(in: viewModel.language))
+                        .font(.caption)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(CameraDuoTokens.Spacing.sm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .liquidGlassPanel(cornerRadius: CameraDuoTokens.Radius.control, tint: Color.yellow.opacity(0.18))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func presetButton(for preset: SpatialCaptureProfile, compact: Bool) -> some View {
+        let isSelected = viewModel.activeProfile.id == preset.id
+        return Button {
+            if reduceMotion {
+                viewModel.selectProfile(preset)
+            } else {
+                withAnimation(.easeOut(duration: 0.18)) {
+                    viewModel.selectProfile(preset)
+                }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(preset.name)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                Text("\(preset.route.shortLabel) · \(preset.hdrMode.isHDR ? "10-bit HDR" : "SDR")")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: compact ? .infinity : nil, alignment: .leading)
+            .padding(.horizontal, CameraDuoTokens.Spacing.sm)
+            .padding(.vertical, CameraDuoTokens.Spacing.xs)
+            .frame(minHeight: CameraDuoTokens.minTouchTarget)
+            .liquidGlassControl(active: isSelected)
+        }
+        .buttonStyle(.plain)
+        .disabled(viewModel.sessionController.phase.isRecording)
+        .accessibilityLabel("\(preset.name), \(preset.route.displayName), \(preset.hdrMode.label)")
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+
+    /// Apple iOS 26 Native Camera-style circular bottom-left preview thumbnail of the latest captured
+    /// Spatial Photo (.heic) or Spatial Video (.mov). Tap to inspect, play, verify, or share!
+    private var cornerPreviewButton: some View {
+        Button {
+            if let latest = viewModel.latestCapturedMedia {
+                presentedCapturedMedia = latest
+            } else {
+                viewModel.statusMessage = viewModel.t(.previewEmptyStatus)
+            }
+        } label: {
+            ZStack(alignment: .bottomTrailing) {
+                if let thumb = viewModel.latestCapturedMedia?.thumbnail {
+                    Image(uiImage: thumb)
+                        .resizable()
+                        .scaledToFill()
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .frame(width: 46, height: 46)
+                        .clipShape(Circle())
+                        .overlay(
+                            Circle()
+                                .stroke(Color.white.opacity(0.65), lineWidth: 1.5)
+                        )
+                } else {
+                    Circle()
+                        .fill(Color.white.opacity(0.10))
+                        .frame(width: 46, height: 46)
+                        .overlay(
+                            Image(systemName: "photo.on.rectangle")
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundStyle(.secondary)
+                                .rotationEffect(hudRotation)
+                                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        )
+                        .overlay(
+                            Circle()
+                                .stroke(Color.white.opacity(0.22), lineWidth: 1)
+                        )
+                }
+
+                if let latest = viewModel.latestCapturedMedia {
+                    Image(systemName: latest.isVideo ? "play.fill" : "visionpro")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(.white)
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .padding(3.5)
+                        .background(Color.black.opacity(0.70), in: Circle())
+                }
+            }
+            .frame(width: 46, height: 46)
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(viewModel.latestCapturedMedia == nil ? "Recent spatial media preview, empty" : "View latest captured spatial media")
+        .accessibilityHint("Tap to preview and inspect the most recently captured spatial photo or video")
+    }
+
+    private var previewModeMenu: some View {
+        Menu {
+            Picker("Stereo Preview Mode", selection: $viewModel.previewMode) {
+                ForEach(StereoPreviewMode.allCases) { mode in
+                    Text(mode.displayName).tag(mode)
+                }
+            }
+        } label: {
+            Image(systemName: "eye")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.primary)
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                .frame(width: 34, height: 34)
+                .fixedSize()
+                .liquidGlassCircle(interactive: true)
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityLabel("Stereo preview mode")
+        .accessibilityValue(viewModel.previewMode.displayName)
+    }
+
+    private var normalizedHUDRotationQuadrant: Int {
+        let mod = Int(viewModel.hudControlRotationDegrees.rounded()) % 360
+        let pos = (mod + 360) % 360
+        if pos >= 45 && pos < 135 { return 90 }
+        if pos >= 225 && pos < 315 { return 270 }
+        return 0
+    }
+
+    private var isLandscapeHUDRotation: Bool {
+        normalizedHUDRotationQuadrant == 90 || normalizedHUDRotationQuadrant == 270
+    }
+
+    /// Physical top-center edge in the portrait window when the iPhone is held in landscape.
+    private var landscapeHUDPhysicalTopEdgeAlignment: Alignment {
+        normalizedHUDRotationQuadrant == 270 ? .leading : .trailing
+    }
+
+    private var recordingTimerLabel: some View {
+        let isRecording = viewModel.sessionController.phase.isRecording
+        let isPaused = viewModel.sessionController.phase.isPaused
+        let dotColor: Color = isPaused ? .yellow : CameraDuoTokens.tallyRed
+        let text = formatTime(viewModel.elapsedDisplay)
+        let isLandscape = isLandscapeHUDRotation
+        let innerContent = HStack(spacing: 6) {
+            if isPaused {
+                Image(systemName: "pause.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.yellow)
+                    .accessibilityHidden(true)
+            } else {
+                Circle()
+                    .fill(dotColor)
+                    .frame(width: 8, height: 8)
+                    .opacity(isRecording && isShutterPulsing ? 0.30 : 1.0)
+                    .accessibilityHidden(true)
+            }
+            Text(text)
+                .font(.subheadline.monospacedDigit().weight(.bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .rotationEffect(hudRotation)
+        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+
+        return Group {
+            if isLandscape {
+                // Stays anchored at top-center (never jumps position); only inner dot/pause + time rotates smoothly!
+                innerContent
+                    .frame(width: 32, height: 88)
+                    .fixedSize()
+                    .liquidGlassCapsule(
+                        tint: dotColor.opacity(isPaused ? 0.48 : 0.72),
+                        interactive: false,
+                        fallbackFill: dotColor.opacity(0.65)
+                    )
+            } else {
+                innerContent
+                    .padding(.horizontal, 14)
+                    .frame(height: 32)
+                    .fixedSize()
+                    .liquidGlassCapsule(
+                        tint: dotColor.opacity(isPaused ? 0.48 : 0.72),
+                        interactive: false,
+                        fallbackFill: dotColor.opacity(0.65)
+                    )
+            }
+        }
+        .accessibilityIdentifier("hudRecordingTimer")
+        .accessibilityLabel("Recording duration \(formatTime(viewModel.elapsedDisplay))")
+    }
+
+    private var shutterButton: some View {
+        let isPhoto = viewModel.viewfinderTools.mediaKind == .spatialPhoto
+        let isSessionActive = viewModel.sessionController.phase.isRecordingOrPaused
+        let canStart = viewModel.sessionController.canStartRecording
+
+        return Group {
+            if isPhoto && !isSessionActive {
+                // Photo shutter with persistent Hold-to-Record (Landscape -> 3D Spatial, Portrait -> 2D Standard):
+                // - Quick tap -> HEIC Photo saved to Photos / Google Photos
+                // - Press & hold (>= 0.32s) -> enters FULL continuous video recording (does NOT stop on release,
+                //   unlocking Pause/Resume and in-recording/in-pause Still Photo immediately!)
+                ZStack {
+                    Circle()
+                        .stroke(Color.white, lineWidth: 3.5)
+                        .frame(width: 68, height: 68)
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: isPressingPhotoShutter ? 48 : 54, height: isPressingPhotoShutter ? 48 : 54)
+                    Image(systemName: "camera.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(.black.opacity(0.72))
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                }
+                .frame(width: 76, height: 76)
+                .contentShape(Circle())
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: isPressingPhotoShutter)
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { _ in
+                            guard !isPressingPhotoShutter, !didStartHoldRecording else { return }
+                            isPressingPhotoShutter = true
+                            quickTakeHoldTask?.cancel()
+                            quickTakeHoldTask = Task { @MainActor in
+                                try? await Task.sleep(nanoseconds: 320_000_000)
+                                guard !Task.isCancelled, isPressingPhotoShutter else { return }
+                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                didStartHoldRecording = true
+                                isPressingPhotoShutter = false
+                                viewModel.startRecording()
+                            }
+                        }
+                        .onEnded { _ in
+                            quickTakeHoldTask?.cancel()
+                            quickTakeHoldTask = nil
+                            let startedVideo = didStartHoldRecording
+                            let wasPressing = isPressingPhotoShutter
+                            didStartHoldRecording = false
+                            isPressingPhotoShutter = false
+                            // Releasing after Hold-to-Record keeps recording running (with Pause & Still Photo)!
+                            guard !startedVideo, wasPressing else { return }
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            viewModel.triggerPrimaryShutter()
+                        }
+                )
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel("Capture spatial photo")
+                .accessibilityHint("Tap for Photo, or press and hold to start continuous Video recording with Pause and Still Photo")
+            } else {
+                Button {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    if reduceMotion {
+                        viewModel.triggerPrimaryShutter()
+                    } else {
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            viewModel.triggerPrimaryShutter()
+                        }
+                    }
+                } label: {
+                    let isActivelyRecording = viewModel.sessionController.phase.isRecording
+                    ZStack {
+                        if isActivelyRecording {
+                            Circle()
+                                .stroke(CameraDuoTokens.tallyRed.opacity(isShutterPulsing ? 0.18 : 0.65), lineWidth: 3)
+                                .frame(width: 72, height: 72)
+                                .scaleEffect(isShutterPulsing ? 1.14 : 1.0)
+                        }
+                        Circle()
+                            .stroke(isActivelyRecording ? CameraDuoTokens.tallyRed.opacity(0.95) : Color.white, lineWidth: 3.5)
+                            .frame(width: 68, height: 68)
+                        RoundedRectangle(cornerRadius: isSessionActive ? 8 : 27, style: .continuous)
+                            .fill(isSessionActive || canStart ? CameraDuoTokens.tallyRed : Color.secondary)
+                            .frame(width: isSessionActive ? 28 : 54, height: isSessionActive ? 28 : 54)
+                            .scaleEffect(isActivelyRecording && isShutterPulsing ? 0.90 : 1.0)
+                    }
+                    .frame(width: 76, height: 76)
+                    .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!isSessionActive && !canStart)
+                .accessibilityLabel(isSessionActive ? "Stop spatial video recording" : "Start spatial video recording")
+            }
+        }
+    }
+
+    private var thermalColor: Color {
+        switch viewModel.sessionController.thermalLevel {
+        case .nominal: return .green
+        case .fair: return .yellow
+        case .serious: return .orange
+        case .critical: return CameraDuoTokens.tallyRed
+        }
+    }
+
+    private func formatTime(_ seconds: TimeInterval) -> String {
+        let total = Int(seconds)
+        return String(format: "%02d:%02d", total / 60, total % 60)
+    }
+}
+
+/// Native Camera-style full preview sheet presented when tapping the bottom-left corner thumbnail.
+/// Plays real MV-HEVC Spatial Videos via `VideoPlayer` or displays real StereoPair HEIC Spatial Photos
+/// with 1-tap Photos save, ShareLink, and built-in 3D Viewer access.
+private struct CapturedMediaViewerSheet: View {
+    let media: LatestCapturedMedia
+    @EnvironmentObject private var viewModel: SpatialCameraViewModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var player: AVPlayer?
+    @State private var show3DViewer = false
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: CameraDuoTokens.Spacing.md) {
+                ZStack {
+                    Color.black
+                    if media.isVideo {
+                        if let player {
+                            VideoPlayer(player: player)
+                        } else {
+                            ProgressView()
+                                .tint(.white)
+                        }
+                    } else if let fullImage = UIImage(contentsOfFile: media.url.path) ?? media.thumbnail {
+                        Image(uiImage: fullImage)
+                            .resizable()
+                            .scaledToFit()
+                    } else {
+                        ContentUnavailableView(viewModel.t(.previewLoadFailed), systemImage: "photo")
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: CameraDuoTokens.Radius.panel, style: .continuous))
+
+                VStack(alignment: .leading, spacing: CameraDuoTokens.Spacing.xs) {
+                    Label(media.verificationBadge, systemImage: "visionpro")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(CameraDuoTokens.accent)
+
+                    Text(media.url.lastPathComponent)
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+
+                    HStack(spacing: CameraDuoTokens.Spacing.xs) {
+                        Button {
+                            if media.isVideo, let clip = media.clip {
+                                viewModel.saveClipToPhotos(clip)
+                            } else {
+                                viewModel.savePhotoFileToPhotos(media.url)
+                            }
+                        } label: {
+                            Label(viewModel.t(.saveToPhotos), systemImage: "photo.badge.plus")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                        }
+                        .liquidGlassButtonStyle(prominent: true)
+                        .minimumTouchTarget()
+
+                        if media.clip != nil {
+                            Button {
+                                show3DViewer = true
+                            } label: {
+                                Label(viewModel.t(.view3D), systemImage: "eyeglasses")
+                                    .font(.subheadline.weight(.medium))
+                            }
+                            .liquidGlassButtonStyle(prominent: false)
+                            .minimumTouchTarget()
+                        }
+
+                        ShareLink(item: media.url) {
+                            Image(systemName: "square.and.arrow.up")
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .liquidGlassButtonStyle(prominent: false)
+                        .accessibilityLabel("Share spatial media")
+                    }
+                }
+                .padding(CameraDuoTokens.Spacing.md)
+                .liquidGlassPanel()
+            }
+            .padding(CameraDuoTokens.Spacing.md)
+            .background(Color.black.ignoresSafeArea())
+            .navigationTitle(media.isVideo ? viewModel.t(.previewVideoTitle) : viewModel.t(.previewPhotoTitle))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(viewModel.t(.doneButton)) { dismiss() }
+                        .minimumTouchTarget()
+                }
+            }
+            .onAppear {
+                if media.isVideo {
+                    let avPlayer = AVPlayer(url: media.url)
+                    self.player = avPlayer
+                    avPlayer.play()
+                }
+            }
+            .onDisappear {
+                player?.pause()
+                player = nil
+            }
+            .sheet(isPresented: $show3DViewer) {
+                if let clip = media.clip {
+                    Spatial3DViewerSheet(clip: clip)
+                }
+            }
+        }
+        .environment(\.colorScheme, .dark)
+    }
+}

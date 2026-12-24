@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build Spatially.ipa with "auto-sign whenever possible" (能簽就簽) behavior:
+# Build CameraDuo.ipa with "auto-sign whenever possible" (能簽就簽) behavior:
 #   1. Uses explicit DEVELOPMENT_TEAM / SIGNING_IDENTITY if set.
 #   2. Otherwise auto-detects any valid Apple Development / Distribution identity
 #      in the local macOS keychain and extracts its Team ID.
@@ -9,13 +9,13 @@ set -euo pipefail
 #      SideStore / AltStore / Sideloadly when no Apple signing identity exists.
 
 BUILD_DIR="${BUILD_DIR:-build}"
-ARCHIVE_PATH="${BUILD_DIR}/Spatially.xcarchive"
+ARCHIVE_PATH="${BUILD_DIR}/CameraDuo.xcarchive"
 EXPORT_DIR="${BUILD_DIR}/export"
 IPA_DIR="${BUILD_DIR}/ipa"
-SCHEME="Spatially"
+SCHEME="CameraDuo"
 SIGN_MODE="unsigned-adhoc"
 
-rm -rf "${ARCHIVE_PATH}" "${EXPORT_DIR}" "${IPA_DIR}" "${BUILD_DIR}/Spatially.ipa" "${BUILD_DIR}/Spatially.ipa.sha256"
+rm -rf "${ARCHIVE_PATH}" "${EXPORT_DIR}" "${IPA_DIR}" "${BUILD_DIR}/CameraDuo.ipa" "${BUILD_DIR}/CameraDuo.ipa.sha256"
 mkdir -p "${BUILD_DIR}"
 
 # Auto-detect local signing identity & REAL Apple Developer Team ID (OU) if not explicitly specified
@@ -53,10 +53,10 @@ if [[ -n "${DEVELOPMENT_TEAM:-}" ]]; then
     EXPORT_METHOD="${EXPORT_METHOD:-ad-hoc}"
   fi
 
-  echo "Archiving signed Spatially.xcarchive (Team: ${DEVELOPMENT_TEAM}, Method: ${EXPORT_METHOD})..."
+  echo "Archiving signed CameraDuo.xcarchive (Team: ${DEVELOPMENT_TEAM}, Method: ${EXPORT_METHOD})..."
   ARCHIVE_ARGS=(
     archive
-    -project Spatially.xcodeproj
+    -project CameraDuo.xcodeproj
     -scheme "${SCHEME}"
     -configuration Release
     -destination "generic/platform=iOS"
@@ -101,7 +101,7 @@ EOF
       -exportOptionsPlist "${BUILD_DIR}/ExportOptions.plist" \
       -exportPath "${EXPORT_DIR}" \
       -allowProvisioningUpdates && [[ -f "${EXPORT_DIR}/${SCHEME}.ipa" ]]; then
-      cp "${EXPORT_DIR}/${SCHEME}.ipa" "${BUILD_DIR}/Spatially.ipa"
+      cp "${EXPORT_DIR}/${SCHEME}.ipa" "${BUILD_DIR}/CameraDuo.ipa"
     else
       echo "Note: -exportArchive unavailable in this environment; packaging signed .app directly into .ipa..."
     fi
@@ -111,11 +111,11 @@ EOF
   fi
 fi
 
-if [[ ! -f "${BUILD_DIR}/Spatially.ipa" ]]; then
+if [[ ! -f "${BUILD_DIR}/CameraDuo.ipa" ]]; then
   if [[ "${SIGN_MODE}" != "signed" ]]; then
-    echo "Archiving unsigned Spatially.xcarchive (SideStore / AltStore / Sideloadly ready)..."
+    echo "Archiving unsigned CameraDuo.xcarchive (SideStore / AltStore / Sideloadly ready)..."
     xcodebuild archive \
-      -project Spatially.xcodeproj \
+      -project CameraDuo.xcodeproj \
       -scheme "${SCHEME}" \
       -configuration Release \
       -destination "generic/platform=iOS" \
@@ -126,28 +126,28 @@ if [[ ! -f "${BUILD_DIR}/Spatially.ipa" ]]; then
       CODE_SIGN_IDENTITY=""
   fi
 
-  APP_PATH="${ARCHIVE_PATH}/Products/Applications/Spatially.app"
+  APP_PATH="${ARCHIVE_PATH}/Products/Applications/CameraDuo.app"
   mkdir -p "${IPA_DIR}/Payload"
   cp -R "${APP_PATH}" "${IPA_DIR}/Payload/"
 
   if [[ "${SIGN_MODE}" == "unsigned-adhoc" ]] && command -v codesign >/dev/null 2>&1; then
-    codesign --force --deep --sign - "${IPA_DIR}/Payload/Spatially.app" >/dev/null 2>&1 || true
+    codesign --force --deep --sign - "${IPA_DIR}/Payload/CameraDuo.app" >/dev/null 2>&1 || true
   fi
 
-  (cd "${IPA_DIR}" && zip -qry "../Spatially.ipa" Payload)
+  (cd "${IPA_DIR}" && zip -qry "../CameraDuo.ipa" Payload)
 fi
 
-(cd "${BUILD_DIR}" && shasum -a 256 Spatially.ipa > Spatially.ipa.sha256)
+(cd "${BUILD_DIR}" && shasum -a 256 CameraDuo.ipa > CameraDuo.ipa.sha256)
 
 # Verify cryptographic signature & write human-verifiable signature manifest to deter tampering
-SIGINFO_PATH="${BUILD_DIR}/Spatially.ipa.siginfo.txt"
-VERIFY_APP="${ARCHIVE_PATH}/Products/Applications/Spatially.app"
+SIGINFO_PATH="${BUILD_DIR}/CameraDuo.ipa.siginfo.txt"
+VERIFY_APP="${ARCHIVE_PATH}/Products/Applications/CameraDuo.app"
 {
   echo "SIGN_MODE=${SIGN_MODE}"
   echo "TEAM_ID=${DEVELOPMENT_TEAM:-unsigned}"
   echo "SIGNING_IDENTITY=${DETECTED_IDENTITY:-${SIGNING_IDENTITY:-ad-hoc}}"
   echo "CERT_SHA256_FINGERPRINT=${CERT_FINGERPRINT:-none}"
-  echo "IPA_SHA256=$(awk '{print $1}' "${BUILD_DIR}/Spatially.ipa.sha256")"
+  echo "IPA_SHA256=$(awk '{print $1}' "${BUILD_DIR}/CameraDuo.ipa.sha256")"
   if [[ -d "${VERIFY_APP}" ]] && command -v codesign >/dev/null 2>&1; then
     echo "--- codesign -dv ---"
     codesign -dv --verbose=2 "${VERIFY_APP}" 2>&1 | grep -E "Identifier=|Authority=|TeamIdentifier=|CDHash=|Signature=" || true
@@ -155,10 +155,10 @@ VERIFY_APP="${ARCHIVE_PATH}/Products/Applications/Spatially.app"
 } > "${SIGINFO_PATH}"
 
 if [[ "${SIGN_MODE}" == "signed" ]] && [[ -d "${VERIFY_APP}" ]] && command -v codesign >/dev/null 2>&1; then
-  codesign --verify --deep --strict "${VERIFY_APP}" && echo "Verified strict codesign integrity on Spatially.app"
+  codesign --verify --deep --strict "${VERIFY_APP}" && echo "Verified strict codesign integrity on CameraDuo.app"
 fi
 
 echo "SIGN_MODE=${SIGN_MODE}"
-echo "Built ${BUILD_DIR}/Spatially.ipa ($(du -h "${BUILD_DIR}/Spatially.ipa" | awk '{print $1}'))"
-cat "${BUILD_DIR}/Spatially.ipa.sha256"
+echo "Built ${BUILD_DIR}/CameraDuo.ipa ($(du -h "${BUILD_DIR}/CameraDuo.ipa" | awk '{print $1}'))"
+cat "${BUILD_DIR}/CameraDuo.ipa.sha256"
 cat "${SIGINFO_PATH}"

@@ -1,17 +1,17 @@
-# Spatially
+# Camera Duo
 
-[![Coverage](https://yongjhih.github.io/spatially/badge.svg)](https://yongjhih.github.io/spatially/covpages/)
-[![MCP Pages: Connect](https://img.shields.io/badge/MCP%20Pages-Connect-238636?logo=github&logoColor=white)](https://yongjhih.github.io/ai-proxy/dashboard#add-url=https%3A%2F%2Fyongjhih.github.io%2Fspatially%2Fmcp)
+[![Coverage](https://yongjhih.github.io/camera-duo/badge.svg)](https://yongjhih.github.io/camera-duo/covpages/)
+[![MCP Pages: Connect](https://img.shields.io/badge/MCP%20Pages-Connect-238636?logo=github&logoColor=white)](https://yongjhih.github.io/ai-proxy/dashboard#add-url=https%3A%2F%2Fyongjhih.github.io%2Fcamera-duo%2Fmcp)
 [![Devcontainer](https://img.shields.io/badge/devcontainer-ready-blue.svg)](.devcontainer/README.md)
 [![SwiftUI](https://img.shields.io/badge/SwiftUI-iOS%2017.4%2B-F05138?logo=swift&logoColor=white)](#swiftui-ios-app)
 [![Impeccable](https://img.shields.io/badge/Impeccable-iOS%20HIG%20%2B%20Web-08738a.svg)](DESIGN.md)
 
 Open-source **SwiftUI iOS Spatial Video Studio** for **Apple Vision Pro**, engineered to unlock **4K 30fps HDR** and **1080p 60fps HDR** MV-HEVC spatial video on iPhone 15 Pro / 16 Pro—alongside official iOS 18+ spatial capture, Metal optical rectification, and Side-by-Side / Over-Under 3D export.
 
-- **Project Site (App Showcase + Mermaid Architecture)**: [docs/index.html](docs/index.html) (`https://yongjhih.github.io/spatially/`)
-- **SideStore / AltStore Source Feed**: [docs/source.json](docs/source.json) (`https://yongjhih.github.io/spatially/source.json`)
-- **Live Coverage (`covpages`)**: [docs/covpages/index.html](docs/covpages/index.html) (`https://yongjhih.github.io/spatially/covpages/`)
-- **MCP Page (WebMCP)**: [docs/mcp.html](docs/mcp.html) (`npx ai-proxy add https://yongjhih.github.io/spatially/mcp.html`)
+- **Project Site (App Showcase + Mermaid Architecture)**: [docs/index.html](docs/index.html) (`https://yongjhih.github.io/camera-duo/`)
+- **SideStore / AltStore Source Feed**: [docs/source.json](docs/source.json) (`https://yongjhih.github.io/camera-duo/source.json`)
+- **Live Coverage (`covpages`)**: [docs/covpages/index.html](docs/covpages/index.html) (`https://yongjhih.github.io/camera-duo/covpages/`)
+- **MCP Page (WebMCP)**: [docs/mcp.html](docs/mcp.html) (`npx ai-proxy add https://yongjhih.github.io/camera-duo/mcp.html`)
 - **Impeccable Product & Design System**: [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [.impeccable/design.json](.impeccable/design.json)
 
 ---
@@ -32,18 +32,18 @@ Open-source **SwiftUI iOS Spatial Video Studio** for **Apple Vision Pro**, engin
 ## Project Layout
 
 ```text
-spatially/
+cameraduo/
 ├── Package.swift                        # Cross-platform Swift 5.10 package (macOS + Linux + iOS)
-├── Sources/SpatiallyCore/               # Pure Swift stereo optics, MV-HEVC metadata, storage & session state machine
-├── Tests/SpatiallyCoreTests/            # XCTest suite (99%+ line coverage)
-├── SpatiallyApp/                        # SwiftUI iOS App
+├── Sources/CameraDuoCore/               # Pure Swift stereo optics, MV-HEVC metadata, storage & session state machine
+├── Tests/CameraDuoCoreTests/            # XCTest suite (99%+ line coverage)
+├── CameraDuoApp/                        # SwiftUI iOS App
 │   ├── Capture/                         # Route A (iOS 18+) & Route B (Multi-Cam) capture engines
 │   ├── Metal/                           # StereoRectify.metal compute kernels + StereoRectifier
 │   ├── Encoding/                        # MVHEVCSpatialWriter (VideoToolbox MV-HEVC + spatial metadata)
 │   ├── Export/                          # Stereo3DExporter (Photos sync + SBS / Over-Under 3D MP4)
 │   ├── ViewModels/                      # SpatialCameraViewModel (thermal, orientation & storage guardrails)
 │   └── Views/                           # SwiftUI Camera Studio, 3D Export Library, Optics & Calibration
-├── Spatially.xcodeproj/                 # Ready-to-open Xcode project (linked to SpatiallyCore)
+├── CameraDuo.xcodeproj/                 # Ready-to-open Xcode project (linked to CameraDuoCore)
 ├── project.yml                          # XcodeGen manifest
 ├── scripts/
 │   ├── coverage.sh                      # swift test -> llvm-cov LCOV -> docs/covpages + badge.svg
@@ -58,8 +58,8 @@ spatially/
 ## SwiftUI iOS App & `.ipa` Packaging
 
 ### Run on iPhone 15 Pro via Xcode
-1. Open `Spatially.xcodeproj` in Xcode 15.3+ (or Xcode 16+ to enable Route A iOS 18 APIs).
-2. Select your Apple ID / Team under **Signing & Capabilities** (`dev.spatially.app`).
+1. Open `CameraDuo.xcodeproj` in Xcode 15.3+ (or Xcode 16+ to enable Route A iOS 18 APIs).
+2. Select your Apple ID / Team under **Signing & Capabilities** (`dev.cameraduo.app`).
 3. Connect iPhone 15 Pro / 16 Pro and click **Run** (`⌘R`).
 
 ### Build `.ipa` (Auto-Sign When Available + Git Tag Release)
@@ -67,21 +67,21 @@ spatially/
 # Auto-detects Apple signing identity in keychain (能簽就簽);
 # falls back to ad-hoc unsigned .ipa ready for SideStore / AltStore if none is installed.
 ./scripts/export-ipa.sh
-# Outputs: build/Spatially.ipa + build/Spatially.ipa.sha256
+# Outputs: build/CameraDuo.ipa + build/CameraDuo.ipa.sha256
 
-# Trigger GitHub Release with attached Spatially.ipa + SHA-256:
+# Trigger GitHub Release with attached CameraDuo.ipa + SHA-256:
 git tag -a v1.0.0 -m "Release v1.0.0"
 git push origin v1.0.0
 ```
 
-- `.github/workflows/release-ipa.yml` automatically signs `Spatially.ipa` when `APPLE_CERTIFICATE_BASE64`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_PROVISIONING_PROFILE_BASE64`, and `APPLE_TEAM_ID` secrets are configured, or falls back seamlessly to a SideStore/AltStore-ready `.ipa` and attaches it to the GitHub Release.
-- `.github/workflows/ios-build.yml` uploads `Spatially-unsigned-ipa` as a workflow artifact on every push and pull request.
+- `.github/workflows/release-ipa.yml` automatically signs `CameraDuo.ipa` when `APPLE_CERTIFICATE_BASE64`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_PROVISIONING_PROFILE_BASE64`, and `APPLE_TEAM_ID` secrets are configured, or falls back seamlessly to a SideStore/AltStore-ready `.ipa` and attaches it to the GitHub Release.
+- `.github/workflows/ios-build.yml` uploads `CameraDuo-unsigned-ipa` as a workflow artifact on every push and pull request.
 
 ---
 
 ## In-App MCP Service & In-App MCP Pages (Live AI Device Control)
 
-Open **Optics → AI Agent Control** inside Spatially on your iPhone to start the embedded `Network.framework` (`NWListener`) server on port `8790`:
+Open **Optics → AI Agent Control** inside Camera Duo on your iPhone to start the embedded `Network.framework` (`NWListener`) server on port `8790`:
 
 - **MCP Streamable HTTP Service**: `POST http://<iphone-ip>:8790/mcp` (JSON-RPC 2.0, protocol `2025-03-26`, Bearer token protected)
 - **In-App MCP Page**: `GET http://<iphone-ip>:8790/mcp.html` (serves vendored WebMCP modules from the `.app` bundle; connect with `npx ai-proxy add http://<iphone-ip>:8790/mcp.html`)
@@ -102,7 +102,7 @@ Open **Optics → AI Agent Control** inside Spatially on your iPhone to start th
 
 ## Unit Tests, E2E Self-Test Gate & `covpages`
 
-Run the full automated self-test gate (**SpatiallyCore** unit + concurrency + orientation/horizon/form-factor tests, **SpatiallyAppTests** live MCP / StereoPair HEIC / MV-HEVC / 3D SBS export integration tests, **SpatiallyUITests** XCUITest E2E, `impeccable detect`, and `ai-proxy doctor`):
+Run the full automated self-test gate (**CameraDuoCore** unit + concurrency + orientation/horizon/form-factor tests, **CameraDuoAppTests** live MCP / StereoPair HEIC / MV-HEVC / 3D SBS export integration tests, **CameraDuoUITests** XCUITest E2E, `impeccable detect`, and `ai-proxy doctor`):
 
 ```bash
 # Full Simulator + Coverage + Impeccable + MCP Pages self-test gate
@@ -119,7 +119,7 @@ Run the full automated self-test gate (**SpatiallyCore** unit + concurrency + or
 
 ## MCP Pages (`ai-proxy`)
 
-Spatially publishes a zero-backend **MCP Page** at `docs/mcp.html` with vendored WebMCP client modules in `docs/web/`:
+Camera Duo publishes a zero-backend **MCP Page** at `docs/mcp.html` with vendored WebMCP client modules in `docs/web/`:
 
 - `list_capture_profiles` — Inspect Route A & Route B capture presets and bitrates
 - `estimate_storage_and_bitrate` — Compute file sizes and remaining recording time
@@ -129,7 +129,7 @@ Spatially publishes a zero-backend **MCP Page** at `docs/mcp.html` with vendored
 
 Connect locally:
 ```bash
-npx ai-proxy add https://yongjhih.github.io/spatially/mcp.html
+npx ai-proxy add https://yongjhih.github.io/camera-duo/mcp.html
 ai-proxy doctor --dir docs
 ```
 

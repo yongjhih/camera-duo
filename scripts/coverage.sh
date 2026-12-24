@@ -16,17 +16,17 @@ BIN_PATH="$(swift build --show-bin-path)"
 PROFDATA="${BIN_PATH}/codecov/default.profdata"
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
-  if [[ -f "${BIN_PATH}/SpatiallyCoreTests.xctest/Contents/MacOS/SpatiallyCoreTests" ]]; then
-    TEST_BIN="${BIN_PATH}/SpatiallyCoreTests.xctest/Contents/MacOS/SpatiallyCoreTests"
+  if [[ -f "${BIN_PATH}/CameraDuoCoreTests.xctest/Contents/MacOS/CameraDuoCoreTests" ]]; then
+    TEST_BIN="${BIN_PATH}/CameraDuoCoreTests.xctest/Contents/MacOS/CameraDuoCoreTests"
   else
-    TEST_BIN="${BIN_PATH}/SpatiallyPackageTests.xctest/Contents/MacOS/SpatiallyPackageTests"
+    TEST_BIN="${BIN_PATH}/CameraDuoPackageTests.xctest/Contents/MacOS/CameraDuoPackageTests"
   fi
   LLVM_COV=(xcrun llvm-cov)
 else
-  if [[ -f "${BIN_PATH}/SpatiallyCoreTests.xctest" ]]; then
-    TEST_BIN="${BIN_PATH}/SpatiallyCoreTests.xctest"
+  if [[ -f "${BIN_PATH}/CameraDuoCoreTests.xctest" ]]; then
+    TEST_BIN="${BIN_PATH}/CameraDuoCoreTests.xctest"
   else
-    TEST_BIN="${BIN_PATH}/SpatiallyPackageTests.xctest"
+    TEST_BIN="${BIN_PATH}/CameraDuoPackageTests.xctest"
   fi
   LLVM_COV=(llvm-cov)
 fi
@@ -73,9 +73,9 @@ if [[ "${GENERATE_COVPAGES:-1}" == "1" ]]; then
     --commit "${COMMIT_SHA}" \
     --branch "${BRANCH_NAME}" \
     --message "${COMMIT_MSG}" \
-    --repo "yongjhih/spatially" \
-    --title "Spatially Coverage" \
-    --base-url "/spatially/covpages/" \
+    --repo "yongjhih/camera-duo" \
+    --title "CameraDuo Coverage" \
+    --base-url "/camera-duo/covpages/" \
     --save-raw \
     --mcp
 

@@ -10,27 +10,27 @@ ios
 iPhone 15 Pro / 16 Pro and Apple Vision Pro owners who want higher-clarity, HDR spatial video than Apple's built-in 1080p 30fps SDR Camera mode, without investing in cinema rigs (Blackmagic URSA Cine Immersive) or dual-fisheye mirrorless cameras (Canon EOS R5 C + RF 5.2mm).
 
 ## Product Purpose
-Spatially is an open-source SwiftUI iOS spatial video studio that records native Apple Vision Pro MV-HEVC spatial videos at up to 4K 30fps 10-bit HLG HDR or 1080p 60fps 10-bit HLG HDR, synchronizes them directly to Photos / iCloud for Vision Pro playback, and exports Side-by-Side (SBS) or Over-Under (OU) 3D MP4 files for YouTube and Meta Quest.
+Camera Duo is an open-source SwiftUI iOS spatial video studio that records native Apple Vision Pro MV-HEVC spatial videos at up to 4K 30fps 10-bit HLG HDR or 1080p 60fps 10-bit HLG HDR, synchronizes them directly to Photos / iCloud for Vision Pro playback, and exports Side-by-Side (SBS) or Over-Under (OU) 3D MP4 files for YouTube and Meta Quest.
 
 ## Positioning
-Unlike the built-in iOS Camera (locked to 1080p 30fps SDR at ~17 Mbps) and closed-source paid utilities, Spatially exposes both Apple's official iOS 18+ spatial video API (Route A) and a transparent, inspectable custom dual-camera pipeline (Route B: `AVCaptureMultiCamSession` + Metal Brown-Conrady rectification + VideoToolbox MV-HEVC) with live optical calibration, deterministic thermal/orientation guardrails, and an independently tested cross-platform Swift core (`SpatiallyCore`).
+Unlike the built-in iOS Camera (locked to 1080p 30fps SDR at ~17 Mbps) and closed-source paid utilities, Camera Duo exposes both Apple's official iOS 18+ spatial video API (Route A) and a transparent, inspectable custom dual-camera pipeline (Route B: `AVCaptureMultiCamSession` + Metal Brown-Conrady rectification + VideoToolbox MV-HEVC) with live optical calibration, deterministic thermal/orientation guardrails, and an independently tested cross-platform Swift core (`CameraDuoCore`).
 
 ## Operating Context
 - **Primary capture posture**: Two-handed **Landscape** grip on iPhone 15 Pro / 16 Pro so the Wide (1×) and Ultra-Wide (0.5×) lenses align horizontally on a 19.2 mm stereo baseline.
 - **Secondary postures**: Portrait browsing of recorded spatial clips, 3D SBS/OU export, and optical/bitrate calibration in indoor and outdoor light.
 - **Companion surfaces**: Static GitHub Pages documentation site (`docs/index.html`), self-hosted unit test coverage report (`docs/covpages/`), and zero-backend WebMCP tool endpoint (`docs/mcp.html`).
-- **Deployment**: Built locally in Xcode (`Spatially.xcodeproj`) for Personal Team / SideStore / AltStore `.ipa` sideloading or TestFlight internal distribution.
+- **Deployment**: Built locally in Xcode (`CameraDuo.xcodeproj`) for Personal Team / SideStore / AltStore `.ipa` sideloading or TestFlight internal distribution.
 
 ## Capabilities and Constraints
 - **Route A (iOS 18+ / Xcode 16 SDK)**: `AVCaptureMovieFileOutput.isSpatialVideoCaptureEnabled` with custom HEVC bitrate overrides.
 - **Route B (iOS 17.4+ / Xcode 15.3+ SDK)**: Simultaneous Wide + Ultra-Wide capture via `AVCaptureMultiCamSession` and `AVCaptureDataOutputSynchronizer`, real-time Metal GPU undistortion/rectification (`StereoRectify.metal`), and `AVAssetWriterInputTaggedPixelBufferGroupAdaptor` MV-HEVC encoding with full CoreMedia stereo metadata (`StereoCameraBaseline`, `HorizontalFieldOfView`, `HorizontalDisparityAdjustment`).
 - **Spatialify-inspired Pro Camera & 3D Conversion UX**: Top 1-tap resolution/FPS and HDR toggles, tap-to-focus + long-press `AE/AF LOCK`, collapsible EV/Torch/Timer/Zebra/Focus Peaking drawer, `SPATIAL VIDEO` / `SPATIAL PHOTO` mode switcher, custom save destination (`Photos`, `Files`, `USB-C`), multi-select batch 3D conversion, and on-device 3D playback viewer (`Parallel`, `Cross-Eyed`, `Anaglyph`, `Wigglegram`, `Cardboard VR`).
 - **Physical constraints**: Ultra-Wide f/2.2 aperture limits extreme low-light performance; sustained 4K 30fps HDR dual-camera processing raises device temperature, requiring thermal state warnings and automatic safe stop at `.critical`.
-- **Cross-platform test boundary**: `SpatiallyCore` compiles and tests on Linux (devcontainer + GitHub Actions) with zero Apple UI dependencies.
+- **Cross-platform test boundary**: `CameraDuoCore` compiles and tests on Linux (devcontainer + GitHub Actions) with zero Apple UI dependencies.
 
 ## Evidence on Hand
-- Cross-platform Swift 5.10 core library (`Sources/SpatiallyCore/`) and unit tests (`Tests/SpatiallyCoreTests/`, 99.33% line coverage, 100% function coverage).
-- Native SwiftUI + Metal + VideoToolbox iOS app (`SpatiallyApp/`, `Spatially.xcodeproj`) verified compiling for `arm64` iOS 17.4+.
+- Cross-platform Swift 5.10 core library (`Sources/CameraDuoCore/`) and unit tests (`Tests/CameraDuoCoreTests/`, 99.33% line coverage, 100% function coverage).
+- Native SwiftUI + Metal + VideoToolbox iOS app (`CameraDuoApp/`, `CameraDuo.xcodeproj`) verified compiling for `arm64` iOS 17.4+.
 - Self-hosted `covpages` coverage site (`docs/covpages/`) and `ai-proxy`-verified MCP Pages (`docs/mcp.html`).
 - *Absences*: Real hardware multi-cam sensor captures require a physical iPhone 15 Pro / 16 Pro; simulator captures demonstrate UI layout, states, and simulated stereo preview reticle only.
 

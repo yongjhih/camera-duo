@@ -21,7 +21,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v5
 
-      - name: Run SpatiallyCore Swift Unit Tests
+      - name: Run CameraDuoCore Swift Unit Tests
         run: swift test
 
       - name: Import Apple Signing Certificate & Profile (Optional)
@@ -34,7 +34,7 @@ jobs:
           APPLE_PROFILE_NAME: ${{ secrets.APPLE_PROFILE_NAME }}
         run: |
           if [[ -n "${APPLE_CERTIFICATE_BASE64}" && -n "${APPLE_PROVISIONING_PROFILE_BASE64}" && -n "${APPLE_TEAM_ID}" ]]; then
-            KEYCHAIN_PATH="${RUNNER_TEMP}/spatially-signing.keychain-db"
+            KEYCHAIN_PATH="${RUNNER_TEMP}/cameraduo-signing.keychain-db"
             KEYCHAIN_PASS="$(uuidgen)"
             security create-keychain -p "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
             security set-keychain-settings -lut 21600 "${KEYCHAIN_PATH}"
@@ -46,7 +46,7 @@ jobs:
             security set-key-partition-list -S apple-tool:,apple: -k "${KEYCHAIN_PASS}" "${KEYCHAIN_PATH}"
 
             mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-            echo "${APPLE_PROVISIONING_PROFILE_BASE64}" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/spatially.mobileprovision
+            echo "${APPLE_PROVISIONING_PROFILE_BASE64}" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/cameraduo.mobileprovision
 
             echo "signed=true" >> "$GITHUB_OUTPUT"
             echo "DEVELOPMENT_TEAM=${APPLE_TEAM_ID}" >> "$GITHUB_ENV"
@@ -59,42 +59,42 @@ jobs:
             echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build & Package Spatially.ipa
+      - name: Build & Package CameraDuo.ipa
         run: |
           chmod +x scripts/export-ipa.sh
           ./scripts/export-ipa.sh
 
-      - name: Publish GitHub Release with Spatially.ipa
+      - name: Publish GitHub Release with CameraDuo.ipa
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
           IS_SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
-          SHA256="$(awk '{print $1}' build/Spatially.ipa.sha256)"
+          SHA256="$(awk '{print $1}' build/CameraDuo.ipa.sha256)"
           SIGN_LABEL="$( [[ "${IS_SIGNED}" == "true" ]] && echo "Apple-Signed Ad-Hoc" || echo "Unsigned / Ad-Hoc (SideStore & AltStore Ready)" )"
 
           cat > release-notes.md <<EOF
-          ## Spatially ${TAG_NAME}
+          ## CameraDuo ${TAG_NAME}
 
-          - **IPA Artifact**: \`Spatially.ipa\` (${SIGN_LABEL})
+          - **IPA Artifact**: \`CameraDuo.ipa\` (${SIGN_LABEL})
           - **SHA-256**: \`${SHA256}\`
           - **iOS Target**: iOS 17.4+ (Route B 4K 30fps / 1080p 60fps 10-bit HLG HDR) & iOS 18+ (Route A Native Spatial API)
           - **In-App AI Control**: Built-in MCP Service (\`POST /mcp\`) and In-App MCP Page (\`GET /mcp.html\`) inside **Optics → AI Agent Control**
 
           ### Install on iPhone 15 Pro / 16 Pro
-          - **SideStore / AltStore / Sideloadly**: Download \`Spatially.ipa\` below and install with your Apple ID.
-          - **Xcode**: Clone the repository, open \`Spatially.xcodeproj\`, select your Team, and click Run (\`⌘R\`).
+          - **SideStore / AltStore / Sideloadly**: Download \`CameraDuo.ipa\` below and install with your Apple ID.
+          - **Xcode**: Clone the repository, open \`CameraDuo.xcodeproj\`, select your Team, and click Run (\`⌘R\`).
           EOF
 
           if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
-            if [[ "${IS_SIGNED}" != "true" ]] && gh release view "${TAG_NAME}" --json assets -q '.assets[].name' | grep -qx "Spatially.ipa.siginfo.txt"; then
-              echo "Preserving existing personally signed Spatially.ipa on ${TAG_NAME} (skipping unsigned overwrite)."
+            if [[ "${IS_SIGNED}" != "true" ]] && gh release view "${TAG_NAME}" --json assets -q '.assets[].name' | grep -qx "CameraDuo.ipa.siginfo.txt"; then
+              echo "Preserving existing personally signed CameraDuo.ipa on ${TAG_NAME} (skipping unsigned overwrite)."
               exit 0
             fi
-            gh release upload "${TAG_NAME}" build/Spatially.ipa build/Spatially.ipa.sha256 build/Spatially.ipa.siginfo.txt --clobber
+            gh release upload "${TAG_NAME}" build/CameraDuo.ipa build/CameraDuo.ipa.sha256 build/CameraDuo.ipa.siginfo.txt --clobber
           else
-            gh release create "${TAG_NAME}" build/Spatially.ipa build/Spatially.ipa.sha256 build/Spatially.ipa.siginfo.txt \
-              --title "Spatially ${TAG_NAME}" \
+            gh release create "${TAG_NAME}" build/CameraDuo.ipa build/CameraDuo.ipa.sha256 build/CameraDuo.ipa.siginfo.txt \
+              --title "CameraDuo ${TAG_NAME}" \
               --notes-file release-notes.md
           fi
 
@@ -104,13 +104,13 @@ jobs:
           TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
           IS_SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
-          if [[ "${IS_SIGNED}" != "true" ]] && gh release view "${TAG_NAME}" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "Spatially.ipa.siginfo.txt"; then
+          if [[ "${IS_SIGNED}" != "true" ]] && gh release view "${TAG_NAME}" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "CameraDuo.ipa.siginfo.txt"; then
             echo "Preserving signed release metadata in docs/source.json."
             exit 0
           fi
-          SHA256="$(awk '{print $1}' build/Spatially.ipa.sha256)"
-          SIZE="$(stat -f%z build/Spatially.ipa)"
-          DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${TAG_NAME}/Spatially.ipa"
+          SHA256="$(awk '{print $1}' build/CameraDuo.ipa.sha256)"
+          SIZE="$(stat -f%z build/CameraDuo.ipa)"
+          DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/download/${TAG_NAME}/CameraDuo.ipa"
 
           git fetch origin main
           git checkout -B main origin/main

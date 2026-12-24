@@ -12,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "spatially-covpages"
+  group: "cameraduo-covpages"
   cancel-in-progress: false
 
 jobs:
@@ -49,8 +49,8 @@ jobs:
             ${{ github.ref_type == 'tag' && format('--tag "{0}"', github.ref_name) || '' }} \
             --message "${{ github.event.head_commit.message || 'Update coverage report' }}" \
             --repo "${{ github.repository }}" \
-            --title "Spatially Coverage" \
-            --base-url "/spatially/covpages/" \
+            --title "CameraDuo Coverage" \
+            --base-url "/camera-duo/covpages/" \
             --save-raw \
             --mcp
           cp docs/covpages/badge.svg docs/badge.svg

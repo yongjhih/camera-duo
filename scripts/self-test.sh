@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# One-command automated self-test gate for Spatially:
+# One-command automated self-test gate for CameraDuo:
 # 1) SwiftPM unit, concurrency, orientation, horizon level & form-factor tests + LCOV/covpages
-# 2) Xcode iOS Simulator integration (SpatiallyAppTests) + XCUITest E2E (SpatiallyUITests)
+# 2) Xcode iOS Simulator integration (CameraDuoAppTests) + XCUITest E2E (CameraDuoUITests)
 # 3) Optional physical iPhone hardware + XCUITest E2E (--device or TEST_PHYSICAL_DEVICE=1)
 # 4) Impeccable web/design lint & ai-proxy MCP Pages doctor checks
 
@@ -20,7 +20,7 @@ if [[ "${TEST_PHYSICAL_DEVICE:-0}" == "1" ]]; then
   RUN_DEVICE=1
 fi
 
-echo "==> [1/4] Running SpatiallyCore Swift unit tests & coverage..."
+echo "==> [1/4] Running CameraDuoCore Swift unit tests & coverage..."
 ./scripts/coverage.sh
 
 echo "==> [2/4] Running Xcode iOS Simulator integration + XCUITest E2E suite..."
@@ -38,8 +38,8 @@ fi
 echo "    Using Simulator UDID: ${SIM_UDID}"
 
 xcodebuild test \
-  -project Spatially.xcodeproj \
-  -scheme Spatially \
+  -project CameraDuo.xcodeproj \
+  -scheme CameraDuo \
   -destination "id=${SIM_UDID}" \
   -derivedDataPath build/TestDerivedDataSim \
   CODE_SIGNING_ALLOWED=NO < /dev/null
@@ -55,8 +55,8 @@ if [[ "${RUN_DEVICE}" == "1" ]]; then
   else
     echo "    Using Physical iPhone UDID: ${DEVICE_UDID}"
     xcodebuild test \
-      -project Spatially.xcodeproj \
-      -scheme Spatially \
+      -project CameraDuo.xcodeproj \
+      -scheme CameraDuo \
       -destination "id=${DEVICE_UDID}" \
       -derivedDataPath build/TestDerivedDataDevice \
       -collect-test-diagnostics never \
@@ -84,4 +84,4 @@ else
   echo "    ai-proxy CLI not installed; skipping."
 fi
 
-echo "✅ Spatially self-test gate PASSED!"
+echo "✅ CameraDuo self-test gate PASSED!"

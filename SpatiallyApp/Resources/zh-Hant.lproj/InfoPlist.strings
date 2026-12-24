@@ -1,5 +1,0 @@
-"NSCameraUsageDescription" = "Spatially 同時使用廣角與超廣角雙鏡頭，錄製支援 Apple Vision Pro 的 4K / 60fps HDR 空間影片與空間照片。";
-"NSMicrophoneUsageDescription" = "Spatially 會在錄製空間影片時同步收錄立體聲空間音訊。";
-"NSLocalNetworkUsageDescription" = "Spatially 提供可選的本機 MCP Service 與 MCP Page，讓同區域網路的 Mac 或 AI 助手安全檢視與控制空間拍攝。";
-"NSPhotoLibraryAddUsageDescription" = "Spatially 會將錄製好的 MV-HEVC 空間影片與 StereoPair HEIC 空間照片直接存入「照片」，自動透過 iCloud 同步至 Apple Vision Pro。";
-"NSPhotoLibraryUsageDescription" = "Spatially 會讀取空間影片以進行並排（SBS）或上下 3D 轉檔與預覽。";
