@@ -249,6 +249,29 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Transient Apple Cinematic-style AF freeze during brief foreground occlusion.
+    public func setTransientOcclusionFocusFreeze(_ freeze: Bool) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
+            for device in devices {
+                do {
+                    try device.lockForConfiguration()
+                    defer { device.unlockForConfiguration() }
+                    if freeze {
+                        if device.isFocusModeSupported(.locked) {
+                            device.focusMode = .locked
+                        }
+                    } else if device.isFocusModeSupported(.continuousAutoFocus) {
+                        device.focusMode = .continuousAutoFocus
+                    }
+                } catch {
+                    // Best-effort transient AF freeze
+                }
+            }
+        }
+    }
+
     /// Applies real hardware Focus Lock (manual lens position), AE/AF lock, EV bias, and torch to Dual-Wide camera.
     public func applyOpticalControls(
         focusPoint: NormalizedPoint,

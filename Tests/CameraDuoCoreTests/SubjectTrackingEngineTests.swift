@@ -1082,4 +1082,103 @@ final class SubjectTrackingEngineTests: XCTestCase {
             )
         )
     }
+
+    func testOcclusionFocusFreezePolicyAndStereoDisparityDepthCliffGuard() {
+        // 1. Occlusion AF Freeze Policy: engages during pinned tracking unless user manually locked focus/AEAF
+        XCTAssertTrue(
+            OcclusionFocusFreezePolicy.shouldEngageFreeze(
+                isTrackingPinned: true,
+                isUserFocusLocked: false,
+                isUserAEAFLocked: false,
+                isAlreadyFrozen: false
+            )
+        )
+        XCTAssertFalse(
+            OcclusionFocusFreezePolicy.shouldEngageFreeze(
+                isTrackingPinned: true,
+                isUserFocusLocked: true,
+                isUserAEAFLocked: false,
+                isAlreadyFrozen: false
+            ),
+            "Manual Focus Lock must not be touched by transient occlusion freeze"
+        )
+        // Releases immediately on reacquire, tracking stop, or 1.25s timeout (never overriding user manual lock)
+        XCTAssertTrue(
+            OcclusionFocusFreezePolicy.shouldReleaseFreeze(
+                isCurrentlyFrozen: true,
+                isUserFocusLocked: false,
+                isUserAEAFLocked: false,
+                elapsedSeconds: 0.2,
+                didReacquireTarget: true,
+                didStopTracking: false
+            )
+        )
+        XCTAssertTrue(
+            OcclusionFocusFreezePolicy.shouldReleaseFreeze(
+                isCurrentlyFrozen: true,
+                isUserFocusLocked: false,
+                isUserAEAFLocked: false,
+                elapsedSeconds: OcclusionFocusFreezePolicy.maxFreezeSeconds,
+                didReacquireTarget: false,
+                didStopTracking: false
+            )
+        )
+        XCTAssertFalse(
+            OcclusionFocusFreezePolicy.shouldReleaseFreeze(
+                isCurrentlyFrozen: true,
+                isUserFocusLocked: true,
+                isUserAEAFLocked: false,
+                elapsedSeconds: 2.0,
+                didReacquireTarget: true,
+                didStopTracking: true
+            )
+        )
+
+        // 2. Real Stereo Disparity Estimator: textured foreground shifted by 6px parallax vs 0px background wall
+        let w = 64, h = 36
+        var left = [UInt8](repeating: 140, count: w * h)
+        var right = [UInt8](repeating: 140, count: w * h)
+        // Draw rich non-periodic textured foreground object at x=24..<38, y=10..<26 (shifted -6px in right eye!)
+        for y in 10..<26 {
+            for x in 24..<38 {
+                let hash = ((x * 73) ^ (y * 137) ^ ((x - 24) * (y - 10) * 19)) & 0xFF
+                let v = UInt8(20 + (hash % 220))
+                left[y * w + x] = v
+                right[y * w + (x - 6)] = v
+            }
+        }
+        let dispMap = StereoDisparityEstimator.computeDisparityMap(
+            leftLuma: left,
+            rightLuma: right,
+            width: w,
+            height: h,
+            isVerticalBaseline: false,
+            maxDisparityPixels: 10
+        )
+        let fgBox = NormalizedRect(x: 24.0 / 64.0, y: 10.0 / 36.0, width: 14.0 / 64.0, height: 16.0 / 36.0)
+        let bgBox = NormalizedRect(x: 0.05, y: 0.05, width: 0.20, height: 0.30)
+        let fgDisp = StereoDisparityEstimator.medianDisparity(in: fgBox, disparityMap: dispMap, width: w, height: h) ?? 0
+        let bgDisp = StereoDisparityEstimator.medianDisparity(in: bgBox, disparityMap: dispMap, width: w, height: h) ?? 0
+        XCTAssertGreaterThan(fgDisp, 1.4, "Close foreground object with 6px stereo parallax must yield high disparity (got \(fgDisp))")
+        XCTAssertLessThan(bgDisp, 0.55, "Textureless distant wall must stay near low background disparity (got \(bgDisp))")
+        XCTAssertGreaterThan(fgDisp, bgDisp * 2.5, "Foreground disparity must cleanly separate from background wall")
+
+        // 3. Sudden foreground -> distant background depth cliff guard
+        XCTAssertTrue(
+            CinematicTrackingGate.isSuddenBackgroundDepthCliff(
+                priorDisparity: fgDisp,
+                currentDisparity: bgDisp,
+                colorSimilarity: 0.62
+            ),
+            "Sudden jump from close foreground plushie to distant background wall must trigger depth-cliff guard"
+        )
+        XCTAssertFalse(
+            CinematicTrackingGate.isSuddenBackgroundDepthCliff(
+                priorDisparity: 2.0,
+                currentDisparity: 1.65,
+                colorSimilarity: 0.85
+            ),
+            "Smooth Z-depth retreat must NOT false-trigger depth-cliff guard"
+        )
+    }
 }

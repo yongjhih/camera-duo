@@ -73,6 +73,7 @@ private struct VisionDispatchConfig: Sendable {
     var viewportSize: CGSize = .zero
     var skipBackgroundDiscoveryWhenPinned: Bool = true
     var isThermallyThrottled: Bool = false
+    var rightEyeCropScale: Double = StereoCalibrationProfile.iPhone15ProDefault.ultraWideCropScale
 }
 
 @MainActor
@@ -132,7 +133,8 @@ public final class SpatialCameraViewModel: ObservableObject {
             previewRotationAngle: previewVideoRotationAngle,
             viewportSize: lastViewportSize,
             skipBackgroundDiscoveryWhenPinned: !t.autoZoomEnabled,
-            isThermallyThrottled: thermallyWarm
+            isThermallyThrottled: thermallyWarm,
+            rightEyeCropScale: calibration.ultraWideCropScale
         )
         visionConfigLock.unlock()
     }
@@ -152,6 +154,11 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// Telemetry counter incremented every time `VisionSubjectDetector` triggers an instant DockKit velocity brake
     /// (occlusion / offscreen drop / anti-hijack). Used by automated E2E tests to verify zero-overshoot braking!
     public private(set) var trackingBrakeEventCount: Int = 0
+    /// True while Apple Cinematic-style transient occlusion AF freeze is holding hardware lens position
+    /// so passing hands/obstacles never cause focus hunting to the background wall (auto-releases <= 1.25s).
+    public private(set) var isOcclusionFocusFrozen: Bool = false
+    public private(set) var occlusionFocusFreezeCount: Int = 0
+    private var occlusionFocusFreezeTask: Task<Void, Never>?
     @Published public private(set) var fakeCameraPreviewImage: UIImage?
     @Published public private(set) var liveAudioLevelDB: Double = -60.0
     @Published public var previewMode: StereoPreviewMode = .sideBySide
@@ -1586,13 +1593,17 @@ public final class SpatialCameraViewModel: ObservableObject {
             self.handleWatchRemoteCommand(command)
         }
         routeBEngine.onPreviewBufferForWatch = { [weak self] pixelBuffer in
+            self?.watchManager.submitPreviewPixelBufferFromCaptureQueue(pixelBuffer)
+        }
+        routeBEngine.onPreviewStereoPairForVision = { [weak self] leftBuffer, rightBuffer in
             guard let self else { return }
-            self.watchManager.submitPreviewPixelBufferFromCaptureQueue(pixelBuffer)
             // Read atomic config directly on videoQueue — ZERO 30Hz MainActor hops!
             let cfg = self.snapshotVisionDispatchConfig()
             guard cfg.isTrackingEnabled, !cfg.isFakeCameraActive else { return }
             self.visionDetector.processFrame(
-                pixelBuffer: pixelBuffer,
+                pixelBuffer: leftBuffer,
+                rightEyePixelBuffer: rightBuffer,
+                rightEyeCropScale: cfg.rightEyeCropScale,
                 enabledCategories: cfg.enabledCategories,
                 previewRotationAngle: cfg.previewRotationAngle,
                 viewportSize: cfg.viewportSize,
@@ -1607,6 +1618,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                     Task { @MainActor [weak self] in
                         guard let self else { return }
                         self.trackingBrakeEventCount += 1
+                        self.engageTransientOcclusionFocusFreezeIfNeeded()
                         guard self.dockKitState.isDocked else { return }
                         await self.dockKitController.stopVelocityImmediately()
                     }
@@ -1696,17 +1708,19 @@ public final class SpatialCameraViewModel: ObservableObject {
     // MARK: - FakeCamera Synthetic Stereo Input & Vision Subject Tracking (Face / Animal / Vehicle / Ball)
 
     private func setupFakeCameraCallbacks() {
-        fakeCameraEngine.onFrameGenerated = { [weak self] image, leftBuffer, _, detections in
+        fakeCameraEngine.onFrameGenerated = { [weak self] image, leftBuffer, rightBuffer, detections in
             guard let self else { return }
             self.watchManager.submitPreviewPixelBufferFromCaptureQueue(leftBuffer)
             let cfg = self.snapshotVisionDispatchConfig()
             let runRealVision = cfg.fakeCameraUseRealVisionPipeline
             if runRealVision && cfg.isTrackingEnabled {
-                // Route real FakeCamera CVPixelBuffer directly through VisionSubjectDetector.
-                // FakeCamera renders `.scaledToFit()` 16:9 upright buffers with overlay directly in image coordinates!
+                // Route real FakeCamera stereo CVPixelBuffers directly through VisionSubjectDetector.
+                // FakeCamera renders `.scaledToFit()` 16:9 upright stereo pairs with overlay directly in image coordinates!
                 let vpSize = CGSize(width: CVPixelBufferGetWidth(leftBuffer), height: CVPixelBufferGetHeight(leftBuffer))
                 self.visionDetector.processFrame(
                     pixelBuffer: leftBuffer,
+                    rightEyePixelBuffer: rightBuffer,
+                    rightEyeCropScale: 1.0,
                     enabledCategories: cfg.enabledCategories,
                     previewRotationAngle: 0,
                     viewportSize: vpSize,
@@ -1721,6 +1735,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                         Task { @MainActor [weak self] in
                             guard let self else { return }
                             self.trackingBrakeEventCount += 1
+                            self.engageTransientOcclusionFocusFreezeIfNeeded()
                             guard self.dockKitState.isDocked else { return }
                             await self.dockKitController.stopVelocityImmediately()
                         }
@@ -2018,6 +2033,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func stopAllTrackingAndFollow() {
         pinRequestGeneration &+= 1
         wasTrackingActivatedByQuickDoubleTap = false
+        releaseTransientOcclusionFocusFreezeIfNeeded(didStopTracking: true)
         visionDetector.clearTrackedObject()
         subjectTracker.clearPinnedTarget()
         subjectTracker.isEnabled = false
@@ -2059,6 +2075,7 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public func handleTrackedObjectBoxUpdate(_ boundingBox: NormalizedRect, confidence: Double) {
         guard subjectTracker.isEnabled, subjectTracker.isUserPinned else { return }
+        releaseTransientOcclusionFocusFreezeIfNeeded(didReacquireTarget: true)
         let followCmd = subjectTracker.updatePinnedObjectBox(
             boundingBox,
             confidence: confidence,
@@ -2181,6 +2198,56 @@ public final class SpatialCameraViewModel: ObservableObject {
             lockFocus: lockFocus,
             lockExposure: lockExposure
         )
+    }
+
+    /// Apple Cinematic-style transient AF lens freeze during brief foreground occlusion/reacquire:
+    /// freezes hardware lens focus for up to `OcclusionFocusFreezePolicy.maxFreezeSeconds` (1.25s)
+    /// so passing hands or brief target exit never cause AF to pump onto the background wall!
+    public func engageTransientOcclusionFocusFreezeIfNeeded() {
+        guard OcclusionFocusFreezePolicy.shouldEngageFreeze(
+            isTrackingPinned: subjectTracker.isEnabled && subjectTracker.isUserPinned,
+            isUserFocusLocked: viewfinderTools.isFocusLocked,
+            isUserAEAFLocked: viewfinderTools.isAEAFLocked,
+            isAlreadyFrozen: isOcclusionFocusFrozen
+        ) else { return }
+
+        isOcclusionFocusFrozen = true
+        occlusionFocusFreezeCount += 1
+        if !isFakeCameraActive {
+            routeBEngine.setTransientOcclusionFocusFreeze(true)
+            routeAEngine.setTransientOcclusionFocusFreeze(true)
+        }
+        occlusionFocusFreezeTask?.cancel()
+        occlusionFocusFreezeTask = Task { @MainActor [weak self] in
+            let ns = UInt64(OcclusionFocusFreezePolicy.maxFreezeSeconds * 1_000_000_000)
+            try? await Task.sleep(nanoseconds: ns)
+            guard !Task.isCancelled else { return }
+            self?.releaseTransientOcclusionFocusFreezeIfNeeded(elapsedTimedOut: true)
+        }
+    }
+
+    /// Releases transient occlusion AF freeze cleanly (without touching explicit user Focus Lock or AE/AF Lock).
+    public func releaseTransientOcclusionFocusFreezeIfNeeded(
+        didReacquireTarget: Bool = false,
+        didStopTracking: Bool = false,
+        elapsedTimedOut: Bool = false
+    ) {
+        let shouldRelease = OcclusionFocusFreezePolicy.shouldReleaseFreeze(
+            isCurrentlyFrozen: isOcclusionFocusFrozen,
+            isUserFocusLocked: viewfinderTools.isFocusLocked,
+            isUserAEAFLocked: viewfinderTools.isAEAFLocked,
+            elapsedSeconds: elapsedTimedOut ? OcclusionFocusFreezePolicy.maxFreezeSeconds : 0,
+            didReacquireTarget: didReacquireTarget,
+            didStopTracking: didStopTracking
+        )
+        guard shouldRelease else { return }
+        occlusionFocusFreezeTask?.cancel()
+        occlusionFocusFreezeTask = nil
+        isOcclusionFocusFrozen = false
+        if !isFakeCameraActive {
+            routeBEngine.setTransientOcclusionFocusFreeze(false)
+            routeAEngine.setTransientOcclusionFocusFreeze(false)
+        }
     }
 
     private func dispatchDockKitFollowIfNeeded(_ followCmd: GimbalFollowCommand?, forceImmediate: Bool = false) {

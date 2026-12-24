@@ -751,6 +751,8 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
 
             vm.visionDetector.stepTrackedObjectSynchronouslyForTesting(
                 pixelBuffer: frame.left,
+                rightEyePixelBuffer: frame.right,
+                rightEyeCropScale: 1.0,
                 previewRotationAngle: 0,
                 viewportSize: vpSize,
                 onTrackedObjectUpdate: { rect, conf in
@@ -764,6 +766,7 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
 
             if braked {
                 brakeEvents += 1
+                vm.engageTransientOcclusionFocusFreezeIfNeeded()
             }
             if let box = updatedBox {
                 totalUpdates += 1
@@ -789,6 +792,7 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
         XCTAssertLessThan(meanPanErr, 0.14, "Phase 1 Pan mean center error must stay tight (got \(meanPanErr))")
         XCTAssertGreaterThanOrEqual(zoomUpdates, 18, "Phase 2 Z-depth zoom must remain locked across 1.55x -> 0.55x (got \(zoomUpdates))")
         XCTAssertGreaterThanOrEqual(brakeEvents, 1, "Occlusion / offscreen exit must fire instant DockKit velocity brake")
+        XCTAssertGreaterThanOrEqual(vm.occlusionFocusFreezeCount, 1, "Transient occlusion must engage Apple Cinematic-style AF lens freeze")
         XCTAssertGreaterThanOrEqual(postOcclusionUpdates, 1, "Tracker must automatically re-lock after foreground occlusion clears")
         XCTAssertEqual(offscreenFalseLocks, 0, "Distractor-only offscreen phase (yellow shirt/cup/wall) must produce 0 false locks!")
         XCTAssertGreaterThanOrEqual(totalUpdates, 40)

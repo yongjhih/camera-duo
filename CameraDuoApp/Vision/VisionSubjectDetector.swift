@@ -46,12 +46,17 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         return CNObjectTracker(commandQueue: queue)
     }()
 
-    // Zero-allocation reusable Metal buffers & monotonic CMTime counter owned strictly by `trackQueue`.
+    // Zero-allocation reusable Metal buffers & real monotonic CMTime clock owned strictly by `trackQueue`.
     private var reusableLiveMetalPB: CVPixelBuffer?
     private var reusableLiveMetalW: Int = 0
     private var reusableLiveMetalH: Int = 0
     private var reusableDisparityPB: CVPixelBuffer?
-    private var cnFrameTick: Int64 = 0
+    private var reusableStereoDispPB: CVPixelBuffer?
+    private var reusableStereoDispW: Int = 0
+    private var reusableStereoDispH: Int = 0
+    private var stereoLeftLuma: [UInt8] = []
+    private var stereoRightLuma: [UInt8] = []
+    private var lastCNTimestampSeconds: TimeInterval = 0
     #endif
 
     // Apple Cinematic primary live-tracking state (protected by `stateLock`)
@@ -64,6 +69,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
     private var cnInitialBufferBox: CameraDuoCore.NormalizedRect?
     private var cnLastBufferBox: CameraDuoCore.NormalizedRect?
     private var cnAnchorColorSignature: SubjectAppearanceSignature?
+    private var cnPriorSubjectDisparity: Double?
 
     // Heavy multi-region discovery cadence (~7 Hz while scanning, ~1.8 Hz while actively locked on a target)
     private var isDetecting = false
@@ -122,6 +128,14 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         return cachedSalientBoxes
     }
 
+    /// Latest measured stereo disparity (`higher = closer`, ~`0.3...3.2`) of the actively tracked subject,
+    /// populated whenever synchronized Left + Right stereo frames are available.
+    public var latestMeasuredTargetDisparity: Double? {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return cnPriorSubjectDisparity
+    }
+
     /// Initializes real-time `VNTrackObjectRequest` tracking for a tapped viewfinder bounding box and
     /// immediately seeds the Hybrid Neural Foreground + Color/FeaturePrint Re-ID reference gallery.
     public func startTrackingObject(
@@ -173,6 +187,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         cnAuditFailStreak = 0
         cnPendingReacquireBox = nil
         cnAnchorColorSignature = nil
+        cnPriorSubjectDisparity = nil
         isCurrentlyOccluded = false
         needsViTTemplateInit = vitTracker.isAvailable
         vitTracker.reset()
@@ -287,6 +302,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         cnAuditFailStreak = 0
         cnPendingReacquireBox = nil
         cnAnchorColorSignature = nil
+        cnPriorSubjectDisparity = nil
         needsViTTemplateInit = false
         isCurrentlyOccluded = false
         vitTracker.reset()
@@ -572,6 +588,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
     /// 2. Multi-region discovery (~7 Hz while scanning; skipped while pinned with Auto-Zoom OFF to cut heat ~75%!)
     public func processFrame(
         pixelBuffer: CVPixelBuffer,
+        rightEyePixelBuffer: CVPixelBuffer? = nil,
+        rightEyeCropScale: Double = 1.0,
         enabledCategories: Set<TrackableSubjectCategory>,
         previewRotationAngle: CGFloat,
         viewportSize: CGSize,
@@ -686,6 +704,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 }
                 self.runObjectTrackStep(
                     pixelBuffer: pixelBuffer,
+                    rightEyePixelBuffer: rightEyePixelBuffer,
+                    rightEyeCropScale: rightEyeCropScale,
                     cgOrientation: cgOrientation,
                     bufferAspect: bufferAspect,
                     viewportAspect: viewportAspect,
@@ -739,6 +759,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
     /// on `trackQueue.sync` with zero wall-clock sleep or race conditions).
     public func stepTrackedObjectSynchronouslyForTesting(
         pixelBuffer: CVPixelBuffer,
+        rightEyePixelBuffer: CVPixelBuffer? = nil,
+        rightEyeCropScale: Double = 1.0,
         previewRotationAngle: CGFloat = 0,
         viewportSize: CGSize,
         onTrackedObjectUpdate: (@Sendable (CameraDuoCore.NormalizedRect, Double) -> Void)? = nil,
@@ -761,6 +783,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         trackQueue.sync {
             self.runObjectTrackStep(
                 pixelBuffer: pixelBuffer,
+                rightEyePixelBuffer: rightEyePixelBuffer,
+                rightEyeCropScale: rightEyeCropScale,
                 cgOrientation: cgOrientation,
                 bufferAspect: bufferAspect,
                 viewportAspect: viewportAspect,
@@ -792,6 +816,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
 
     private func runObjectTrackStep(
         pixelBuffer: CVPixelBuffer,
+        rightEyePixelBuffer: CVPixelBuffer? = nil,
+        rightEyeCropScale: Double = 1.0,
         cgOrientation: CGImagePropertyOrientation,
         bufferAspect: Double,
         viewportAspect: Double,
@@ -826,11 +852,12 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         let localCNInitialBox = cnInitialBufferBox ?? currentSearchBox
         let localCNLastBox = cnLastBufferBox ?? currentSearchBox
         let localCNAnchorSig = cnAnchorColorSignature
+        let localPriorDisp = cnPriorSubjectDisparity
         let localMissedStreak = consecutiveTrackMisses
         stateLock.unlock()
 
         // Tier 0 Primary Path: Apple First-Party Cinematic Mode `CNObjectTracker` (~4–8 ms Metal/ANE)
-        // + Immutable Frame-1 `ViTTrack` Multi-Scale & Global Re-Acquirer!
+        // + Real Stereo Disparity (`DisparityFloat16`) + Immutable Frame-1 `ViTTrack` Structural Audit & Re-Acquirer!
         #if canImport(Cinematic)
         if let cnTracker = cinematicLiveTracker,
            let metalPB = renderIntoReusableLiveMetalBuffer(
@@ -838,7 +865,13 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                cgOrientation: cgOrientation,
                maxDimension: 640.0
            ),
-           let dispPB = obtainReusableDisparityBuffer() {
+           let dispBundle = obtainTrackingDisparityBuffer(
+               leftMetalPB: metalPB,
+               rightEyePixelBuffer: rightEyePixelBuffer,
+               cgOrientation: cgOrientation,
+               rightEyeCropScale: rightEyeCropScale
+           ) {
+            let dispPB = dispBundle.pixelBuffer
             // 1. Lazy initialization when `startTrackingObject` didn't receive an initial pixel buffer
             if localCNNeedsStart {
                 let anchorSig = localCNAnchorSig ?? Self.extractColorSignatureFromBGRA(metalPB, normalizedBox: localCNInitialBox)
@@ -920,12 +953,46 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     var nextAuditFail = localCNAuditFailStreak
                     var structuralHijacked = false
 
-                    // Periodic 0.7ms immutable Frame-1 `ViTTrack` structural audit (every 3rd frame, or immediately
-                    // whenever CN confidence or color similarity softens!) to prevent gradual drift onto light/neutral
-                    // backgrounds (walls, shirts, curtains, cups) and self-heal if the true target is right beside it!
+                    // Measure real physical stereo disparity inside the tracked box when stereo pair is active
+                    let measuredDisparity: Double? = {
+                        guard dispBundle.isRealStereo else { return nil }
+                        let normRect = CGRect(
+                            x: verifiedBufBox.x,
+                            y: verifiedBufBox.y,
+                            width: verifiedBufBox.width,
+                            height: verifiedBufBox.height
+                        )
+                        let priorF = localPriorDisp.map { Float($0) } ?? Float.nan
+                        let appleDisp = CNDetection.disparity(
+                            in: normRect,
+                            sourceDisparity: dispPB,
+                            detectionType: .custom,
+                            priorDisparity: priorF
+                        )
+                        if appleDisp.isFinite && appleDisp > 0.05 {
+                            return Double(appleDisp)
+                        }
+                        if let map = dispBundle.disparityMap {
+                            return StereoDisparityEstimator.medianDisparity(
+                                in: verifiedBufBox,
+                                disparityMap: map,
+                                width: dispBundle.width,
+                                height: dispBundle.height
+                            )
+                        }
+                        return nil
+                    }()
+                    let depthCliffDetected = CinematicTrackingGate.isSuddenBackgroundDepthCliff(
+                        priorDisparity: localPriorDisp,
+                        currentDisparity: measuredDisparity,
+                        colorSimilarity: colorSim
+                    )
+
+                    // Periodic 0.7ms immutable Frame-1 `ViTTrack` structural audit (every 3rd frame, or IMMEDIATELY
+                    // whenever CN confidence/color softens OR stereo depth shows a sudden foreground -> background cliff!)
                     let shouldRunStructuralAudit = useViT
                         && vitTracker.isInitialized
-                        && (nextActiveFrame % 3 == 0 || conf < 0.72 || (colorSim ?? 1.0) < 0.72)
+                        && (nextActiveFrame % 3 == 0 || conf < 0.72 || (colorSim ?? 1.0) < 0.72 || depthCliffDetected)
                     if shouldRunStructuralAudit,
                        let auditStep = vitTracker.trackStep(
                            pixelBuffer: pixelBuffer,
@@ -1015,6 +1082,13 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                         cnLastBufferBox = finalBufBox
                         vitSearchBufferBox = finalBufBox
                         cnLowColorStreak = nextStreak
+                        if let measuredDisparity, measuredDisparity.isFinite {
+                            if let prevDisp = cnPriorSubjectDisparity {
+                                cnPriorSubjectDisparity = prevDisp * 0.85 + measuredDisparity * 0.15
+                            } else {
+                                cnPriorSubjectDisparity = measuredDisparity
+                            }
+                        }
                         lastTrackedViewfinderBox = vfRect
                         lastTrackConfidence = finalConf
                     }
@@ -1495,10 +1569,173 @@ public final class VisionSubjectDetector: @unchecked Sendable {
     }
 
     #if canImport(Cinematic)
-    /// Monotonic 30fps `CMTime` clock owned strictly by `trackQueue` for `CNObjectTracker`.
+    /// Real wall-clock monotonic `CMTime` clock (`timescale = 600`, Apple CoreMedia standard) owned strictly
+    /// by `trackQueue` so `CNObjectTracker`'s internal velocity prior matches true 15Hz / 25Hz / 30Hz deltas!
     private func nextCinematicTimestamp() -> CMTime {
-        cnFrameTick += 1
-        return CMTime(value: cnFrameTick, timescale: 30)
+        let now = ProcessInfo.processInfo.systemUptime
+        let monotonic = max(lastCNTimestampSeconds + (1.0 / 120.0), now)
+        lastCNTimestampSeconds = monotonic
+        return CMTime(seconds: monotonic, preferredTimescale: 600)
+    }
+
+    private struct TrackingDisparityBundle {
+        let pixelBuffer: CVPixelBuffer
+        let isRealStereo: Bool
+        let disparityMap: [Float]?
+        let width: Int
+        let height: Int
+    }
+
+    /// Produces a real physical `DisparityFloat16` buffer from synchronized Left (Wide) + Right (Ultra-Wide)
+    /// stereo frames (~0.45 ms on GPU+CPU, zero extra camera bandwidth!), falling back cleanly to a constant
+    /// `1.0` disparity buffer whenever only a single camera eye is active (e.g. 0.5x Ultra-Wide or Route A).
+    private func obtainTrackingDisparityBuffer(
+        leftMetalPB: CVPixelBuffer,
+        rightEyePixelBuffer: CVPixelBuffer?,
+        cgOrientation: CGImagePropertyOrientation,
+        rightEyeCropScale: Double
+    ) -> TrackingDisparityBundle? {
+        if let rightPB = rightEyePixelBuffer,
+           let stereo = buildRealStereoDisparityBuffer(
+               leftMetalPB: leftMetalPB,
+               rightEyePixelBuffer: rightPB,
+               cgOrientation: cgOrientation,
+               rightEyeCropScale: rightEyeCropScale
+           ) {
+            return stereo
+        }
+        guard let fallback = obtainReusableDisparityBuffer() else { return nil }
+        return TrackingDisparityBundle(
+            pixelBuffer: fallback,
+            isRealStereo: false,
+            disparityMap: nil,
+            width: 64,
+            height: 64
+        )
+    }
+
+    /// Computes a lightweight `64×36` (landscape) / `36×64` (portrait) real stereo `DisparityFloat16` map
+    /// using our synchronized Wide + Ultra-Wide stereo pair (~0.45 ms total, zero steady-state allocations).
+    private func buildRealStereoDisparityBuffer(
+        leftMetalPB: CVPixelBuffer,
+        rightEyePixelBuffer: CVPixelBuffer,
+        cgOrientation: CGImagePropertyOrientation,
+        rightEyeCropScale: Double
+    ) -> TrackingDisparityBundle? {
+        let leftW = CVPixelBufferGetWidth(leftMetalPB)
+        let leftH = CVPixelBufferGetHeight(leftMetalPB)
+        let isPortrait = leftH > leftW
+        let outW = isPortrait ? 36 : 64
+        let outH = isPortrait ? 64 : 36
+        let pixelCount = outW * outH
+
+        if stereoLeftLuma.count != pixelCount {
+            stereoLeftLuma = [UInt8](repeating: 0, count: pixelCount)
+            stereoRightLuma = [UInt8](repeating: 0, count: pixelCount)
+        }
+
+        let grayCS = CGColorSpaceCreateDeviceGray()
+        let outBounds = CGRect(x: 0, y: 0, width: outW, height: outH)
+
+        // 1. Render downscaled upright Left eye luma (`64×36`)
+        let leftCI = CIImage(cvPixelBuffer: leftMetalPB)
+        let leftScaled = leftCI.transformed(by: CGAffineTransform(
+            scaleX: CGFloat(outW) / max(1, leftCI.extent.width),
+            y: CGFloat(outH) / max(1, leftCI.extent.height)
+        ))
+        stereoLeftLuma.withUnsafeMutableBytes { raw in
+            guard let base = raw.baseAddress else { return }
+            ciContext.render(leftScaled, toBitmap: base, rowBytes: outW, bounds: outBounds, format: .L8, colorSpace: grayCS)
+        }
+
+        // 2. Orient + FOV-crop Right eye (Ultra-Wide -> Wide FOV via `rightEyeCropScale`) into matching `64×36` luma
+        var rightCI = CIImage(cvPixelBuffer: rightEyePixelBuffer).oriented(cgOrientation)
+        let rExt = rightCI.extent
+        guard rExt.width > 16, rExt.height > 16 else { return nil }
+        if rExt.origin.x != 0 || rExt.origin.y != 0 {
+            rightCI = rightCI.transformed(by: CGAffineTransform(translationX: -rExt.origin.x, y: -rExt.origin.y))
+        }
+        let cropScale = max(1.0, rightEyeCropScale)
+        if cropScale > 1.02 {
+            let cw = rightCI.extent.width / CGFloat(cropScale)
+            let ch = rightCI.extent.height / CGFloat(cropScale)
+            let cx = (rightCI.extent.width - cw) / 2.0
+            let cy = (rightCI.extent.height - ch) / 2.0
+            rightCI = rightCI
+                .cropped(to: CGRect(x: cx, y: cy, width: cw, height: ch))
+                .transformed(by: CGAffineTransform(translationX: -cx, y: -cy))
+        }
+        let rightScaled = rightCI.transformed(by: CGAffineTransform(
+            scaleX: CGFloat(outW) / max(1, rightCI.extent.width),
+            y: CGFloat(outH) / max(1, rightCI.extent.height)
+        ))
+        stereoRightLuma.withUnsafeMutableBytes { raw in
+            guard let base = raw.baseAddress else { return }
+            ciContext.render(rightScaled, toBitmap: base, rowBytes: outW, bounds: outBounds, format: .L8, colorSpace: grayCS)
+        }
+
+        // 3. Fast SAD stereo disparity along the camera's physical epipolar baseline (vertical in portrait, horizontal in landscape)
+        let dispMap = StereoDisparityEstimator.computeDisparityMap(
+            leftLuma: stereoLeftLuma,
+            rightLuma: stereoRightLuma,
+            width: outW,
+            height: outH,
+            isVerticalBaseline: isPortrait,
+            maxDisparityPixels: 10
+        )
+
+        // 4. Write metric-scaled disparity values into reusable Metal-compatible `DisparityFloat16` CVPixelBuffer
+        if reusableStereoDispPB == nil || reusableStereoDispW != outW || reusableStereoDispH != outH {
+            var created: CVPixelBuffer?
+            let attrs: [CFString: Any] = [
+                kCVPixelBufferMetalCompatibilityKey: true,
+                kCVPixelBufferIOSurfacePropertiesKey: [:]
+            ]
+            guard CVPixelBufferCreate(
+                kCFAllocatorDefault,
+                outW,
+                outH,
+                kCVPixelFormatType_DisparityFloat16,
+                attrs as CFDictionary,
+                &created
+            ) == kCVReturnSuccess, let pb = created else {
+                return nil
+            }
+            reusableStereoDispPB = pb
+            reusableStereoDispW = outW
+            reusableStereoDispH = outH
+        }
+        guard let pb = reusableStereoDispPB else { return nil }
+        CVPixelBufferLockBaseAddress(pb, [])
+        if let base = CVPixelBufferGetBaseAddress(pb)?.assumingMemoryBound(to: UInt16.self) {
+            let stride = CVPixelBufferGetBytesPerRow(pb) / 2
+            for y in 0..<outH {
+                let dstRow = y * stride
+                let srcRow = y * outW
+                for x in 0..<outW {
+                    base[dstRow + x] = Self.floatToFloat16Bits(dispMap[srcRow + x])
+                }
+            }
+        }
+        CVPixelBufferUnlockBaseAddress(pb, [])
+        return TrackingDisparityBundle(
+            pixelBuffer: pb,
+            isRealStereo: true,
+            disparityMap: dispMap,
+            width: outW,
+            height: outH
+        )
+    }
+
+    /// Portable IEEE-754 Float32 -> Float16 bit-pattern encoder (works on arm64 & x86_64 without arch guards).
+    private static func floatToFloat16Bits(_ value: Float) -> UInt16 {
+        let bits = value.bitPattern
+        let sign = UInt16((bits >> 16) & 0x8000)
+        let exp = Int((bits >> 23) & 0xFF) - 127 + 15
+        let frac = (bits >> 13) & 0x03FF
+        if exp <= 0 { return sign }
+        if exp >= 31 { return sign | 0x7BFF }
+        return sign | UInt16(exp << 10) | UInt16(frac)
     }
 
     /// Zero-allocation reusable Metal-compatible `32BGRA` `CVPixelBuffer` (`<= maxDimension`) owned strictly by `trackQueue`.

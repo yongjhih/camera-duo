@@ -71,6 +71,9 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     public var preferAppleLog: Bool = false
     public var onFramePairCaptured: ((CVPixelBuffer, CVPixelBuffer) -> Void)?
     public var onPreviewBufferForWatch: ((CVPixelBuffer) -> Void)?
+    /// Synchronized `(primaryEye, secondaryRightEye?)` callback delivered directly on `videoQueue`
+    /// for real-time stereo disparity + Apple Cinematic `CNObjectTracker` subject tracking.
+    public var onPreviewStereoPairForVision: ((CVPixelBuffer, CVPixelBuffer?) -> Void)?
     public var onAudioLevelSampled: ((Double) -> Void)?
 
     public override init() {
@@ -537,6 +540,33 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     }
 
     /// Lightweight, zero-debounce hardware AF/AE ROI tracker for AI subject/object follow.
+    /// Transient Apple Cinematic-style AF freeze during brief foreground occlusion:
+    /// locks Wide + Ultra-Wide lenses at their current sharp `lensPosition` without shifting focus,
+    /// then restores `.continuousAutoFocus` immediately on re-lock or timeout!
+    public func setTransientOcclusionFocusFreeze(_ freeze: Bool) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
+            for device in devices {
+                do {
+                    try device.lockForConfiguration()
+                    defer { device.unlockForConfiguration() }
+                    if freeze {
+                        if device.isFocusModeSupported(.locked) {
+                            device.focusMode = .locked
+                        }
+                    } else {
+                        if device.isFocusModeSupported(.continuousAutoFocus) {
+                            device.focusMode = .continuousAutoFocus
+                        }
+                    }
+                } catch {
+                    // Best-effort transient AF freeze
+                }
+            }
+        }
+    }
+
     /// Updates `focusPointOfInterest` + `exposurePointOfInterest` in exact sensor coordinates,
     /// disables sluggish smooth-AF ramp for instant depth pull (e.g. moving a cup closer/farther),
     /// and never touches zoom, WB, torch, or session graph.
@@ -1029,6 +1059,7 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
             latestWideFrame = (pixelBuffer, pts)
             if isVideoFrameCallbackActive && !isPreviewingUltraWide {
                 onPreviewBufferForWatch?(pixelBuffer)
+                onPreviewStereoPairForVision?(pixelBuffer, latestUltraWideFrame?.buffer)
             }
             // When recording standard 2D Portrait video at >= 1x, append Wide frames directly
             if let activeWriter = writer, !activeWriter.isSpatial3D, !isPreviewingUltraWide {
@@ -1040,6 +1071,7 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
             latestUltraWideFrame = (pixelBuffer, pts)
             if isVideoFrameCallbackActive && isPreviewingUltraWide {
                 onPreviewBufferForWatch?(pixelBuffer)
+                onPreviewStereoPairForVision?(pixelBuffer, nil)
             }
             // When recording standard 2D Portrait video at 0.5x (< 1x), append Ultra-Wide frames directly
             if let activeWriter = writer, !activeWriter.isSpatial3D, isPreviewingUltraWide {
