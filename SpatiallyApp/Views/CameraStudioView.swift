@@ -161,8 +161,14 @@ struct CameraStudioView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var reticleIconSize: CGFloat = 42
 
+    private enum ProToolsPage {
+        case standard
+        case cinema
+        case tracker
+    }
+
     @State private var showProToolsDrawer = false
-    @State private var showCinemaToolsPage = false
+    @State private var proToolsPage: ProToolsPage = .standard
     @State private var showThermalForecastCard = false
     @State private var showFocusReticle = false
     @State private var isDraggingEV = false
@@ -376,9 +382,13 @@ struct CameraStudioView: View {
             if args.contains("-ui-thermal-card") {
                 showThermalForecastCard = true
             }
-            if args.contains("-ui-cinema-open") {
+            if args.contains("-ui-track-open") {
                 showProToolsDrawer = true
-                showCinemaToolsPage = true
+                proToolsPage = .tracker
+                viewModel.subjectTracker.isEnabled = true
+            } else if args.contains("-ui-cinema-open") {
+                showProToolsDrawer = true
+                proToolsPage = .cinema
                 viewModel.cinemaControls.shutterAngle = .deg180
                 viewModel.cinemaControls.setManualISO(400)
                 viewModel.cinemaControls.whiteBalancePreset = .daylight5600K
@@ -388,6 +398,7 @@ struct CameraStudioView: View {
                 viewModel.cinemaControls.showCinemaHUD = true
             } else if args.contains("-ui-tools-open") {
                 showProToolsDrawer = true
+                proToolsPage = .standard
                 showFocusReticle = true
                 viewModel.viewfinderTools.showZebraOverexposure = true
                 viewModel.viewfinderTools.showFocusPeaking = true
@@ -403,14 +414,14 @@ struct CameraStudioView: View {
                     withAnimation(.easeOut(duration: 0.25)) {
                         viewModel.setZoomFactor(1.0)
                         showProToolsDrawer = true
-                        showCinemaToolsPage = false
+                        proToolsPage = .standard
                         showFocusReticle = true
                         viewModel.viewfinderTools.setExposureBias(-0.3)
                         viewModel.focusViewfinder(at: NormalizedPoint(x: 0.5, y: 0.44), lockAEAF: true)
                     }
                     try? await Task.sleep(nanoseconds: 1_800_000_000)
                     withAnimation(.easeOut(duration: 0.25)) {
-                        showCinemaToolsPage = true
+                        proToolsPage = .cinema
                         showFocusReticle = false
                         viewModel.cinemaControls.shutterAngle = .deg180
                         viewModel.cinemaControls.setManualISO(400)
@@ -747,21 +758,50 @@ struct CameraStudioView: View {
         GeometryReader { geo in
             ZStack {
                 #if targetEnvironment(simulator)
-                LinearGradient(
-                    colors: [Color(white: 0.11), Color(white: 0.03)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
+                if let fakeImage = viewModel.fakeCameraPreviewImage {
+                    Color.black.ignoresSafeArea()
+                    Image(uiImage: fakeImage)
+                        .resizable()
+                        .scaledToFit()
+                        .overlay {
+                            GeometryReader { imgGeo in
+                                if viewModel.subjectTracker.isEnabled && !viewModel.subjectTracker.detectedSubjects.isEmpty {
+                                    subjectTrackingBoxesOverlay(size: imgGeo.size)
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("fakeCameraLivePreview")
+                } else {
+                    LinearGradient(
+                        colors: [Color(white: 0.11), Color(white: 0.03)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .ignoresSafeArea()
+                }
                 #else
-                CameraSessionPreviewRepresentable(
-                    route: viewModel.activeProfile.route,
-                    routeASession: viewModel.routeAEngine.session,
-                    routeBEngine: viewModel.routeBEngine,
-                    videoRotationAngle: viewModel.previewVideoRotationAngle,
-                    useUltraWidePreview: viewModel.viewfinderTools.zoomFactor < 0.99
-                )
-                .ignoresSafeArea()
+                if let fakeImage = viewModel.fakeCameraPreviewImage, viewModel.isFakeCameraActive {
+                    Color.black.ignoresSafeArea()
+                    Image(uiImage: fakeImage)
+                        .resizable()
+                        .scaledToFit()
+                        .overlay {
+                            GeometryReader { imgGeo in
+                                if viewModel.subjectTracker.isEnabled && !viewModel.subjectTracker.detectedSubjects.isEmpty {
+                                    subjectTrackingBoxesOverlay(size: imgGeo.size)
+                                }
+                            }
+                        }
+                } else {
+                    CameraSessionPreviewRepresentable(
+                        route: viewModel.activeProfile.route,
+                        routeASession: viewModel.routeAEngine.session,
+                        routeBEngine: viewModel.routeBEngine,
+                        videoRotationAngle: viewModel.previewVideoRotationAngle,
+                        useUltraWidePreview: viewModel.viewfinderTools.zoomFactor < 0.99
+                    )
+                    .ignoresSafeArea()
+                }
                 #endif
 
                 if viewModel.cinemaControls.frameGuide != .off {
@@ -776,28 +816,34 @@ struct CameraStudioView: View {
                     horizonLevelOverlay(reading: viewModel.horizonLevel)
                 }
 
-                #if targetEnvironment(simulator)
-                VStack(spacing: SpatiallyTokens.Spacing.xs) {
-                    Image(systemName: "visionpro")
-                        .font(.system(size: reticleIconSize, weight: .light))
-                        .foregroundStyle(SpatiallyTokens.accent)
-                        .accessibilityHidden(true)
-
-                    Text("Dual-Camera Stereo Preview")
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-
-                    Text("Wide 1× (Left) · Ultra-Wide 0.5× Rectified (Right)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-
-                    Text("\(viewModel.previewMode.displayName) · \(viewModel.activeProfile.dimensions.label) · \(viewModel.viewfinderTools.formattedEV)")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(SpatiallyTokens.accent)
-                        .padding(.top, 2)
+                if !viewModel.isFakeCameraActive && viewModel.subjectTracker.isEnabled && !viewModel.subjectTracker.detectedSubjects.isEmpty {
+                    subjectTrackingBoxesOverlay(size: geo.size)
                 }
-                .padding(.horizontal, SpatiallyTokens.Spacing.lg)
+
+                #if targetEnvironment(simulator)
+                if !viewModel.isFakeCameraActive {
+                    VStack(spacing: SpatiallyTokens.Spacing.xs) {
+                        Image(systemName: "visionpro")
+                            .font(.system(size: reticleIconSize, weight: .light))
+                            .foregroundStyle(SpatiallyTokens.accent)
+                            .accessibilityHidden(true)
+
+                        Text("Dual-Camera Stereo Preview")
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+
+                        Text("Wide 1× (Left) · Ultra-Wide 0.5× Rectified (Right)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+
+                        Text("\(viewModel.previewMode.displayName) · \(viewModel.activeProfile.dimensions.label) · \(viewModel.viewfinderTools.formattedEV)")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(SpatiallyTokens.accent)
+                            .padding(.top, 2)
+                    }
+                    .padding(.horizontal, SpatiallyTokens.Spacing.lg)
+                }
                 #endif
 
                 if showFocusReticle || viewModel.viewfinderTools.isAEAFLocked {
@@ -816,8 +862,12 @@ struct CameraStudioView: View {
                         }
                         let nx = value.location.x / max(1, geo.size.width)
                         let ny = value.location.y / max(1, geo.size.height)
+                        let tapPoint = NormalizedPoint(x: nx, y: ny)
+                        if viewModel.subjectTracker.isEnabled, viewModel.lockTrackedSubject(at: tapPoint) {
+                            return
+                        }
                         viewModel.setExposureBias(0.0)
-                        viewModel.focusViewfinder(at: NormalizedPoint(x: nx, y: ny), lockAEAF: false)
+                        viewModel.focusViewfinder(at: tapPoint, lockAEAF: false)
                         showFocusReticle = true
                         scheduleFocusReticleAutoHide()
                     }
@@ -1199,6 +1249,57 @@ struct CameraStudioView: View {
         .allowsHitTesting(false)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("cinemaTelemetryStrip")
+    }
+
+    private func subjectTrackingColor(for category: TrackableSubjectCategory) -> Color {
+        switch category {
+        case .face: return SpatiallyTokens.accent
+        case .animal: return .green
+        case .vehicle: return .orange
+        case .ball: return .yellow
+        }
+    }
+
+    /// Real-time Apple Vision / FakeCamera subject tracking bounding boxes (`Face / Animal / Vehicle / Ball`).
+    /// Locked active target gets a bright bold frame and DockKit follow indicator; tap any box to switch target.
+    private func subjectTrackingBoxesOverlay(size: CGSize) -> some View {
+        let activeID = viewModel.subjectTracker.activeTarget?.id
+        return ZStack(alignment: .topLeading) {
+            ForEach(viewModel.subjectTracker.detectedSubjects) { subject in
+                let isLocked = subject.id == activeID
+                let color = isLocked ? Color.yellow : subjectTrackingColor(for: subject.category)
+                let boxW = max(36, CGFloat(subject.boundingBox.width) * size.width)
+                let boxH = max(36, CGFloat(subject.boundingBox.height) * size.height)
+                let centerX = CGFloat(subject.boundingBox.center.x) * size.width
+                let centerY = CGFloat(subject.boundingBox.center.y) * size.height
+
+                ZStack(alignment: .topLeading) {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(color, lineWidth: isLocked ? 2.4 : 1.4)
+                        .frame(width: boxW, height: boxH)
+                        .shadow(color: color.opacity(isLocked ? 0.55 : 0.25), radius: isLocked ? 5 : 2)
+
+                    HStack(spacing: 3) {
+                        Image(systemName: isLocked ? "scope" : subject.category.systemImage)
+                            .font(.system(size: 8.5, weight: .bold))
+                        Text("\(subject.label) \(Int((subject.confidence * 100).rounded()))%")
+                            .font(.system(size: 9.5, weight: .bold, design: .rounded).monospacedDigit())
+                    }
+                    .foregroundStyle(isLocked ? Color.black : Color.white)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(isLocked ? Color.yellow : color.opacity(0.85), in: Capsule())
+                    .offset(y: -20)
+                }
+                .position(x: centerX, y: centerY)
+                .allowsHitTesting(false)
+                .accessibilityElement(children: .ignore)
+                .accessibilityIdentifier("trackedSubjectBox_\(subject.category.rawValue)")
+                .accessibilityLabel("Tracked \(subject.category.displayName): \(subject.label)")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("subjectTrackingOverlay")
     }
 
     private func stereoGridOverlay(size: CGSize) -> some View {
@@ -1863,35 +1964,49 @@ struct CameraStudioView: View {
 
                 Spacer(minLength: 4)
 
-                // Compact toggle between Standard Camera tools and Blackmagic Cinema tools (keeps outermost UX pure!)
+                // Compact 3-page switcher inside the 160pt drawer: PRO (Camera) · CINE (Blackmagic) · AI (Subject Track)
                 HStack(spacing: 2) {
                     Button {
                         UISelectionFeedbackGenerator().selectionChanged()
-                        showCinemaToolsPage = false
+                        proToolsPage = .standard
                     } label: {
                         Text("PRO")
                             .font(.system(size: 10, weight: .bold, design: .rounded))
-                            .foregroundStyle(!showCinemaToolsPage ? Color.black : Color.white.opacity(0.72))
-                            .padding(.horizontal, 9)
+                            .foregroundStyle(proToolsPage == .standard ? Color.black : Color.white.opacity(0.72))
+                            .padding(.horizontal, 8)
                             .frame(height: 26)
-                            .background(!showCinemaToolsPage ? Color.white : Color.clear, in: Capsule())
+                            .background(proToolsPage == .standard ? Color.white : Color.clear, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("proToolsTabStandard")
 
                     Button {
                         UISelectionFeedbackGenerator().selectionChanged()
-                        showCinemaToolsPage = true
+                        proToolsPage = .cinema
                     } label: {
                         Text("CINE")
                             .font(.system(size: 10, weight: .bold, design: .rounded))
-                            .foregroundStyle(showCinemaToolsPage ? Color.black : (viewModel.cinemaControls.hasActiveOverrides ? Color.yellow : Color.white.opacity(0.72)))
-                            .padding(.horizontal, 9)
+                            .foregroundStyle(proToolsPage == .cinema ? Color.black : (viewModel.cinemaControls.hasActiveOverrides ? Color.yellow : Color.white.opacity(0.72)))
+                            .padding(.horizontal, 8)
                             .frame(height: 26)
-                            .background(showCinemaToolsPage ? Color.yellow : Color.clear, in: Capsule())
+                            .background(proToolsPage == .cinema ? Color.yellow : Color.clear, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("proToolsTabCinema")
+
+                    Button {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        proToolsPage = .tracker
+                    } label: {
+                        Text("AI")
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .foregroundStyle(proToolsPage == .tracker ? Color.black : (viewModel.subjectTracker.isEnabled ? SpatiallyTokens.accent : Color.white.opacity(0.72)))
+                            .padding(.horizontal, 8)
+                            .frame(height: 26)
+                            .background(proToolsPage == .tracker ? SpatiallyTokens.accent : Color.clear, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("proToolsTabTracker")
                 }
                 .padding(3)
                 .background(Color.white.opacity(0.12), in: Capsule())
@@ -1921,8 +2036,82 @@ struct CameraStudioView: View {
             }
             .frame(height: 34)
 
-            // Row 2 (fixed 56pt): 5 1:1 circular tiles — Standard Pro tools OR Blackmagic Cinema controls
-            if showCinemaToolsPage {
+            // Row 2 (fixed 56pt): 5 1:1 circular tiles — Standard Pro, Blackmagic Cinema, OR AI Vision Subject Tracking
+            if proToolsPage == .tracker {
+                HStack(spacing: 6) {
+                    ForEach(TrackableSubjectCategory.allCases) { category in
+                        let isSelected = viewModel.subjectTracker.isEnabled && viewModel.subjectTracker.enabledCategories.contains(category)
+                        toolPill(
+                            title: viewModel.language == .en ? category.displayName : category.shortLocalizedName,
+                            accessibilityTitle: "Track \(category.displayName)",
+                            systemImage: category.systemImage,
+                            active: isSelected
+                        ) {
+                            if !viewModel.subjectTracker.isEnabled {
+                                viewModel.subjectTracker.isEnabled = true
+                                viewModel.subjectTracker.enabledCategories = [category]
+                                if viewModel.isFakeCameraActive {
+                                    viewModel.ingestSubjectDetections(viewModel.fakeCameraEngine.latestSyntheticDetections())
+                                }
+                            } else {
+                                viewModel.toggleSubjectCategory(category)
+                            }
+                        }
+                        .accessibilityIdentifier("trackCategory_\(category.rawValue)")
+                    }
+
+                    toolPill(
+                        title: viewModel.language == .en ? "Follow" : "跟隨",
+                        accessibilityTitle: "DockKit gimbal auto-follow",
+                        systemImage: "gyroscope",
+                        active: viewModel.subjectTracker.isEnabled && viewModel.subjectTracker.autoFollowDockKit
+                    ) {
+                        if !viewModel.subjectTracker.isEnabled {
+                            viewModel.toggleSubjectTracker()
+                        } else {
+                            viewModel.toggleSubjectAutoFollow()
+                        }
+                    }
+                    .accessibilityIdentifier("trackDockKitFollowButton")
+                }
+                .frame(height: 56)
+
+                // Row 3 (fixed 32pt): Live Vision + DockKit Auto-Follow telemetry summary
+                HStack(spacing: SpatiallyTokens.Spacing.sm) {
+                    Button {
+                        viewModel.toggleSubjectTracker()
+                    } label: {
+                        Text(viewModel.subjectTracker.isEnabled ? "AI ON" : "AI OFF")
+                            .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                            .foregroundStyle(viewModel.subjectTracker.isEnabled ? Color.black : Color.white)
+                            .padding(.horizontal, 10)
+                            .frame(height: 24)
+                            .background(viewModel.subjectTracker.isEnabled ? SpatiallyTokens.accent : Color.white.opacity(0.16), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("subjectTrackerMasterToggle")
+
+                    if let target = viewModel.subjectTracker.activeTarget {
+                        let followText: String = {
+                            if let cmd = viewModel.subjectTracker.lastFollowCommand, viewModel.subjectTracker.autoFollowDockKit {
+                                return cmd.isCentered ? "Centered" : String(format: "Pan %.0f°/s", cmd.panVelocityDegPerSec)
+                            }
+                            return "Locked"
+                        }()
+                        Text("\(target.label) · \(followText)")
+                            .font(.caption2.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.yellow)
+                            .lineLimit(1)
+                    } else {
+                        Text("Vision AI · 人臉 · 動物 · 載具 · 球體 · DockKit")
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer()
+                }
+                .frame(height: 32)
+            } else if proToolsPage == .cinema {
                 HStack(spacing: 6) {
                     toolPill(
                         title: viewModel.cinemaControls.shutterAngle.shortLabel,
@@ -2432,6 +2621,7 @@ struct CameraStudioView: View {
             || viewModel.viewfinderTools.showZebraOverexposure
             || viewModel.viewfinderTools.showFocusPeaking
             || viewModel.cinemaControls.hasActiveOverrides
+            || viewModel.subjectTracker.isEnabled
         return Button {
             if reduceMotion {
                 showProToolsDrawer.toggle()

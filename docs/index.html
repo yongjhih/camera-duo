@@ -484,12 +484,12 @@
           <p class="lead">
             保留 <strong>1:1 Apple 原廠 iOS 26 相機直覺手感</strong>，同時突破 iPhone 15 Pro 原生空間錄影 1080p 30fps SDR 限制。
             直拿自動拍一般 2D 照片與影片，轉橫即自動啟動 <strong>4K 30fps / 1080p 60fps 10-bit HLG HDR MV-HEVC</strong> 空間錄製與 StereoPair 空間照片；
-            展開工具列更內建 <strong>Blackmagic Camera 級電影控制（180° 快門、手動 ISO、Kelvin 白平衡、Apple Log 與 2.39:1 框線）</strong>。
+            內建 <strong>Blackmagic Camera 級電影控制</strong>、<strong>Apple Watch 即時取景遙控</strong>、<strong>Vision AI 四類目標追蹤（人臉／動物／載具／球體）連動 DockKit 雲台</strong>，以及<strong>手機 AI 專用 REST API + 18 工具 MCP + <code>spatially://</code> 捷徑控制</strong>。
           </p>
           <div class="actions">
             <a class="btn primary" href="sidestore://source?url=https://yongjhih.github.io/spatially/source.json">加入 SideStore 一鍵安裝</a>
             <a class="btn" href="altstore://source?url=https://yongjhih.github.io/spatially/source.json">加入 AltStore</a>
-            <a class="btn" href="https://github.com/yongjhih/spatially/releases/latest">下載最新 v1.5.0 .ipa</a>
+            <a class="btn" href="https://github.com/yongjhih/spatially/releases/latest">下載最新 v1.6.0 .ipa</a>
             <a class="btn" href="covpages/index.html">覆蓋率報告</a>
             <a class="btn" href="mcp.html">MCP Page</a>
           </div>
@@ -533,6 +533,13 @@
             <img src="assets/app-cinema-tools.webp" width="600" height="1302" alt="Spatially Blackmagic CINE 電影面板展開畫面：顯示 180 度快門角度、5600K 白平衡、Apple Log 色彩、2.39:1 電影框線、手動 ISO 400 滑桿與頂部選配電影資訊條及即時音訊 dB 表" loading="lazy" />
           </div>
           <figcaption>Blackmagic CINE 電影面板：180° 快門、ISO 400、5600K、Apple Log、2.39:1 框線與選配頂部資訊條＋音訊表</figcaption>
+        </figure>
+
+        <figure class="device-figure">
+          <div class="device-bezel">
+            <img src="assets/app-ai-tracking.webp" width="600" height="1302" alt="Spatially Vision AI 多目標追蹤與 FakeCamera 模擬器實測：即時框選追蹤 Face 人臉、Seal 動物、EV Coupe 載具與 Ball 球體，底部展開 AI 工具面板連動 Insta360 Flow 3 Pro DockKit 雲台自動跟隨" loading="lazy" />
+          </div>
+          <figcaption>Vision AI 追蹤＋DockKit 跟隨＋FakeCamera 模擬器自測：即時辨識人臉／動物／載具／球體，無須真機即可全自動 E2E 驗證</figcaption>
         </figure>
 
         <figure class="device-figure">
@@ -600,8 +607,20 @@
           <p>透過 <code>StudioFormFactor</code> 自適應引擎與 <code>TARGETED_DEVICE_FAMILY = "1,2"</code>，折疊機展開自動保留 ≥ 56pt 中央鉸鏈無遮擋區並左右分工操控；iPad 與觸控 MacBook 提供 210pt 右側電影操控條與完整鍵盤快捷鍵。</p>
         </div>
         <div class="feature-item">
-          <h3>內建 AI Chat + Apple DockKit（Flow 3 Pro）+ 3D 檢視與轉檔</h3>
-          <p>NFC 輕觸連動 Insta360 Flow 3 Pro 雲台，內建 5 種本機 3D 預覽、批次 SBS / Over-Under 3D MP4 轉檔、13 個本機 MCP 工具，並以個人 Apple 開發者憑證嚴格簽章附帶 SHA-256 校驗。</p>
+          <h3>Apple Watch 原生遙控＋即時取景預覽</h3>
+          <p>內嵌原生 <code>SpatiallyWatch.app</code>（watchOS 10+）：透過 <code>WatchConnectivity</code> 串流節能即時 JPEG 預覽（待機 4 FPS／錄影 1.5 FPS、未連線零耗能），支援數位錶冠變焦（<code>0.5×–3.0×</code>）、3 秒倒數、暫停／續錄、錄影中拍照與 HDR／鎖焦控制。</p>
+        </div>
+        <div class="feature-item">
+          <h3>Vision AI 四類辨識追蹤（人臉／動物／載具／球體）× DockKit</h3>
+          <p>收於 <code>[:::] → AI</code> 面板：透過 Apple Neural Engine Vision 即時辨識並鎖定人臉、動物、載具與球體（點擊任一框即可切換目標），自動以立體防暈角速度驅動 Insta360 Flow 3 Pro（Apple DockKit NFC）平順跟隨。</p>
+        </div>
+        <div class="feature-item">
+          <h3>手機 AI 輕鬆接入：REST API + 18 工具 MCP + <code>spatially://</code></h3>
+          <p>手機上的 AI App、Apple 捷徑（Shortcuts）或 Siri 可透過 <code>GET /api/v1/status</code>、<code>GET /api/v1/preview.jpg</code>、<code>GET /api/v1/tracker</code>、<code>POST /api/v1/command</code>、18 工具 MCP JSON-RPC 或 <code>spatially://capture?action=photo&amp;track=face,ball</code> 一鍵控制拍攝。</p>
+        </div>
+        <div class="feature-item">
+          <h3>FakeCamera 雙鏡模擬引擎：無須真機即可全自動 Unit + E2E 驗證</h3>
+          <p>內建確定性 <code>FakeCameraCaptureEngine</code> 合成雙眼立體視差畫面與 4 類動態目標，在 iOS Simulator 即可完整驗證 StereoPair HEIC 空間照片、<code>.mov</code> 錄影／暫停／續錄、Vision 追蹤、Watch 預覽與 REST / MCP API（60 項自動化測試全綠）。</p>
         </div>
       </div>
     </section>

@@ -9,6 +9,9 @@ struct SpatiallyApp: App {
             ContentView()
                 .environmentObject(viewModel)
                 .tint(SpatiallyTokens.accent)
+                .onOpenURL { url in
+                    viewModel.handleDeepLink(url)
+                }
         }
     }
 }

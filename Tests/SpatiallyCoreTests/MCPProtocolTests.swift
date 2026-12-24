@@ -5,6 +5,10 @@ private actor MockMCPHandler: SpatiallyMCPActionHandler {
     var controller = RecordingSessionController(profile: .routeB4K30HDR, capabilities: .iPhone15ProIOS18)
     var tools = ViewfinderToolsState()
     var dockKit = DockKitGimbalState()
+    var cinema = CinemaProControlsState()
+    var tracker = SubjectTrackerState()
+    var previewJPEGData: Data? = Data([0xFF, 0xD8, 0xFF, 0xD9])
+    var photoCount = 0
     var previewMode: StereoPreviewMode = .sideBySide
     var clips: [MCPClipSummary] = [
         MCPClipSummary(
@@ -128,6 +132,76 @@ private actor MockMCPHandler: SpatiallyMCPActionHandler {
         }
         return dockKit
     }
+
+    func setZoomFactor(_ zoom: Double) async throws -> MCPAppStateSnapshot {
+        tools.setZoomFactor(zoom)
+        return await getAppState()
+    }
+
+    func getCinemaControls() async -> CinemaProControlsState {
+        cinema
+    }
+
+    func setCinemaControls(_ patch: [String: MCPJSONValue]) async throws -> CinemaProControlsState {
+        if patch["reset"]?.boolValue == true {
+            cinema.resetToAuto()
+            return cinema
+        }
+        if let iso = patch["manualISO"]?.doubleValue {
+            cinema.setManualISO(iso)
+        }
+        if let k = patch["whiteBalanceKelvin"]?.doubleValue {
+            cinema.setWhiteBalanceKelvin(k)
+        }
+        if let raw = patch["colorSpace"]?.stringValue, let cs = CinemaColorSpace(rawValue: raw) {
+            cinema.colorSpace = cs
+        }
+        if let raw = patch["frameGuide"]?.stringValue, let fg = CinemaFrameGuide(rawValue: raw) {
+            cinema.frameGuide = fg
+        }
+        if let hud = patch["showCinemaHUD"]?.boolValue {
+            cinema.showCinemaHUD = hud
+        }
+        return cinema
+    }
+
+    func getSubjectTrackerState() async -> SubjectTrackerState {
+        tracker
+    }
+
+    func configureSubjectTracker(_ patch: [String: MCPJSONValue]) async throws -> SubjectTrackerState {
+        if let enabled = patch["isEnabled"]?.boolValue {
+            tracker.isEnabled = enabled
+        }
+        if case .array(let arr)? = patch["categories"] {
+            let parsed = Set(arr.compactMap { $0.stringValue.flatMap(TrackableSubjectCategory.init(rawValue:)) })
+            if !parsed.isEmpty {
+                tracker.enabledCategories = parsed
+            }
+        }
+        if let auto = patch["autoFollowDockKit"]?.boolValue {
+            tracker.autoFollowDockKit = auto
+        }
+        return tracker
+    }
+
+    func captureStillPhoto() async throws -> String {
+        photoCount += 1
+        return "Spatially_Photo_\(photoCount).heic"
+    }
+
+    func togglePauseRecording() async throws -> MCPAppStateSnapshot {
+        if controller.phase.isPaused {
+            _ = controller.resumeRecording(at: 108)
+        } else if controller.phase.isRecording {
+            _ = controller.pauseRecording(at: 105)
+        }
+        return await getAppState()
+    }
+
+    func latestPreviewJPEG() async -> Data? {
+        previewJPEGData
+    }
 }
 
 final class MCPProtocolTests: XCTestCase {
@@ -216,7 +290,7 @@ final class MCPProtocolTests: XCTestCase {
 
         let (_, listBody) = await rpc(#"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#)
         if case .array(let tools)? = listBody?["result"]?.objectValue?["tools"] {
-            XCTAssertEqual(tools.count, 13)
+            XCTAssertEqual(tools.count, 18)
         } else {
             XCTFail("Expected tools array")
         }
@@ -252,10 +326,25 @@ final class MCPProtocolTests: XCTestCase {
         let (_, dockCtrl) = await rpc(#"{"jsonrpc":"2.0","id":21,"method":"tools/call","params":{"name":"control_dockkit_gimbal","arguments":{"action":"recenter"}}}"#)
         XCTAssertEqual(dockCtrl?["result"]?.objectValue?["isError"]?.boolValue, false)
 
+        let (_, zoomTool) = await rpc(#"{"jsonrpc":"2.0","id":22,"method":"tools/call","params":{"name":"set_zoom_factor","arguments":{"zoomFactor":2.0}}}"#)
+        XCTAssertEqual(zoomTool?["result"]?.objectValue?["isError"]?.boolValue, false)
+
+        let (_, cineTool) = await rpc(#"{"jsonrpc":"2.0","id":23,"method":"tools/call","params":{"name":"set_cinema_controls","arguments":{"manualISO":400,"colorSpace":"apple-log","frameGuide":"2.39:1","showCinemaHUD":true}}}"#)
+        XCTAssertEqual(cineTool?["result"]?.objectValue?["isError"]?.boolValue, false)
+
+        let (_, trackTool) = await rpc(#"{"jsonrpc":"2.0","id":24,"method":"tools/call","params":{"name":"set_subject_tracker","arguments":{"isEnabled":true,"categories":["face","animal","vehicle","ball"],"autoFollowDockKit":true}}}"#)
+        XCTAssertEqual(trackTool?["result"]?.objectValue?["isError"]?.boolValue, false)
+
+        let (_, photoTool) = await rpc(#"{"jsonrpc":"2.0","id":25,"method":"tools/call","params":{"name":"capture_spatial_photo","arguments":{}}}"#)
+        XCTAssertEqual(photoTool?["result"]?.objectValue?["isError"]?.boolValue, false)
+
+        let (_, pauseTool) = await rpc(#"{"jsonrpc":"2.0","id":26,"method":"tools/call","params":{"name":"pause_or_resume_recording","arguments":{}}}"#)
+        XCTAssertEqual(pauseTool?["result"]?.objectValue?["isError"]?.boolValue, false)
+
         // Resources
         let (_, resList) = await rpc(#"{"jsonrpc":"2.0","id":11,"method":"resources/list"}"#)
         XCTAssertNotNil(resList?["result"]?.objectValue?["resources"])
-        for uri in ["spatially://state", "spatially://calibration", "spatially://profiles", "spatially://clips", "spatially://dockkit"] {
+        for uri in ["spatially://state", "spatially://calibration", "spatially://profiles", "spatially://clips", "spatially://dockkit", "spatially://tracker", "spatially://cinema"] {
             let (_, resRead) = await rpc(#"{"jsonrpc":"2.0","id":12,"method":"resources/read","params":{"uri":"\#(uri)"}}"#)
             XCTAssertNotNil(resRead?["result"]?.objectValue?["contents"])
         }
@@ -284,5 +373,78 @@ final class MCPProtocolTests: XCTestCase {
 
         let (_, missingName) = await rpc(#"{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{}}"#)
         XCTAssertEqual(missingName?["error"]?.objectValue?["code"]?.intValue, -32602)
+    }
+
+    func testPhoneAIRESTAPIEndpointsAndDeepLinkParser() async {
+        let handler = MockMCPHandler()
+        let router = SpatiallyMCPRouter(handler: handler, requiredToken: "phone-ai-tok")
+
+        let statusRes = await router.handleHTTP(MCPHTTPRequest(method: "GET", path: "/api/v1/status"))
+        XCTAssertEqual(statusRes.statusCode, 200)
+        let statusStr = String(data: statusRes.body, encoding: .utf8) ?? ""
+        XCTAssertTrue(statusStr.contains("\"camera\""))
+        XCTAssertTrue(statusStr.contains("\"tracker\""))
+        XCTAssertTrue(statusStr.contains("\"cinema\""))
+
+        let trackerRes = await router.handleHTTP(MCPHTTPRequest(method: "GET", path: "/api/v1/tracker"))
+        XCTAssertEqual(trackerRes.statusCode, 200)
+
+        let previewRes = await router.handleHTTP(MCPHTTPRequest(method: "GET", path: "/api/v1/preview.jpg"))
+        XCTAssertEqual(previewRes.statusCode, 200)
+        XCTAssertEqual(previewRes.contentType, "image/jpeg")
+        XCTAssertEqual(previewRes.body.prefix(2), Data([0xFF, 0xD8]))
+
+        let openAPIRes = await router.handleHTTP(MCPHTTPRequest(method: "GET", path: "/api/v1/openapi.json"))
+        XCTAssertEqual(openAPIRes.statusCode, 200)
+
+        // Unauthorized command rejected
+        let unauth = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/api/v1/command",
+            body: Data(#"{"action":"photo"}"#.utf8)
+        ))
+        XCTAssertEqual(unauth.statusCode, 401)
+
+        // Query ?token= works effortlessly for Apple Shortcuts / on-phone AI
+        let photoCmd = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/api/v1/command",
+            query: ["token": "phone-ai-tok"],
+            body: Data(#"{"action":"photo"}"#.utf8)
+        ))
+        XCTAssertEqual(photoCmd.statusCode, 200)
+
+        let trackCmd = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/api/v1/command",
+            headers: ["authorization": "Bearer phone-ai-tok"],
+            body: Data(#"{"action":"track","isEnabled":true,"categories":["face","ball"],"autoFollowDockKit":true}"#.utf8)
+        ))
+        XCTAssertEqual(trackCmd.statusCode, 200)
+
+        let zoomCmd = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/api/v1/command",
+            headers: ["authorization": "Bearer phone-ai-tok"],
+            body: Data(#"{"action":"zoom","zoomFactor":2.0}"#.utf8)
+        ))
+        XCTAssertEqual(zoomCmd.statusCode, 200)
+
+        // Deep link parser (`spatially://`)
+        let link = SpatiallyDeepLink.parse(URL(string: "spatially://capture?action=record&profile=route-b-4k30-hdr&zoom=2&track=face,animal,vehicle,ball&autofollow=true&hdr=true&shutter=180&iso=400&wb=5600&log=true&guide=2.39:1")!)
+        XCTAssertEqual(link?.host, "capture")
+        XCTAssertEqual(link?.action, "record")
+        XCTAssertEqual(link?.profileId, "route-b-4k30-hdr")
+        XCTAssertEqual(link?.zoomFactor, 2.0)
+        XCTAssertEqual(link?.trackEnabled, true)
+        XCTAssertEqual(link?.trackCategories, [.face, .animal, .vehicle, .ball])
+        XCTAssertEqual(link?.autoFollowDockKit, true)
+        XCTAssertEqual(link?.hdrEnabled, true)
+        XCTAssertEqual(link?.cinemaShutterAngle, 180)
+        XCTAssertEqual(link?.cinemaISO, 400)
+        XCTAssertEqual(link?.cinemaKelvin, 5600)
+        XCTAssertEqual(link?.cinemaAppleLog, true)
+        XCTAssertEqual(link?.cinemaFrameGuide, "2.39:1")
+        XCTAssertNil(SpatiallyDeepLink.parse(URL(string: "https://example.com")!))
     }
 }

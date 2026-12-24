@@ -57,6 +57,9 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public var sessionController: RecordingSessionController
     @Published public var viewfinderTools = ViewfinderToolsState()
     @Published public var cinemaControls = CinemaProControlsState()
+    @Published public var subjectTracker = SubjectTrackerState()
+    @Published public private(set) var isFakeCameraActive: Bool = false
+    @Published public private(set) var fakeCameraPreviewImage: UIImage?
     @Published public private(set) var liveAudioLevelDB: Double = -60.0
     @Published public var previewMode: StereoPreviewMode = .sideBySide
     @Published public var bitrateMbps: Double
@@ -121,6 +124,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public private(set) var activeCountdownSeconds: Int?
     @Published public private(set) var isCaptureTabActive: Bool = true
     @Published public private(set) var isCameraSuspendedForPowerSaving: Bool = false
+    @Published public private(set) var isAppleWatchConnected: Bool = false
     @Published public private(set) var thermalStateEnteredAt: TimeInterval = Date().timeIntervalSince1970
     @Published public private(set) var thermalHistory: [ThermalTransitionSample] = []
 
@@ -136,7 +140,12 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public let routeAEngine = RouteASpatialCaptureEngine()
     public let routeBEngine = RouteBMultiCamCaptureEngine()
+    public let fakeCameraEngine = FakeCameraCaptureEngine()
+    public let visionDetector = VisionSubjectDetector()
     public let dockKitController = DockKitGimbalController()
+    public let watchManager = WatchConnectivityManager()
+    private var lastDockKitFollowTimestamp: TimeInterval = 0
+    private let previewCIContext = CIContext(options: [.useSoftwareRenderer: false])
     private let exporter = Stereo3DExporter()
     private let spatialPhotoWriter = SpatialPhotoWriter()
     private var mcpServer: SpatiallyMCPServer?
@@ -198,8 +207,19 @@ public final class SpatialCameraViewModel: ObservableObject {
         observeSystemEvents()
         startSmartAutoPolicyMonitor()
         setupDockKit()
+        setupWatchRemote()
+        setupFakeCameraCallbacks()
         seedWelcomeChat()
         refreshClipLibrary()
+        #if targetEnvironment(simulator)
+        let launchArgs = ProcessInfo.processInfo.arguments
+        if launchArgs.contains("-ui-fake-camera") || launchArgs.contains("-ui-track-open") {
+            setFakeCameraEnabled(true)
+        }
+        if launchArgs.contains("-ui-track-open") {
+            subjectTracker.isEnabled = true
+        }
+        #endif
         routeBEngine.onAudioLevelSampled = { [weak self] db in
             Task { @MainActor [weak self] in
                 guard let self, self.cinemaControls.showCinemaHUD || self.sessionController.phase.isRecording else { return }
@@ -797,6 +817,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         if motionManager.isAccelerometerActive {
             motionManager.stopAccelerometerUpdates()
         }
+        if isFakeCameraActive {
+            fakeCameraEngine.stopRunning()
+        }
         isCameraSuspendedForPowerSaving = true
         lastConfiguredProfile = nil
         Task { [weak self] in
@@ -809,11 +832,21 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func resumeCameraHardwareIfNeeded() {
         guard isCaptureTabActive else { return }
         isCameraSuspendedForPowerSaving = false
+        if isFakeCameraActive {
+            fakeCameraEngine.startRunning()
+            return
+        }
         startAccelerometerMonitoringIfNeeded()
         configureActiveEngine(debounced: false)
     }
 
     public func configureActiveEngine(debounced: Bool = false) {
+        if isFakeCameraActive {
+            if isCaptureTabActive && !fakeCameraEngine.isRunning {
+                fakeCameraEngine.startRunning()
+            }
+            return
+        }
         configureTask?.cancel()
         // Never spin up dual-camera sensors while the user is browsing Library / AI Chat / Optics tabs
         guard isCaptureTabActive || sessionController.phase.isRecordingOrPaused else {
@@ -896,18 +929,26 @@ public final class SpatialCameraViewModel: ObservableObject {
         let stamp = formatter.string(from: Date()).replacingOccurrences(of: ":", with: "")
         let prefix = isSpatial3D ? "Spatially_Photo_" : "Spatially_2D_Photo_"
         let outURL = docs.appendingPathComponent("\(prefix)\(stamp).heic")
-        let shouldSaveToPhotos = autoSaveToPhotos || viewfinderTools.saveDestination == .photosLibrary
+        let isRunningTestsOrFake = isFakeCameraActive
+            || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        let shouldSaveToPhotos = !isRunningTestsOrFake && (autoSaveToPhotos || viewfinderTools.saveDestination == .photosLibrary)
         let activeCal = calibration
 
         Task {
             if isSpatial3D {
                 // Landscape (>= 1x): capture genuine Apple StereoPair 3D Spatial Photo (.heic)
-                var pair = routeBEngine.latestCapturedStereoBuffers()
-                if pair == nil {
-                    for _ in 0..<8 {
-                        try? await Task.sleep(nanoseconds: 50_000_000)
-                        pair = routeBEngine.latestCapturedStereoBuffers()
-                        if pair != nil { break }
+                var pair: (CVPixelBuffer, CVPixelBuffer)?
+                if isFakeCameraActive {
+                    pair = fakeCameraEngine.latestCapturedStereoBuffers()
+                        ?? fakeCameraEngine.stepFrameSynchronously().map { ($0.left, $0.right) }
+                } else {
+                    pair = routeBEngine.latestCapturedStereoBuffers()
+                    if pair == nil {
+                        for _ in 0..<8 {
+                            try? await Task.sleep(nanoseconds: 50_000_000)
+                            pair = routeBEngine.latestCapturedStereoBuffers()
+                            if pair != nil { break }
+                        }
                     }
                 }
 
@@ -945,16 +986,22 @@ public final class SpatialCameraViewModel: ObservableObject {
                 }
             } else {
                 // Portrait OR 0.5x Ultra-Wide: seamlessly capture upright standard HEIC photo!
-                var buf: CVPixelBuffer? = isUltraWideSub1x
-                    ? (routeBEngine.latestCapturedUltraWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.1)
-                    : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
-                if buf == nil {
-                    for _ in 0..<8 {
-                        try? await Task.sleep(nanoseconds: 50_000_000)
-                        buf = isUltraWideSub1x
-                            ? (routeBEngine.latestCapturedUltraWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.1)
-                            : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
-                        if buf != nil { break }
+                var buf: CVPixelBuffer?
+                if isFakeCameraActive {
+                    buf = fakeCameraEngine.latestCapturedWideBuffer()
+                        ?? fakeCameraEngine.stepFrameSynchronously()?.left
+                } else {
+                    buf = isUltraWideSub1x
+                        ? (routeBEngine.latestCapturedUltraWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.1)
+                        : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
+                    if buf == nil {
+                        for _ in 0..<8 {
+                            try? await Task.sleep(nanoseconds: 50_000_000)
+                            buf = isUltraWideSub1x
+                                ? (routeBEngine.latestCapturedUltraWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.1)
+                                : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
+                            if buf != nil { break }
+                        }
                     }
                 }
 
@@ -1033,11 +1080,15 @@ public final class SpatialCameraViewModel: ObservableObject {
         elapsedDisplay = sessionController.elapsedSeconds(at: now)
         restoreScreenBrightnessAfterCoolingDim()
         schedulePausedViewfinderSleep()
-        switch activeProfile.route {
-        case .routeANativeAPI:
-            routeAEngine.pauseRecording()
-        case .routeBCustomMultiCam:
-            routeBEngine.pauseRecording()
+        if isFakeCameraActive {
+            fakeCameraEngine.pauseRecording()
+        } else {
+            switch activeProfile.route {
+            case .routeANativeAPI:
+                routeAEngine.pauseRecording()
+            case .routeBCustomMultiCam:
+                routeBEngine.pauseRecording()
+            }
         }
         statusMessage = t(.hintRecordingPaused)
     }
@@ -1048,11 +1099,15 @@ public final class SpatialCameraViewModel: ObservableObject {
         cancelPausedViewfinderSleep()
         restoreScreenBrightnessAfterCoolingDim()
         scheduleCoolingScreenDim()
-        switch activeProfile.route {
-        case .routeANativeAPI:
-            routeAEngine.resumeRecording()
-        case .routeBCustomMultiCam:
-            routeBEngine.resumeRecording()
+        if isFakeCameraActive {
+            fakeCameraEngine.resumeRecording()
+        } else {
+            switch activeProfile.route {
+            case .routeANativeAPI:
+                routeAEngine.resumeRecording()
+            case .routeBCustomMultiCam:
+                routeBEngine.resumeRecording()
+            }
         }
         statusMessage = t(.hintRecordingActive)
     }
@@ -1066,22 +1121,29 @@ public final class SpatialCameraViewModel: ObservableObject {
 
         let outputURL = makeClipURL(profile: activeProfile)
         do {
-            switch activeProfile.route {
-            case .routeANativeAPI:
-                routeAEngine.startRecording(
-                    to: outputURL,
-                    orientation: sessionController.orientation
-                ) { [weak self] result in
-                    Task { @MainActor in
-                        self?.handleFinishedClip(result: result)
-                    }
+            if isFakeCameraActive {
+                if !fakeCameraEngine.isRunning {
+                    fakeCameraEngine.startRunning()
                 }
-            case .routeBCustomMultiCam:
-                try routeBEngine.startRecording(
-                    to: outputURL,
-                    profile: activeProfile,
-                    orientation: sessionController.orientation
-                )
+                try fakeCameraEngine.startRecording(to: outputURL)
+            } else {
+                switch activeProfile.route {
+                case .routeANativeAPI:
+                    routeAEngine.startRecording(
+                        to: outputURL,
+                        orientation: sessionController.orientation
+                    ) { [weak self] result in
+                        Task { @MainActor in
+                            self?.handleFinishedClip(result: result)
+                        }
+                    }
+                case .routeBCustomMultiCam:
+                    try routeBEngine.startRecording(
+                        to: outputURL,
+                        profile: activeProfile,
+                        orientation: sessionController.orientation
+                    )
+                }
             }
             startElapsedTimer()
             UIApplication.shared.isIdleTimerDisabled = true
@@ -1101,6 +1163,21 @@ public final class SpatialCameraViewModel: ObservableObject {
         restoreScreenBrightnessAfterCoolingDim()
         let duration = sessionController.stopRecording(at: Date().timeIntervalSince1970)
         elapsedDisplay = duration
+
+        if isFakeCameraActive {
+            Task {
+                do {
+                    if let url = try await fakeCameraEngine.stopRecording() {
+                        handleFinishedClip(result: .success(url))
+                    } else {
+                        sessionController.completeFinishing()
+                    }
+                } catch {
+                    handleFinishedClip(result: .failure(error))
+                }
+            }
+            return
+        }
 
         switch activeProfile.route {
         case .routeANativeAPI:
@@ -1196,6 +1273,310 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func resetChatConversation() {
         chatMessages.removeAll()
         seedWelcomeChat()
+    }
+
+    private func setupWatchRemote() {
+        watchManager.onReachabilityChanged = { [weak self] reachable in
+            guard let self else { return }
+            self.isAppleWatchConnected = reachable
+            if reachable {
+                self.pushWatchStatusSnapshot(force: true)
+            }
+        }
+        watchManager.onCommandReceived = { [weak self] command in
+            guard let self else { return }
+            self.handleWatchRemoteCommand(command)
+        }
+        routeBEngine.onPreviewBufferForWatch = { [weak self] pixelBuffer in
+            guard let self else { return }
+            self.watchManager.submitPreviewPixelBufferFromCaptureQueue(pixelBuffer)
+            Task { @MainActor [weak self] in
+                guard let self, self.subjectTracker.isEnabled, !self.isFakeCameraActive else { return }
+                let cats = self.subjectTracker.enabledCategories
+                let orient = self.sessionController.orientation
+                self.visionDetector.detect(
+                    pixelBuffer: pixelBuffer,
+                    enabledCategories: cats,
+                    orientation: orient
+                ) { [weak self] detections in
+                    Task { @MainActor [weak self] in
+                        self?.ingestSubjectDetections(detections)
+                    }
+                }
+            }
+        }
+        // Push lightweight Watch status sync whenever Watch is connected (~1Hz while idle/recording)
+        Timer.scheduledTimer(withTimeInterval: 0.8, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.watchManager.isWatchReachable else { return }
+                self.pushWatchStatusSnapshot(force: false)
+            }
+        }
+    }
+
+    public func makeWatchStatusSnapshot() -> WatchRemoteStatusSnapshot {
+        let forecast = thermalForecast
+        let tier = activeProfile.qualityTier
+        let shortProfile = tier == .uhd4K ? "4K 30" : (tier == .smooth60fps ? "1080p 60" : "1080p 30")
+        return WatchRemoteStatusSnapshot(
+            mediaKind: viewfinderTools.mediaKind,
+            isSpatial3D: sessionController.isCapturingSpatial3D,
+            isRecording: sessionController.phase.isRecording,
+            isPaused: sessionController.phase.isPaused,
+            elapsedSeconds: elapsedDisplay,
+            activeCountdownSeconds: activeCountdownSeconds,
+            profileShortLabel: shortProfile,
+            isHDR: activeProfile.hdrMode.isHDR,
+            zoomFactor: viewfinderTools.zoomFactor,
+            isFocusLocked: viewfinderTools.isFocusLocked,
+            thermalCompactBadge: forecast.compactRangeBadge,
+            isThermalWarning: forecast.riskLevel != .comfortable,
+            supportsUltraWideZoom: supportsUltraWideZoom
+        )
+    }
+
+    public func pushWatchStatusSnapshot(force: Bool = false) {
+        watchManager.updateCaptureContext(
+            orientation: sessionController.orientation,
+            isRecording: sessionController.phase.isRecording
+        )
+        watchManager.pushStatus(makeWatchStatusSnapshot(), force: force)
+    }
+
+    public func handleWatchRemoteCommand(_ command: WatchRemoteCommand) {
+        switch command {
+        case .triggerShutter:
+            triggerPrimaryShutter()
+        case .triggerCountdown3s:
+            if sessionController.phase.isRecordingOrPaused {
+                stopRecording()
+            } else {
+                let saved = viewfinderTools.timerOption
+                viewfinderTools.timerOption = .threeSeconds
+                triggerPrimaryShutter()
+                viewfinderTools.timerOption = saved
+            }
+        case .togglePauseRecording:
+            togglePauseRecording()
+        case .captureStillDuringRecording:
+            captureSpatialPhoto()
+        case .setMediaKind(let kind):
+            guard !sessionController.phase.isRecordingOrPaused else { return }
+            viewfinderTools.mediaKind = kind
+        case .setZoomFactor(let zoom):
+            setZoomFactor(zoom)
+        case .toggleHDR:
+            toggleQuickHDR()
+        case .toggleFocusLock:
+            toggleFocusLock()
+        case .requestSync:
+            break
+        }
+        pushWatchStatusSnapshot(force: true)
+    }
+
+    // MARK: - FakeCamera Synthetic Stereo Input & Vision Subject Tracking (Face / Animal / Vehicle / Ball)
+
+    private func setupFakeCameraCallbacks() {
+        fakeCameraEngine.onFrameGenerated = { [weak self] image, leftBuffer, _, detections in
+            self?.watchManager.submitPreviewPixelBufferFromCaptureQueue(leftBuffer)
+            Task { @MainActor [weak self] in
+                guard let self, self.isFakeCameraActive else { return }
+                self.fakeCameraPreviewImage = image
+                if self.subjectTracker.isEnabled {
+                    self.ingestSubjectDetections(detections)
+                }
+            }
+        }
+    }
+
+    /// Enables or disables the deterministic synthetic dual-camera stereo engine (ideal for iOS Simulator E2E & unit testing).
+    public func setFakeCameraEnabled(_ enabled: Bool) {
+        isFakeCameraActive = enabled
+        if enabled {
+            // Upgrade capabilities to simulated iPhone 15 Pro so recording/photo guardrails match real hardware
+            if !sessionController.capabilities.supportsMultiCam
+                || !sessionController.capabilities.supportsMVHEVCHardwareEncode
+                || !sessionController.capabilities.supportsNativeSpatialAPI {
+                let currentOrient = sessionController.orientation
+                var upgraded = RecordingSessionController(
+                    profile: activeProfile,
+                    calibration: calibration,
+                    capabilities: .iPhone15ProIOS18
+                )
+                upgraded.updateOrientation(currentOrient)
+                sessionController = upgraded
+            }
+            fakeCameraEngine.startRunning()
+            _ = fakeCameraEngine.stepFrameSynchronously()
+            if let jpeg = fakeCameraEngine.latestPreviewJPEG(), let img = UIImage(data: jpeg) {
+                fakeCameraPreviewImage = img
+            }
+        } else {
+            fakeCameraEngine.stopRunning()
+            fakeCameraPreviewImage = nil
+            configureActiveEngine(debounced: false)
+        }
+    }
+
+    public func toggleSubjectTracker() {
+        UISelectionFeedbackGenerator().selectionChanged()
+        subjectTracker.isEnabled.toggle()
+        if !subjectTracker.isEnabled {
+            subjectTracker.detectedSubjects = []
+            subjectTracker.activeTarget = nil
+            subjectTracker.lastFollowCommand = nil
+        } else if isFakeCameraActive {
+            ingestSubjectDetections(fakeCameraEngine.latestSyntheticDetections())
+        }
+    }
+
+    public func toggleSubjectCategory(_ category: TrackableSubjectCategory) {
+        UISelectionFeedbackGenerator().selectionChanged()
+        subjectTracker.toggleCategory(category)
+        if subjectTracker.isEnabled && isFakeCameraActive {
+            ingestSubjectDetections(fakeCameraEngine.latestSyntheticDetections())
+        }
+    }
+
+    public func toggleSubjectAutoFollow() {
+        UISelectionFeedbackGenerator().selectionChanged()
+        subjectTracker.autoFollowDockKit.toggle()
+    }
+
+    @discardableResult
+    public func lockTrackedSubject(at point: NormalizedPoint) -> Bool {
+        guard subjectTracker.isEnabled, let target = subjectTracker.lockTarget(near: point) else {
+            return false
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        if subjectTracker.autoFollowDockKit && dockKitState.isDocked {
+            Task {
+                await dockKitController.selectSubject(at: target.center)
+            }
+        }
+        return true
+    }
+
+    public func ingestSubjectDetections(_ detections: [DetectedSubject]) {
+        let framingCenter: NormalizedPoint
+        switch dockKitState.framingPosition {
+        case .left: framingCenter = NormalizedPoint(x: 0.36, y: 0.50)
+        case .right: framingCenter = NormalizedPoint(x: 0.64, y: 0.50)
+        case .automatic, .center: framingCenter = .center
+        }
+        let maxVel = dockKitState.stereoSafeSpeedLimitEnabled ? 32.0 : 90.0
+        let followCmd = subjectTracker.ingest(
+            detections: detections,
+            framingTarget: framingCenter,
+            maxStereoSafeVelocityDegPerSec: maxVel
+        )
+
+        guard subjectTracker.autoFollowDockKit,
+              dockKitState.isDocked,
+              let cmd = followCmd else { return }
+
+        let now = Date().timeIntervalSinceReferenceDate
+        guard now - lastDockKitFollowTimestamp >= 0.16 else { return }
+        lastDockKitFollowTimestamp = now
+
+        Task {
+            if !cmd.isCentered {
+                let yawRad = cmd.panVelocityDegPerSec * .pi / 180.0
+                let pitchRad = cmd.tiltVelocityDegPerSec * .pi / 180.0
+                await dockKitController.setVelocity(yaw: yawRad, pitch: pitchRad)
+            }
+            await dockKitController.selectSubject(at: cmd.targetPoint)
+        }
+    }
+
+    /// Returns a compact JPEG snapshot of the live camera or FakeCamera viewfinder for Phone AI (`GET /api/v1/preview.jpg`).
+    public func latestPreviewJPEG() -> Data? {
+        if isFakeCameraActive {
+            if let jpeg = fakeCameraEngine.latestPreviewJPEG() {
+                return jpeg
+            }
+            _ = fakeCameraEngine.stepFrameSynchronously()
+            return fakeCameraEngine.latestPreviewJPEG()
+        }
+        guard let buffer = routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0 else {
+            return nil
+        }
+        let ci = CIImage(cvPixelBuffer: buffer)
+        let scale = min(1.0, 640.0 / max(1.0, max(ci.extent.width, ci.extent.height)))
+        let scaled = ci.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+        guard let cg = previewCIContext.createCGImage(scaled, from: scaled.extent) else { return nil }
+        return UIImage(cgImage: cg).jpegData(compressionQuality: 0.72)
+    }
+
+    /// Handles `spatially://` URL Scheme deep links from Apple Shortcuts, Siri, and on-device Phone AI apps.
+    public func handleDeepLink(_ url: URL) {
+        guard let link = SpatiallyDeepLink.parse(url) else { return }
+
+        if let enableMCP = link.enableMCP, link.host == "mcp" {
+            setMCPServerEnabled(enableMCP)
+        }
+        if let profileId = link.profileId,
+           let preset = SpatialCaptureProfile.allPresets.first(where: { $0.id == profileId }) {
+            selectProfile(preset)
+        }
+        if let hdr = link.hdrEnabled, activeProfile.hdrMode.isHDR != hdr {
+            toggleQuickHDR()
+        }
+        if let zoom = link.zoomFactor {
+            setZoomFactor(zoom)
+        }
+        if let focusLock = link.focusLocked, viewfinderTools.isFocusLocked != focusLock {
+            toggleFocusLock()
+        }
+        if let cats = link.trackCategories, !cats.isEmpty {
+            subjectTracker.enabledCategories = Set(cats)
+        }
+        if let trackEnabled = link.trackEnabled {
+            subjectTracker.isEnabled = trackEnabled
+            if trackEnabled && isFakeCameraActive {
+                ingestSubjectDetections(fakeCameraEngine.latestSyntheticDetections())
+            }
+        }
+        if let autoFollow = link.autoFollowDockKit {
+            subjectTracker.autoFollowDockKit = autoFollow
+        }
+        if let shutter = link.cinemaShutterAngle {
+            switch shutter {
+            case 90: cinemaControls.shutterAngle = .deg90
+            case 180: cinemaControls.shutterAngle = .deg180
+            case 270: cinemaControls.shutterAngle = .deg270
+            case 360: cinemaControls.shutterAngle = .deg360
+            default: cinemaControls.shutterAngle = .auto
+            }
+            syncHardwareOpticalControls()
+        }
+        if let iso = link.cinemaISO {
+            setCinemaManualISO(iso)
+        }
+        if let wb = link.cinemaKelvin {
+            setCinemaWhiteBalanceKelvin(wb)
+        }
+        if let log = link.cinemaAppleLog {
+            cinemaControls.colorSpace = log ? .appleLog : .hlgHDR
+            routeBEngine.preferAppleLog = log
+        }
+        if let guideRaw = link.cinemaFrameGuide, let guide = CinemaFrameGuide(rawValue: guideRaw) {
+            cinemaControls.frameGuide = guide
+        }
+
+        switch link.action {
+        case "photo":
+            captureSpatialPhoto()
+        case "record", "start":
+            startRecording()
+        case "stop":
+            stopRecording()
+        case "pause", "resume":
+            togglePauseRecording()
+        default:
+            break
+        }
     }
 
     private func setupDockKit() {
@@ -1402,7 +1783,9 @@ public final class SpatialCameraViewModel: ObservableObject {
                     clip: clip
                 )
             }
-            if autoSaveToPhotos || viewfinderTools.saveDestination == .photosLibrary {
+            let isRunningTestsOrFake = isFakeCameraActive
+                || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            if !isRunningTestsOrFake && (autoSaveToPhotos || viewfinderTools.saveDestination == .photosLibrary) {
                 saveClipToPhotos(clip)
             }
         case .failure(let error):
@@ -2065,5 +2448,130 @@ final class ViewModelMCPBridge: SpatiallyMCPActionHandler, @unchecked Sendable {
             throw SpatiallyMCPError.invalidParameter("Unsupported DockKit gimbal action: \(action)")
         }
         return await MainActor.run { vm.dockKitState }
+    }
+
+    func setZoomFactor(_ zoom: Double) async throws -> MCPAppStateSnapshot {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            vm.setZoomFactor(zoom)
+            return MCPAppStateSnapshot(
+                controller: vm.sessionController,
+                tools: vm.viewfinderTools,
+                previewMode: vm.previewMode,
+                clipCount: vm.recordedClips.count
+            )
+        }
+    }
+
+    func getCinemaControls() async -> CinemaProControlsState {
+        await MainActor.run {
+            viewModel?.cinemaControls ?? CinemaProControlsState()
+        }
+    }
+
+    func setCinemaControls(_ patch: [String: MCPJSONValue]) async throws -> CinemaProControlsState {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            if patch["reset"]?.boolValue == true {
+                vm.resetCinemaControls()
+                return vm.cinemaControls
+            }
+            if let shutterRaw = patch["shutterAngle"]?.stringValue,
+               let shutter = CinemaShutterAngle(rawValue: shutterRaw) {
+                vm.cinemaControls.shutterAngle = shutter
+            }
+            if let iso = patch["manualISO"]?.doubleValue {
+                vm.setCinemaManualISO(iso)
+            }
+            if let wb = patch["whiteBalanceKelvin"]?.doubleValue {
+                vm.setCinemaWhiteBalanceKelvin(wb)
+            }
+            if let colorRaw = patch["colorSpace"]?.stringValue,
+               let cs = CinemaColorSpace(rawValue: colorRaw) {
+                vm.cinemaControls.colorSpace = cs
+                vm.routeBEngine.preferAppleLog = (cs == .appleLog)
+            }
+            if let guideRaw = patch["frameGuide"]?.stringValue,
+               let guide = CinemaFrameGuide(rawValue: guideRaw) {
+                vm.cinemaControls.frameGuide = guide
+            }
+            if let hud = patch["showCinemaHUD"]?.boolValue {
+                vm.cinemaControls.showCinemaHUD = hud
+            }
+            vm.syncHardwareOpticalControls()
+            return vm.cinemaControls
+        }
+    }
+
+    func getSubjectTrackerState() async -> SubjectTrackerState {
+        await MainActor.run {
+            viewModel?.subjectTracker ?? SubjectTrackerState()
+        }
+    }
+
+    func configureSubjectTracker(_ patch: [String: MCPJSONValue]) async throws -> SubjectTrackerState {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            if case .array(let arr)? = patch["categories"] {
+                let parsed = Set(arr.compactMap { $0.stringValue.flatMap(TrackableSubjectCategory.init(rawValue:)) })
+                if !parsed.isEmpty {
+                    vm.subjectTracker.enabledCategories = parsed
+                }
+            }
+            if let enabled = patch["isEnabled"]?.boolValue {
+                vm.subjectTracker.isEnabled = enabled
+                if !enabled {
+                    vm.subjectTracker.detectedSubjects = []
+                    vm.subjectTracker.activeTarget = nil
+                    vm.subjectTracker.lastFollowCommand = nil
+                } else if vm.isFakeCameraActive {
+                    vm.ingestSubjectDetections(vm.fakeCameraEngine.latestSyntheticDetections())
+                }
+            }
+            if let autoFollow = patch["autoFollowDockKit"]?.boolValue {
+                vm.subjectTracker.autoFollowDockKit = autoFollow
+            }
+            if let lx = patch["lockPointX"]?.doubleValue, let ly = patch["lockPointY"]?.doubleValue {
+                _ = vm.lockTrackedSubject(at: NormalizedPoint(x: lx, y: ly))
+            }
+            return vm.subjectTracker
+        }
+    }
+
+    func captureStillPhoto() async throws -> String {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            vm.captureSpatialPhoto()
+            return vm.latestCapturedMedia?.url.lastPathComponent ?? "photo_capture_triggered"
+        }
+    }
+
+    func togglePauseRecording() async throws -> MCPAppStateSnapshot {
+        try await MainActor.run {
+            guard let vm = viewModel else {
+                throw SpatiallyMCPError.actionBlocked("Camera controller unavailable")
+            }
+            vm.togglePauseRecording()
+            return MCPAppStateSnapshot(
+                controller: vm.sessionController,
+                tools: vm.viewfinderTools,
+                previewMode: vm.previewMode,
+                clipCount: vm.recordedClips.count
+            )
+        }
+    }
+
+    func latestPreviewJPEG() async -> Data? {
+        await MainActor.run {
+            viewModel?.latestPreviewJPEG()
+        }
     }
 }

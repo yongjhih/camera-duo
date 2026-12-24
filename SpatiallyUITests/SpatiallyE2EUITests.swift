@@ -364,4 +364,74 @@ final class SpatiallyE2EUITests: XCTestCase {
         stillPhotoBtn.tap()
         XCTAssertTrue(resumeBtn.exists, "Taking a Spatial Photo while paused must keep recording paused")
     }
+
+    /// Full Simulator-only E2E test driven by `FakeCameraCaptureEngine` (ZERO real phone required!):
+    /// - Verifies live synthetic viewfinder feed
+    /// - Opens [PRO | CINE | AI] drawer -> enables Face / Animal / Vehicle / Ball tracking + DockKit auto-follow
+    /// - Verifies live bounding boxes render on viewfinder
+    /// - Captures a real verified StereoPair Spatial Photo and confirms corner thumbnail populates
+    /// - Starts a real recording on Simulator, pauses, resumes, and stops cleanly!
+    func testFakeCameraSubjectTrackingPhotoAndRecordingE2E() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-tab", "capture", "-ui-fake-camera", "-ui-demo-dockkit", "-ui-hud-rotate", "90", "-ui-lang", "en"]
+        app.launch()
+
+        let toolsBtn = app.buttons["Pro camera tools"]
+        XCTAssertTrue(toolsBtn.waitForExistence(timeout: 6))
+
+        // 1) Open Pro Tools -> switch to AI Subject Tracking tab
+        toolsBtn.tap()
+        let aiTab = app.buttons["proToolsTabTracker"]
+        XCTAssertTrue(aiTab.waitForExistence(timeout: 3), "AI Subject Tracker tab must exist inside Pro Tools drawer")
+        aiTab.tap()
+
+        let masterToggle = app.buttons["subjectTrackerMasterToggle"]
+        XCTAssertTrue(masterToggle.waitForExistence(timeout: 3))
+        masterToggle.tap()
+
+        // Confirm all 4 category chips exist (Face, Animal, Vehicle, Ball) + DockKit Follow
+        XCTAssertTrue(app.buttons["trackCategory_face"].exists)
+        XCTAssertTrue(app.buttons["trackCategory_animal"].exists)
+        XCTAssertTrue(app.buttons["trackCategory_vehicle"].exists)
+        XCTAssertTrue(app.buttons["trackCategory_ball"].exists)
+        XCTAssertTrue(app.buttons["trackDockKitFollowButton"].exists)
+
+        // Close drawer & verify live tracking bounding boxes appear on the viewfinder
+        toolsBtn.tap()
+        let faceBox = app.otherElements["trackedSubjectBox_face"]
+        XCTAssertTrue(faceBox.waitForExistence(timeout: 4), "FakeCamera Face bounding box must appear on Simulator viewfinder")
+
+        // 2) Switch to Spatial Photo mode and capture a REAL StereoPair HEIC via FakeCamera
+        let photoModeBtn = app.buttons["Spatial Photo, 12 megapixel HDR"]
+        XCTAssertTrue(photoModeBtn.waitForExistence(timeout: 3))
+        photoModeBtn.tap()
+
+        let photoShutter = app.buttons["Capture spatial photo"]
+        XCTAssertTrue(photoShutter.waitForExistence(timeout: 3))
+        photoShutter.tap()
+
+        let populatedThumb = app.buttons["View latest captured spatial media"]
+        XCTAssertTrue(populatedThumb.waitForExistence(timeout: 5), "FakeCamera photo capture must populate the corner preview thumbnail")
+
+        // 3) Switch back to Spatial Video mode -> Start -> Pause -> Resume -> Stop on Simulator!
+        let videoModeBtn = app.buttons["Spatial Video"]
+        XCTAssertTrue(videoModeBtn.waitForExistence(timeout: 3))
+        videoModeBtn.tap()
+
+        let startRecBtn = app.buttons["Start spatial video recording"]
+        XCTAssertTrue(startRecBtn.waitForExistence(timeout: 3))
+        startRecBtn.tap()
+
+        let pauseBtn = app.buttons["pauseResumeRecordingButton"]
+        XCTAssertTrue(pauseBtn.waitForExistence(timeout: 4), "Simulator FakeCamera recording must activate Pause/Resume button")
+        pauseBtn.tap()
+        XCTAssertTrue(app.buttons["Resume spatial video recording"].waitForExistence(timeout: 3))
+        app.buttons["Resume spatial video recording"].tap()
+
+        let stopBtn = app.buttons["Stop spatial video recording"]
+        XCTAssertTrue(stopBtn.waitForExistence(timeout: 3))
+        stopBtn.tap()
+        XCTAssertTrue(startRecBtn.waitForExistence(timeout: 5), "Stopping FakeCamera recording must cleanly return to idle shutter")
+    }
 }

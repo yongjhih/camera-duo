@@ -66,15 +66,15 @@ final class SpatiallyAppIntegrationTests: XCTestCase {
             return decoded.objectValue ?? [:]
         }
 
-        // 5) initialize & tools/list (13 tools)
+        // 5) initialize & tools/list (18 tools)
         let initRes = try await postMCP(#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#)
         XCTAssertEqual(initRes["result"]?.objectValue?["protocolVersion"]?.stringValue, SpatiallyMCPRouter.protocolVersion)
 
         let listRes = try await postMCP(#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#)
         if case .array(let tools)? = listRes["result"]?.objectValue?["tools"] {
-            XCTAssertEqual(tools.count, 13)
+            XCTAssertEqual(tools.count, 18)
         } else {
-            XCTFail("Expected 13 tools from live NWListener MCP server")
+            XCTFail("Expected 18 tools from live NWListener MCP server")
         }
 
         // 6) Live camera control via MCP: select 1080p 60fps HDR + EV -0.6 + Zebra + DockKit Left Third
@@ -142,6 +142,34 @@ final class SpatiallyAppIntegrationTests: XCTestCase {
         try? await Task.sleep(nanoseconds: 120_000_000)
         vm.routeBEngine.detachPreviewLayer(wideLayer)
         vm.routeBEngine.detachPreviewLayer(uwLayer)
+    }
+
+    @MainActor
+    func testAppleWatchRemoteCommandsAndStatusSnapshotEndToEnd() {
+        let vm = SpatialCameraViewModel()
+
+        // Switch mode, zoom, focus lock, HDR via Apple Watch remote commands
+        vm.handleWatchRemoteCommand(.setMediaKind(.spatialPhoto))
+        XCTAssertEqual(vm.viewfinderTools.mediaKind, .spatialPhoto)
+
+        vm.handleWatchRemoteCommand(.setZoomFactor(0.5))
+        XCTAssertEqual(vm.viewfinderTools.zoomFactor, 0.5, accuracy: 0.01)
+
+        vm.handleWatchRemoteCommand(.setZoomFactor(2.0))
+        XCTAssertEqual(vm.viewfinderTools.zoomFactor, 2.0, accuracy: 0.01)
+
+        vm.handleWatchRemoteCommand(.toggleFocusLock)
+        XCTAssertTrue(vm.viewfinderTools.isFocusLocked)
+
+        let wasHDR = vm.activeProfile.hdrMode.isHDR
+        vm.handleWatchRemoteCommand(.toggleHDR)
+        XCTAssertEqual(vm.activeProfile.hdrMode.isHDR, !wasHDR)
+
+        let snapshot = vm.makeWatchStatusSnapshot()
+        XCTAssertEqual(snapshot.mediaKind, .spatialPhoto)
+        XCTAssertEqual(snapshot.zoomFactor, 2.0, accuracy: 0.01)
+        XCTAssertTrue(snapshot.isFocusLocked)
+        XCTAssertEqual(snapshot.isHDR, !wasHDR)
     }
 
     // MARK: - 2b. Landscape Viewport & Orientation Guardrail Unblock Test
@@ -314,6 +342,129 @@ final class SpatiallyAppIntegrationTests: XCTestCase {
         XCTAssertEqual(report.width, 640)
         XCTAssertEqual(report.height, 360)
         XCTAssertEqual(report.baselineMillimeters ?? 0, StereoCalibrationProfile.iPhone15ProDefault.baselineMillimeters, accuracy: 0.2)
+    }
+
+    // MARK: - 5B. Full Simulator-Only FakeCamera Pipeline (Photo + Video + Pause/Resume + Vision Tracking + DockKit + Phone-AI REST API + DeepLink)
+
+    func testFakeCameraFullPipelinePhotoVideoPauseTrackingAndPhoneAIRESTAPI() async throws {
+        let vm = await MainActor.run { () -> SpatialCameraViewModel in
+            let m = SpatialCameraViewModel()
+            m.setFakeCameraEnabled(true)
+            m.sessionController.updateOrientation(.landscapeLeft)
+            m.dockKitController.simulateFlow3ProDocked()
+            return m
+        }
+        defer {
+            Task { @MainActor in vm.setFakeCameraEnabled(false) }
+        }
+
+        // 1) Enable AI Subject Tracking across Face, Animal, Vehicle, Ball & verify live FakeCamera detections + DockKit follow
+        await MainActor.run {
+            vm.subjectTracker.isEnabled = true
+            vm.subjectTracker.enabledCategories = Set(TrackableSubjectCategory.allCases)
+            vm.subjectTracker.autoFollowDockKit = true
+            if let frame = vm.fakeCameraEngine.stepFrameSynchronously() {
+                vm.ingestSubjectDetections(frame.detections)
+            }
+        }
+
+        await MainActor.run {
+            XCTAssertEqual(vm.subjectTracker.detectedSubjects.count, 4, "FakeCamera must emit Face, Animal, Vehicle & Ball targets")
+            XCTAssertNotNil(vm.subjectTracker.activeTarget)
+            XCTAssertNotNil(vm.subjectTracker.lastFollowCommand)
+        }
+
+        // 2) Capture a genuine Apple StereoPair .heic Spatial Photo on Simulator via FakeCamera!
+        await MainActor.run {
+            vm.viewfinderTools.mediaKind = .spatialPhoto
+            vm.captureSpatialPhoto()
+        }
+        for _ in 0..<40 {
+            let captured = await MainActor.run { vm.latestCapturedMedia?.isVideo == false }
+            if captured { break }
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        let photoURL = await MainActor.run { vm.latestCapturedMedia?.url }
+        let unwrappedPhoto = try XCTUnwrap(photoURL, "FakeCamera Spatial Photo failed to capture on Simulator")
+        defer { try? FileManager.default.removeItem(at: unwrappedPhoto) }
+        let photoReport = try SpatialMediaVerifier.verifySpatialPhoto(at: unwrappedPhoto)
+        XCTAssertTrue(photoReport.isValidSpatialMedia, "Simulator FakeCamera must write a genuine Apple StereoPair HEIC: \(photoReport.summaryBadge)")
+
+        // 3) Record a real playable .mov clip on Simulator with Pause + Resume!
+        let initialClipCount = await MainActor.run { vm.recordedClips.count }
+        await MainActor.run {
+            vm.viewfinderTools.mediaKind = .spatialVideo
+            vm.startRecording()
+        }
+        let recDiag = await MainActor.run {
+            (vm.sessionController.phase.isRecording, "\(vm.sessionController.phase)", vm.sessionController.warnings.map(\.rawValue), vm.statusMessage ?? "nil", vm.sessionController.capabilities)
+        }
+        XCTAssertTrue(recDiag.0, "Expected recording active; phase=\(recDiag.1) warnings=\(recDiag.2) status=\(recDiag.3) caps=\(recDiag.4)")
+        try await Task.sleep(nanoseconds: 350_000_000)
+
+        await MainActor.run { vm.pauseRecording() }
+        let isPaused = await MainActor.run { vm.sessionController.phase.isPaused }
+        XCTAssertTrue(isPaused)
+        try await Task.sleep(nanoseconds: 200_000_000)
+
+        await MainActor.run { vm.resumeRecording() }
+        let isRec2 = await MainActor.run { vm.sessionController.phase.isRecording }
+        XCTAssertTrue(isRec2)
+        try await Task.sleep(nanoseconds: 350_000_000)
+
+        await MainActor.run { vm.stopRecording() }
+        for _ in 0..<40 {
+            let finished = await MainActor.run { vm.recordedClips.count > initialClipCount && !vm.sessionController.phase.isRecordingOrPaused }
+            if finished { break }
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        let recordedClipURL: URL? = await MainActor.run { vm.recordedClips.first?.url }
+        let clipURL = try XCTUnwrap(recordedClipURL, "FakeCamera failed to finalize .mov clip on Simulator")
+        defer { try? FileManager.default.removeItem(at: clipURL) }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: clipURL.path))
+        let movSize = (try? clipURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        XCTAssertGreaterThan(movSize, 4_000)
+
+        // 4) Live Phone-AI REST API over loopback TCP (`/api/v1/status`, `/api/v1/tracker`, `/api/v1/preview.jpg`, `POST /api/v1/command`)
+        let bridge = ViewModelMCPBridge(viewModel: vm)
+        let port: UInt16 = 18794
+        let token = "sp_phone_ai_rest_tok"
+        let server = SpatiallyMCPServer(handler: bridge, port: port, sessionToken: token, allowLAN: false)
+        try server.start()
+        defer { server.stop() }
+        try await Task.sleep(nanoseconds: 200_000_000)
+
+        let base = "http://127.0.0.1:\(port)"
+        let (statusData, statusResp) = try await URLSession.shared.data(from: URL(string: "\(base)/api/v1/status")!)
+        XCTAssertEqual((statusResp as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertTrue(String(data: statusData, encoding: .utf8)?.contains("\"tracker\"") == true)
+
+        let (trackerData, trackerResp) = try await URLSession.shared.data(from: URL(string: "\(base)/api/v1/tracker")!)
+        XCTAssertEqual((trackerResp as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertTrue(String(data: trackerData, encoding: .utf8)?.contains("EV Coupe") == true)
+
+        let (jpegData, jpegResp) = try await URLSession.shared.data(from: URL(string: "\(base)/api/v1/preview.jpg")!)
+        XCTAssertEqual((jpegResp as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertEqual(jpegData.prefix(2), Data([0xFF, 0xD8]), "Expected real JPEG SOI header from /api/v1/preview.jpg")
+
+        var cmdReq = URLRequest(url: URL(string: "\(base)/api/v1/command?token=\(token)")!)
+        cmdReq.httpMethod = "POST"
+        cmdReq.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        cmdReq.httpBody = Data(#"{"action":"zoom","zoomFactor":2.0}"#.utf8)
+        let (_, cmdResp) = try await URLSession.shared.data(for: cmdReq)
+        XCTAssertEqual((cmdResp as? HTTPURLResponse)?.statusCode, 200)
+        let actualZoom = await MainActor.run { vm.viewfinderTools.zoomFactor }
+        XCTAssertEqual(actualZoom, 2.0, accuracy: 0.01)
+
+        // 5) `spatially://` URL Scheme deep link control
+        await MainActor.run {
+            vm.handleDeepLink(URL(string: "spatially://cinema?shutter=180&iso=400&wb=5600&log=true&guide=2.39:1&track=ball,vehicle&autofollow=true")!)
+            XCTAssertEqual(vm.cinemaControls.shutterAngle, .deg180)
+            XCTAssertEqual(vm.cinemaControls.manualISO, 400, accuracy: 0.1)
+            XCTAssertEqual(vm.cinemaControls.colorSpace, .appleLog)
+            XCTAssertEqual(vm.cinemaControls.frameGuide, .scope239)
+            XCTAssertEqual(vm.subjectTracker.enabledCategories, [.ball, .vehicle])
+        }
     }
 
     #if !targetEnvironment(simulator)

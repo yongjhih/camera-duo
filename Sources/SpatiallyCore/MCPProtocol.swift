@@ -302,6 +302,116 @@ public protocol SpatiallyMCPActionHandler: Sendable {
     func getDockKitState() async -> DockKitGimbalState
     func configureDockKit(_ patch: [String: MCPJSONValue]) async throws -> DockKitGimbalState
     func controlDockKitGimbal(action: String, arguments: [String: MCPJSONValue]) async throws -> DockKitGimbalState
+    func setZoomFactor(_ zoom: Double) async throws -> MCPAppStateSnapshot
+    func getCinemaControls() async -> CinemaProControlsState
+    func setCinemaControls(_ patch: [String: MCPJSONValue]) async throws -> CinemaProControlsState
+    func getSubjectTrackerState() async -> SubjectTrackerState
+    func configureSubjectTracker(_ patch: [String: MCPJSONValue]) async throws -> SubjectTrackerState
+    func captureStillPhoto() async throws -> String
+    func togglePauseRecording() async throws -> MCPAppStateSnapshot
+    func latestPreviewJPEG() async -> Data?
+}
+
+public extension SpatiallyMCPActionHandler {
+    func setZoomFactor(_ zoom: Double) async throws -> MCPAppStateSnapshot {
+        await getAppState()
+    }
+
+    func getCinemaControls() async -> CinemaProControlsState {
+        CinemaProControlsState()
+    }
+
+    func setCinemaControls(_ patch: [String: MCPJSONValue]) async throws -> CinemaProControlsState {
+        await getCinemaControls()
+    }
+
+    func getSubjectTrackerState() async -> SubjectTrackerState {
+        SubjectTrackerState()
+    }
+
+    func configureSubjectTracker(_ patch: [String: MCPJSONValue]) async throws -> SubjectTrackerState {
+        await getSubjectTrackerState()
+    }
+
+    func captureStillPhoto() async throws -> String {
+        "captured"
+    }
+
+    func togglePauseRecording() async throws -> MCPAppStateSnapshot {
+        await getAppState()
+    }
+
+    func latestPreviewJPEG() async -> Data? {
+        nil
+    }
+}
+
+/// Deep-link command parsed from `spatially://` URLs so Apple Shortcuts, Siri, and on-device
+/// Phone AI apps can trigger Spatial capture, zoom, cinema settings, or subject tracking in 1 tap.
+public struct SpatiallyDeepLink: Equatable, Sendable {
+    public let host: String
+    public let action: String?
+    public let profileId: String?
+    public let zoomFactor: Double?
+    public let hdrEnabled: Bool?
+    public let focusLocked: Bool?
+    public let trackEnabled: Bool?
+    public let trackCategories: [TrackableSubjectCategory]?
+    public let autoFollowDockKit: Bool?
+    public let enableMCP: Bool?
+    public let cinemaShutterAngle: Int?
+    public let cinemaISO: Double?
+    public let cinemaKelvin: Double?
+    public let cinemaAppleLog: Bool?
+    public let cinemaFrameGuide: String?
+
+    public static func parse(_ url: URL) -> SpatiallyDeepLink? {
+        guard url.scheme?.lowercased() == "spatially" else { return nil }
+        let host = (url.host ?? "capture").lowercased()
+        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        var params: [String: String] = [:]
+        for item in components?.queryItems ?? [] {
+            if let v = item.value {
+                params[item.name.lowercased()] = v
+            }
+        }
+        let boolParam: (String) -> Bool? = { key in
+            guard let raw = params[key]?.lowercased() else { return nil }
+            if ["1", "true", "yes", "on"].contains(raw) { return true }
+            if ["0", "false", "no", "off"].contains(raw) { return false }
+            return nil
+        }
+        let parsedCategories: [TrackableSubjectCategory]? = params["categories"]
+            .or(params["track"])
+            .map { raw in
+                raw.split(separator: ",")
+                    .compactMap { TrackableSubjectCategory(rawValue: $0.trimmingCharacters(in: .whitespaces).lowercased()) }
+            }
+        return SpatiallyDeepLink(
+            host: host,
+            action: params["action"]?.lowercased(),
+            profileId: params["profile"],
+            zoomFactor: params["zoom"].flatMap(Double.init),
+            hdrEnabled: boolParam("hdr"),
+            focusLocked: boolParam("focuslock"),
+            trackEnabled: boolParam("enabled") ?? (parsedCategories != nil ? true : nil),
+            trackCategories: parsedCategories,
+            autoFollowDockKit: boolParam("autofollow"),
+            enableMCP: boolParam("enable"),
+            cinemaShutterAngle: params["shutter"].flatMap(Int.init),
+            cinemaISO: params["iso"].flatMap(Double.init),
+            cinemaKelvin: params["wb"].flatMap(Double.init),
+            cinemaAppleLog: boolParam("log"),
+            cinemaFrameGuide: params["guide"]
+        )
+    }
+}
+
+private extension Optional where Wrapped == String {
+    func or(_ fallback: String?) -> String? {
+        if let self, !self.isEmpty { return self }
+        return fallback
+    }
 }
 
 /// Errors returned cleanly as MCP JSON-RPC tool errors.
@@ -323,7 +433,7 @@ public enum SpatiallyMCPError: Error, Equatable, LocalizedError {
 public final class SpatiallyMCPRouter: Sendable {
     public static let protocolVersion = "2025-03-26"
     public static let serverName = "spatially-ios"
-    public static let serverVersion = "1.0.0"
+    public static let serverVersion = "1.6.0"
 
     private let handler: any SpatiallyMCPActionHandler
     private let requiredToken: String?
@@ -339,7 +449,15 @@ public final class SpatiallyMCPRouter: Sendable {
         self.webModuleProvider = webModuleProvider
     }
 
-    /// Routes an incoming HTTP request across `/health`, `/state`, `/mcp`, `/mcp.html`, and `/web/*.mjs`.
+    private func isAuthorized(_ request: MCPHTTPRequest) -> Bool {
+        guard let expected = requiredToken, !expected.isEmpty else { return true }
+        if request.bearerToken == expected { return true }
+        if request.query["token"] == expected { return true }
+        return false
+    }
+
+    /// Routes an incoming HTTP request across `/health`, `/state`, `/mcp`, `/mcp.html`, `/web/*.mjs`,
+    /// and the Phone-AI REST API (`/api/v1/status`, `/api/v1/tracker`, `/api/v1/preview.jpg`, `/api/v1/command`, `/api/v1/openapi.json`).
     public func handleHTTP(_ request: MCPHTTPRequest) async -> MCPHTTPResponse {
         if request.method == "OPTIONS" {
             return MCPHTTPResponse(statusCode: 204, reasonPhrase: "No Content")
@@ -355,7 +473,12 @@ public final class SpatiallyMCPRouter: Sendable {
                 "endpoints": .object([
                     "mcpService": .string("/mcp"),
                     "mcpPage": .string("/mcp.html"),
-                    "state": .string("/state")
+                    "state": .string("/state"),
+                    "restStatus": .string("/api/v1/status"),
+                    "restTracker": .string("/api/v1/tracker"),
+                    "restPreviewJPEG": .string("/api/v1/preview.jpg"),
+                    "restCommand": .string("/api/v1/command"),
+                    "openAPI": .string("/api/v1/openapi.json")
                 ])
             ])
             return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: payload)
@@ -364,6 +487,63 @@ public final class SpatiallyMCPRouter: Sendable {
             let snapshot = await handler.getAppState()
             let data = (try? JSONEncoder().encode(snapshot)) ?? Data("{}".utf8)
             return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: data)
+
+        case ("GET", "/api/v1/status"):
+            let snapshot = await handler.getAppState()
+            let cinema = await handler.getCinemaControls()
+            let tracker = await handler.getSubjectTrackerState()
+            let dockKit = await handler.getDockKitState()
+            let combined = RESTCombinedStatus(
+                service: Self.serverName,
+                version: Self.serverVersion,
+                camera: snapshot,
+                cinema: cinema,
+                tracker: tracker,
+                dockKit: dockKit
+            )
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.sortedKeys]
+            let data = (try? encoder.encode(combined)) ?? Data("{}".utf8)
+            return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: data)
+
+        case ("GET", "/api/v1/tracker"):
+            let tracker = await handler.getSubjectTrackerState()
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.sortedKeys]
+            let data = (try? encoder.encode(tracker)) ?? Data("{}".utf8)
+            return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: data)
+
+        case ("GET", "/api/v1/preview.jpg"):
+            if let jpeg = await handler.latestPreviewJPEG(), !jpeg.isEmpty {
+                return MCPHTTPResponse(
+                    statusCode: 200,
+                    reasonPhrase: "OK",
+                    contentType: "image/jpeg",
+                    body: jpeg
+                )
+            }
+            return MCPHTTPResponse(
+                statusCode: 503,
+                reasonPhrase: "Service Unavailable",
+                body: Data("{\"error\":\"Live preview frame not yet ready\"}".utf8)
+            )
+
+        case ("GET", "/api/v1/openapi.json"):
+            return MCPHTTPResponse(
+                statusCode: 200,
+                reasonPhrase: "OK",
+                body: Data(Self.openAPISpecJSON.utf8)
+            )
+
+        case ("POST", "/api/v1/command"):
+            guard isAuthorized(request) else {
+                return MCPHTTPResponse(
+                    statusCode: 401,
+                    reasonPhrase: "Unauthorized",
+                    body: Data("{\"error\":\"Missing or invalid Authorization Bearer token / X-MCP-Key / ?token=\"}".utf8)
+                )
+            }
+            return await handleRESTCommand(body: request.body)
 
         case ("GET", "/"), ("GET", "/mcp.html"):
             let html = Data(Self.renderInAppMCPPageHTML().utf8)
@@ -392,7 +572,7 @@ public final class SpatiallyMCPRouter: Sendable {
             )
 
         case ("POST", "/mcp"):
-            if let expected = requiredToken, !expected.isEmpty, request.bearerToken != expected {
+            if !isAuthorized(request) {
                 return MCPHTTPResponse(
                     statusCode: 401,
                     reasonPhrase: "Unauthorized",
@@ -407,6 +587,82 @@ public final class SpatiallyMCPRouter: Sendable {
                 reasonPhrase: "Not Found",
                 body: Data("{\"error\":\"Not found\"}".utf8)
             )
+        }
+    }
+
+    private struct RESTCombinedStatus: Codable {
+        let service: String
+        let version: String
+        let camera: MCPAppStateSnapshot
+        let cinema: CinemaProControlsState
+        let tracker: SubjectTrackerState
+        let dockKit: DockKitGimbalState
+    }
+
+    /// Lightweight 1-call Phone-AI REST command endpoint (`POST /api/v1/command`) for Shortcuts & local AI apps.
+    private func handleRESTCommand(body: Data) async -> MCPHTTPResponse {
+        guard let raw = try? JSONDecoder().decode(MCPJSONValue.self, from: body),
+              let obj = raw.objectValue,
+              let action = obj["action"]?.stringValue?.lowercased() else {
+            return MCPHTTPResponse(
+                statusCode: 400,
+                reasonPhrase: "Bad Request",
+                body: Data("{\"ok\":false,\"error\":\"Expected JSON object with string 'action'\"}".utf8)
+            )
+        }
+
+        do {
+            let resultPayload: String
+            switch action {
+            case "photo", "capture_photo":
+                let saved = try await handler.captureStillPhoto()
+                resultPayload = String(data: encodeJSON(["ok": .bool(true), "action": .string(action), "result": .string(saved)]), encoding: .utf8) ?? "{}"
+            case "start_recording", "record":
+                let snap = try await handler.startRecording()
+                resultPayload = encodeToString(snap)
+            case "stop_recording", "stop":
+                let snap = try await handler.stopRecording()
+                resultPayload = encodeToString(snap)
+            case "pause", "resume", "pause_or_resume":
+                let snap = try await handler.togglePauseRecording()
+                resultPayload = encodeToString(snap)
+            case "zoom":
+                let factor = obj["zoomFactor"]?.doubleValue ?? obj["value"]?.doubleValue ?? 1.0
+                let snap = try await handler.setZoomFactor(factor)
+                resultPayload = encodeToString(snap)
+            case "profile":
+                let id = obj["profileId"]?.stringValue ?? SpatialCaptureProfile.routeB4K30HDR.id
+                let snap = try await handler.selectProfile(profileId: id, customBitrateMbps: obj["bitrateMbps"]?.doubleValue)
+                resultPayload = encodeToString(snap)
+            case "controls", "viewfinder":
+                let snap = try await handler.updateViewfinderTools(obj)
+                resultPayload = encodeToString(snap)
+            case "track", "subject_tracker":
+                let tracker = try await handler.configureSubjectTracker(obj)
+                resultPayload = encodeToString(tracker)
+            case "cinema":
+                let cinema = try await handler.setCinemaControls(obj)
+                resultPayload = encodeToString(cinema)
+            case "dockkit":
+                let subAction = obj["gimbalAction"]?.stringValue
+                if let subAction {
+                    let state = try await handler.controlDockKitGimbal(action: subAction, arguments: obj)
+                    resultPayload = encodeToString(state)
+                } else {
+                    let state = try await handler.configureDockKit(obj)
+                    resultPayload = encodeToString(state)
+                }
+            default:
+                return MCPHTTPResponse(
+                    statusCode: 400,
+                    reasonPhrase: "Bad Request",
+                    body: Data("{\"ok\":false,\"error\":\"Unsupported action: \(action)\"}".utf8)
+                )
+            }
+            return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: Data(resultPayload.utf8))
+        } catch {
+            let err = encodeJSON(["ok": .bool(false), "error": .string(error.localizedDescription)])
+            return MCPHTTPResponse(statusCode: 409, reasonPhrase: "Conflict", body: err)
         }
     }
 
@@ -488,6 +744,16 @@ public final class SpatiallyMCPRouter: Sendable {
                         "uri": .string("spatially://dockkit"),
                         "name": .string("Apple DockKit Gimbal Status (Flow 3 Pro)"),
                         "mimeType": .string("application/json")
+                    ]),
+                    .object([
+                        "uri": .string("spatially://tracker"),
+                        "name": .string("AI Subject Tracker (Face, Animal, Vehicle, Ball)"),
+                        "mimeType": .string("application/json")
+                    ]),
+                    .object([
+                        "uri": .string("spatially://cinema"),
+                        "name": .string("Blackmagic Cinema Pro Controls"),
+                        "mimeType": .string("application/json")
                     ])
                 ])
             ])
@@ -525,6 +791,10 @@ public final class SpatiallyMCPRouter: Sendable {
             jsonText = encodeToString(await handler.listClips())
         case "spatially://dockkit":
             jsonText = encodeToString(await handler.getDockKitState())
+        case "spatially://tracker":
+            jsonText = encodeToString(await handler.getSubjectTrackerState())
+        case "spatially://cinema":
+            jsonText = encodeToString(await handler.getCinemaControls())
         default:
             return MCPHTTPResponse(
                 statusCode: 200,
@@ -616,6 +886,25 @@ public final class SpatiallyMCPRouter: Sendable {
                     throw SpatiallyMCPError.invalidParameter("Missing required string parameter 'action'.")
                 }
                 text = encodeToString(try await handler.controlDockKitGimbal(action: action, arguments: arguments))
+
+            case "set_zoom_factor":
+                guard let factor = arguments["zoomFactor"]?.doubleValue else {
+                    throw SpatiallyMCPError.invalidParameter("Missing required number parameter 'zoomFactor'.")
+                }
+                text = encodeToString(try await handler.setZoomFactor(factor))
+
+            case "set_cinema_controls":
+                text = encodeToString(try await handler.setCinemaControls(arguments))
+
+            case "set_subject_tracker":
+                text = encodeToString(try await handler.configureSubjectTracker(arguments))
+
+            case "capture_spatial_photo":
+                let saved = try await handler.captureStillPhoto()
+                text = String(data: encodeJSON(["captured": .string(saved)]), encoding: .utf8) ?? "{}"
+
+            case "pause_or_resume_recording":
+                text = encodeToString(try await handler.togglePauseRecording())
 
             default:
                 return toolErrorResult("Unknown tool: \(name)")
@@ -818,8 +1107,71 @@ public final class SpatiallyMCPRouter: Sendable {
             ],
             required: ["action"],
             readOnly: false
+        ),
+        toolSchema(
+            name: "set_zoom_factor",
+            title: "Set Optical / Multi-Lens Zoom",
+            description: "Switch smoothly between 0.5x Ultra-Wide, 1x Wide, 2x, and 3x telephoto zoom.",
+            properties: [
+                "zoomFactor": .object(["type": .string("number"), "minimum": .number(0.5), "maximum": .number(3.0)])
+            ],
+            required: ["zoomFactor"],
+            readOnly: false
+        ),
+        toolSchema(
+            name: "set_cinema_controls",
+            title: "Configure Blackmagic Cinema Pro Controls",
+            description: "Adjust shutter angle (180°, 90°, 270°, 360°, auto), manual ISO, Kelvin white balance, Apple Log color space, frame guides (2.39:1, 1.85:1, 16:9), or cinema HUD.",
+            properties: [
+                "shutterAngle": .object(["type": .string("string"), "enum": .array([.string("auto"), .string("90"), .string("180"), .string("270"), .string("360")])]),
+                "manualISO": .object(["type": .string("number"), "minimum": .number(50), "maximum": .number(3200)]),
+                "whiteBalanceKelvin": .object(["type": .string("number"), "minimum": .number(2500), "maximum": .number(8500)]),
+                "colorSpace": .object(["type": .string("string"), "enum": .array([.string("rec709"), .string("hlg-hdr"), .string("apple-log")])]),
+                "frameGuide": .object(["type": .string("string"), "enum": .array([.string("off"), .string("2.39:1"), .string("1.85:1"), .string("16:9"), .string("4:3"), .string("1:1")])]),
+                "showCinemaHUD": .object(["type": .string("boolean")]),
+                "reset": .object(["type": .string("boolean")])
+            ],
+            required: [],
+            readOnly: false
+        ),
+        toolSchema(
+            name: "set_subject_tracker",
+            title: "Configure AI Subject Tracking & DockKit Follow",
+            description: "Enable or configure real-time Vision subject tracking (face, animal, vehicle, ball) with automatic stereo-safe DockKit gimbal follow.",
+            properties: [
+                "isEnabled": .object(["type": .string("boolean")]),
+                "categories": .object([
+                    "type": .string("array"),
+                    "items": .object(["type": .string("string"), "enum": .array([.string("face"), .string("animal"), .string("vehicle"), .string("ball")])])
+                ]),
+                "autoFollowDockKit": .object(["type": .string("boolean")]),
+                "lockPointX": .object(["type": .string("number"), "minimum": .number(0), "maximum": .number(1)]),
+                "lockPointY": .object(["type": .string("number"), "minimum": .number(0), "maximum": .number(1)])
+            ],
+            required: [],
+            readOnly: false
+        ),
+        toolSchema(
+            name: "capture_spatial_photo",
+            title: "Capture Spatial or 2D Photo",
+            description: "Snap a verified StereoPair HEIC Spatial Photo (in landscape) or upright 2D HEIC photo immediately.",
+            properties: [:],
+            required: [],
+            readOnly: false
+        ),
+        toolSchema(
+            name: "pause_or_resume_recording",
+            title: "Pause or Resume Active Recording",
+            description: "Pause an active spatial video recording or resume a paused recording into the same seamless MV-HEVC clip.",
+            properties: [:],
+            required: [],
+            readOnly: false
         )
     ]
+
+    public static let openAPISpecJSON: String = """
+    {"openapi":"3.1.0","info":{"title":"Spatially On-Device Phone AI REST & MCP API","version":"1.6.0"},"paths":{"/api/v1/status":{"get":{"summary":"Unified live camera, cinema, tracker & DockKit status"}},"/api/v1/tracker":{"get":{"summary":"Live Face/Animal/Vehicle/Ball detections & DockKit follow vector"}},"/api/v1/preview.jpg":{"get":{"summary":"Live viewfinder JPEG snapshot for multimodal Phone AI"}},"/api/v1/command":{"post":{"summary":"One-call camera control (photo, start_recording, stop_recording, pause, zoom, track, cinema, dockkit)"}},"/mcp":{"post":{"summary":"MCP 2025-03-26 JSON-RPC 2.0 endpoint (18 tools, 7 resources)"}}}}
+    """
 
     private static func toolSchema(
         name: String,

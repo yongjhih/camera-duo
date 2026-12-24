@@ -91,6 +91,44 @@ struct CalibrationSettingsView: View {
                             .truncationMode(.middle)
                     }
 
+                    LabeledContent("Phone-AI REST API") {
+                        Text("\(viewModel.mcpBaseURLString)/api/v1/command")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(SpatiallyTokens.accent)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+
+                    LabeledContent("Live Preview JPEG") {
+                        Text("\(viewModel.mcpBaseURLString)/api/v1/preview.jpg")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+
+                    LabeledContent("Shortcuts / URL Scheme") {
+                        Text("spatially://capture?action=photo")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+
+                    LabeledContent("Apple Watch Remote") {
+                        Text(viewModel.isAppleWatchConnected ? "Connected · Live Preview" : "Ready (WatchConnectivity)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(viewModel.isAppleWatchConnected ? Color.green : .secondary)
+                    }
+
+                    #if targetEnvironment(simulator)
+                    Toggle("FakeCamera Stereo Input (Simulator)", isOn: Binding(
+                        get: { viewModel.isFakeCameraActive },
+                        set: { viewModel.setFakeCameraEnabled($0) }
+                    ))
+                    .accessibilityIdentifier("fakeCameraSimulatorToggle")
+                    #endif
+
                     LabeledContent("Bearer Token") {
                         Text(viewModel.mcpSessionToken)
                             .font(.caption.monospacedDigit())

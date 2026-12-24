@@ -65,6 +65,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     public var previewMode: StereoPreviewMode = .sideBySide
     public var preferAppleLog: Bool = false
     public var onFramePairCaptured: ((CVPixelBuffer, CVPixelBuffer) -> Void)?
+    public var onPreviewBufferForWatch: ((CVPixelBuffer) -> Void)?
     public var onAudioLevelSampled: ((Double) -> Void)?
 
     public override init() {
@@ -784,6 +785,9 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
         if output === wideOutput {
             wideFramesReceived += 1
             latestWideFrame = (pixelBuffer, pts)
+            if !isPreviewingUltraWide {
+                onPreviewBufferForWatch?(pixelBuffer)
+            }
             // When recording standard 2D Portrait video at >= 1x, append Wide frames directly
             if let activeWriter = writer, !activeWriter.isSpatial3D, !isPreviewingUltraWide {
                 activeWriter.append2DFrame(pixelBuffer: pixelBuffer, presentationTime: pts)
@@ -792,6 +796,9 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
         } else if output === ultraWideOutput {
             ultraWideFramesReceived += 1
             latestUltraWideFrame = (pixelBuffer, pts)
+            if isPreviewingUltraWide {
+                onPreviewBufferForWatch?(pixelBuffer)
+            }
             // When recording standard 2D Portrait video at 0.5x (< 1x), append Ultra-Wide frames directly
             if let activeWriter = writer, !activeWriter.isSpatial3D, isPreviewingUltraWide {
                 activeWriter.append2DFrame(pixelBuffer: pixelBuffer, presentationTime: pts)

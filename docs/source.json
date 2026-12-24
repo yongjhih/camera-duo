@@ -22,11 +22,11 @@
       "category": "photo-video",
       "screenshotURLs": [
         "https://yongjhih.github.io/spatially/assets/app-capture-dark.webp",
+        "https://yongjhih.github.io/spatially/assets/app-ai-tracking.webp",
+        "https://yongjhih.github.io/spatially/assets/app-cinema-tools.webp",
         "https://yongjhih.github.io/spatially/assets/app-capture-tools.webp",
         "https://yongjhih.github.io/spatially/assets/app-ai-chat.webp",
-        "https://yongjhih.github.io/spatially/assets/app-3d-viewer.webp",
-        "https://yongjhih.github.io/spatially/assets/app-library-light.webp",
-        "https://yongjhih.github.io/spatially/assets/app-optics-dark.webp"
+        "https://yongjhih.github.io/spatially/assets/app-3d-viewer.webp"
       ],
       "appPermissions": {
         "entitlements": [],
@@ -39,6 +39,16 @@
         }
       },
       "versions": [
+        {
+          "version": "1.6.0",
+          "buildVersion": "10600",
+          "date": "2026-12-24",
+          "localizedDescription": "Spatially v1.6.0: Native Apple Watch Remote Control + live WatchConnectivity JPEG viewfinder preview (Digital Crown 0.5x-3x zoom, 3s timer, Pause/Resume, Still Photo), Vision AI multi-subject recognition & DockKit Auto-Follow for Face / Animal / Vehicle / Ball (Pro Tools -> AI), Phone-AI REST API (/api/v1/status, /api/v1/tracker, /api/v1/preview.jpg, /api/v1/command) + 18-tool MCP + spatially:// Shortcuts URL scheme, and deterministic FakeCamera stereo input engine enabling full Simulator-only unit, integration & E2E verification without requiring a physical iPhone.",
+          "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.6.0/Spatially.ipa",
+          "size": 10555960,
+          "minOSVersion": "17.4",
+          "sha256": "eb379e08f18a17f1841869c6172a71330f34e6ef1043ac4d4567bc391bc778e9"
+        },
         {
           "version": "1.5.0",
           "buildVersion": "10500",
@@ -120,14 +130,24 @@
           "sha256": "b46e4e2868c00e04dabf8913d4fab5566827d7230d5847eb53a5bca50d9b3909"
         }
       ],
-      "version": "1.5.0",
+      "version": "1.6.0",
       "versionDate": "2026-12-24",
-      "versionDescription": "Spatially v1.5.0: Zero-stall .5/1/2/3 lens switching via dedicated triple AVCaptureVideoPreviewLayer (eliminating Multi-Cam freeze/SIGKILL), razor-sharp Focus Lock freezing exact live autofocus position without jump/blur, Blackmagic Camera cinema controls tucked cleanly inside Pro Tools -> CINE (180° Shutter Angle, Manual ISO, Kelvin WB, Apple Log, Frame Guides, optional Cinema HUD + live stereo dB meter), and full Foldable Duo / iPad / Touch MacBook layout parity.",
-      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.5.0/Spatially.ipa",
-      "size": 8497547
+      "versionDescription": "Spatially v1.6.0: Apple Watch Remote + Live Viewfinder Preview, Vision AI Face/Animal/Vehicle/Ball Tracking + DockKit Auto-Follow, Phone-AI REST API (/api/v1/*) + 18-tool MCP + spatially:// URL Scheme, and FakeCamera Stereo Input Engine for 100% Simulator-only E2E verification.",
+      "downloadURL": "https://github.com/yongjhih/spatially/releases/download/v1.6.0/Spatially.ipa",
+      "size": 10555960
     }
   ],
   "news": [
+    {
+      "title": "Spatially v1.6.0 Released (Apple Watch Live Remote + Vision AI Tracking + Phone-AI API + FakeCamera E2E)",
+      "identifier": "spatially-v1.6.0",
+      "caption": "Native Apple Watch companion with live JPEG viewfinder preview & Digital Crown zoom, Vision AI Face/Animal/Vehicle/Ball tracking with DockKit Auto-Follow, Phone-AI REST API (/api/v1/*) + 18-tool MCP + spatially:// URL scheme, and FakeCamera Simulator E2E engine.",
+      "date": "2026-12-24",
+      "tintColor": "#08738A",
+      "imageURL": "https://yongjhih.github.io/spatially/assets/app-ai-tracking.webp",
+      "appID": "com.github.yongjhih.spatially",
+      "notify": true
+    },
     {
       "title": "Spatially v1.5.0 Released (Zero-Stall Zoom + Sharp Focus Lock + Blackmagic Cinema)",
       "identifier": "spatially-v1.5.0",
