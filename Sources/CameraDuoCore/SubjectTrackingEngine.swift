@@ -433,9 +433,13 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
             }
         detectedSubjects = filtered
 
-        // When the user explicitly tapped an arbitrary object (tracked via Vision VNTrackObjectRequest),
-        // preserve that pinned target instead of letting unrelated auto-detections hijack it.
-        if isPinnedCustomTarget, let pinned = activeTarget {
+        // Once the user pins a custom or salient object (small figurine, bottle, package, etc.),
+        // Vision's 30Hz VNTrackObjectRequest(.accurate) is the sole owner of `activeTarget.boundingBox`.
+        // `ingest(detections:)` still refreshes `detectedSubjects` (for Group Auto-Zoom), but MUST NEVER
+        // hijack or overwrite the pinned object with an unrelated face/body/desk detection!
+        if isUserPinned,
+           let pinned = activeTarget,
+           (isPinnedCustomTarget || pinned.regionKind == .salientObject || pinned.regionKind == .customPoint) {
             let cmd = Self.computeFollowCommand(
                 subjectCenter: pinned.center,
                 framingTarget: framingTarget,
@@ -454,22 +458,29 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
             return nil
         }
 
-        // Sticky lock: prefer the detection best matching the previous active target (exact ID or IoU + proximity)
+        // Sticky lock: prefer the detection best matching the previous active target (exact ID or IoU + proximity).
+        // When user-pinned to a semantic region (e.g. face/pet/ball), restrict sticky updates to the SAME regionKind!
+        // Passive `.salientObject` hint boxes are NEVER auto-locked when `!isUserPinned` (only locked on explicit user tap),
+        // so when no face/pet/vehicle/ball is in frame, the viewfinder stays clean with ZERO forced tags!
+        let autoLockPool = filtered.filter { $0.regionKind != .salientObject }
         if let previous = activeTarget {
-            if let exactID = filtered.first(where: { $0.id == previous.id }) {
+            let stickyPool = isUserPinned
+                ? filtered.filter { $0.regionKind == previous.regionKind }
+                : autoLockPool
+            if let exactID = stickyPool.first(where: { $0.id == previous.id }) {
                 activeTarget = exactID
             } else {
-                let bestSticky = filtered.max { a, b in
+                let bestSticky = stickyPool.max { a, b in
                     scoreStickyMatch(candidate: a, previous: previous) < scoreStickyMatch(candidate: b, previous: previous)
                 }
                 if let bestSticky, scoreStickyMatch(candidate: bestSticky, previous: previous) >= 0.25 {
                     activeTarget = bestSticky
                 } else if !isUserPinned {
-                    activeTarget = pickPrimaryTarget(from: filtered, near: framingTarget)
+                    activeTarget = pickPrimaryTarget(from: autoLockPool, near: framingTarget)
                 }
             }
         } else {
-            activeTarget = pickPrimaryTarget(from: filtered, near: framingTarget)
+            activeTarget = pickPrimaryTarget(from: autoLockPool, near: framingTarget)
         }
 
         guard let locked = activeTarget else {
@@ -491,10 +502,27 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
     /// When nested boxes both contain `point` (e.g., `humanFace` inside `humanBody`, or `animalFace` inside
     /// `animalBody`), automatically selects the tightest, most specific region so tapping a face locks the
     /// face while tapping the torso locks the body!
+    ///
+    /// When `allowProximityFallback` is `false` (used when re-tapping a new area while ALREADY pinned),
+    /// only accepts a direct containing hit on a DIFFERENT candidate so tapping a new bottle/doll/package
+    /// never gets magnetically pulled back onto the previously locked target!
     @discardableResult
-    public mutating func lockTarget(near point: NormalizedPoint) -> DetectedSubject? {
-        guard !detectedSubjects.isEmpty else { return nil }
-        let containing = detectedSubjects.filter { $0.boundingBox.contains(point) }
+    public mutating func lockTarget(
+        near point: NormalizedPoint,
+        excludeTargetID: String? = nil,
+        allowProximityFallback: Bool = true
+    ) -> DetectedSubject? {
+        let pool = detectedSubjects.filter { $0.id != excludeTargetID }
+        guard !pool.isEmpty else { return nil }
+        let containing = pool.filter { candidate in
+            guard candidate.boundingBox.contains(point) else { return false }
+            // Never auto-lock onto a huge coarse foreground blob (>22% of screen) on tap — let 2.6x zoomed ROI
+            // segmentation isolate the exact small figurine/item right under the user's finger instead!
+            if candidate.regionKind == .salientObject && candidate.boundingBox.area > 0.22 {
+                return false
+            }
+            return true
+        }
         if !containing.isEmpty {
             let best = containing.min { a, b in
                 let areaRatio = a.boundingBox.area / max(0.0001, b.boundingBox.area)
@@ -512,7 +540,8 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
                 return best
             }
         }
-        let nearest = detectedSubjects.min { a, b in
+        guard allowProximityFallback else { return nil }
+        let nearest = pool.min { a, b in
             Self.distance(from: point, to: a.boundingBox) < Self.distance(from: point, to: b.boundingBox)
         }
         if let nearest,
@@ -528,18 +557,28 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
     /// Tap-to-Follow: automatically determines the best tracking bounding box at `point`:
     /// 1. Tightest containing detected region (`humanFace` vs `humanBody`, `animalFace` vs `animalBody`, `vehicle`, `ball`)
     /// 2. Best containing Vision salient object box (`salientObjectBoxes`) for arbitrary desk/real-world objects
-    /// 3. Fallback tight custom tracking box centered on `point` (`customPoint`) to avoid grabbing background
+    /// 3. Fallback tight custom tracking box centered on `point` (`customPoint`) — immediately refined by
+    ///    on-demand Vision Foreground Instance Segmentation + Rectangle Detection (~25ms)!
+    ///
+    /// If the user is ALREADY pinned and taps a new area, excludes the old target & disables proximity snap
+    /// so re-tapping anywhere cleanly searches & locks onto the newly tapped region!
     @discardableResult
     public mutating func pinTarget(
         at point: NormalizedPoint,
         salientObjectBoxes: [NormalizedRect] = [],
-        defaultBoxWidth: Double = 0.13,
-        defaultBoxHeight: Double = 0.13,
+        defaultBoxWidth: Double = 0.11,
+        defaultBoxHeight: Double = 0.11,
         framingTarget: NormalizedPoint = .center,
         maxStereoSafeVelocityDegPerSec: Double = 32.0,
         orientation: DeviceOrientation = .portrait
     ) -> DetectedSubject {
-        if let matched = lockTarget(near: point) {
+        let wasAlreadyPinned = isUserPinned
+        let previousID = wasAlreadyPinned ? activeTarget?.id : nil
+        if let matched = lockTarget(
+            near: point,
+            excludeTargetID: previousID,
+            allowProximityFallback: !wasAlreadyPinned
+        ) {
             let cmd = Self.computeFollowCommand(
                 subjectCenter: matched.center,
                 framingTarget: framingTarget,
@@ -599,22 +638,32 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
 
     /// Updates the moving bounding box of a user-pinned target from high-frequency Vision `VNTrackObjectRequest`
     /// frames (~20 Hz) so the on-screen selection window glides continuously with the tracked object.
+    /// Updates the moving bounding box of a user-pinned target from high-frequency Vision `VNTrackObjectRequest`
+    /// frames (~20 Hz) with adaptive EMA smoothing + micro-jitter deadband so the on-screen selection window
+    /// glides smoothly without vibrating when the object is stationary.
     @discardableResult
     public mutating func updatePinnedObjectBox(
         _ boundingBox: NormalizedRect,
         confidence: Double,
         framingTarget: NormalizedPoint = .center,
         maxStereoSafeVelocityDegPerSec: Double = 32.0,
-        orientation: DeviceOrientation = .portrait
+        orientation: DeviceOrientation = .portrait,
+        applySmoothing: Bool = true
     ) -> GimbalFollowCommand? {
         guard isEnabled, isUserPinned, let current = activeTarget else {
             return nil
+        }
+        let smoothedBox: NormalizedRect
+        if applySmoothing {
+            smoothedBox = Self.smoothBoundingBox(previous: current.boundingBox, incoming: boundingBox)
+        } else {
+            smoothedBox = boundingBox
         }
         let updated = DetectedSubject(
             id: current.id,
             category: current.category,
             regionKind: current.regionKind,
-            boundingBox: boundingBox,
+            boundingBox: smoothedBox,
             confidence: confidence,
             label: current.label
         )
@@ -633,6 +682,35 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         return cmd
     }
 
+    /// Adaptive filter tuned for small handheld figurines & moving subjects:
+    /// - Position `(cx, cy)` tracks snappily (`0.50...0.85`) with tight `0.005` (~2pt) deadband so the box sticks like glue
+    /// - Size `(width, height)` uses heavy anti-breathing damping (`0.08`) + `4.5%` deadband so the box NEVER pulses big <-> small!
+    public static func smoothBoundingBox(
+        previous: NormalizedRect,
+        incoming: NormalizedRect
+    ) -> NormalizedRect {
+        let centerDelta = hypot(incoming.center.x - previous.center.x, incoming.center.y - previous.center.y)
+        let sizeDelta = max(abs(incoming.width - previous.width), abs(incoming.height - previous.height))
+        // Deadband: hold completely still against tiny sub-2pt sensor noise
+        if centerDelta < 0.005 && sizeDelta < 0.045 {
+            return previous
+        }
+        // Snappy position response so small moving models never outrun the reticle
+        let posAlpha = centerDelta < 0.005 ? 0.0 : min(0.85, max(0.50, centerDelta * 6.0))
+        // Heavy size damping eliminates annoying big<->small breathing while still adapting to genuine Z-depth approach
+        let sizeAlpha = sizeDelta < 0.045 ? 0.0 : 0.08
+        let cx = previous.center.x + (incoming.center.x - previous.center.x) * posAlpha
+        let cy = previous.center.y + (incoming.center.y - previous.center.y) * posAlpha
+        let w = previous.width + (incoming.width - previous.width) * sizeAlpha
+        let h = previous.height + (incoming.height - previous.height) * sizeAlpha
+        return NormalizedRect(
+            x: min(max(cx - w / 2.0, 0.0), 1.0 - w),
+            y: min(max(cy - h / 2.0, 0.0), 1.0 - h),
+            width: w,
+            height: h
+        )
+    }
+
     /// Snaps a user-pinned custom target box to a higher-precision bounding box returned by
     /// on-demand Apple Vision Foreground Instance Segmentation / Rectangle Detection (~25 ms after tap).
     @discardableResult
@@ -643,7 +721,10 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         maxStereoSafeVelocityDegPerSec: Double = 32.0,
         orientation: DeviceOrientation = .portrait
     ) -> DetectedSubject? {
-        guard isEnabled, isPinnedCustomTarget, let current = activeTarget else {
+        guard isEnabled,
+              isUserPinned,
+              let current = activeTarget,
+              (isPinnedCustomTarget || current.regionKind == .salientObject || current.regionKind == .customPoint) else {
             return nil
         }
         let refined = DetectedSubject(
@@ -705,7 +786,7 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
             let w = Double(maxX[id] - minX[id] + stride) / Double(width)
             let h = Double(maxY[id] - minY[id] + stride) / Double(height)
             let area = w * h
-            guard area >= 0.004, area <= 0.72 else { continue }
+            guard area >= 0.012, area <= 0.26 else { continue }
             let padX = min(0.012, w * 0.05)
             let padY = min(0.012, h * 0.05)
             let left = max(0.0, Double(minX[id]) / Double(width) - padX)
@@ -807,26 +888,90 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         return NormalizedRect(x: left, y: top, width: right - left, height: bottom - top)
     }
 
-    /// 3-tier object box selector for arbitrary tapped items (bottles, jars, snack wrappers, boxes):
-    /// 1. Pixel-exact Foreground Instance Mask box (best for bottles, cans, jars, cups & 3D items)
+    /// Computes a clamped local ROI crop rectangle (top-left normalized `0...1`) centered on `center`
+    /// so small figurines/models get magnified ~2.6× before Apple Vision Foreground Instance Mask & Contour
+    /// segmentation runs!
+    public static func roiPatchRect(
+        around center: NormalizedPoint,
+        patchScale: Double = 0.38
+    ) -> NormalizedRect {
+        let s = min(max(patchScale, 0.20), 0.85)
+        let x = min(max(center.x - s / 2.0, 0.0), 1.0 - s)
+        let y = min(max(center.y - s / 2.0, 0.0), 1.0 - s)
+        return NormalizedRect(x: x, y: y, width: s, height: s)
+    }
+
+    /// Maps a bounding box detected inside a local ROI crop (`0...1` inside `roiPatch`) back to full-frame
+    /// normalized buffer coordinates (`0...1`).
+    public static func mapROIBoxToFullBuffer(
+        _ roiBox: NormalizedRect,
+        roiPatch: NormalizedRect
+    ) -> NormalizedRect {
+        let x = min(max(roiPatch.x + roiBox.x * roiPatch.width, 0.0), 1.0)
+        let y = min(max(roiPatch.y + roiBox.y * roiPatch.height, 0.0), 1.0)
+        let w = min(max(roiBox.width * roiPatch.width, 0.01), 1.0 - x)
+        let h = min(max(roiBox.height * roiPatch.height, 0.01), 1.0 - y)
+        return NormalizedRect(x: x, y: y, width: w, height: h)
+    }
+
+    /// Hard Anti-Inflation Scale Lock for `VNTrackObjectRequest`:
+    /// Keeps the tracker's `(centerX, centerY)` 100% responsive while preventing KCF scale-pyramid drift from
+    /// self-inflating a small object's tracking box onto the desk/background.
+    /// Returns `didExceedInflationLimit = true` when KCF's internal box bloated or collapsed past safe bounds
+    /// so the caller immediately re-seeds KCF with the clean `lockedSize`!
+    public static func clampTrackedTemplateBox(
+        raw: NormalizedRect,
+        lockedSize: (width: Double, height: Double),
+        minScale: Double = 0.86,
+        maxScale: Double = 1.14
+    ) -> (box: NormalizedRect, didExceedInflationLimit: Bool) {
+        let safeW = max(0.03, lockedSize.width)
+        let safeH = max(0.03, lockedSize.height)
+        let ratioW = raw.width / safeW
+        let ratioH = raw.height / safeH
+        let didExceed = ratioW > (maxScale + 0.04) || ratioH > (maxScale + 0.04)
+            || ratioW < (minScale - 0.06) || ratioH < (minScale - 0.06)
+
+        let clampedW = min(max(raw.width, safeW * minScale), safeW * maxScale)
+        let clampedH = min(max(raw.height, safeH * minScale), safeH * maxScale)
+        let cx = raw.center.x
+        let cy = raw.center.y
+        let clampedRect = NormalizedRect(
+            x: min(max(cx - clampedW / 2.0, 0.0), 1.0 - clampedW),
+            y: min(max(cy - clampedH / 2.0, 0.0), 1.0 - clampedH),
+            width: clampedW,
+            height: clampedH
+        )
+        return (clampedRect, didExceed)
+    }
+
+    /// 4-tier object box selector for arbitrary tapped items (small figurines, bottles, jars, snack wrappers, boxes):
+    /// 1. Pixel-exact Foreground Instance Mask box (zoomed ROI for small models, full-frame for large items)
     /// 2. Tightest containing detected Rectangle box (best for flat wrappers, pouches, cartons & cards)
-    /// 3. Tightest containing Saliency box (general fallback)
+    /// 3. Tightest containing Zoomed-ROI Contour box (silhouette fallback for tiny models on textured desks!)
+    /// 4. Compact containing Saliency box (strictly capped at `area <= 0.28` so unrecognized small models never swallow the desk!)
     public static func selectBestSegmentedObjectBox(
         at viewfinderPoint: NormalizedPoint,
         instanceBox: NormalizedRect?,
         rectangleBoxes: [NormalizedRect],
+        roiContourBoxes: [NormalizedRect] = [],
         salientBoxes: [NormalizedRect]
     ) -> NormalizedRect? {
-        if let inst = instanceBox, inst.area >= 0.0025, inst.area <= 0.82 {
+        if let inst = instanceBox, inst.area >= 0.0015, inst.area <= 0.82 {
             return inst
         }
         if let bestRect = rectangleBoxes
-            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.003 && $0.area <= 0.72 })
+            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.002 && $0.area <= 0.72 })
             .min(by: { $0.area < $1.area }) {
             return bestRect
         }
+        if let bestContour = roiContourBoxes
+            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.0015 && $0.area <= 0.24 })
+            .min(by: { $0.area < $1.area }) {
+            return bestContour
+        }
         if let bestSalient = salientBoxes
-            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.004 && $0.area <= 0.65 })
+            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.004 && $0.area <= 0.28 })
             .min(by: { $0.area < $1.area }) {
             return bestSalient
         }
@@ -843,30 +988,74 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         }
     }
 
-    /// Smooth, anti-hunting cinematic auto-zoom framing policy (opt-in, default OFF).
-    /// Keeps the tracked subject comfortably sized within `22%...44%` of the viewfinder frame:
-    /// - Inside deadband (`0.22...0.44`): returns `nil` (zero zoom hunting)
-    /// - Too small (`< 0.22`): smoothly damps zoom IN toward `maxZoom`
-    /// - Too large (`> 0.44`): smoothly damps zoom OUT toward `minZoom` (`1.0×` in 3D Spatial mode, `0.5×` in 2D)
+    /// Smooth, anti-hunting Center-Stage-style auto-zoom framing policy (opt-in, default OFF).
+    /// - **Single subject**: keeps the target comfortably framed within `22%...44%` of the viewfinder.
+    /// - **Group / Multi-character**: detects when additional people or pets enter the frame, computes the
+    ///   union bounding box of all live characters, and smoothly zooms OUT if any character approaches the
+    ///   frame edge (`< 10%` margin) or the group span exceeds `72%` — respecting `minZoom` (`1.0×` in 3D, `0.5×` in 2D)!
     public static func computeAutoZoomTarget(
         currentZoom: Double,
         subjectBox: NormalizedRect,
+        otherSubjects: [DetectedSubject] = [],
         minZoom: Double = 1.0,
         maxZoom: Double = 3.0
     ) -> Double? {
-        let sizeRatio = max(subjectBox.width, subjectBox.height)
-        guard sizeRatio > 0.02 else { return nil }
-        let lowerBand = 0.22
-        let upperBand = 0.44
-        guard sizeRatio < lowerBand || sizeRatio > upperBand else { return nil }
+        // Include any additional live characters (people/pets) with solid confidence to form a group union box
+        let companionBoxes = otherSubjects
+            .filter { det in
+                det.confidence >= 0.50
+                    && (det.regionKind == .humanFace
+                        || det.regionKind == .humanBody
+                        || det.regionKind == .animalFace
+                        || det.regionKind == .animalBody)
+                    && det.boundingBox.iou(with: subjectBox) < 0.65
+            }
+            .map(\.boundingBox)
 
-        let targetRatio = sizeRatio < lowerBand ? 0.30 : 0.34
-        let rawIdeal = currentZoom * (targetRatio / max(0.08, sizeRatio))
-        let damping = sizeRatio < lowerBand ? 0.30 : 0.35
-        let blended = currentZoom + (rawIdeal - currentZoom) * damping
-        let clamped = min(max(blended, minZoom), maxZoom)
-        let rounded = (clamped * 20.0).rounded() / 20.0
-        guard abs(rounded - currentZoom) >= 0.08 else { return nil }
+        let allBoxes = [subjectBox] + companionBoxes
+        let isGroup = allBoxes.count >= 2
+
+        let unionMinX = allBoxes.map(\.x).min() ?? subjectBox.x
+        let unionMinY = allBoxes.map(\.y).min() ?? subjectBox.y
+        let unionMaxX = allBoxes.map { $0.x + $0.width }.max() ?? (subjectBox.x + subjectBox.width)
+        let unionMaxY = allBoxes.map { $0.y + $0.height }.max() ?? (subjectBox.y + subjectBox.height)
+        let unionBox = NormalizedRect(
+            x: unionMinX,
+            y: unionMinY,
+            width: unionMaxX - unionMinX,
+            height: unionMaxY - unionMinY
+        )
+
+        let sizeRatio = max(unionBox.width, unionBox.height)
+        guard sizeRatio > 0.02 else { return nil }
+
+        // Edge breathing-room check: if a second character is near any frame edge, smoothly zoom OUT!
+        let nearEdge = isGroup && (
+            unionMinX < 0.10 || unionMaxX > 0.90 || unionMinY < 0.10 || unionMaxY > 0.90
+        )
+
+        let lowerBand = isGroup ? 0.34 : 0.20
+        let upperBand = isGroup ? 0.72 : 0.48
+
+        if !nearEdge && sizeRatio >= lowerBand && sizeRatio <= upperBand {
+            return nil
+        }
+
+        let desiredZoom: Double
+        if nearEdge || sizeRatio > upperBand {
+            let targetSpan = isGroup ? 0.54 : 0.34
+            let effectiveRatio = max(sizeRatio, nearEdge ? 0.86 : sizeRatio)
+            let rawIdeal = currentZoom * (targetSpan / effectiveRatio)
+            desiredZoom = currentZoom + (rawIdeal - currentZoom) * 0.60
+        } else {
+            let targetSpan = isGroup ? 0.46 : 0.29
+            let rawIdeal = currentZoom * (targetSpan / max(0.08, sizeRatio))
+            desiredZoom = currentZoom + (rawIdeal - currentZoom) * 0.48
+        }
+
+        let clamped = min(max(desiredZoom, minZoom), maxZoom)
+        let rounded = (clamped * 100.0).rounded() / 100.0
+        guard abs(rounded - currentZoom) >= 0.05 else { return nil }
         return rounded
     }
 
@@ -904,7 +1093,7 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
     public static func computeFollowCommand(
         subjectCenter: NormalizedPoint,
         framingTarget: NormalizedPoint = .center,
-        deadzone: Double = 0.045,
+        deadzone: Double = 0.06,
         maxVelocityDegPerSec: Double = 32.0,
         orientation: DeviceOrientation = .portrait
     ) -> GimbalFollowCommand {
@@ -937,11 +1126,13 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
                 isCentered: true
             )
         }
-        // Proportional gain clamped strictly to stereo-safe gimbal angular velocity (prevents Vision Pro nausea)
-        let rawPan = panError * 95.0
-        let rawTilt = tiltError * 70.0
+        // Critically-damped proportional gain clamped to stereo-safe angular velocity
+        let effectivePan = abs(panError) <= deadzone ? 0.0 : panError
+        let effectiveTilt = abs(tiltError) <= deadzone ? 0.0 : tiltError
+        let rawPan = effectivePan * 72.0
+        let rawTilt = effectiveTilt * 55.0
         let pan = min(max(rawPan, -maxVelocityDegPerSec), maxVelocityDegPerSec)
-        let tilt = min(max(rawTilt, -maxVelocityDegPerSec * 0.75), maxVelocityDegPerSec * 0.75)
+        let tilt = min(max(rawTilt, -maxVelocityDegPerSec * 0.70), maxVelocityDegPerSec * 0.70)
         return GimbalFollowCommand(
             targetPoint: subjectCenter,
             panVelocityDegPerSec: (pan * 10.0).rounded() / 10.0,

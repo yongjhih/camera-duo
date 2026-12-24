@@ -69,13 +69,15 @@ final class RecordingSessionStateTests: XCTestCase {
         XCTAssertEqual(ThermalLevel.fair.label, "Warm")
         XCTAssertEqual(ThermalLevel.critical.label, "Critical")
 
-        // Critical thermal forces safe stop
+        // Critical thermal surfaces warning while still allowing recording (matching Apple Native Camera)
         controller.updateThermalLevel(.critical, now: 45.0)
-        XCTAssertEqual(controller.phase, .finishing)
-        XCTAssertEqual(controller.lastElapsedSeconds, 35.0, accuracy: 0.001)
+        XCTAssertTrue(controller.phase.isRecording)
         XCTAssertTrue(controller.warnings.contains(.thermalCriticalStop))
 
+        _ = controller.stopRecording(at: 45.0)
+        XCTAssertEqual(controller.lastElapsedSeconds, 35.0, accuracy: 0.001)
         controller.completeFinishing()
+        XCTAssertTrue(controller.canStartRecording, "Critical thermal warns & throttles bitrate without hard-blocking the shutter")
         controller.updateThermalLevel(.nominal, now: 50.0)
         controller.updateAvailableStorage(1_600_000_000) // ~100 MB usable < 2 min
         XCTAssertTrue(controller.warnings.contains(.lowStorageWarning))

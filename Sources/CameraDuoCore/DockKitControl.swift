@@ -160,6 +160,53 @@ public struct DockKitGimbalState: Equatable, Codable, Sendable {
         )
     }
 
+    /// Detects manual user intervention on the physical DockKit gimbal (joystick push or hand twist)
+    /// by comparing actual `motionStates.angularVelocities` against our last commanded angular velocity.
+    /// Carefully ignores normal motor ramp-up lag (`|actual| <= |commanded|` in the same direction)
+    /// so it never false-triggers during normal auto-follow.
+    public static func isManualMotionOverride(
+        commandedPitchRad: Double,
+        commandedYawRad: Double,
+        actualPitchRad: Double,
+        actualYawRad: Double
+    ) -> Bool {
+        func axisOverridden(commanded: Double, actual: Double) -> Bool {
+            let absCmd = abs(commanded)
+            let absAct = abs(actual)
+            // 1. We commanded stop/centered, yet user physically moved the gimbal (> ~14 deg/s)
+            if absCmd < 0.05 {
+                return absAct > 0.24
+            }
+            // 2. User pushed joystick in the OPPOSITE direction of our command (> ~14 deg/s)
+            if (commanded > 0 && actual < -0.24) || (commanded < 0 && actual > 0.24) {
+                return true
+            }
+            // 3. User cranked joystick dramatically faster than our commanded velocity (> +31 deg/s)
+            return absAct > (absCmd + 0.55)
+        }
+        return axisOverridden(commanded: commandedPitchRad, actual: actualPitchRad)
+            || axisOverridden(commanded: commandedYawRad, actual: actualYawRad)
+    }
+
+    /// Whether the HUD Follow toggle should be interactive (only when physically docked to a DockKit gimbal).
+    public var isFollowControlAvailable: Bool {
+        isDocked
+    }
+
+    /// Resolves the DockKit hardware tracking mode corresponding to the App's Follow switch state.
+    public static func resolvedTrackingMode(
+        forFollowEnabled enabled: Bool,
+        preferCustomStereo: Bool = true
+    ) -> DockKitTrackingMode {
+        guard enabled else { return .manualLocked }
+        return preferCustomStereo ? .customStereoTracking : .systemTracking
+    }
+
+    /// Resolves whether the App's Follow switch should be ON for a given DockKit hardware tracking mode.
+    public static func resolvedFollowEnabled(for trackingMode: DockKitTrackingMode) -> Bool {
+        trackingMode != .manualLocked
+    }
+
     public var statusBadgeText: String {
         guard isDocked else { return "NFC Dock" }
         return "\(accessoryName) · \(trackingMode.displayName)"

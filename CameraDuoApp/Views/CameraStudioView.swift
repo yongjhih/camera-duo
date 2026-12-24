@@ -213,6 +213,8 @@ struct CameraStudioView: View {
     @State private var lastZoomHapticMark: Double = 1.0
     @State private var modeInteractiveProgress: CGFloat?
     @State private var modeDragStartProgress: CGFloat?
+    @State private var lastViewfinderTapAt: TimeInterval = 0
+    @State private var lastViewfinderTapLocation: CGPoint = .zero
     @State private var isPhotoCaptureFadingIndicator = false
     @State private var indicatorFadeRestoreTask: Task<Void, Never>?
     @Namespace private var modePillNamespace
@@ -528,7 +530,7 @@ struct CameraStudioView: View {
                     thermalForecastOverlayCard
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .topTrailing)))
                 }
-                if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.isFocusLocked || viewModel.dockKitState.isDocked {
+                if shouldShowMonitoringBadgesRow {
                     monitoringBadgesRow
                 }
                 if !viewModel.sessionController.warnings.isEmpty {
@@ -555,7 +557,7 @@ struct CameraStudioView: View {
                     }
                     thermalAndRateBadge
 
-                    if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.isFocusLocked || viewModel.dockKitState.isDocked {
+                    if shouldShowMonitoringBadgesRow {
                         monitoringBadgesRow
                     }
                     Spacer()
@@ -711,7 +713,7 @@ struct CameraStudioView: View {
                         thermalForecastOverlayCard
                             .frame(maxWidth: 440)
                     }
-                    if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.isFocusLocked || viewModel.dockKitState.isDocked {
+                    if shouldShowMonitoringBadgesRow {
                         monitoringBadgesRow
                     }
                     if !viewModel.sessionController.warnings.isEmpty {
@@ -873,25 +875,39 @@ struct CameraStudioView: View {
                         let nx = value.location.x / max(1, geo.size.width)
                         let ny = value.location.y / max(1, geo.size.height)
                         let tapPoint = NormalizedPoint(x: nx, y: ny)
-                        // When AI object-follow is enabled, tapping designates the follow target so the
-                        // selection window locks onto and moves continuously with that object!
-                        if viewModel.subjectTracker.isEnabled {
-                            focusAutoHideTask?.cancel()
-                            showFocusReticle = false
-                            let resolvedTap: NormalizedPoint
+                        let resolvedTap: NormalizedPoint = {
                             if viewModel.isFakeCameraActive, let fakeImage = viewModel.fakeCameraPreviewImage {
-                                resolvedTap = Self.normalizedPointInFittedImage(
+                                return Self.normalizedPointInFittedImage(
                                     tapLocation: value.location,
                                     containerSize: geo.size,
                                     imageSize: fakeImage.size
                                 )
-                            } else {
-                                resolvedTap = tapPoint
                             }
-                            viewModel.pinTrackingTarget(at: resolvedTap)
+                            return tapPoint
+                        }()
+
+                        let now = Date().timeIntervalSinceReferenceDate
+                        let tapDist = hypot(
+                            value.location.x - lastViewfinderTapLocation.x,
+                            value.location.y - lastViewfinderTapLocation.y
+                        )
+                        let isDoubleTap = (now - lastViewfinderTapAt) <= 0.34 && tapDist <= 48
+
+                        // Double-tap ANYWHERE on viewfinder -> instantly enable & lock automatic object tracking!
+                        if isDoubleTap {
+                            lastViewfinderTapAt = 0
+                            focusAutoHideTask?.cancel()
+                            showFocusReticle = false
+                            viewModel.quickDoubleTapPinTarget(at: resolvedTap)
                             return
                         }
-                        viewModel.setExposureBias(0.0)
+
+                        lastViewfinderTapAt = now
+                        lastViewfinderTapLocation = value.location
+
+                        // Single-tap anywhere -> automatically shuts down ALL tracking/follow & performs pure Tap-to-Focus!
+                        viewModel.cancelTrackingForSingleTapFocus()
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         viewModel.focusViewfinder(at: tapPoint, lockAEAF: false)
                         showFocusReticle = true
                         scheduleFocusReticleAutoHide()
@@ -1389,7 +1405,8 @@ struct CameraStudioView: View {
         if let activeTarget, !displayedSubjects.contains(where: { $0.id == activeTarget.id }) {
             displayedSubjects.append(activeTarget)
         }
-        let trackingSpring: Animation? = reduceMotion ? nil : .interactiveSpring(response: 0.14, dampingFraction: 0.88)
+        // Tight 50ms linear interpolation matches 30Hz Vision tracking with zero spring lag or rubber-banding
+        let trackingAnim: Animation? = reduceMotion ? nil : .linear(duration: 0.05)
 
         return ZStack(alignment: .topLeading) {
             ForEach(displayedSubjects) { subject in
@@ -1466,30 +1483,14 @@ struct CameraStudioView: View {
                     }
                     .allowsHitTesting(false)
 
-                    // Top floating badge:
-                    // - Before tap: subtle tappable hint chip (`+ 物品` / `+ 人臉`) that locks onto this exact box on tap!
-                    // - After tap: bright optical-teal locked badge (`跟隨中 · 物品`) with 1-tap `×` release button!
+                    // Clean floating label on the tracked reticle (non-interactive so taps cleanly re-pin;
+                    // fixed one-tap unlock/stop controls live in the stationary top HUD bar!)
                     HStack(spacing: 4) {
                         Image(systemName: isPinnedActive ? subject.regionKind.systemImage : "plus.viewfinder")
                             .font(.caption2.weight(.bold))
                         Text(pillTitle)
                             .font(.caption2.weight(.bold).monospacedDigit())
                             .lineLimit(1)
-                        if isPinnedActive {
-                            Button {
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                viewModel.clearPinnedTrackingTarget()
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.caption2.weight(.bold))
-                                    .foregroundStyle(Color.black.opacity(0.75))
-                                    .frame(width: 22, height: 22)
-                                    .contentShape(Circle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("clearPinnedSubjectButton")
-                            .accessibilityLabel("Cancel pinned target follow")
-                        }
                     }
                     .foregroundStyle(isPinnedActive ? Color.black : Color.white)
                     .padding(.horizontal, 7)
@@ -1503,12 +1504,12 @@ struct CameraStudioView: View {
                             .stroke(isPinnedActive ? Color.clear : color.opacity(0.6), lineWidth: 0.75)
                     )
                     .offset(y: -30)
-                    .allowsHitTesting(isPinnedActive)
+                    .allowsHitTesting(false)
                 }
                 .frame(width: boxW, height: boxH)
                 .position(x: centerX, y: centerY)
                 .opacity(isHiddenByPin ? 0.0 : 1.0)
-                .animation(trackingSpring, value: subject.boundingBox)
+                .animation(trackingAnim, value: subject.boundingBox)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isHiddenByPin)
                 .accessibilityElement(children: isPinnedActive ? .contain : .ignore)
                 .accessibilityIdentifier(boxAccessibilityID)
@@ -2137,10 +2138,98 @@ struct CameraStudioView: View {
         .accessibilityIdentifier("thermalForecastCard")
     }
 
+    private var shouldShowMonitoringBadgesRow: Bool {
+        viewModel.viewfinderTools.isAEAFLocked
+            || viewModel.viewfinderTools.isFocusLocked
+            || viewModel.dockKitState.isDocked
+            || viewModel.subjectTracker.isEnabled
+    }
+
     private var monitoringBadgesRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LiquidGlassCluster(spacing: CameraDuoTokens.Spacing.xs) {
                 HStack(spacing: CameraDuoTokens.Spacing.xs) {
+                    if viewModel.subjectTracker.isEnabled,
+                       viewModel.subjectTracker.isUserPinned,
+                       let pinned = viewModel.subjectTracker.activeTarget {
+                        let regionTitle = pinned.regionKind.localizedName(for: viewModel.language)
+                        let unlockTitle = viewModel.language.resolved == .en
+                            ? "Unlock · \(regionTitle)"
+                            : "解除鎖定 · \(regionTitle)"
+                        Button {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            viewModel.clearPinnedTrackingTarget()
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: pinned.regionKind.systemImage)
+                                    .font(.caption2.weight(.bold))
+                                Text(unlockTitle)
+                                    .font(.caption2.weight(.bold))
+                                    .lineLimit(1)
+                                    .fixedSize(horizontal: true, vertical: false)
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.caption.weight(.bold))
+                            }
+                            .foregroundStyle(Color.black)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(CameraDuoTokens.accent, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("clearPinnedSubjectButton")
+                        .accessibilityLabel("Cancel pinned target follow")
+                    }
+
+                    if viewModel.dockKitState.isDocked,
+                       viewModel.subjectTracker.isEnabled,
+                       viewModel.subjectTracker.autoFollowDockKit {
+                        let stopFollowTitle = viewModel.language.resolved == .en ? "Stop Follow" : "關閉跟隨"
+                        Button {
+                            viewModel.setDockKitFollowEnabled(false)
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: "gyroscope")
+                                    .font(.caption2.weight(.bold))
+                                Text(stopFollowTitle)
+                                    .font(.caption2.weight(.bold))
+                                    .lineLimit(1)
+                                    .fixedSize(horizontal: true, vertical: false)
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.caption.weight(.bold))
+                            }
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .liquidGlassCapsule(tint: CameraDuoTokens.accent.opacity(0.75), interactive: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("fixedStopDockKitFollowButton")
+                        .accessibilityLabel("Stop DockKit gimbal follow")
+                    } else if viewModel.subjectTracker.isEnabled && !viewModel.subjectTracker.isUserPinned {
+                        let stopTrackTitle = viewModel.language.resolved == .en ? "Stop Track" : "關閉追蹤"
+                        Button {
+                            viewModel.toggleSubjectTracker()
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: "viewfinder")
+                                    .font(.caption2.weight(.bold))
+                                Text(stopTrackTitle)
+                                    .font(.caption2.weight(.semibold))
+                                    .lineLimit(1)
+                                    .fixedSize(horizontal: true, vertical: false)
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.caption.weight(.semibold))
+                            }
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .liquidGlassCapsule(interactive: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("fixedStopTrackingButton")
+                        .accessibilityLabel("Turn off subject tracking")
+                    }
+
                     if viewModel.viewfinderTools.isAEAFLocked || viewModel.viewfinderTools.isFocusLocked {
                         Button {
                             viewModel.unlockAEAF()
@@ -2376,18 +2465,21 @@ struct CameraStudioView: View {
                         .accessibilityIdentifier("trackCategory_\(category.rawValue)")
                     }
 
+                    let isDockKitConnected = viewModel.dockKitState.isDocked
+                    let isDockKitFollowActive = isDockKitConnected
+                        && viewModel.subjectTracker.isEnabled
+                        && viewModel.subjectTracker.autoFollowDockKit
                     toolPill(
                         title: viewModel.language == .en ? "Follow" : "跟隨",
                         accessibilityTitle: "DockKit gimbal auto-follow",
                         systemImage: "gyroscope",
-                        active: viewModel.subjectTracker.isEnabled && viewModel.subjectTracker.autoFollowDockKit
+                        active: isDockKitFollowActive
                     ) {
-                        if !viewModel.subjectTracker.isEnabled {
-                            viewModel.toggleSubjectTracker()
-                        } else {
-                            viewModel.toggleSubjectAutoFollow()
-                        }
+                        viewModel.toggleSubjectAutoFollow()
                     }
+                    .disabled(!isDockKitConnected)
+                    .opacity(isDockKitConnected ? 1.0 : 0.38)
+                    .accessibilityHint(isDockKitConnected ? "Toggle DockKit gimbal follow" : "Connect a DockKit gimbal to enable follow")
                     .accessibilityIdentifier("trackDockKitFollowButton")
                 }
                 .frame(height: 56)
@@ -3275,8 +3367,9 @@ struct CameraStudioView: View {
         let isPaused = viewModel.sessionController.phase.isPaused
         let dotColor: Color = isPaused ? .yellow : CameraDuoTokens.tallyRed
         let text = formatTime(viewModel.elapsedDisplay)
-        let isLandscape = isLandscapeHUDRotation
-        let innerContent = HStack(spacing: 6) {
+
+        // Anchored rock-steady at the top edge once recording starts — never rotates or flips shape mid-take!
+        return HStack(spacing: 6) {
             if isPaused {
                 Image(systemName: "pause.fill")
                     .font(.system(size: 10, weight: .bold))
@@ -3295,32 +3388,14 @@ struct CameraStudioView: View {
                 .lineLimit(1)
                 .fixedSize()
         }
-        .rotationEffect(hudRotation)
-        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
-
-        return Group {
-            if isLandscape {
-                // Stays anchored at top-center (never jumps position); only inner dot/pause + time rotates smoothly!
-                innerContent
-                    .frame(width: 32, height: 88)
-                    .fixedSize()
-                    .liquidGlassCapsule(
-                        tint: dotColor.opacity(isPaused ? 0.48 : 0.72),
-                        interactive: false,
-                        fallbackFill: dotColor.opacity(0.65)
-                    )
-            } else {
-                innerContent
-                    .padding(.horizontal, 14)
-                    .frame(height: 32)
-                    .fixedSize()
-                    .liquidGlassCapsule(
-                        tint: dotColor.opacity(isPaused ? 0.48 : 0.72),
-                        interactive: false,
-                        fallbackFill: dotColor.opacity(0.65)
-                    )
-            }
-        }
+        .padding(.horizontal, 14)
+        .frame(height: 32)
+        .fixedSize()
+        .liquidGlassCapsule(
+            tint: dotColor.opacity(isPaused ? 0.48 : 0.72),
+            interactive: false,
+            fallbackFill: dotColor.opacity(0.65)
+        )
         .accessibilityIdentifier("hudRecordingTimer")
         .accessibilityLabel("Recording duration \(formatTime(viewModel.elapsedDisplay))")
     }

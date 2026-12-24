@@ -159,10 +159,47 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Immediately cancels any in-flight hardware zoom ramp (e.g. when user cancels tracking/Auto-Zoom).
+    public func cancelActiveZoomRamp() {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
+            for device in devices where device.isRampingVideoZoom {
+                do {
+                    try device.lockForConfiguration()
+                    device.cancelVideoZoomRamp()
+                    device.unlockForConfiguration()
+                } catch {}
+            }
+        }
+    }
+
+    /// Slow, silky cinema-dolly zoom ramp dedicated to opt-in Tracking Auto-Zoom (`rate ≈ 0.22–0.34` doublings/sec).
+    public func setCinemaAutoZoom(_ zoomFactor: Double, rampRate: Float = 0.24) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
+            for device in devices {
+                let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, 3.0)
+                let targetZoom = max(1.0, min(CGFloat(zoomFactor), maxAllowed))
+                guard abs(device.videoZoomFactor - targetZoom) > 0.01 else { continue }
+                do {
+                    try device.lockForConfiguration()
+                    if device.isRampingVideoZoom {
+                        device.cancelVideoZoomRamp()
+                    }
+                    device.ramp(toVideoZoomFactor: targetZoom, withRate: max(0.15, min(rampRate, 4.0)))
+                    device.unlockForConfiguration()
+                } catch {}
+            }
+        }
+    }
+
     /// Lightweight, zero-debounce hardware AF/AE ROI tracker for AI subject/object follow on Route A.
     public func trackFocusAndExposure(
         atDevicePoint cgPoint: CGPoint,
         fastTrackingAF: Bool,
+        forceImmediateFocus: Bool = false,
         lockFocus: Bool,
         lockExposure: Bool
     ) {
@@ -184,12 +221,14 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                             device.autoFocusRangeRestriction = .none
                         }
                         if device.isSmoothAutoFocusSupported {
-                            device.isSmoothAutoFocusEnabled = !fastTrackingAF
+                            device.isSmoothAutoFocusEnabled = !(fastTrackingAF || forceImmediateFocus)
                         }
                         if device.isFocusPointOfInterestSupported {
                             device.focusPointOfInterest = clamped
                         }
-                        if device.isFocusModeSupported(.continuousAutoFocus) {
+                        if forceImmediateFocus && device.isFocusModeSupported(.autoFocus) {
+                            device.focusMode = .autoFocus
+                        } else if device.isFocusModeSupported(.continuousAutoFocus) {
                             device.focusMode = .continuousAutoFocus
                         }
                     }
@@ -197,7 +236,9 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                         if device.isExposurePointOfInterestSupported {
                             device.exposurePointOfInterest = clamped
                         }
-                        if device.isExposureModeSupported(.continuousAutoExposure) {
+                        if forceImmediateFocus && device.isExposureModeSupported(.autoExpose) {
+                            device.exposureMode = .autoExpose
+                        } else if device.isExposureModeSupported(.continuousAutoExposure) {
                             device.exposureMode = .continuousAutoExposure
                         }
                     }
@@ -213,6 +254,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         focusPoint: NormalizedPoint,
         deviceFocusPoint: CGPoint? = nil,
         fastTrackingAF: Bool = false,
+        explicitTapFocus: Bool = false,
         lockFocus: Bool,
         manualLensPosition: Double?,
         lockExposure: Bool,
@@ -255,12 +297,14 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                             device.autoFocusRangeRestriction = .none
                         }
                         if device.isSmoothAutoFocusSupported {
-                            device.isSmoothAutoFocusEnabled = !fastTrackingAF
+                            device.isSmoothAutoFocusEnabled = !(fastTrackingAF || explicitTapFocus)
                         }
                         if device.isFocusPointOfInterestSupported {
                             device.focusPointOfInterest = cgPoint
                         }
-                        if device.isFocusModeSupported(.continuousAutoFocus) {
+                        if explicitTapFocus && device.isFocusModeSupported(.autoFocus) {
+                            device.focusMode = .autoFocus
+                        } else if device.isFocusModeSupported(.continuousAutoFocus) {
                             device.focusMode = .continuousAutoFocus
                         }
                     }
@@ -273,7 +317,9 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                         if device.isExposurePointOfInterestSupported {
                             device.exposurePointOfInterest = cgPoint
                         }
-                        if device.isExposureModeSupported(.continuousAutoExposure) {
+                        if explicitTapFocus && device.isExposureModeSupported(.autoExpose) {
+                            device.exposureMode = .autoExpose
+                        } else if device.isExposureModeSupported(.continuousAutoExposure) {
                             device.exposureMode = .continuousAutoExposure
                         }
                     }

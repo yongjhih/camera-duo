@@ -147,7 +147,10 @@ public final class SpatialCameraViewModel: ObservableObject {
     private var lastDockKitFollowTimestamp: TimeInterval = 0
     private var lastTrackedAFTimestamp: TimeInterval = 0
     private var lastAutoZoomTimestamp: TimeInterval = 0
+    private var lastAutoZoomTarget: Double?
+    private var lastExplicitTapFocusAt: TimeInterval = 0
     private var lastTrackedAFBox: NormalizedRect?
+    private var wasTrackingActivatedByQuickDoubleTap = false
     private var pinRequestGeneration: UInt64 = 0
     private var lastViewportSize: CGSize = CGSize(width: 393, height: 852)
     private let previewCIContext = CIContext(options: [.useSoftwareRenderer: false])
@@ -530,13 +533,16 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func focusViewfinder(at point: NormalizedPoint, lockAEAF: Bool) {
         if lockAEAF, let livePos = routeBEngine.currentWideLensPosition() {
             viewfinderTools.manualLensPosition = (livePos * 100.0).rounded() / 100.0
+        } else if !lockAEAF {
+            viewfinderTools.setExposureBias(0.0)
         }
         viewfinderTools.focus(at: point, lockAEAF: lockAEAF)
-        // Always force immediate hardware PDAF + AE re-acquisition even when re-tapping the same point
+        lastExplicitTapFocusAt = Date().timeIntervalSinceReferenceDate
+        // Always force immediate hardware one-shot PDAF + AE scan onto the tapped point (Apple AVCam pattern)
         lastAppliedOpticalTools = nil
-        syncHardwareOpticalControls(debounced: false)
+        syncHardwareOpticalControls(debounced: false, explicitTapFocus: !lockAEAF)
         if statusMessage != nil { statusMessage = nil }
-        if dockKitState.isDocked {
+        if dockKitState.isDocked && subjectTracker.isEnabled && subjectTracker.autoFollowDockKit && dockKitState.trackingMode == .systemTracking {
             Task {
                 await dockKitController.selectSubject(at: point)
             }
@@ -599,6 +605,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func setZoomFactor(_ zoom: Double, animated: Bool = true) {
+        lastAutoZoomTarget = nil
         let minAllowed = supportsUltraWideZoom ? ViewfinderToolsState.zoomRange.lowerBound : 1.0
         let clampedInput = max(zoom, minAllowed)
         let before = viewfinderTools.zoomFactor
@@ -727,7 +734,8 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func syncHardwareOpticalControls(
         debounced: Bool = true,
         debounceMilliseconds: UInt64 = 80,
-        animateZoom: Bool = true
+        animateZoom: Bool = true,
+        explicitTapFocus: Bool = false
     ) {
         let tools = viewfinderTools
         let cinema = cinemaControls
@@ -763,6 +771,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                 focusPoint: current.focusPoint,
                 deviceFocusPoint: devicePt,
                 fastTrackingAF: fastTrackAF,
+                explicitTapFocus: explicitTapFocus,
                 lockFocus: current.isFocusLocked,
                 manualLensPosition: lensPos,
                 lockExposure: current.isAEAFLocked,
@@ -778,6 +787,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                 focusPoint: current.focusPoint,
                 deviceFocusPoint: devicePt,
                 fastTrackingAF: fastTrackAF,
+                explicitTapFocus: explicitTapFocus,
                 lockFocus: current.isFocusLocked,
                 manualLensPosition: lensPos,
                 lockExposure: current.isAEAFLocked,
@@ -1278,7 +1288,19 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func setDockKitTrackingMode(_ mode: DockKitTrackingMode) {
+        let shouldFollow = DockKitGimbalState.resolvedFollowEnabled(for: mode)
+        subjectTracker.autoFollowDockKit = shouldFollow
+        if mode == .customStereoTracking && !subjectTracker.isEnabled {
+            subjectTracker.isEnabled = true
+            syncIdlePowerSavingState()
+            if isFakeCameraActive {
+                ingestSubjectDetections(fakeCameraEngine.latestSyntheticDetections())
+            }
+        }
         Task {
+            if !shouldFollow {
+                await dockKitController.stopVelocityImmediately()
+            }
             await dockKitController.setTrackingMode(mode)
         }
     }
@@ -1491,19 +1513,12 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public func toggleSubjectTracker() {
         UISelectionFeedbackGenerator().selectionChanged()
-        subjectTracker.isEnabled.toggle()
-        syncIdlePowerSavingState()
-        if !subjectTracker.isEnabled {
-            visionDetector.clearTrackedObject()
-            subjectTracker.detectedSubjects = []
-            subjectTracker.activeTarget = nil
-            subjectTracker.isUserPinned = false
-            subjectTracker.lastFollowCommand = nil
-            lastTrackedAFBox = nil
-            if dockKitState.isDocked {
-                Task { await dockKitController.stopVelocityImmediately() }
-            }
+        wasTrackingActivatedByQuickDoubleTap = false
+        if subjectTracker.isEnabled {
+            stopAllTrackingAndFollow()
         } else {
+            subjectTracker.isEnabled = true
+            syncIdlePowerSavingState()
             if subjectTracker.autoFollowDockKit && dockKitState.isDocked {
                 Task { await dockKitController.ensureCustomTrackingEnabledForAIFollow() }
             }
@@ -1524,9 +1539,52 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
     }
 
+    /// Bi-directionally synchronizes the App's Follow toggle (`autoFollowDockKit`) with the docked
+    /// DockKit gimbal (`customStereoTracking` <-> `manualLocked` + motor velocity halt).
+    public func setDockKitFollowEnabled(_ enabled: Bool, triggeredByHardware: Bool = false) {
+        guard dockKitState.isDocked else {
+            if !enabled {
+                subjectTracker.autoFollowDockKit = false
+            }
+            return
+        }
+        if triggeredByHardware {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        } else {
+            UISelectionFeedbackGenerator().selectionChanged()
+        }
+        subjectTracker.autoFollowDockKit = enabled
+        if enabled {
+            if !subjectTracker.isEnabled {
+                subjectTracker.isEnabled = true
+                syncIdlePowerSavingState()
+                if isFakeCameraActive {
+                    ingestSubjectDetections(fakeCameraEngine.latestSyntheticDetections())
+                }
+            }
+            let hasPinnedTarget = subjectTracker.isUserPinned && subjectTracker.activeTarget != nil
+            let cmd = subjectTracker.lastFollowCommand
+            Task {
+                if hasPinnedTarget {
+                    // Drive gimbal directly onto user's pinned object/figurine/pet
+                    await dockKitController.ensureCustomTrackingEnabledForAIFollow()
+                    if let cmd {
+                        dispatchDockKitFollowIfNeeded(cmd, forceImmediate: true)
+                    }
+                } else {
+                    // Engage native Apple DockKit System Tracking so Flow 3 Pro hardware LED & tracking wake up immediately!
+                    await dockKitController.setTrackingMode(.systemTracking)
+                }
+            }
+        } else {
+            stopAllTrackingAndFollow()
+        }
+    }
+
     public func toggleSubjectAutoFollow() {
-        UISelectionFeedbackGenerator().selectionChanged()
-        subjectTracker.autoFollowDockKit.toggle()
+        guard dockKitState.isDocked else { return }
+        let nextEnabled = !(subjectTracker.isEnabled && subjectTracker.autoFollowDockKit)
+        setDockKitFollowEnabled(nextEnabled, triggeredByHardware: false)
     }
 
     public func toggleSubjectAutoZoom() {
@@ -1593,17 +1651,17 @@ public final class SpatialCameraViewModel: ObservableObject {
         )
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         if !isFakeCameraActive {
-            let isNeedsOnDemandSeg = (target.id == SubjectTrackerState.pinnedCustomTargetID)
-            let isCustomOrObject = isNeedsOnDemandSeg
+            let isNeedsOnDemandSeg = (target.id == SubjectTrackerState.pinnedCustomTargetID
                 || target.regionKind == .salientObject
-                || target.regionKind == .customPoint
+                || target.regionKind == .customPoint)
+            let isCustomOrObject = isNeedsOnDemandSeg
             visionDetector.startTrackingObject(
                 atViewfinderBox: target.boundingBox,
                 viewportSize: lastViewportSize,
                 isCustomObject: isCustomOrObject
             )
-            // For arbitrary tapped items without a pre-detected hint box, fire one-shot Neural Engine
-            // Foreground Instance Mask + Rectangle segmentation (~25ms) to snap pixel-tight!
+            // Always fire 2.6x Zoomed-ROI Neural Engine Foreground Instance Mask + Contour segmentation
+            // (~15-25ms) for custom/salient object taps so small figurines snap tightly to their true contour!
             if isNeedsOnDemandSeg, let latestBuf {
                 let previewAngle = previewVideoRotationAngle
                 let vpSize = lastViewportSize
@@ -1618,7 +1676,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                         guard let self,
                               self.pinRequestGeneration == capturedPinGen,
                               self.subjectTracker.isEnabled,
-                              self.subjectTracker.isPinnedCustomTarget else { return }
+                              self.subjectTracker.isUserPinned else { return }
                         if let refined = self.subjectTracker.refinePinnedTargetBox(
                             segmentedBox,
                             regionKind: .salientObject,
@@ -1651,18 +1709,63 @@ public final class SpatialCameraViewModel: ObservableObject {
         return target
     }
 
-    /// Releases a manually pinned tracking target and returns to automatic AI detection.
-    public func clearPinnedTrackingTarget() {
+    /// Quick Double-Tap on viewfinder: instantly enables subject tracking (without opening Pro Tools)
+    /// and locks onto the exact object/subject under the user's finger!
+    @discardableResult
+    public func quickDoubleTapPinTarget(at point: NormalizedPoint) -> DetectedSubject? {
+        if !subjectTracker.isEnabled {
+            wasTrackingActivatedByQuickDoubleTap = true
+            subjectTracker.isEnabled = true
+            syncIdlePowerSavingState()
+            if isFakeCameraActive {
+                ingestSubjectDetections(fakeCameraEngine.latestSyntheticDetections())
+            }
+        }
+        if dockKitState.isDocked {
+            subjectTracker.autoFollowDockKit = true
+        }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        return pinTrackingTarget(at: point)
+    }
+
+    /// Atomically shuts down ALL tracking & follow pipelines (Vision KCF, ROI segmentation, AF follow,
+    /// Auto-Zoom hardware ramp, and DockKit hardware tracking mode) so standard Tap-to-Focus has
+    /// zero interference and zero stale async callbacks!
+    public func stopAllTrackingAndFollow() {
         pinRequestGeneration &+= 1
+        wasTrackingActivatedByQuickDoubleTap = false
         visionDetector.clearTrackedObject()
         subjectTracker.clearPinnedTarget()
+        subjectTracker.isEnabled = false
+        subjectTracker.autoFollowDockKit = false
+        subjectTracker.detectedSubjects = []
+        subjectTracker.activeTarget = nil
+        subjectTracker.lastFollowCommand = nil
         lastTrackedAFBox = nil
+        lastTrackedAFTimestamp = 0
+        lastAutoZoomTarget = nil
+        lastAutoZoomTimestamp = 0
+        routeBEngine.cancelActiveZoomRamp()
+        routeAEngine.cancelActiveZoomRamp()
+        syncIdlePowerSavingState()
         if dockKitState.isDocked {
-            Task { await dockKitController.stopVelocityImmediately() }
+            Task {
+                await dockKitController.stopVelocityImmediately()
+                await dockKitController.setTrackingMode(.manualLocked)
+            }
         }
-        if subjectTracker.isEnabled && isFakeCameraActive {
-            ingestSubjectDetections(fakeCameraEngine.latestSyntheticDetections())
-        }
+    }
+
+    /// Single-tap on viewfinder while tracking is active: shuts down ALL tracking & follow pipelines
+    /// so standard Tap-to-Focus executes with zero interference!
+    public func cancelTrackingForSingleTapFocus() {
+        guard subjectTracker.isEnabled || subjectTracker.isUserPinned || subjectTracker.autoFollowDockKit else { return }
+        stopAllTrackingAndFollow()
+    }
+
+    /// Releases a manually pinned tracking target and shuts down all follow pipelines cleanly.
+    public func clearPinnedTrackingTarget() {
+        stopAllTrackingAndFollow()
     }
 
     @discardableResult
@@ -1685,6 +1788,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func ingestSubjectDetections(_ detections: [DetectedSubject]) {
+        guard subjectTracker.isEnabled else { return }
         let followCmd = subjectTracker.ingest(
             detections: detections,
             framingTarget: currentDockKitFramingCenter(),
@@ -1701,18 +1805,36 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     private func applyAutoZoomFollowIfNeeded(targetBox: NormalizedRect) {
-        guard subjectTracker.isEnabled, subjectTracker.autoZoomEnabled else { return }
+        guard subjectTracker.isEnabled, subjectTracker.autoZoomEnabled else {
+            lastAutoZoomTarget = nil
+            return
+        }
         let now = Date().timeIntervalSinceReferenceDate
-        guard now - lastAutoZoomTimestamp >= 0.70 else { return }
+        guard now - lastAutoZoomTimestamp >= 0.60 else { return }
         let minZoom = supportsUltraWideZoom ? ViewfinderToolsState.zoomRange.lowerBound : 1.0
+        let activeID = subjectTracker.activeTarget?.id
+        let otherSubjects = subjectTracker.detectedSubjects.filter { $0.id != activeID }
         guard let nextZoom = SubjectTrackerState.computeAutoZoomTarget(
             currentZoom: viewfinderTools.zoomFactor,
             subjectBox: targetBox,
+            otherSubjects: otherSubjects,
             minZoom: minZoom,
             maxZoom: 3.0
         ) else { return }
+        let clamped = max(minZoom, min(nextZoom, 3.0))
+        // Do not micro-interrupt an already-gliding cinema ramp unless the new framing target shifted meaningfully
+        if let prevTarget = lastAutoZoomTarget, abs(clamped - prevTarget) < 0.09 {
+            return
+        }
+        let isPushingIn = clamped > viewfinderTools.zoomFactor
+        // Slow poetic cinema push-in (`0.22` doublings/sec ≈ 4.5s for 1x->2x) & graceful pull-out (`0.34` doublings/sec)
+        let cinemaRate: Float = isPushingIn ? 0.22 : 0.34
         lastAutoZoomTimestamp = now
-        setZoomFactor(nextZoom, animated: true)
+        lastAutoZoomTarget = clamped
+        viewfinderTools.setZoomFactor(clamped)
+        lastAppliedOpticalTools?.setZoomFactor(clamped)
+        routeBEngine.setCinemaAutoZoom(clamped, rampRate: cinemaRate)
+        routeAEngine.setCinemaAutoZoom(clamped, rampRate: cinemaRate)
     }
 
     private func currentDockKitFramingCenter() -> NormalizedPoint {
@@ -1739,7 +1861,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// Drives instant, zero-debounce hardware AF/AE directly onto the tracked object's exact sensor
     /// coordinates whenever it shifts laterally OR changes depth (bounding-box scale/area change!).
     private func applyAutoFocusFollowIfNeeded(targetBox: NormalizedRect, force: Bool) {
-        guard !isFakeCameraActive else { return }
+        guard !isFakeCameraActive, subjectTracker.isEnabled else { return }
         let tools = viewfinderTools
         let lockFocus = tools.isFocusLocked || tools.isAEAFLocked
         let lockExposure = tools.isAEAFLocked
@@ -1762,6 +1884,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         routeBEngine.trackFocusAndExposure(
             atDevicePoint: devicePt,
             fastTrackingAF: true,
+            forceImmediateFocus: force,
             lockFocus: lockFocus,
             lockExposure: lockExposure,
             isManualCinemaExposure: cinemaControls.isManualExposure
@@ -1769,6 +1892,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         routeAEngine.trackFocusAndExposure(
             atDevicePoint: devicePt,
             fastTrackingAF: true,
+            forceImmediateFocus: force,
             lockFocus: lockFocus,
             lockExposure: lockExposure
         )
@@ -1906,6 +2030,23 @@ public final class SpatialCameraViewModel: ObservableObject {
         dockKitController.onStateUpdated = { [weak self] updated in
             self?.dockKitState = updated
         }
+        dockKitController.onManualFollowInterrupted = { [weak self] _ in
+            guard let self, self.subjectTracker.autoFollowDockKit else { return }
+            self.setDockKitFollowEnabled(false, triggeredByHardware: true)
+        }
+        dockKitController.onHardwareTrackingButtonChanged = { [weak self] enabled, isInitialDock in
+            guard let self else { return }
+            if isInitialDock {
+                // Sync App's Follow state to the gimbal's physical tracking switch on connect
+                self.subjectTracker.autoFollowDockKit = enabled
+                if enabled && self.subjectTracker.isEnabled {
+                    Task { await self.dockKitController.ensureCustomTrackingEnabledForAIFollow() }
+                }
+            } else {
+                // Live physical tracking toggle pressed on Flow 3 Pro -> mirror immediately in App UI & motors!
+                self.setDockKitFollowEnabled(enabled, triggeredByHardware: true)
+            }
+        }
         dockKitController.onHardwareAction = { [weak self] action, value in
             guard let self else { return }
             switch action {
@@ -1921,8 +2062,8 @@ public final class SpatialCameraViewModel: ObservableObject {
                     self.calibration.convergenceShiftNormalized = min(max((factor - 1.0) * 0.02, -0.05), 0.05)
                 }
             case .trackingButtonToggled, .customButtonPressed:
-                let next: DockKitTrackingMode = self.dockKitState.trackingMode == .manualLocked ? .systemTracking : .manualLocked
-                self.setDockKitTrackingMode(next)
+                let nextEnabled = !(self.subjectTracker.isEnabled && self.subjectTracker.autoFollowDockKit)
+                self.setDockKitFollowEnabled(nextEnabled, triggeredByHardware: true)
             }
         }
         dockKitController.startObserving()
@@ -2293,6 +2434,26 @@ public final class SpatialCameraViewModel: ObservableObject {
             guard let viewModel = self else { return }
             Task { @MainActor in
                 viewModel.syncOrientation()
+            }
+        }
+
+        // Apple Native Camera pattern: after tap-to-focus (`.autoFocus`), once the user pans to a new scene,
+        // automatically resume centered `.continuousAutoFocus` + `.continuousAutoExposure` unless AE/AF is locked!
+        NotificationCenter.default.addObserver(
+            forName: AVCaptureDevice.subjectAreaDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let viewModel = self else { return }
+            Task { @MainActor in
+                let elapsed = Date().timeIntervalSinceReferenceDate - viewModel.lastExplicitTapFocusAt
+                guard elapsed >= 2.5,
+                      !viewModel.viewfinderTools.isFocusLocked,
+                      !viewModel.viewfinderTools.isAEAFLocked,
+                      !(viewModel.subjectTracker.isEnabled && viewModel.subjectTracker.isUserPinned) else { return }
+                viewModel.viewfinderTools.focusPoint = .center
+                viewModel.lastAppliedOpticalTools = nil
+                viewModel.syncHardwareOpticalControls(debounced: false, explicitTapFocus: false)
             }
         }
 

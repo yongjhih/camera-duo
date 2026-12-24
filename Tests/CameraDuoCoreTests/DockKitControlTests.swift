@@ -47,4 +47,30 @@ final class DockKitControlTests: XCTestCase {
             XCTAssertEqual(anim.id, anim.rawValue)
         }
     }
+
+    func testDockKitFollowButtonAvailabilityAndBidirectionalModeSync() {
+        var state = DockKitGimbalState()
+        XCTAssertFalse(state.isFollowControlAvailable, "Follow toggle must be disabled when undocked")
+
+        state.markDocked(
+            name: "Insta360 Flow 3 Pro",
+            model: "Flow3Pro",
+            firmware: "1.2.4",
+            trackingButtonEnabled: false
+        )
+        XCTAssertTrue(state.isFollowControlAvailable, "Follow toggle becomes enabled once DockKit connects")
+        XCTAssertFalse(DockKitGimbalState.resolvedFollowEnabled(for: state.trackingMode))
+
+        // App Follow ON -> custom stereo tracking; App Follow OFF -> manualLocked
+        XCTAssertEqual(DockKitGimbalState.resolvedTrackingMode(forFollowEnabled: true), .customStereoTracking)
+        XCTAssertEqual(DockKitGimbalState.resolvedTrackingMode(forFollowEnabled: false), .manualLocked)
+
+        // DockKit tracking modes map back to App Follow switch
+        XCTAssertTrue(DockKitGimbalState.resolvedFollowEnabled(for: .customStereoTracking))
+        XCTAssertTrue(DockKitGimbalState.resolvedFollowEnabled(for: .systemTracking))
+        XCTAssertFalse(DockKitGimbalState.resolvedFollowEnabled(for: .manualLocked))
+
+        state.markUndocked()
+        XCTAssertFalse(state.isFollowControlAvailable)
+    }
 }

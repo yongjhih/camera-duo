@@ -284,7 +284,7 @@ public enum CameraDuoL10n {
 
         .warnPortraitBlocked: "Rotate iPhone to landscape for horizontal stereo baseline.",
         .warnThermalWarning: "Device is hot. Keep 4K HDR clips brief to avoid thermal stop.",
-        .warnThermalCriticalStop: "Thermal limit reached — recording stopped to protect hardware.",
+        .warnThermalCriticalStop: "Device very hot — cooling mode active; short clips recommended.",
         .warnLowStorage: "Less than 2 minutes of recording storage remaining.",
         .warnRouteAFallback: "Route A requires iOS 18+. Switched automatically to Route B Multi-Cam.",
         .warnMVHEVCUnsupported: "Hardware MV-HEVC encoding is unavailable on this device.",
@@ -390,7 +390,7 @@ public enum CameraDuoL10n {
 
         .warnPortraitBlocked: "請將 iPhone 橫持以對齊左右雙鏡頭水平立體基線。",
         .warnThermalWarning: "機身溫度偏高，建議單段 4K HDR 錄影控制在數分鐘內。",
-        .warnThermalCriticalStop: "已達高溫保護上限，已自動停止錄影以保護硬體。",
+        .warnThermalCriticalStop: "機身過熱：已自動降負載散熱，仍可錄影，建議縮短單段時長。",
         .warnLowStorage: "剩餘儲存空間不足 2 分鐘錄影容量。",
         .warnRouteAFallback: "Route A 需 iOS 18+，已自動切換至 Route B 雙鏡頭管線。",
         .warnMVHEVCUnsupported: "此裝置不支援硬體 MV-HEVC 空間編碼。",
@@ -496,7 +496,7 @@ public enum CameraDuoL10n {
 
         .warnPortraitBlocked: "水平ステレオ基線を合わせるため、iPhone を横向きにしてください。",
         .warnThermalWarning: "本体温度が上昇しています。4K HDR 録画は短めに区切ることを推奨します。",
-        .warnThermalCriticalStop: "温度保護上限に達したため、録画を自動停止しました。",
+        .warnThermalCriticalStop: "本体が高温です。冷却モードで録画継続中（短時間撮影を推奨）。",
         .warnLowStorage: "空き容量が残り 2 分未満です。",
         .warnRouteAFallback: "Route A には iOS 18 以降が必要です。Route B へ自動切替しました。",
         .warnMVHEVCUnsupported: "このデバイスではハードウェア MV-HEVC に対応していません。",
@@ -602,7 +602,7 @@ public enum CameraDuoL10n {
 
         .warnPortraitBlocked: "수평 스테레오 기준선을 맞추려면 iPhone을 가로로 돌리세요.",
         .warnThermalWarning: "기기가 뜨겁습니다. 4K HDR 녹화는 짧게 나누어 촬영하세요.",
-        .warnThermalCriticalStop: "과열 보호 한계에 도달하여 녹화가 자동 중지되었습니다.",
+        .warnThermalCriticalStop: "기기 과열 — 냉각 모드 활성화됨. 짧은 촬영을 권장합니다.",
         .warnLowStorage: "남은 저장 공간이 2분 미만입니다.",
         .warnRouteAFallback: "Route A는 iOS 18 이상이 필요합니다. Route B로 자동 전환되었습니다.",
         .warnMVHEVCUnsupported: "이 기기에서는 하드웨어 MV-HEVC 인코딩을 지원하지 않습니다.",

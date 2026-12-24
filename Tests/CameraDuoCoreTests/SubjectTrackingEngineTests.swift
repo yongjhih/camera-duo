@@ -118,11 +118,16 @@ final class SubjectTrackingEngineTests: XCTestCase {
 
         // Vision VNTrackObjectRequest reports the tapped object moved toward left-top
         let movedBox = NormalizedRect(x: 0.25, y: 0.30, width: 0.18, height: 0.14)
-        let cmd = tracker.updatePinnedObjectBox(movedBox, confidence: 0.89)
+        let cmd = tracker.updatePinnedObjectBox(movedBox, confidence: 0.89, applySmoothing: false)
         XCTAssertEqual(tracker.activeTarget?.boundingBox, movedBox)
         XCTAssertNotNil(cmd)
         // Object is left of center (0.34 < 0.50) -> gimbal pans left (negative velocity)
         XCTAssertLessThan(cmd?.panVelocityDegPerSec ?? 1, 0)
+
+        // Micro-jitter below deadband (<0.7% center, <1.5% size) must hold rock-steady with ZERO vibration
+        let jittered = NormalizedRect(x: 0.253, y: 0.302, width: 0.182, height: 0.141)
+        _ = tracker.updatePinnedObjectBox(jittered, confidence: 0.89, applySmoothing: true)
+        XCTAssertEqual(tracker.activeTarget?.boundingBox, movedBox)
 
         // Releasing pin cleanly clears custom target
         tracker.clearPinnedTarget()
@@ -400,6 +405,25 @@ final class SubjectTrackingEngineTests: XCTestCase {
         XCTAssertNotNil(zoomedOut2D)
         XCTAssertLessThan(zoomedOut2D ?? 9, 0.95)
         XCTAssertGreaterThanOrEqual(zoomedOut2D ?? 0, 0.5)
+
+        // Group Center-Stage behavior: second person enters near the right edge while zoomed at 2.0x -> smoothly zooms OUT!
+        let mainPerson = NormalizedRect(x: 0.25, y: 0.30, width: 0.22, height: 0.32)
+        let friendEntering = DetectedSubject(
+            id: "friend-1",
+            category: .face,
+            regionKind: .humanFace,
+            boundingBox: NormalizedRect(x: 0.80, y: 0.32, width: 0.16, height: 0.22),
+            confidence: 0.92,
+            label: "Face"
+        )
+        let groupZoomOut = SubjectTrackerState.computeAutoZoomTarget(
+            currentZoom: 2.0,
+            subjectBox: mainPerson,
+            otherSubjects: [friendEntering],
+            minZoom: 0.5
+        )
+        XCTAssertNotNil(groupZoomOut, "When a second character enters near frame edge, Auto-Zoom must widen to fit everyone")
+        XCTAssertLessThan(groupZoomOut ?? 9.0, 1.90)
     }
 
     func testMultiInstanceHintExtractionAndTapLockResistsHijack() {
@@ -453,5 +477,188 @@ final class SubjectTrackingEngineTests: XCTestCase {
         )
         _ = tracker.ingest(detections: [distractingFace])
         XCTAssertEqual(tracker.activeTarget?.id, locked.id)
+
+        // Re-tapping a brand-new area while already pinned must NOT get sucked back to the old bottle!
+        let retapped = tracker.pinTarget(at: NormalizedPoint(x: 0.78, y: 0.22))
+        XCTAssertEqual(retapped.id, SubjectTrackerState.pinnedCustomTargetID)
+        XCTAssertEqual(retapped.center.x, 0.78, accuracy: 0.01)
+        XCTAssertEqual(retapped.center.y, 0.22, accuracy: 0.01)
+    }
+
+    func testDockKitManualMotionOverrideDetectionIgnoresLagAndCatchesJoystick() {
+        // 1. Stationary command (0, 0) + user twists gimbal or pushes joystick -> TRUE
+        XCTAssertTrue(DockKitGimbalState.isManualMotionOverride(
+            commandedPitchRad: 0, commandedYawRad: 0,
+            actualPitchRad: 0, actualYawRad: 0.35
+        ))
+        // 2. Stationary command + tiny sensor noise (0.05 rad/s) -> FALSE
+        XCTAssertFalse(DockKitGimbalState.isManualMotionOverride(
+            commandedPitchRad: 0, commandedYawRad: 0,
+            actualPitchRad: 0.04, actualYawRad: -0.05
+        ))
+        // 3. Active follow commanding +0.40 rad/s while motor is ramping up at +0.20 rad/s -> FALSE (normal lag!)
+        XCTAssertFalse(DockKitGimbalState.isManualMotionOverride(
+            commandedPitchRad: 0.0, commandedYawRad: 0.40,
+            actualPitchRad: 0.0, actualYawRad: 0.20
+        ))
+        // 4. Active follow commanding +0.40 rad/s, user pushes joystick OPPOSITE at -0.30 rad/s -> TRUE!
+        XCTAssertTrue(DockKitGimbalState.isManualMotionOverride(
+            commandedPitchRad: 0.0, commandedYawRad: 0.40,
+            actualPitchRad: 0.0, actualYawRad: -0.30
+        ))
+        // 5. Active follow commanding +0.30 rad/s, user cranks joystick fast at +1.10 rad/s -> TRUE!
+        XCTAssertTrue(DockKitGimbalState.isManualMotionOverride(
+            commandedPitchRad: 0.0, commandedYawRad: 0.30,
+            actualPitchRad: 0.0, actualYawRad: 1.10
+        ))
+    }
+
+    func testSmallFigurineAntiBreathingAndSilkyAutoZoomPrecision() {
+        // 1. Small figurine box (9% x 11%): oscillating +/-3% width/height while moving across frame
+        //    must track position snappily WITHOUT breathing size!
+        let start = NormalizedRect(x: 0.45, y: 0.45, width: 0.09, height: 0.11)
+        let movedSlightlyNoisySize = NormalizedRect(x: 0.51, y: 0.48, width: 0.12, height: 0.14)
+        let smoothed = SubjectTrackerState.smoothBoundingBox(previous: start, incoming: movedSlightlyNoisySize)
+        XCTAssertGreaterThan(smoothed.center.x, start.center.x + 0.025, "Position must snap tightly to moving figurine")
+        XCTAssertEqual(smoothed.width, start.width, accuracy: 0.0001, "Size delta < 4.5% must hold exact width (zero breathing)")
+        XCTAssertEqual(smoothed.height, start.height, accuracy: 0.0001, "Size delta < 4.5% must hold exact height (zero breathing)")
+
+        // 2. Spurious huge jump (e.g. hand merges behind figurine 3x larger) -> heavily damped by 0.08!
+        let handBlowup = NormalizedRect(x: 0.40, y: 0.40, width: 0.27, height: 0.30)
+        let damped = SubjectTrackerState.smoothBoundingBox(previous: start, incoming: handBlowup)
+        XCTAssertLessThan(damped.width, start.width + 0.02, "Spurious blowup must be heavily damped so box never pulses big")
+
+        // 3. Silky Auto-Zoom emits smooth fine-grained (0.01) targets instead of coarse stepped jumps
+        let smallFigurineBox = NormalizedRect(x: 0.44, y: 0.43, width: 0.12, height: 0.14)
+        let zoomTarget = SubjectTrackerState.computeAutoZoomTarget(
+            currentZoom: 1.0,
+            subjectBox: smallFigurineBox,
+            otherSubjects: [],
+            minZoom: 0.5,
+            maxZoom: 3.0
+        )
+        XCTAssertNotNil(zoomTarget)
+        XCTAssertGreaterThan(zoomTarget ?? 0, 1.04)
+        XCTAssertLessThanOrEqual(zoomTarget ?? 9, 2.0, "Auto-zoom target should stay well-clamped for continuous cinema ramp")
+    }
+
+    func testZoomedROICropMappingAndHardAntiInflationScaleLock() {
+        // 1. Center ROI crop + mapping back to full buffer
+        let roi = SubjectTrackerState.roiPatchRect(around: NormalizedPoint(x: 0.50, y: 0.50), patchScale: 0.38)
+        XCTAssertEqual(roi.x, 0.31, accuracy: 0.0001)
+        XCTAssertEqual(roi.y, 0.31, accuracy: 0.0001)
+        XCTAssertEqual(roi.width, 0.38, accuracy: 0.0001)
+
+        // Small figurine occupying center 25% of the zoomed ROI -> ~9.5% of full frame!
+        let roiFigurine = NormalizedRect(x: 0.375, y: 0.375, width: 0.25, height: 0.25)
+        let fullFigurine = SubjectTrackerState.mapROIBoxToFullBuffer(roiFigurine, roiPatch: roi)
+        XCTAssertEqual(fullFigurine.center.x, 0.50, accuracy: 0.001)
+        XCTAssertEqual(fullFigurine.center.y, 0.50, accuracy: 0.001)
+        XCTAssertEqual(fullFigurine.width, 0.095, accuracy: 0.001)
+        XCTAssertEqual(fullFigurine.height, 0.095, accuracy: 0.001)
+
+        // Edge tap clamps ROI cleanly inside [0, 1] without shrinking patchScale
+        let edgeROI = SubjectTrackerState.roiPatchRect(around: NormalizedPoint(x: 0.04, y: 0.96), patchScale: 0.38)
+        XCTAssertEqual(edgeROI.x, 0.0, accuracy: 0.0001)
+        XCTAssertEqual(edgeROI.y, 0.62, accuracy: 0.0001)
+        XCTAssertEqual(edgeROI.width, 0.38, accuracy: 0.0001)
+
+        // 2. Hard Anti-Inflation Scale Lock: KCF tries to self-inflate 2.5x onto desk -> clamped & triggers re-seed!
+        let locked = (width: 0.095, height: 0.11)
+        let bloatedRaw = NormalizedRect(x: 0.42, y: 0.38, width: 0.24, height: 0.28)
+        let result = SubjectTrackerState.clampTrackedTemplateBox(raw: bloatedRaw, lockedSize: locked)
+        XCTAssertTrue(result.didExceedInflationLimit, "2.5x KCF bloat MUST trigger immediate clean re-seed")
+        XCTAssertEqual(result.box.center.x, bloatedRaw.center.x, accuracy: 0.001, "Center must stay responsive")
+        XCTAssertEqual(result.box.center.y, bloatedRaw.center.y, accuracy: 0.001)
+        XCTAssertLessThanOrEqual(result.box.width, locked.width * 1.15, "Width MUST NEVER self-inflate")
+        XCTAssertLessThanOrEqual(result.box.height, locked.height * 1.15, "Height MUST NEVER self-inflate")
+
+        // 3. 4-tier selector prefers tight zoomed-ROI contour over giant desk saliency blob!
+        let tap = NormalizedPoint(x: 0.50, y: 0.50)
+        let tightContour = NormalizedRect(x: 0.46, y: 0.45, width: 0.08, height: 0.10)
+        let giantDeskSaliency = NormalizedRect(x: 0.15, y: 0.20, width: 0.70, height: 0.60)
+        let picked = SubjectTrackerState.selectBestSegmentedObjectBox(
+            at: tap,
+            instanceBox: nil,
+            rectangleBoxes: [],
+            roiContourBoxes: [tightContour],
+            salientBoxes: [giantDeskSaliency]
+        )
+        XCTAssertEqual(picked, tightContour)
+
+        // Even with NO contour, giant 42% saliency blob is rejected (>0.28 cap) instead of swallowing the desk!
+        let rejectedGiant = SubjectTrackerState.selectBestSegmentedObjectBox(
+            at: tap,
+            instanceBox: nil,
+            rectangleBoxes: [],
+            roiContourBoxes: [],
+            salientBoxes: [giantDeskSaliency]
+        )
+        XCTAssertNil(rejectedGiant)
+    }
+
+    func testPinnedObjectHintIsNeverHijackedByCategoryIngestOrGiantDeskBlob() {
+        var tracker = SubjectTrackerState(isEnabled: true)
+        // 1. Pre-tap hint boxes: a small figurine hint + a giant 40% desk blob
+        let smallFigurineHint = DetectedSubject(
+            id: "object-hint-0",
+            category: .face,
+            regionKind: .salientObject,
+            boundingBox: NormalizedRect(x: 0.45, y: 0.45, width: 0.10, height: 0.12),
+            confidence: 0.86,
+            label: "Object"
+        )
+        let giantDeskHint = DetectedSubject(
+            id: "object-hint-1",
+            category: .face,
+            regionKind: .salientObject,
+            boundingBox: NormalizedRect(x: 0.05, y: 0.40, width: 0.70, height: 0.55),
+            confidence: 0.86,
+            label: "Object"
+        )
+        _ = tracker.ingest(detections: [smallFigurineHint, giantDeskHint])
+
+        // Tapping the small figurine locks onto it
+        let locked = tracker.pinTarget(at: NormalizedPoint(x: 0.50, y: 0.51))
+        XCTAssertEqual(locked.id, "object-hint-0")
+        XCTAssertTrue(tracker.isUserPinned)
+
+        // 0.55s later, object-hint-0 disappears from category ingest while a giant human-body appears in bottom-left!
+        // ingest() MUST NEVER hijack the user's pinned object-hint-0!
+        let bottomLeftBody = DetectedSubject(
+            id: "human-body-0",
+            category: .face,
+            regionKind: .humanBody,
+            boundingBox: NormalizedRect(x: 0.02, y: 0.50, width: 0.45, height: 0.48),
+            confidence: 0.95,
+            label: "Person"
+        )
+        _ = tracker.ingest(detections: [bottomLeftBody])
+        XCTAssertEqual(tracker.activeTarget?.id, "object-hint-0", "Pinned object-hint MUST NEVER be hijacked by unrelated category detections!")
+        XCTAssertEqual(tracker.activeTarget?.boundingBox, smallFigurineHint.boundingBox)
+
+        // Re-tapping inside ONLY the giant 38.5% desk blob (outside smallFigurineHint) must NOT lock onto giantDeskHint —
+        // it must create a compact 0.11x0.11 custom target ready for 2.6x zoomed ROI segmentation!
+        _ = tracker.ingest(detections: [giantDeskHint])
+        let retappedSmall = tracker.pinTarget(at: NormalizedPoint(x: 0.25, y: 0.70))
+        XCTAssertEqual(retappedSmall.id, SubjectTrackerState.pinnedCustomTargetID)
+        XCTAssertEqual(retappedSmall.boundingBox.width, 0.11, accuracy: 0.001)
+    }
+
+    func testNoForcedTagWhenNoFacePresentAndPassiveObjectHintsNeverAutoLock() {
+        var tracker = SubjectTrackerState(isEnabled: true, enabledCategories: [.face])
+        let passiveDeskHint = DetectedSubject(
+            id: "object-hint-0",
+            category: .face,
+            regionKind: .salientObject,
+            boundingBox: NormalizedRect(x: 0.40, y: 0.40, width: 0.14, height: 0.14),
+            confidence: 0.86,
+            label: "Object"
+        )
+        let cmd = tracker.ingest(detections: [passiveDeskHint])
+        XCTAssertNil(tracker.activeTarget, "Passive object hints must NEVER auto-lock when no real face is present!")
+        XCTAssertNil(cmd, "Gimbal must stay still when no face is found")
+        // Passive hint is still available in detectedSubjects if the user explicitly taps it
+        XCTAssertEqual(tracker.detectedSubjects.count, 1)
     }
 }

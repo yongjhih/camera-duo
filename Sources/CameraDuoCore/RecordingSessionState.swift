@@ -347,9 +347,9 @@ public struct RecordingSessionController: Equatable, Sendable {
     public mutating func updateThermalLevel(_ level: ThermalLevel, now: TimeInterval = 0) {
         self.thermalLevel = level
         reconcileRouteAndWarnings()
-        if level == .critical, phase.isRecordingOrPaused {
-            lastElapsedSeconds = elapsedSeconds(at: now)
-            phase = .finishing
+        // Match Apple Native Camera: warn & reduce thermal load on `.critical`, NEVER hard-block or
+        // forcibly abort the user's take (iOS itself handles true hardware thermal shutdown if ever needed).
+        if level == .critical {
             warnings.insert(.thermalCriticalStop)
         }
     }
@@ -371,7 +371,6 @@ public struct RecordingSessionController: Equatable, Sendable {
     public var canStartRecording: Bool {
         guard phase == .idle else { return false }
         guard orientation.isHorizontalStereoAligned || allowPortrait2DFallback else { return false }
-        guard thermalLevel < .critical else { return false }
         let estimate = StorageEstimator.estimate(
             profile: activeProfile,
             durationSeconds: 10,

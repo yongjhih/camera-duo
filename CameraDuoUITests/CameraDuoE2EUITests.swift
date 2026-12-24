@@ -404,37 +404,37 @@ final class CameraDuoE2EUITests: XCTestCase {
         let bodyBox = app.otherElements["trackedSubjectBox_human_body"]
         XCTAssertTrue(bodyBox.waitForExistence(timeout: 3), "FakeCamera Human Body bounding box must appear on Simulator viewfinder")
 
-        // Tap person's torso (lower portion of humanBody, outside humanFace) -> auto-selects Human Body!
+        // Double-tap person's torso (lower portion of humanBody, outside humanFace) -> auto-selects Human Body!
         let torsoCoord = app.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: bodyBox.frame.midX, dy: bodyBox.frame.minY + bodyBox.frame.height * 0.78))
-        torsoCoord.tap()
+        torsoCoord.doubleTap()
         let pinnedReticle = app.otherElements["pinnedTrackingReticle"]
-        XCTAssertTrue(pinnedReticle.waitForExistence(timeout: 3), "Tapping torso must pin Human Body tracking reticle")
-        XCTAssertEqual(pinnedReticle.value as? String, "human_body", "Tapping torso must auto-select human_body region")
+        XCTAssertTrue(pinnedReticle.waitForExistence(timeout: 3), "Double-tapping torso must pin Human Body tracking reticle")
+        XCTAssertEqual(pinnedReticle.value as? String, "human_body", "Double-tapping torso must auto-select human_body region")
 
-        // Tap person's face (inside BOTH humanBody & humanFace) -> auto-switches to tighter Human Face!
+        // Double-tap person's face (inside BOTH humanBody & humanFace) -> auto-switches to tighter Human Face!
         let faceCoord = app.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: faceBox.frame.midX, dy: faceBox.frame.midY))
-        faceCoord.tap()
+        faceCoord.doubleTap()
         XCTAssertTrue(pinnedReticle.waitForExistence(timeout: 3))
-        XCTAssertEqual(pinnedReticle.value as? String, "human_face", "Tapping face must auto-select tighter human_face region")
+        XCTAssertEqual(pinnedReticle.value as? String, "human_face", "Double-tapping face must auto-select tighter human_face region")
 
-        // Tap the moving Ball while AI follow is active -> selection window pins onto Ball & moves with it!
+        // Double-tap the moving Ball -> selection window pins onto Ball & moves with it!
         let ballBox = app.otherElements["trackedSubjectBox_ball"]
         XCTAssertTrue(ballBox.waitForExistence(timeout: 4), "FakeCamera Ball bounding box must appear on Simulator viewfinder")
         let ballCoord = app.coordinate(withNormalizedOffset: .zero)
             .withOffset(CGVector(dx: ballBox.frame.midX, dy: ballBox.frame.midY))
-        ballCoord.tap()
+        ballCoord.doubleTap()
 
         XCTAssertFalse(
             app.otherElements["focusReticleEVScrollbar"].exists,
-            "Tapping viewfinder while AI follow is ON must pin the moving follow window instead of a static yellow focus box"
+            "Double-tapping viewfinder must pin the moving follow window instead of a static yellow focus box"
         )
         XCTAssertTrue(
             pinnedReticle.waitForExistence(timeout: 3),
-            "Tapping a subject with AI follow ON must display the pinned moving selection window"
+            "Double-tapping a subject must display the pinned moving selection window"
         )
-        XCTAssertEqual(pinnedReticle.value as? String, "ball", "Tapping ball must auto-select ball region")
+        XCTAssertEqual(pinnedReticle.value as? String, "ball", "Double-tapping ball must auto-select ball region")
         let initialReticleCenter = CGPoint(x: pinnedReticle.frame.midX, y: pinnedReticle.frame.midY)
         Thread.sleep(forTimeInterval: 0.85)
         let movedReticleCenter = CGPoint(x: pinnedReticle.frame.midX, y: pinnedReticle.frame.midY)
@@ -448,9 +448,9 @@ final class CameraDuoE2EUITests: XCTestCase {
             "Pinned AI selection window must actively move along with the tracked object (moved \(movedDistance)pt)"
         )
 
-        // Release manual pin cleanly via the '×' unpin button on the moving selection badge
+        // Release manual pin cleanly via the fixed HUD '×' unpin button
         let clearPinBtn = app.buttons["clearPinnedSubjectButton"]
-        XCTAssertTrue(clearPinBtn.exists, "Pinned tracking badge must provide a 1-tap unpin button")
+        XCTAssertTrue(clearPinBtn.exists, "Fixed HUD must provide a 1-tap unpin button")
         clearPinBtn.tap()
         XCTAssertFalse(
             pinnedReticle.waitForExistence(timeout: 1.5),
