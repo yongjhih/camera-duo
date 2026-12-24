@@ -118,6 +118,29 @@ public extension NormalizedPoint {
             y: min(max(sensorY, 0.0), 1.0)
         )
     }
+
+    /// Maps an upright oriented-buffer normalized point (`0...1` top-left) back into native landscape camera
+    /// sensor coordinates (`cgOrientation = .up`, width > height) for `CNObjectTracker` & `ViTTrack`.
+    func orientedToSensor(rotationDegrees: Double) -> NormalizedPoint {
+        let angle = ((Int(rotationDegrees.rounded()) % 360) + 360) % 360
+        switch angle {
+        case 90:  return NormalizedPoint(x: y, y: 1.0 - x)
+        case 270: return NormalizedPoint(x: 1.0 - y, y: x)
+        case 180: return NormalizedPoint(x: 1.0 - x, y: 1.0 - y)
+        default:  return self
+        }
+    }
+
+    /// Inverse of `orientedToSensor(rotationDegrees:)`: maps a native landscape sensor point into upright oriented buffer coordinates.
+    func sensorToOriented(rotationDegrees: Double) -> NormalizedPoint {
+        let angle = ((Int(rotationDegrees.rounded()) % 360) + 360) % 360
+        switch angle {
+        case 90:  return NormalizedPoint(x: 1.0 - y, y: x)
+        case 270: return NormalizedPoint(x: y, y: 1.0 - x)
+        case 180: return NormalizedPoint(x: 1.0 - x, y: 1.0 - y)
+        default:  return self
+        }
+    }
 }
 
 /// Normalized bounding rectangle in top-left SwiftUI viewfinder coordinates (`0...1`).
@@ -139,6 +162,37 @@ public struct NormalizedRect: Equatable, Codable, Sendable {
     /// Converts an Apple Vision bottom-left normalized rect into top-left viewfinder coordinates.
     public static func fromVisionBottomLeft(x: Double, y: Double, width: Double, height: Double) -> NormalizedRect {
         NormalizedRect(x: x, y: 1.0 - y - height, width: width, height: height)
+    }
+
+    /// Maps an upright oriented-buffer normalized rect (`0...1` top-left) into native landscape camera sensor
+    /// coordinates (`cgOrientation = .up`, width > height) so Apple `CNObjectTracker` always runs at full native accuracy!
+    public func orientedToSensor(rotationDegrees: Double) -> NormalizedRect {
+        let angle = ((Int(rotationDegrees.rounded()) % 360) + 360) % 360
+        switch angle {
+        case 90:
+            return NormalizedRect(x: y, y: max(0.0, 1.0 - (x + width)), width: height, height: width)
+        case 270:
+            return NormalizedRect(x: max(0.0, 1.0 - (y + height)), y: x, width: height, height: width)
+        case 180:
+            return NormalizedRect(x: max(0.0, 1.0 - (x + width)), y: max(0.0, 1.0 - (y + height)), width: width, height: height)
+        default:
+            return self
+        }
+    }
+
+    /// Inverse of `orientedToSensor(rotationDegrees:)`: maps a native landscape sensor rect into upright oriented buffer coordinates.
+    public func sensorToOriented(rotationDegrees: Double) -> NormalizedRect {
+        let angle = ((Int(rotationDegrees.rounded()) % 360) + 360) % 360
+        switch angle {
+        case 90:
+            return NormalizedRect(x: max(0.0, 1.0 - (y + height)), y: x, width: height, height: width)
+        case 270:
+            return NormalizedRect(x: y, y: max(0.0, 1.0 - (x + width)), width: height, height: width)
+        case 180:
+            return NormalizedRect(x: max(0.0, 1.0 - (x + width)), y: max(0.0, 1.0 - (y + height)), width: width, height: height)
+        default:
+            return self
+        }
     }
 
     /// Converts a top-left Vision/buffer normalized rect into visible `.resizeAspectFill` viewfinder coordinates.
@@ -354,6 +408,7 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
     public var detectedSubjects: [DetectedSubject] = []
     public var activeTarget: DetectedSubject?
     public var isUserPinned: Bool = false
+    public var isReacquiring: Bool = false
     public var lastFollowCommand: GimbalFollowCommand?
 
     public var isPinnedCustomTarget: Bool {
@@ -1764,7 +1819,9 @@ public enum CinematicTrackingGate {
         confidence: Double?,
         colorSimilarity: Double?,
         previousLowColorStreak: Int,
-        initialArea: Double
+        initialArea: Double,
+        initialWidth: Double? = nil,
+        initialHeight: Double? = nil
     ) -> CinematicPrimaryVerdict {
         guard let box = predictedBox,
               let conf = confidence,
@@ -1783,9 +1840,13 @@ public enum CinematicTrackingGate {
             } else {
                 nextStreak = 0
             }
-            // Reject background hijack after 3 consecutive mismatched frames OR sudden >4.0x blowup on low color match
+            // Reject background hijack after 3 consecutive mismatched frames OR sudden single-axis/area blowup
+            // (prevents a tight plushie box from expanding vertically onto a laptop screen or wall behind it!)
             let areaRatio = box.area / max(0.0005, initialArea)
-            if nextStreak >= 3 || (areaRatio > 4.0 && csim < 0.56) {
+            let widthRatio = initialWidth.map { box.width / max(0.03, $0) } ?? 1.0
+            let heightRatio = initialHeight.map { box.height / max(0.03, $0) } ?? 1.0
+            let isBlowup = (areaRatio > 2.8 || widthRatio > 1.9 || heightRatio > 1.9) && csim < 0.80
+            if nextStreak >= 3 || isBlowup || (areaRatio > 4.0 && csim < 0.56) {
                 return .hijacked
             }
         } else {

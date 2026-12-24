@@ -1180,5 +1180,36 @@ final class SubjectTrackingEngineTests: XCTestCase {
             ),
             "Smooth Z-depth retreat must NOT false-trigger depth-cliff guard"
         )
+
+        // 4. Native sensor-landscape coordinate round-trip across all 4 rotations (0°, 90°, 180°, 270°)
+        let sampleRect = NormalizedRect(x: 0.28, y: 0.45, width: 0.44, height: 0.22)
+        let samplePt = NormalizedPoint(x: 0.34, y: 0.62)
+        for angle in [0.0, 90.0, 180.0, 270.0] {
+            let roundRect = sampleRect.orientedToSensor(rotationDegrees: angle).sensorToOriented(rotationDegrees: angle)
+            XCTAssertEqual(roundRect.x, sampleRect.x, accuracy: 0.0001, "Rect x round-trip failed for \(angle)°")
+            XCTAssertEqual(roundRect.y, sampleRect.y, accuracy: 0.0001, "Rect y round-trip failed for \(angle)°")
+            XCTAssertEqual(roundRect.width, sampleRect.width, accuracy: 0.0001, "Rect width round-trip failed for \(angle)°")
+            XCTAssertEqual(roundRect.height, sampleRect.height, accuracy: 0.0001, "Rect height round-trip failed for \(angle)°")
+
+            let roundPt = samplePt.orientedToSensor(rotationDegrees: angle).sensorToOriented(rotationDegrees: angle)
+            XCTAssertEqual(roundPt.x, samplePt.x, accuracy: 0.0001, "Point x round-trip failed for \(angle)°")
+            XCTAssertEqual(roundPt.y, samplePt.y, accuracy: 0.0001, "Point y round-trip failed for \(angle)°")
+        }
+
+        // 5. Anti-blowup guard rejects vertical laptop-screen expansion (height 2.6x initial) immediately!
+        let blownUpLaptop = NormalizedRect(x: 0.22, y: 0.20, width: 0.55, height: 0.60)
+        XCTAssertEqual(
+            CinematicTrackingGate.evaluatePrimary(
+                predictedBox: blownUpLaptop,
+                confidence: 0.86,
+                colorSimilarity: 0.68,
+                previousLowColorStreak: 0,
+                initialArea: sampleRect.area,
+                initialWidth: sampleRect.width,
+                initialHeight: sampleRect.height
+            ),
+            .hijacked,
+            "Vertical blowup onto background laptop screen (> 1.9x height) must be rejected immediately as hijacked"
+        )
     }
 }

@@ -3659,6 +3659,15 @@ private struct SubjectTrackingBoxesOverlayView: View {
         }
     }
 
+    private var localizedSearchingLabel: String {
+        switch language.resolved {
+        case .en: return "Searching"
+        case .ja: return "探索中"
+        case .ko: return "탐색 중"
+        default: return "搜尋中"
+        }
+    }
+
     private func subjectTrackingColor(for category: TrackableSubjectCategory) -> Color {
         switch category {
         case .face: return CameraDuoTokens.accent
@@ -3686,9 +3695,11 @@ private struct SubjectTrackingBoxesOverlayView: View {
                 ForEach(displayedSubjects) { subject in
                     let isLocked = subject.id == activeID
                     let isPinnedActive = isLocked && isUserPinned
+                    let isReacquiringGhost = isPinnedActive && store.isReacquiring
                     let isHintCandidate = !isUserPinned
                     let isHiddenByPin = isUserPinned && !isLocked
                     let color: Color = {
+                        if isReacquiringGhost { return Color.orange.opacity(0.85) }
                         if isPinnedActive { return CameraDuoTokens.accent }
                         if subject.regionKind == .salientObject { return .white.opacity(0.85) }
                         return isLocked ? CameraDuoTokens.accent : subjectTrackingColor(for: subject.category)
@@ -3698,9 +3709,11 @@ private struct SubjectTrackingBoxesOverlayView: View {
                     let centerX = CGFloat(subject.boundingBox.center.x) * size.width
                     let centerY = CGFloat(subject.boundingBox.center.y) * size.height
                     let regionTitle = subject.regionKind.localizedName(for: language)
-                    let pillTitle: String = isPinnedActive
-                        ? "\(localizedTrackingFollowLabel) · \(regionTitle)"
-                        : regionTitle
+                    let pillTitle: String = {
+                        if isReacquiringGhost { return "\(localizedSearchingLabel) · \(regionTitle)" }
+                        if isPinnedActive { return "\(localizedTrackingFollowLabel) · \(regionTitle)" }
+                        return regionTitle
+                    }()
                     let boxAccessibilityID: String = {
                         if isPinnedActive { return "pinnedTrackingReticle" }
                         switch subject.regionKind {
@@ -3717,11 +3730,11 @@ private struct SubjectTrackingBoxesOverlayView: View {
 
                     ZStack(alignment: .top) {
                         ZStack {
-                            if isHintCandidate {
+                            if isHintCandidate || isReacquiringGhost {
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                                     .stroke(
-                                        color.opacity(0.78),
-                                        style: StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [6, 4])
+                                        color.opacity(isReacquiringGhost ? 0.65 : 0.78),
+                                        style: StrokeStyle(lineWidth: isReacquiringGhost ? 1.8 : 1.4, lineCap: .round, dash: [6, 4])
                                     )
                                     .frame(width: boxW, height: boxH)
                             } else {
@@ -3730,7 +3743,7 @@ private struct SubjectTrackingBoxesOverlayView: View {
                                     .frame(width: boxW, height: boxH)
                             }
 
-                            if isPinnedActive {
+                            if isPinnedActive && !isReacquiringGhost {
                                 VStack {
                                     Rectangle().fill(color).frame(width: 2, height: 6)
                                     Spacer()
@@ -3757,23 +3770,25 @@ private struct SubjectTrackingBoxesOverlayView: View {
                                 .font(.caption2.weight(.bold).monospacedDigit())
                                 .lineLimit(1)
                         }
-                        .foregroundStyle(isPinnedActive ? Color.black : Color.white)
+                        .foregroundStyle((isPinnedActive && !isReacquiringGhost) ? Color.black : Color.white)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(
-                            isPinnedActive ? CameraDuoTokens.accent : Color.black.opacity(0.55),
+                            isReacquiringGhost
+                                ? Color.black.opacity(0.65)
+                                : (isPinnedActive ? CameraDuoTokens.accent : Color.black.opacity(0.55)),
                             in: Capsule()
                         )
                         .overlay(
                             Capsule()
-                                .stroke(isPinnedActive ? Color.clear : color.opacity(0.6), lineWidth: 0.75)
+                                .stroke((isPinnedActive && !isReacquiringGhost) ? Color.clear : color.opacity(0.75), lineWidth: 0.75)
                         )
                         .offset(y: -30)
                         .allowsHitTesting(false)
                     }
                     .frame(width: boxW, height: boxH)
                     .position(x: centerX, y: centerY)
-                    .opacity(isHiddenByPin ? 0.0 : 1.0)
+                    .opacity(isHiddenByPin ? 0.0 : (isReacquiringGhost ? 0.55 : 1.0))
                     .animation(trackingAnim, value: subject.boundingBox)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isHiddenByPin)
                     .accessibilityElement(children: .ignore)

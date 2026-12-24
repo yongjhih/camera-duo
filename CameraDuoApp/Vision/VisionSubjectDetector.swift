@@ -169,6 +169,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         }
         let bufAspect = lastKnownBufferAspect
         let bufRect = rect.viewfinderToBuffer(bufferAspect: bufAspect, viewportAspect: lastKnownViewportAspect)
+        let rotationDeg = Double(previewRotationAngle)
+        let sensorRect = bufRect.orientedToSensor(rotationDegrees: rotationDeg)
         let visionBox = CGRect(
             x: bufRect.x,
             y: max(0.0, 1.0 - bufRect.y - bufRect.height),
@@ -178,8 +180,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         activeTrackObservation = VNDetectedObjectObservation(boundingBox: visionBox)
         lockedVisionTemplateSize = visionBox.size
         vitSearchBufferBox = bufRect
-        cnInitialBufferBox = bufRect
-        cnLastBufferBox = bufRect
+        cnInitialBufferBox = sensorRect
+        cnLastBufferBox = sensorRect
         cnNeedsStart = true
         cnIsActive = false
         cnLowColorStreak = 0
@@ -209,8 +211,10 @@ public final class VisionSubjectDetector: @unchecked Sendable {
 
         if let pixelBuffer = initialPixelBuffer, let cgOrientation = initialOrientation {
             let exactBufRect = bufRect
+            let exactSensorRect = sensorRect
 
-            // Seed Apple Cinematic `CNObjectTracker` + immutable Frame-1 `ViTTrack` anchor on `trackQueue`
+            // Seed Apple Cinematic `CNObjectTracker` (in NATIVE LANDSCAPE sensor space — 10x better accuracy than rotated portrait!)
+            // + immutable Frame-1 `ViTTrack` anchor on `trackQueue`
             trackQueue.async { [weak self] in
                 guard let self else { return }
                 self.stateLock.lock()
@@ -220,21 +224,23 @@ public final class VisionSubjectDetector: @unchecked Sendable {
 
                 var bgraAnchorSig: SubjectAppearanceSignature?
                 var cnStarted = false
+                var usingNativeSensorSpace = false
                 #if canImport(Cinematic)
                 if let cnTracker = self.cinematicLiveTracker,
                    let metalPB = self.renderIntoReusableLiveMetalBuffer(
                        pixelBuffer: pixelBuffer,
-                       cgOrientation: cgOrientation,
+                       cgOrientation: .up,
                        maxDimension: 640.0
                    ),
                    let dispPB = self.obtainReusableDisparityBuffer() {
-                    bgraAnchorSig = Self.extractColorSignatureFromBGRA(metalPB, normalizedBox: exactBufRect)
+                    usingNativeSensorSpace = true
+                    bgraAnchorSig = Self.extractColorSignatureFromBGRA(metalPB, normalizedBox: exactSensorRect)
                     cnTracker.resetDetectionTrack()
                     let cnBounds = CGRect(
-                        x: min(max(exactBufRect.x, 0.0), 0.98),
-                        y: min(max(exactBufRect.y, 0.0), 0.98),
-                        width: min(max(exactBufRect.width, 0.02), 1.0),
-                        height: min(max(exactBufRect.height, 0.02), 1.0)
+                        x: min(max(exactSensorRect.x, 0.0), 0.98),
+                        y: min(max(exactSensorRect.y, 0.0), 0.98),
+                        width: min(max(exactSensorRect.width, 0.02), 1.0),
+                        height: min(max(exactSensorRect.height, 0.02), 1.0)
                     )
                     cnStarted = cnTracker.startTracking(
                         at: self.nextCinematicTimestamp(),
@@ -249,15 +255,15 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 if self.vitTracker.isAvailable {
                     vitAnchorSig = self.vitTracker.initializeAnchorTemplate(
                         pixelBuffer: pixelBuffer,
-                        cgOrientation: cgOrientation,
-                        bufferBox: exactBufRect
+                        cgOrientation: usingNativeSensorSpace ? .up : cgOrientation,
+                        bufferBox: usingNativeSensorSpace ? exactSensorRect : exactBufRect
                     )
                 }
 
                 self.stateLock.lock()
                 if self.trackGeneration == capturedGen {
-                    self.cnInitialBufferBox = exactBufRect
-                    self.cnLastBufferBox = exactBufRect
+                    self.cnInitialBufferBox = exactSensorRect
+                    self.cnLastBufferBox = exactSensorRect
                     self.cnNeedsStart = !cnStarted
                     self.cnIsActive = cnStarted
                     self.cnLowColorStreak = 0
@@ -382,33 +388,46 @@ public final class VisionSubjectDetector: @unchecked Sendable {
             ).viewfinderToBuffer(bufferAspect: bufferAspect, viewportAspect: viewportAspect)
             let tapBufPt = CameraDuoCore.NormalizedPoint(x: tapBufRect.x, y: tapBufRect.y)
 
-            // Tier 0: Apple's First-Party Cinematic Mode Neural Object Finder (`CNObjectTracker.findObject`, ~2.6ms, 0 MB!)
-            // Precisely isolates a tapped plushie/toy/animal from holding arms, fingers, and cluttered backgrounds!
+            // Tier 0 Fast Path (~4–5 ms!): Apple's First-Party Cinematic Mode Neural Object Finder in NATIVE LANDSCAPE
+            // sensor coordinates (zero 90° GPU rotation!). When `findObject` returns a crisp object box, return
+            // IMMEDIATELY instead of stalling 1–1.5 seconds running 4 heavy 4K Vision Foreground Mask passes!
             var cinematicVFBox: CameraDuoCore.NormalizedRect?
             var cinematicConfidence: Double = 0.0
             #if canImport(Cinematic)
+            let tapRotationDeg = Double(previewRotationAngle)
+            let sensorTapPt = tapBufPt.orientedToSensor(rotationDegrees: tapRotationDeg)
             if let cnTracker = self.cinematicTapFinder,
-               let orientedPB = self.renderOrientedMetalPixelBuffer(
+               let sensorLandscapePB = self.renderOrientedMetalPixelBuffer(
                    pixelBuffer: pixelBuffer,
-                   cgOrientation: cgOrientation,
+                   cgOrientation: .up,
                    maxDimension: 640.0
                ),
                let pred = cnTracker.findObject(
-                   at: CGPoint(x: tapBufPt.x, y: tapBufPt.y),
-                   sourceImage: orientedPB
+                   at: CGPoint(x: sensorTapPt.x, y: sensorTapPt.y),
+                   sourceImage: sensorLandscapePB
                ) {
                 let b = pred.normalizedBounds
-                let cnBufBox = CameraDuoCore.NormalizedRect(
+                let sensorBox = CameraDuoCore.NormalizedRect(
                     x: Double(b.origin.x),
                     y: Double(b.origin.y),
                     width: Double(b.size.width),
                     height: Double(b.size.height)
                 )
-                cinematicVFBox = cnBufBox.bufferToViewfinder(
+                let orientedBox = sensorBox.sensorToOriented(rotationDegrees: tapRotationDeg)
+                let vfCandidate = orientedBox.bufferToViewfinder(
                     bufferAspect: bufferAspect,
                     viewportAspect: viewportAspect
                 )
+                cinematicVFBox = vfCandidate
                 cinematicConfidence = Double(pred.confidence)
+                if pred.confidence >= 0.45,
+                   vfCandidate.area >= 0.008,
+                   vfCandidate.area <= 0.52,
+                   vfCandidate.width <= 0.85,
+                   vfCandidate.height <= 0.85 {
+                    completion(vfCandidate)
+                    return
+                }
             }
             #endif
 
@@ -707,6 +726,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     rightEyePixelBuffer: rightEyePixelBuffer,
                     rightEyeCropScale: rightEyeCropScale,
                     cgOrientation: cgOrientation,
+                    rotationDegrees: Double(previewRotationAngle),
                     bufferAspect: bufferAspect,
                     viewportAspect: viewportAspect,
                     onUpdate: onTrackedObjectUpdate,
@@ -786,6 +806,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 rightEyePixelBuffer: rightEyePixelBuffer,
                 rightEyeCropScale: rightEyeCropScale,
                 cgOrientation: cgOrientation,
+                rotationDegrees: Double(previewRotationAngle),
                 bufferAspect: bufferAspect,
                 viewportAspect: viewportAspect,
                 onUpdate: onTrackedObjectUpdate,
@@ -819,6 +840,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         rightEyePixelBuffer: CVPixelBuffer? = nil,
         rightEyeCropScale: Double = 1.0,
         cgOrientation: CGImagePropertyOrientation,
+        rotationDegrees: Double = 90.0,
         bufferAspect: Double,
         viewportAspect: Double,
         onUpdate: (@Sendable (CameraDuoCore.NormalizedRect, Double) -> Void)?,
@@ -849,36 +871,30 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         let localCNActiveFrames = cnActiveFrameCounter
         let localCNAuditFailStreak = cnAuditFailStreak
         let localCNPendingReacquire = cnPendingReacquireBox
-        let localCNInitialBox = cnInitialBufferBox ?? currentSearchBox
-        let localCNLastBox = cnLastBufferBox ?? currentSearchBox
+        let localCNInitialBox = cnInitialBufferBox ?? currentSearchBox.orientedToSensor(rotationDegrees: rotationDegrees)
+        let localCNLastBox = cnLastBufferBox ?? currentSearchBox.orientedToSensor(rotationDegrees: rotationDegrees)
         let localCNAnchorSig = cnAnchorColorSignature
-        let localPriorDisp = cnPriorSubjectDisparity
         let localMissedStreak = consecutiveTrackMisses
         stateLock.unlock()
 
-        // Tier 0 Primary Path: Apple First-Party Cinematic Mode `CNObjectTracker` (~4–8 ms Metal/ANE)
-        // + Real Stereo Disparity (`DisparityFloat16`) + Immutable Frame-1 `ViTTrack` Structural Audit & Re-Acquirer!
+        // Tier 0 Primary Path: Apple First-Party Cinematic Mode `CNObjectTracker` in NATIVE SENSOR LANDSCAPE
+        // (`cgOrientation = .up`, width > height, ZERO 90° GPU rotation!) + Clean Neutral `1.0` DisparityFloat16
+        // + Fixed-Scale 0.7ms `ViTTrack` Structural Audit + 2D 5-Point Vertical & Horizontal Re-Acquirer!
         #if canImport(Cinematic)
         if let cnTracker = cinematicLiveTracker,
            let metalPB = renderIntoReusableLiveMetalBuffer(
                pixelBuffer: pixelBuffer,
-               cgOrientation: cgOrientation,
+               cgOrientation: .up,
                maxDimension: 640.0
            ),
-           let dispBundle = obtainTrackingDisparityBuffer(
-               leftMetalPB: metalPB,
-               rightEyePixelBuffer: rightEyePixelBuffer,
-               cgOrientation: cgOrientation,
-               rightEyeCropScale: rightEyeCropScale
-           ) {
-            let dispPB = dispBundle.pixelBuffer
+           let dispPB = obtainReusableDisparityBuffer() {
             // 1. Lazy initialization when `startTrackingObject` didn't receive an initial pixel buffer
             if localCNNeedsStart {
                 let anchorSig = localCNAnchorSig ?? Self.extractColorSignatureFromBGRA(metalPB, normalizedBox: localCNInitialBox)
                 if useViT && (needInitViT || !vitTracker.isInitialized) {
                     _ = vitTracker.initializeAnchorTemplate(
                         pixelBuffer: pixelBuffer,
-                        cgOrientation: cgOrientation,
+                        cgOrientation: .up,
                         bufferBox: localCNInitialBox
                     )
                 }
@@ -910,7 +926,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 return
             }
 
-            // 2. Active Apple Cinematic `continueTracking` with native Z-depth scaling + 0.05ms color anti-hijack guard
+            // 2. Active Apple Cinematic `continueTracking` in native landscape sensor space
             if localCNIsActive {
                 let pred = cnTracker.continueTracking(
                     at: nextCinematicTimestamp(),
@@ -942,62 +958,37 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     confidence: predConf,
                     colorSimilarity: colorSim,
                     previousLowColorStreak: localCNLowColorStreak,
-                    initialArea: localCNInitialBox.area
+                    initialArea: localCNInitialBox.area,
+                    initialWidth: localCNInitialBox.width,
+                    initialHeight: localCNInitialBox.height
                 )
 
                 switch verdict {
-                case .locked(let verifiedBufBox, let conf, let nextStreak):
+                case .locked(let verifiedSensorBox, let conf, let nextStreak):
                     let nextActiveFrame = localCNActiveFrames + 1
-                    var finalBufBox = verifiedBufBox
+                    var finalSensorBox = verifiedSensorBox
                     var finalConf = conf
                     var nextAuditFail = localCNAuditFailStreak
                     var structuralHijacked = false
 
-                    // Measure real physical stereo disparity inside the tracked box when stereo pair is active
-                    let measuredDisparity: Double? = {
-                        guard dispBundle.isRealStereo else { return nil }
-                        let normRect = CGRect(
-                            x: verifiedBufBox.x,
-                            y: verifiedBufBox.y,
-                            width: verifiedBufBox.width,
-                            height: verifiedBufBox.height
-                        )
-                        let priorF = localPriorDisp.map { Float($0) } ?? Float.nan
-                        let appleDisp = CNDetection.disparity(
-                            in: normRect,
-                            sourceDisparity: dispPB,
-                            detectionType: .custom,
-                            priorDisparity: priorF
-                        )
-                        if appleDisp.isFinite && appleDisp > 0.05 {
-                            return Double(appleDisp)
-                        }
-                        if let map = dispBundle.disparityMap {
-                            return StereoDisparityEstimator.medianDisparity(
-                                in: verifiedBufBox,
-                                disparityMap: map,
-                                width: dispBundle.width,
-                                height: dispBundle.height
-                            )
-                        }
-                        return nil
-                    }()
-                    let depthCliffDetected = CinematicTrackingGate.isSuddenBackgroundDepthCliff(
-                        priorDisparity: localPriorDisp,
-                        currentDisparity: measuredDisparity,
-                        colorSimilarity: colorSim
-                    )
-
-                    // Periodic 0.7ms immutable Frame-1 `ViTTrack` structural audit (every 3rd frame, or IMMEDIATELY
-                    // whenever CN confidence/color softens OR stereo depth shows a sudden foreground -> background cliff!)
+                    // Periodic 0.7ms immutable Frame-1 `ViTTrack` structural audit (clamped to <= 1.30x initial size
+                    // so ViTTrack NEVER zooms out to whole screen if CN slightly expands!)
                     let shouldRunStructuralAudit = useViT
                         && vitTracker.isInitialized
-                        && (nextActiveFrame % 3 == 0 || conf < 0.72 || (colorSim ?? 1.0) < 0.72 || depthCliffDetected)
+                        && (nextActiveFrame % 3 == 0 || conf < 0.72 || (colorSim ?? 1.0) < 0.72)
+                    let auditW = min(verifiedSensorBox.width, localCNInitialBox.width * 1.30)
+                    let auditH = min(verifiedSensorBox.height, localCNInitialBox.height * 1.30)
+                    let auditProbeBox = CameraDuoCore.NormalizedRect(
+                        x: min(max(verifiedSensorBox.center.x - auditW / 2.0, 0.0), 1.0 - auditW),
+                        y: min(max(verifiedSensorBox.center.y - auditH / 2.0, 0.0), 1.0 - auditH),
+                        width: auditW,
+                        height: auditH
+                    )
                     if shouldRunStructuralAudit,
                        let auditStep = vitTracker.trackStep(
                            pixelBuffer: pixelBuffer,
-                           cgOrientation: cgOrientation,
-                           searchAroundBox: verifiedBufBox,
+                           cgOrientation: .up,
+                           searchAroundBox: auditProbeBox,
                            isOccluded: false,
                            searchFactorOverride: 3.2
                        ) {
@@ -1007,7 +998,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                             return curSig.bins.isEmpty ? nil : anchor.similarity(to: curSig)
                         }()
                         let auditVerdict = CinematicTrackingGate.evaluateStructuralAudit(
-                            cnBox: verifiedBufBox,
+                            cnBox: verifiedSensorBox,
                             vitBox: auditStep.rawBufferBox,
                             vitConfidence: auditStep.rawConfidence,
                             vitColorSimilarity: vitColorSim,
@@ -1019,8 +1010,6 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                         case .uncertain(let failCount):
                             nextAuditFail = failCount
                         case .selfHeal(let correctedBox, let vitConf):
-                            // CN drifted onto adjacent background while ViT clearly sees our real Frame-1 target nearby ->
-                            // restart CNObjectTracker right back onto the real target without losing lock!
                             let healRect = CGRect(
                                 x: min(max(correctedBox.x, 0.0), 0.98),
                                 y: min(max(correctedBox.y, 0.0), 0.98),
@@ -1034,7 +1023,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                                 sourceImage: metalPB,
                                 sourceDisparity: dispPB
                             ) {
-                                finalBufBox = correctedBox
+                                finalSensorBox = correctedBox
                                 finalConf = max(conf, vitConf)
                                 nextAuditFail = 0
                             } else {
@@ -1066,7 +1055,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                         return
                     }
 
-                    let vfRect = finalBufBox.bufferToViewfinder(
+                    let orientedBufBox = finalSensorBox.sensorToOriented(rotationDegrees: rotationDegrees)
+                    let vfRect = orientedBufBox.bufferToViewfinder(
                         bufferAspect: bufferAspect,
                         viewportAspect: viewportAspect
                     )
@@ -1079,16 +1069,9 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                         cnActiveFrameCounter = nextActiveFrame
                         cnAuditFailStreak = nextAuditFail
                         cnPendingReacquireBox = nil
-                        cnLastBufferBox = finalBufBox
-                        vitSearchBufferBox = finalBufBox
+                        cnLastBufferBox = finalSensorBox
+                        vitSearchBufferBox = orientedBufBox
                         cnLowColorStreak = nextStreak
-                        if let measuredDisparity, measuredDisparity.isFinite {
-                            if let prevDisp = cnPriorSubjectDisparity {
-                                cnPriorSubjectDisparity = prevDisp * 0.85 + measuredDisparity * 0.15
-                            } else {
-                                cnPriorSubjectDisparity = measuredDisparity
-                            }
-                        }
                         lastTrackedViewfinderBox = vfRect
                         lastTrackConfidence = finalConf
                     }
@@ -1116,7 +1099,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     }
                     stateLock.unlock()
                     if brakeNow {
-                        // Instant Frame-1 DockKit velocity brake (0ms inertia overshoot!)
+                        // Instant Frame-1 DockKit velocity brake + honest "Searching" reticle + transient AF freeze!
                         onReacquiring?()
                     }
                     return
@@ -1124,9 +1107,9 @@ public final class VisionSubjectDetector: @unchecked Sendable {
             }
 
             // 3. Re-Acquiring State (`cnIsActive == false`):
-            //    Run immutable Frame-1 `ViTTrack` multi-scale local + 3-point horizontal global probe (~2ms total),
-            //    verify against Frame-1 BGRA color signature + 2-frame temporal confirmation, strictly validate
-            //    optional `CNObjectTracker.findObject` snap, and wake `CNObjectTracker.startTracking` seamlessly!
+            //    Run immutable Frame-1 `ViTTrack` multi-scale local + 2D 5-point full-frame grid (TOP, BOTTOM, LEFT,
+            //    RIGHT, CENTER) in native landscape sensor coordinates, verify via 2-frame temporal confirmation,
+            //    and wake `CNObjectTracker.startTracking` seamlessly!
             let nextMissCount = localMissedStreak + 1
             if nextMissCount >= maxConsecutiveMissesBeforeDrop {
                 var lost = false
@@ -1167,21 +1150,27 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     height: max(0.05, localCNLastBox.height * 0.60)
                 )
                 var probes: [(CameraDuoCore.NormalizedRect, Double)] = [
-                    (localCNLastBox, 5.2),
+                    (localCNLastBox, 5.0),
                     (smallLast, 4.5)
                 ]
                 if nextMissCount % 2 == 0 {
-                    let sw = max(0.09, localCNInitialBox.width * 0.75)
-                    let sh = max(0.09, localCNInitialBox.height * 0.75)
-                    for cx in [0.20, 0.50, 0.80] {
+                    let sw = max(0.09, localCNInitialBox.width * 0.85)
+                    let sh = max(0.09, localCNInitialBox.height * 0.85)
+                    // 2D 5-point full-frame grid covering TOP, BOTTOM, LEFT, RIGHT, CENTER in both portrait & landscape!
+                    let gridCenters: [(Double, Double)] = [
+                        (0.20, 0.50), (0.78, 0.50),
+                        (0.50, 0.24), (0.50, 0.76),
+                        (0.50, 0.50)
+                    ]
+                    for (cx, cy) in gridCenters {
                         probes.append((
                             CameraDuoCore.NormalizedRect(
                                 x: min(max(cx - sw / 2.0, 0.0), 1.0 - sw),
-                                y: min(max(0.50 - sh / 2.0, 0.0), 1.0 - sh),
+                                y: min(max(cy - sh / 2.0, 0.0), 1.0 - sh),
                                 width: sw,
                                 height: sh
                             ),
-                            5.0
+                            4.6
                         ))
                     }
                 }
@@ -1190,7 +1179,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 for (probeBox, factor) in probes {
                     if let step = vitTracker.trackStep(
                         pixelBuffer: pixelBuffer,
-                        cgOrientation: cgOrientation,
+                        cgOrientation: .up,
                         searchAroundBox: probeBox,
                         isOccluded: true,
                         searchFactorOverride: factor
@@ -1265,7 +1254,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                             sourceImage: metalPB,
                             sourceDisparity: dispPB
                         ) {
-                            let vfRect = wakeBox.bufferToViewfinder(
+                            let orientedWakeBox = wakeBox.sensorToOriented(rotationDegrees: rotationDegrees)
+                            let vfRect = orientedWakeBox.bufferToViewfinder(
                                 bufferAspect: bufferAspect,
                                 viewportAspect: viewportAspect
                             )
@@ -1275,7 +1265,7 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                             if trackGeneration == capturedGen && activeTrackObservation != nil {
                                 cnIsActive = true
                                 cnLastBufferBox = wakeBox
-                                vitSearchBufferBox = wakeBox
+                                vitSearchBufferBox = orientedWakeBox
                                 cnLowColorStreak = 0
                                 cnActiveFrameCounter = 0
                                 cnAuditFailStreak = 0

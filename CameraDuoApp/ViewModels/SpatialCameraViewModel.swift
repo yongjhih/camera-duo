@@ -58,6 +58,7 @@ public struct RecordedSpatialClip: Identifiable, Hashable {
 public final class TrackingOverlayStore: ObservableObject {
     @Published public var isEnabled: Bool = false
     @Published public var isUserPinned: Bool = false
+    @Published public var isReacquiring: Bool = false
     @Published public var activeTarget: DetectedSubject?
     @Published public var detectedSubjects: [DetectedSubject] = []
 }
@@ -116,6 +117,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
         if trackingOverlayStore.isUserPinned != t.isUserPinned {
             trackingOverlayStore.isUserPinned = t.isUserPinned
+        }
+        if trackingOverlayStore.isReacquiring != t.isReacquiring {
+            trackingOverlayStore.isReacquiring = t.isReacquiring
         }
         if trackingOverlayStore.activeTarget != t.activeTarget {
             trackingOverlayStore.activeTarget = t.activeTarget
@@ -1618,6 +1622,9 @@ public final class SpatialCameraViewModel: ObservableObject {
                     Task { @MainActor [weak self] in
                         guard let self else { return }
                         self.trackingBrakeEventCount += 1
+                        if self.subjectTracker.isUserPinned {
+                            self.subjectTracker.isReacquiring = true
+                        }
                         self.engageTransientOcclusionFocusFreezeIfNeeded()
                         guard self.dockKitState.isDocked else { return }
                         await self.dockKitController.stopVelocityImmediately()
@@ -1881,6 +1888,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         pinRequestGeneration &+= 1
         subjectTracker.activeTarget = subject
         subjectTracker.isUserPinned = true
+        subjectTracker.isReacquiring = false
         subjectTracker.lastFollowCommand = SubjectTrackerState.computeFollowCommand(
             subjectCenter: subject.center,
             framingTarget: currentDockKitFramingCenter(),
@@ -1946,6 +1954,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             maxStereoSafeVelocityDegPerSec: currentDockKitMaxVelocity(),
             orientation: sessionController.orientation
         )
+        subjectTracker.isReacquiring = false
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         if useRealVision {
             let isNeedsOnDemandSeg = (target.id == SubjectTrackerState.pinnedCustomTargetID
@@ -2037,6 +2046,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         visionDetector.clearTrackedObject()
         subjectTracker.clearPinnedTarget()
         subjectTracker.isEnabled = false
+        subjectTracker.isReacquiring = false
         subjectTracker.autoFollowDockKit = false
         subjectTracker.detectedSubjects = []
         subjectTracker.activeTarget = nil
@@ -2075,6 +2085,9 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public func handleTrackedObjectBoxUpdate(_ boundingBox: NormalizedRect, confidence: Double) {
         guard subjectTracker.isEnabled, subjectTracker.isUserPinned else { return }
+        if subjectTracker.isReacquiring {
+            subjectTracker.isReacquiring = false
+        }
         releaseTransientOcclusionFocusFreezeIfNeeded(didReacquireTarget: true)
         let followCmd = subjectTracker.updatePinnedObjectBox(
             boundingBox,
