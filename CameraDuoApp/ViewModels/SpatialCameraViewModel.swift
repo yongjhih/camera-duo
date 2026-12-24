@@ -67,6 +67,7 @@ public final class TrackingOverlayStore: ObservableObject {
 private struct VisionDispatchConfig: Sendable {
     var isTrackingEnabled: Bool = false
     var isFakeCameraActive: Bool = false
+    var fakeCameraUseRealVisionPipeline: Bool = false
     var enabledCategories: Set<TrackableSubjectCategory> = Set(TrackableSubjectCategory.allCases)
     var previewRotationAngle: CGFloat = 90
     var viewportSize: CGSize = .zero
@@ -126,6 +127,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         visionDispatchConfig = VisionDispatchConfig(
             isTrackingEnabled: t.isEnabled,
             isFakeCameraActive: isFakeCameraActive,
+            fakeCameraUseRealVisionPipeline: fakeCameraUseRealVisionPipeline,
             enabledCategories: t.enabledCategories,
             previewRotationAngle: previewVideoRotationAngle,
             viewportSize: lastViewportSize,
@@ -141,6 +143,15 @@ public final class SpatialCameraViewModel: ObservableObject {
         return visionDispatchConfig
     }
     @Published public private(set) var isFakeCameraActive: Bool = false
+    /// When `true`, `FakeCameraCaptureEngine` pixel buffers are routed directly through the REAL
+    /// `VisionSubjectDetector` (`CNObjectTracker` + `ViTTrack` + `CinematicTrackingGate`) instead of
+    /// short-circuiting with hardcoded synthetic bounding boxes — enabling true end-to-end tracking self-tests!
+    public var fakeCameraUseRealVisionPipeline: Bool = false {
+        didSet { syncTrackingOverlayAndVisionConfig() }
+    }
+    /// Telemetry counter incremented every time `VisionSubjectDetector` triggers an instant DockKit velocity brake
+    /// (occlusion / offscreen drop / anti-hijack). Used by automated E2E tests to verify zero-overshoot braking!
+    public private(set) var trackingBrakeEventCount: Int = 0
     @Published public private(set) var fakeCameraPreviewImage: UIImage?
     @Published public private(set) var liveAudioLevelDB: Double = -60.0
     @Published public var previewMode: StereoPreviewMode = .sideBySide
@@ -304,13 +315,25 @@ public final class SpatialCameraViewModel: ObservableObject {
         setupFakeCameraCallbacks()
         seedWelcomeChat()
         refreshClipLibrary()
-        #if targetEnvironment(simulator)
         let launchArgs = ProcessInfo.processInfo.arguments
+        if let scenarioIdx = launchArgs.firstIndex(of: "-ui-fake-camera-scenario"),
+           scenarioIdx + 1 < launchArgs.count,
+           let parsed = FakeCameraScenario(rawValue: launchArgs[scenarioIdx + 1]) {
+            fakeCameraEngine.scenario = parsed
+        }
+        if launchArgs.contains("-ui-fake-camera-vision-live") {
+            fakeCameraUseRealVisionPipeline = true
+        }
+        #if targetEnvironment(simulator)
         if launchArgs.contains("-ui-fake-camera") || launchArgs.contains("-ui-track-open") {
             setFakeCameraEnabled(true)
         }
         if launchArgs.contains("-ui-track-open") {
             subjectTracker.isEnabled = true
+        }
+        #else
+        if launchArgs.contains("-ui-fake-camera") {
+            setFakeCameraEnabled(true)
         }
         #endif
         routeBEngine.onAudioLevelSampled = { [weak self] db in
@@ -1582,7 +1605,9 @@ public final class SpatialCameraViewModel: ObservableObject {
                 },
                 onTrackedObjectReacquiring: { [weak self] in
                     Task { @MainActor [weak self] in
-                        guard let self, self.dockKitState.isDocked else { return }
+                        guard let self else { return }
+                        self.trackingBrakeEventCount += 1
+                        guard self.dockKitState.isDocked else { return }
                         await self.dockKitController.stopVelocityImmediately()
                     }
                 },
@@ -1672,11 +1697,50 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     private func setupFakeCameraCallbacks() {
         fakeCameraEngine.onFrameGenerated = { [weak self] image, leftBuffer, _, detections in
-            self?.watchManager.submitPreviewPixelBufferFromCaptureQueue(leftBuffer)
+            guard let self else { return }
+            self.watchManager.submitPreviewPixelBufferFromCaptureQueue(leftBuffer)
+            let cfg = self.snapshotVisionDispatchConfig()
+            let runRealVision = cfg.fakeCameraUseRealVisionPipeline
+            if runRealVision && cfg.isTrackingEnabled {
+                // Route real FakeCamera CVPixelBuffer directly through VisionSubjectDetector.
+                // FakeCamera renders `.scaledToFit()` 16:9 upright buffers with overlay directly in image coordinates!
+                let vpSize = CGSize(width: CVPixelBufferGetWidth(leftBuffer), height: CVPixelBufferGetHeight(leftBuffer))
+                self.visionDetector.processFrame(
+                    pixelBuffer: leftBuffer,
+                    enabledCategories: cfg.enabledCategories,
+                    previewRotationAngle: 0,
+                    viewportSize: vpSize,
+                    skipBackgroundDiscoveryWhenPinned: cfg.skipBackgroundDiscoveryWhenPinned,
+                    isThermallyThrottled: cfg.isThermallyThrottled,
+                    onTrackedObjectUpdate: { [weak self] vfRect, confidence in
+                        Task { @MainActor [weak self] in
+                            self?.handleTrackedObjectBoxUpdate(vfRect, confidence: confidence)
+                        }
+                    },
+                    onTrackedObjectReacquiring: { [weak self] in
+                        Task { @MainActor [weak self] in
+                            guard let self else { return }
+                            self.trackingBrakeEventCount += 1
+                            guard self.dockKitState.isDocked else { return }
+                            await self.dockKitController.stopVelocityImmediately()
+                        }
+                    },
+                    onTrackedObjectLost: { [weak self] in
+                        Task { @MainActor [weak self] in
+                            self?.clearPinnedTrackingTarget()
+                        }
+                    },
+                    onDetections: { [weak self] liveDetections in
+                        Task { @MainActor [weak self] in
+                            self?.ingestSubjectDetections(liveDetections)
+                        }
+                    }
+                )
+            }
             Task { @MainActor [weak self] in
                 guard let self, self.isFakeCameraActive else { return }
                 self.fakeCameraPreviewImage = image
-                if self.subjectTracker.isEnabled {
+                if !runRealVision && self.subjectTracker.isEnabled {
                     self.ingestSubjectDetections(detections)
                 }
             }
@@ -1838,7 +1902,23 @@ public final class SpatialCameraViewModel: ObservableObject {
         guard subjectTracker.isEnabled else { return nil }
         pinRequestGeneration &+= 1
         let capturedPinGen = pinRequestGeneration
-        let latestBuf = isFakeCameraActive ? nil : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
+        let useRealVision = !isFakeCameraActive || fakeCameraUseRealVisionPipeline
+        let latestBuf: CVPixelBuffer? = {
+            if !isFakeCameraActive {
+                return routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0
+            }
+            if fakeCameraUseRealVisionPipeline {
+                return fakeCameraEngine.latestCapturedWideBuffer()
+            }
+            return nil
+        }()
+        let activeRotationAngle: CGFloat = isFakeCameraActive ? 0 : previewVideoRotationAngle
+        let activeViewportSize: CGSize = {
+            if isFakeCameraActive, let buf = latestBuf {
+                return CGSize(width: CVPixelBufferGetWidth(buf), height: CVPixelBufferGetHeight(buf))
+            }
+            return lastViewportSize
+        }()
         // When live frame is available for ~25ms instance-mask segmentation, start with a crisp tight box
         // right under the finger instead of flashing a coarse saliency blob before snapping to the exact bottle/package!
         let initialSalientBoxes: [NormalizedRect] = (latestBuf == nil && !isFakeCameraActive)
@@ -1852,28 +1932,26 @@ public final class SpatialCameraViewModel: ObservableObject {
             orientation: sessionController.orientation
         )
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        if !isFakeCameraActive {
+        if useRealVision {
             let isNeedsOnDemandSeg = (target.id == SubjectTrackerState.pinnedCustomTargetID
                 || target.regionKind == .salientObject
                 || target.regionKind == .customPoint)
             let isCustomOrObject = isNeedsOnDemandSeg
             visionDetector.startTrackingObject(
                 atViewfinderBox: target.boundingBox,
-                viewportSize: lastViewportSize,
+                viewportSize: activeViewportSize,
                 isCustomObject: isCustomOrObject,
                 initialPixelBuffer: latestBuf,
-                previewRotationAngle: previewVideoRotationAngle
+                previewRotationAngle: activeRotationAngle
             )
             // Always fire 2.6x Zoomed-ROI Neural Engine Foreground Instance Mask + Contour segmentation
             // (~15-25ms) for custom/salient object taps so small figurines snap tightly to their true contour!
             if isNeedsOnDemandSeg, let latestBuf {
-                let previewAngle = previewVideoRotationAngle
-                let vpSize = lastViewportSize
                 visionDetector.segmentTappedObject(
                     atViewfinderPoint: point,
                     pixelBuffer: latestBuf,
-                    previewRotationAngle: previewAngle,
-                    viewportSize: vpSize
+                    previewRotationAngle: activeRotationAngle,
+                    viewportSize: activeViewportSize
                 ) { [weak self] segmentedBox in
                     guard let segmentedBox else { return }
                     Task { @MainActor [weak self] in
@@ -1890,10 +1968,10 @@ public final class SpatialCameraViewModel: ObservableObject {
                         ) {
                             self.visionDetector.startTrackingObject(
                                 atViewfinderBox: refined.boundingBox,
-                                viewportSize: self.lastViewportSize,
+                                viewportSize: activeViewportSize,
                                 isCustomObject: true,
                                 initialPixelBuffer: latestBuf,
-                                previewRotationAngle: previewAngle
+                                previewRotationAngle: activeRotationAngle
                             )
                             self.applyAutoFocusFollowIfNeeded(targetBox: refined.boundingBox, force: true)
                             self.dispatchDockKitFollowIfNeeded(self.subjectTracker.lastFollowCommand, forceImmediate: true)

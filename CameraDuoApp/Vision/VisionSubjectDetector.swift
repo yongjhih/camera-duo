@@ -131,9 +131,28 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         initialPixelBuffer: CVPixelBuffer? = nil,
         previewRotationAngle: CGFloat = 90
     ) {
+        let initialOrientation: CGImagePropertyOrientation?
+        let initialExactBufAspect: Double?
+        if let pixelBuffer = initialPixelBuffer {
+            let orient = Self.cgOrientation(forPreviewRotationAngle: previewRotationAngle)
+            let rawW = Double(CVPixelBufferGetWidth(pixelBuffer))
+            let rawH = Double(CVPixelBufferGetHeight(pixelBuffer))
+            let isQuarterTurn = (orient == .right || orient == .left)
+            let orientedW = isQuarterTurn ? rawH : rawW
+            let orientedH = isQuarterTurn ? rawW : rawH
+            initialOrientation = orient
+            initialExactBufAspect = orientedH > 0 ? (orientedW / orientedH) : nil
+        } else {
+            initialOrientation = nil
+            initialExactBufAspect = nil
+        }
+
         stateLock.lock()
         let vpAspect = viewportSize.height > 0 ? Double(viewportSize.width / viewportSize.height) : lastKnownViewportAspect
         if vpAspect > 0 { lastKnownViewportAspect = vpAspect }
+        if let exact = initialExactBufAspect, exact > 0 {
+            lastKnownBufferAspect = exact
+        }
         let bufAspect = lastKnownBufferAspect
         let bufRect = rect.viewfinderToBuffer(bufferAspect: bufAspect, viewportAspect: lastKnownViewportAspect)
         let visionBox = CGRect(
@@ -173,15 +192,8 @@ public final class VisionSubjectDetector: @unchecked Sendable {
         needsInitialAppearanceCapture = (initialPixelBuffer == nil)
         stateLock.unlock()
 
-        if let pixelBuffer = initialPixelBuffer {
-            let cgOrientation = Self.cgOrientation(forPreviewRotationAngle: previewRotationAngle)
-            let rawW = Double(CVPixelBufferGetWidth(pixelBuffer))
-            let rawH = Double(CVPixelBufferGetHeight(pixelBuffer))
-            let isQuarterTurn = (cgOrientation == .right || cgOrientation == .left)
-            let orientedW = isQuarterTurn ? rawH : rawW
-            let orientedH = isQuarterTurn ? rawW : rawH
-            let exactBufAspect = orientedH > 0 ? (orientedW / orientedH) : bufAspect
-            let exactBufRect = rect.viewfinderToBuffer(bufferAspect: exactBufAspect, viewportAspect: vpAspect)
+        if let pixelBuffer = initialPixelBuffer, let cgOrientation = initialOrientation {
+            let exactBufRect = bufRect
 
             // Seed Apple Cinematic `CNObjectTracker` + immutable Frame-1 `ViTTrack` anchor on `trackQueue`
             trackQueue.async { [weak self] in
@@ -720,6 +732,42 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                 )
                 onDetections(results)
             }
+        }
+    }
+
+    /// Deterministic synchronous frame-stepping hook for automated E2E tests (runs `runObjectTrackStep` directly
+    /// on `trackQueue.sync` with zero wall-clock sleep or race conditions).
+    public func stepTrackedObjectSynchronouslyForTesting(
+        pixelBuffer: CVPixelBuffer,
+        previewRotationAngle: CGFloat = 0,
+        viewportSize: CGSize,
+        onTrackedObjectUpdate: (@Sendable (CameraDuoCore.NormalizedRect, Double) -> Void)? = nil,
+        onTrackedObjectReacquiring: (@Sendable () -> Void)? = nil,
+        onTrackedObjectLost: (@Sendable () -> Void)? = nil
+    ) {
+        let cgOrientation = Self.cgOrientation(forPreviewRotationAngle: previewRotationAngle)
+        let rawW = Double(CVPixelBufferGetWidth(pixelBuffer))
+        let rawH = Double(CVPixelBufferGetHeight(pixelBuffer))
+        let isQuarterTurn = (cgOrientation == .right || cgOrientation == .left)
+        let orientedW = isQuarterTurn ? rawH : rawW
+        let orientedH = isQuarterTurn ? rawW : rawH
+        let bufferAspect = orientedH > 0 ? (orientedW / orientedH) : (16.0 / 9.0)
+        let viewportAspect = viewportSize.height > 0 ? Double(viewportSize.width / viewportSize.height) : bufferAspect
+        stateLock.lock()
+        lastKnownBufferAspect = bufferAspect
+        lastKnownViewportAspect = viewportAspect
+        stateLock.unlock()
+
+        trackQueue.sync {
+            self.runObjectTrackStep(
+                pixelBuffer: pixelBuffer,
+                cgOrientation: cgOrientation,
+                bufferAspect: bufferAspect,
+                viewportAspect: viewportAspect,
+                onUpdate: onTrackedObjectUpdate,
+                onReacquiring: onTrackedObjectReacquiring,
+                onLost: onTrackedObjectLost
+            )
         }
     }
 

@@ -20,10 +20,13 @@ if [[ "${TEST_PHYSICAL_DEVICE:-0}" == "1" ]]; then
   RUN_DEVICE=1
 fi
 
-echo "==> [1/4] Running CameraDuoCore Swift unit tests & coverage..."
+echo "==> [1/5] Running CameraDuoCore Swift unit tests & coverage..."
 ./scripts/coverage.sh
 
-echo "==> [2/4] Running Xcode iOS Simulator integration + XCUITest E2E suite..."
+echo "==> [2/5] Running native Apple CNObjectTracker + ViTTrack 5-phase tracking E2E benchmark..."
+./scripts/tracking-e2e-benchmark.sh
+
+echo "==> [3/5] Running Xcode iOS Simulator integration + XCUITest E2E suite..."
 SIM_UDID="${SIMULATOR_UDID:-}"
 if [[ -z "${SIM_UDID}" ]]; then
   SIM_UDID="$(xcrun simctl list devices available | grep -E "iPhone 1[5678] Pro\b" | head -n 1 | sed -E 's/.*\(([0-9A-Fa-f-]+)\).*/\1/' || true)"

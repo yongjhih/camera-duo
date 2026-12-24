@@ -1359,6 +1359,7 @@ struct CameraStudioView: View {
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
+            .accessibilityIdentifier("fakeCameraLivePreview")
             .overlay {
                 GeometryReader { imgGeo in
                     SubjectTrackingBoxesOverlayView(
@@ -1371,7 +1372,6 @@ struct CameraStudioView: View {
             }
             .scaleEffect(visualScale)
             .animation(reduceMotion ? nil : .interactiveSpring(response: 0.28, dampingFraction: 0.86), value: viewModel.viewfinderTools.zoomFactor)
-            .accessibilityIdentifier("fakeCameraLivePreview")
     }
 
     private static func normalizedPointInFittedImage(
@@ -3776,15 +3776,13 @@ private struct SubjectTrackingBoxesOverlayView: View {
                     .opacity(isHiddenByPin ? 0.0 : 1.0)
                     .animation(trackingAnim, value: subject.boundingBox)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isHiddenByPin)
-                    .accessibilityElement(children: isPinnedActive ? .contain : .ignore)
+                    .accessibilityElement(children: .ignore)
                     .accessibilityIdentifier(boxAccessibilityID)
                     .accessibilityLabel(isPinnedActive ? "Pinned follow target: \(regionTitle)" : "Tap to follow \(regionTitle)")
                     .accessibilityValue(subject.regionKind.rawValue)
                 }
             }
             .allowsHitTesting(false)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("subjectTrackingOverlay")
         }
     }
 }

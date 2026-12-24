@@ -5,6 +5,24 @@ import Foundation
 import CameraDuoCore
 import UIKit
 
+/// Deterministic synthetic scene presets rendered by `FakeCameraCaptureEngine`.
+public enum FakeCameraScenario: String, CaseIterable, Sendable {
+    /// Original 4-subject demo (Human Face/Body, Animal Face/Body, Vehicle, Ball).
+    case defaultMultiSubject
+    /// Adversarial 5-phase plushie tracking stress test (Pan -> Z-Depth Zoom -> Occlusion Sweep ->
+    /// Edge Exit + Opposite-Side Re-Entry -> Permanent Offscreen Distractors Only).
+    case trackingStressPlushie
+}
+
+/// Ground-truth metadata for a single frame of `.trackingStressPlushie`.
+public struct PlushieStressGroundTruth: Equatable, Sendable {
+    public let phaseName: String
+    public let plushieBox: NormalizedRect?
+    public let occluderBox: NormalizedRect?
+    public let isOccluded: Bool
+    public let isOffscreen: Bool
+}
+
 /// Deterministic synthetic Dual-Camera Stereo Input Engine for iOS Simulator & automated Unit/E2E testing.
 ///
 /// Generates real `IOSurface`-backed `CVPixelBuffer` stereo pairs (`Left` Wide + `Right` parallax-shifted eye)
@@ -29,6 +47,12 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
     private var latestRightBuffer: CVPixelBuffer?
     private var latestJPEGData: Data?
     private var latestDetections: [DetectedSubject] = []
+    private var _scenario: FakeCameraScenario = .defaultMultiSubject
+    private var replayAssetReader: AVAssetReader?
+    private var replayTrackOutput: AVAssetReaderTrackOutput?
+    private var replayVideoURL: URL?
+    private var replayLoopEnabled = true
+    private let ciContext = CIContext(options: [.useSoftwareRenderer: false])
 
     // Simulator-safe AVAssetWriter for real .mov recording with full Pause/Resume continuity
     private var writer: AVAssetWriter?
@@ -45,6 +69,77 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
         stateLock.lock()
         defer { stateLock.unlock() }
         return _isRunning
+    }
+
+    public var scenario: FakeCameraScenario {
+        get {
+            stateLock.lock()
+            defer { stateLock.unlock() }
+            return _scenario
+        }
+        set {
+            stateLock.lock()
+            _scenario = newValue
+            stateLock.unlock()
+        }
+    }
+
+    public var currentPhaseSeconds: Double {
+        renderQueue.sync {
+            Double(max(0, frameIndex - 1)) * (1.0 / Double(frameRate))
+        }
+    }
+
+    /// Resets synthetic timeline (or active video replay) back to frame 0 for deterministic tests.
+    public func resetTimeline() {
+        renderQueue.sync {
+            self.frameIndex = 0
+            if let url = self.replayVideoURL {
+                try? self.openVideoReplayOnQueue(url: url)
+            }
+        }
+    }
+
+    /// Streams real `.mp4`/`.mov` frames through `FakeCameraCaptureEngine` (for real-video E2E replay!).
+    public func loadVideoReplay(url: URL, loop: Bool = true) throws {
+        try renderQueue.sync {
+            self.replayVideoURL = url
+            self.replayLoopEnabled = loop
+            self.frameIndex = 0
+            try self.openVideoReplayOnQueue(url: url)
+        }
+    }
+
+    public func clearVideoReplay() {
+        renderQueue.sync {
+            self.replayAssetReader?.cancelReading()
+            self.replayAssetReader = nil
+            self.replayTrackOutput = nil
+            self.replayVideoURL = nil
+            self.frameIndex = 0
+        }
+    }
+
+    private func openVideoReplayOnQueue(url: URL) throws {
+        replayAssetReader?.cancelReading()
+        let asset = AVURLAsset(url: url)
+        guard let track = asset.tracks(withMediaType: .video).first else {
+            throw NSError(domain: "dev.cameraduo.fakecamera", code: -3, userInfo: [NSLocalizedDescriptionKey: "No video track in replay asset"])
+        }
+        let reader = try AVAssetReader(asset: asset)
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferMetalCompatibilityKey as String: true,
+            kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [CFString: Any]
+        ])
+        output.alwaysCopiesSampleData = false
+        guard reader.canAdd(output) else {
+            throw NSError(domain: "dev.cameraduo.fakecamera", code: -4, userInfo: [NSLocalizedDescriptionKey: "Cannot attach replay output"])
+        }
+        reader.add(output)
+        reader.startReading()
+        self.replayAssetReader = reader
+        self.replayTrackOutput = output
     }
 
     public init(width: Int = 640, height: Int = 360, frameRate: Int = 15) {
@@ -213,10 +308,70 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
         let phase = Double(frameIndex) * (1.0 / Double(frameRate))
         frameIndex += 1
 
-        let detections = Self.computeAnimatedSubjects(phaseSeconds: phase)
+        // Mode A: Real recorded video replay (`loadVideoReplay(url:)`)
+        if let output = replayTrackOutput {
+            var sampleBuffer = output.copyNextSampleBuffer()
+            if sampleBuffer == nil, replayLoopEnabled, let url = replayVideoURL {
+                try? openVideoReplayOnQueue(url: url)
+                sampleBuffer = replayTrackOutput?.copyNextSampleBuffer()
+            }
+            if let sb = sampleBuffer, let pb = CMSampleBufferGetImageBuffer(sb) {
+                let ciImg = CIImage(cvPixelBuffer: pb)
+                let uiImg: UIImage = {
+                    if let cg = ciContext.createCGImage(ciImg, from: ciImg.extent) {
+                        return UIImage(cgImage: cg)
+                    }
+                    return UIImage()
+                }()
+                let jpeg = uiImg.jpegData(compressionQuality: 0.65)
+                stateLock.lock()
+                latestLeftBuffer = pb
+                latestRightBuffer = pb
+                latestJPEGData = jpeg
+                latestDetections = []
+                let callback = onFrameGenerated
+                stateLock.unlock()
+                callback?(uiImg, pb, pb, [])
+                return
+            }
+        }
 
-        guard let (leftBuffer, leftImage) = renderEyeFrame(subjects: detections, parallaxShiftPx: 0, phase: phase),
-              let (rightBuffer, _) = renderEyeFrame(subjects: detections, parallaxShiftPx: -10.0, phase: phase)
+        // Mode B: Synthetic scenarios
+        stateLock.lock()
+        let activeScenario = _scenario
+        stateLock.unlock()
+
+        let detections: [DetectedSubject]
+        let leftPair: (CVPixelBuffer, UIImage)?
+        let rightPair: (CVPixelBuffer, UIImage)?
+
+        switch activeScenario {
+        case .defaultMultiSubject:
+            detections = Self.computeAnimatedSubjects(phaseSeconds: phase)
+            leftPair = renderEyeFrame(subjects: detections, parallaxShiftPx: 0, phase: phase)
+            rightPair = renderEyeFrame(subjects: detections, parallaxShiftPx: -10.0, phase: phase)
+        case .trackingStressPlushie:
+            let gt = Self.computePlushieStressGroundTruth(phaseSeconds: phase)
+            if let box = gt.plushieBox, !gt.isOccluded {
+                detections = [
+                    DetectedSubject(
+                        id: "fake-stress-plushie-0",
+                        category: .face,
+                        regionKind: .salientObject,
+                        boundingBox: box,
+                        confidence: 0.96,
+                        label: "Plushie"
+                    )
+                ]
+            } else {
+                detections = []
+            }
+            leftPair = renderPlushieStressFrame(groundTruth: gt, parallaxShiftPx: 0, phase: phase)
+            rightPair = renderPlushieStressFrame(groundTruth: gt, parallaxShiftPx: -10.0, phase: phase)
+        }
+
+        guard let (leftBuffer, leftImage) = leftPair,
+              let (rightBuffer, _) = rightPair
         else {
             return
         }
@@ -311,6 +466,243 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
         ]
     }
 
+    /// Deterministic 5-phase adversarial plushie tracking script (`10.5s` cycle):
+    /// - Phase 1 (`0.0–2.5s`): Smooth pan right -> left across cluttered room + yellow shirt background
+    /// - Phase 2 (`2.5–5.0s`): Z-depth zoom close (`1.55×`) -> pull far away (`0.55×`)
+    /// - Phase 3 (`5.0–6.5s`): Foreground dark hand/sleeve sweeps completely across the plushie (`5.35–5.95s`)
+    /// - Phase 4 (`6.5–8.5s`): Exits left edge completely (`6.8–7.6s`, yellow shirt visible) -> re-enters on right (`7.6–8.5s`)
+    /// - Phase 5 (`8.5–10.5s`): Permanently offscreen (ONLY yellow shirt, yellow cup, and beige wall distractors!)
+    public static func computePlushieStressGroundTruth(phaseSeconds rawT: Double) -> PlushieStressGroundTruth {
+        let t = rawT.truncatingRemainder(dividingBy: 10.5)
+        let baseW = 0.16
+        let baseH = 0.30
+
+        func boxAt(cx: Double, cy: Double, scale: Double) -> NormalizedRect {
+            let w = baseW * scale
+            let h = baseH * scale
+            return NormalizedRect(
+                x: min(max(cx - w / 2.0, 0.0), 1.0 - w),
+                y: min(max(cy - h / 2.0, 0.0), 1.0 - h),
+                width: w,
+                height: h
+            )
+        }
+
+        if t < 2.5 {
+            // Phase 1: Smooth lateral pan across yellow shirt & room clutter
+            let u = t / 2.5
+            let cx = 0.48 + 0.22 * sin(u * .pi * 2.0)
+            let cy = 0.50 + 0.05 * cos(u * .pi * 2.0)
+            return PlushieStressGroundTruth(
+                phaseName: "pan",
+                plushieBox: boxAt(cx: cx, cy: cy, scale: 1.0),
+                occluderBox: nil,
+                isOccluded: false,
+                isOffscreen: false
+            )
+        } else if t < 5.0 {
+            // Phase 2: Z-depth approach (1.55x) -> retreat (0.55x) -> return (1.0x)
+            let u = (t - 2.5) / 2.5
+            let scale: Double
+            if u < 0.40 {
+                scale = 1.0 + 0.55 * (u / 0.40)
+            } else if u < 0.85 {
+                scale = 1.55 - 1.00 * ((u - 0.40) / 0.45)
+            } else {
+                scale = 0.55 + 0.45 * ((u - 0.85) / 0.15)
+            }
+            let cx = 0.48 + 0.08 * sin(u * .pi)
+            let cy = 0.50
+            return PlushieStressGroundTruth(
+                phaseName: "z_zoom",
+                plushieBox: boxAt(cx: cx, cy: cy, scale: scale),
+                occluderBox: nil,
+                isOccluded: false,
+                isOffscreen: false
+            )
+        } else if t < 6.5 {
+            // Phase 3: Foreground occluder sweeps left -> right across stationary/slow plushie
+            let u = (t - 5.0) / 1.5
+            let plushie = boxAt(cx: 0.50, cy: 0.50, scale: 1.0)
+            let occW = 0.26
+            let occX = -occW + u * (1.0 + occW * 2.0)
+            let occluder = NormalizedRect(
+                x: min(max(occX, 0.0), 1.0),
+                y: 0.18,
+                width: max(0.0, min(occX + occW, 1.0) - max(occX, 0.0)),
+                height: 0.72
+            )
+            let occluded = (t >= 5.32 && t <= 5.95)
+            return PlushieStressGroundTruth(
+                phaseName: "occlusion",
+                plushieBox: plushie,
+                occluderBox: occluder.width > 0.01 ? occluder : nil,
+                isOccluded: occluded,
+                isOffscreen: false
+            )
+        } else if t < 8.5 {
+            // Phase 4: Leaves left edge completely (6.80–7.55s) then re-enters on right side!
+            if t < 6.80 {
+                let u = (t - 6.50) / 0.30
+                let cx = 0.50 - 0.44 * u
+                return PlushieStressGroundTruth(
+                    phaseName: "edge_exit",
+                    plushieBox: boxAt(cx: max(0.08, cx), cy: 0.50, scale: 0.95),
+                    occluderBox: nil,
+                    isOccluded: false,
+                    isOffscreen: false
+                )
+            } else if t < 7.55 {
+                return PlushieStressGroundTruth(
+                    phaseName: "edge_offscreen",
+                    plushieBox: nil,
+                    occluderBox: nil,
+                    isOccluded: false,
+                    isOffscreen: true
+                )
+            } else {
+                let u = (t - 7.55) / 0.95
+                let cx = 0.80 - 0.14 * u
+                return PlushieStressGroundTruth(
+                    phaseName: "opposite_reentry",
+                    plushieBox: boxAt(cx: cx, cy: 0.50, scale: 0.95),
+                    occluderBox: nil,
+                    isOccluded: false,
+                    isOffscreen: false
+                )
+            }
+        } else {
+            // Phase 5: Permanently offscreen — ONLY yellow shirt, yellow cup, and beige wall distractors!
+            return PlushieStressGroundTruth(
+                phaseName: "offscreen_distractors",
+                plushieBox: nil,
+                occluderBox: nil,
+                isOccluded: false,
+                isOffscreen: true
+            )
+        }
+    }
+
+    private func renderPlushieStressFrame(
+        groundTruth gt: PlushieStressGroundTruth,
+        parallaxShiftPx: CGFloat,
+        phase: Double
+    ) -> (CVPixelBuffer, UIImage)? {
+        let attrs: [CFString: Any] = [
+            kCVPixelBufferCGImageCompatibilityKey: true,
+            kCVPixelBufferCGBitmapContextCompatibilityKey: true,
+            kCVPixelBufferMetalCompatibilityKey: true,
+            kCVPixelBufferIOSurfacePropertiesKey: [:] as [CFString: Any]
+        ]
+        var pixelBuffer: CVPixelBuffer?
+        guard CVPixelBufferCreate(
+            kCFAllocatorDefault, width, height, kCVPixelFormatType_32BGRA, attrs as CFDictionary, &pixelBuffer
+        ) == kCVReturnSuccess, let buffer = pixelBuffer else { return nil }
+
+        CVPixelBufferLockBaseAddress(buffer, [])
+        defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
+        guard let baseAddress = CVPixelBufferGetBaseAddress(buffer) else { return nil }
+        let bytesPerRow = CVPixelBufferGetBytesPerRow(buffer)
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        let bitmapInfo = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
+        guard let ctx = CGContext(
+            data: baseAddress, width: width, height: height, bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow, space: colorSpace, bitmapInfo: bitmapInfo
+        ) else { return nil }
+
+        ctx.translateBy(x: 0, y: CGFloat(height))
+        ctx.scaleBy(x: 1, y: -1)
+        let w = CGFloat(width), h = CGFloat(height)
+
+        // 1. Realistic cluttered indoor room backdrop (beige wall, wooden shelves, dark closet on left)
+        ctx.setFillColor(UIColor(red: 0.80, green: 0.76, blue: 0.68, alpha: 1.0).cgColor)
+        ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        // Wood accent wall & shelf stripes
+        ctx.setFillColor(UIColor(red: 0.42, green: 0.28, blue: 0.18, alpha: 1.0).cgColor)
+        ctx.fill(CGRect(x: 0, y: 0, width: w * 0.22, height: h * 0.72))
+        ctx.fill(CGRect(x: w * 0.68, y: h * 0.24, width: w * 0.32, height: h * 0.04))
+        // Desk surface
+        ctx.setFillColor(UIColor(red: 0.34, green: 0.25, blue: 0.19, alpha: 1.0).cgColor)
+        ctx.fill(CGRect(x: 0, y: h * 0.74, width: w, height: h * 0.26))
+
+        // 2. Prominent distractors that previously hijacked naive trackers:
+        //    (a) Pale yellow shirt draped on chair (left-center)
+        ctx.setFillColor(UIColor(red: 0.90, green: 0.85, blue: 0.62, alpha: 1.0).cgColor)
+        let shirtRect = CGRect(x: w * 0.16, y: h * 0.48, width: w * 0.20, height: h * 0.34)
+        ctx.addPath(CGPath(roundedRect: shirtRect, cornerWidth: 18, cornerHeight: 18, transform: nil))
+        ctx.fillPath()
+        //    (b) Bright yellow tumbler cup on desk (right)
+        ctx.setFillColor(UIColor(red: 0.88, green: 0.84, blue: 0.32, alpha: 1.0).cgColor)
+        let cupRect = CGRect(x: w * 0.76, y: h * 0.56, width: w * 0.10, height: h * 0.24)
+        ctx.addPath(CGPath(roundedRect: cupRect, cornerWidth: 10, cornerHeight: 10, transform: nil))
+        ctx.fillPath()
+        //    (c) White folded towel on desk (upper-right)
+        ctx.setFillColor(UIColor(red: 0.94, green: 0.92, blue: 0.90, alpha: 1.0).cgColor)
+        ctx.fillEllipse(in: CGRect(x: w * 0.74, y: h * 0.28, width: w * 0.18, height: h * 0.14))
+
+        // 3. Detailed multi-tone soccer-cat plushie (white head + headband + eyes + royal blue jersey + soccer ball!)
+        if let pBox = gt.plushieBox {
+            let r = CGRect(
+                x: CGFloat(pBox.x) * w + parallaxShiftPx * 1.15,
+                y: CGFloat(pBox.y) * h,
+                width: CGFloat(pBox.width) * w,
+                height: CGFloat(pBox.height) * h
+            )
+            // White cat head & ears
+            ctx.setFillColor(UIColor(red: 0.97, green: 0.97, blue: 0.96, alpha: 1.0).cgColor)
+            let headRect = CGRect(x: r.minX + r.width * 0.06, y: r.minY + r.height * 0.04, width: r.width * 0.88, height: r.height * 0.52)
+            ctx.fillEllipse(in: headRect)
+            ctx.setStrokeColor(UIColor(white: 0.18, alpha: 0.9).cgColor)
+            ctx.setLineWidth(max(1.5, r.width * 0.025))
+            ctx.strokeEllipse(in: headRect)
+            // Black headband across forehead
+            ctx.setFillColor(UIColor(white: 0.12, alpha: 1.0).cgColor)
+            ctx.fill(CGRect(x: headRect.minX + headRect.width * 0.08, y: headRect.minY + headRect.height * 0.18, width: headRect.width * 0.84, height: max(2.0, headRect.height * 0.09)))
+            // Eyes & whiskers
+            let eyeSz = max(3.0, r.width * 0.08)
+            ctx.fillEllipse(in: CGRect(x: headRect.minX + headRect.width * 0.28, y: headRect.minY + headRect.height * 0.44, width: eyeSz, height: eyeSz))
+            ctx.fillEllipse(in: CGRect(x: headRect.minX + headRect.width * 0.64, y: headRect.minY + headRect.height * 0.44, width: eyeSz, height: eyeSz))
+            // Royal blue jersey body + yellow collar + number stripe
+            let jerseyRect = CGRect(x: r.minX + r.width * 0.10, y: r.minY + r.height * 0.50, width: r.width * 0.80, height: r.height * 0.46)
+            ctx.setFillColor(UIColor(red: 0.14, green: 0.42, blue: 0.86, alpha: 1.0).cgColor)
+            ctx.addPath(CGPath(roundedRect: jerseyRect, cornerWidth: r.width * 0.18, cornerHeight: r.width * 0.18, transform: nil))
+            ctx.fillPath()
+            ctx.setFillColor(UIColor(red: 0.95, green: 0.80, blue: 0.16, alpha: 1.0).cgColor)
+            ctx.fill(CGRect(x: jerseyRect.midX - jerseyRect.width * 0.22, y: jerseyRect.minY, width: jerseyRect.width * 0.44, height: jerseyRect.height * 0.16))
+            // High-contrast black-and-white soccer ball on left hip
+            let ballD = r.width * 0.34
+            let ballRect = CGRect(x: r.minX + r.width * 0.06, y: jerseyRect.midY - ballD * 0.35, width: ballD, height: ballD)
+            ctx.setFillColor(UIColor.white.cgColor)
+            ctx.fillEllipse(in: ballRect)
+            ctx.setStrokeColor(UIColor.black.cgColor)
+            ctx.setLineWidth(max(1.5, r.width * 0.025))
+            ctx.strokeEllipse(in: ballRect)
+            ctx.setFillColor(UIColor.black.cgColor)
+            ctx.fillEllipse(in: ballRect.insetBy(dx: ballD * 0.28, dy: ballD * 0.28))
+        }
+
+        // 4. Foreground occluder (dark charcoal sleeve sweeping across lens in Phase 3)
+        if let occ = gt.occluderBox, occ.width > 0.01 {
+            let oRect = CGRect(
+                x: CGFloat(occ.x) * w,
+                y: CGFloat(occ.y) * h,
+                width: CGFloat(occ.width) * w,
+                height: CGFloat(occ.height) * h
+            )
+            ctx.setFillColor(UIColor(red: 0.14, green: 0.15, blue: 0.18, alpha: 1.0).cgColor)
+            ctx.addPath(CGPath(roundedRect: oRect, cornerWidth: 24, cornerHeight: 24, transform: nil))
+            ctx.fillPath()
+        }
+
+        // Subtle live heartbeat dot
+        let pulse = 0.5 + 0.5 * sin(phase * 4.0)
+        ctx.setFillColor(UIColor(red: 0.22, green: 0.80, blue: 0.86, alpha: CGFloat(0.45 + 0.45 * pulse)).cgColor)
+        ctx.fillEllipse(in: CGRect(x: 16, y: 16, width: 8, height: 8))
+
+        guard let cgImage = ctx.makeImage() else { return nil }
+        return (buffer, UIImage(cgImage: cgImage))
+    }
+
     private func renderEyeFrame(
         subjects: [DetectedSubject],
         parallaxShiftPx: CGFloat,
@@ -319,6 +711,7 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
         let attrs: [CFString: Any] = [
             kCVPixelBufferCGImageCompatibilityKey: true,
             kCVPixelBufferCGBitmapContextCompatibilityKey: true,
+            kCVPixelBufferMetalCompatibilityKey: true,
             kCVPixelBufferIOSurfacePropertiesKey: [:] as [CFString: Any]
         ]
         var pixelBuffer: CVPixelBuffer?

@@ -519,4 +519,57 @@ final class CameraDuoE2EUITests: XCTestCase {
             "Dragging right on centered mode pill must reliably commit switch back to Spatial Video"
         )
     }
+
+    /// True End-to-End UI test using FakeCamera's `.trackingStressPlushie` routed through the REAL VisionSubjectDetector
+    /// (`-ui-fake-camera-vision-live`):
+    /// - Double-tap directly on the plushie in the viewfinder (Apple Cinematic UX, zero Pro Tools menu needed)
+    /// - Verifies `pinnedTrackingReticle` appears and actively moves via real Vision/ViTTrack/CNObjectTracker output
+    /// - Single-tap background cleanly cancels tracking and shows Tap-to-Focus reticle!
+    func testFakeCameraRealVisionDoubleTapPlushieE2E() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-ui-tab", "capture",
+            "-ui-fake-camera",
+            "-ui-fake-camera-vision-live",
+            "-ui-fake-camera-scenario", "trackingStressPlushie",
+            "-ui-demo-dockkit",
+            "-ui-hud-rotate", "90",
+            "-ui-lang", "en"
+        ]
+        app.launch()
+
+        let toolsBtn = app.buttons["Pro camera tools"]
+        XCTAssertTrue(toolsBtn.waitForExistence(timeout: 6))
+
+        // Double-tap directly on the live FakeCamera preview where the animated plushie starts
+        let preview = app.images["fakeCameraLivePreview"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 4), "FakeCamera live preview must render on viewfinder")
+        let centerCoord = preview.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.50))
+        centerCoord.doubleTap()
+
+        let pinnedReticle = app.otherElements["pinnedTrackingReticle"]
+        XCTAssertTrue(
+            pinnedReticle.waitForExistence(timeout: 4),
+            "Double-tapping plushie in real-Vision FakeCamera mode must pin tracking reticle without opening Pro Tools"
+        )
+        let startCenter = CGPoint(x: pinnedReticle.frame.midX, y: pinnedReticle.frame.midY)
+        Thread.sleep(forTimeInterval: 1.0)
+        if pinnedReticle.exists {
+            let movedCenter = CGPoint(x: pinnedReticle.frame.midX, y: pinnedReticle.frame.midY)
+            let movedPts = hypot(movedCenter.x - startCenter.x, movedCenter.y - startCenter.y)
+            XCTAssertGreaterThan(
+                movedPts,
+                2.0,
+                "Real Vision tracker must actively glide the pinned reticle along the moving plushie (moved \(movedPts)pt)"
+            )
+        }
+
+        // Single-tap upper background -> immediately cancels tracking and performs pure Tap-to-Focus!
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.28)).tap()
+        XCTAssertFalse(
+            pinnedReticle.waitForExistence(timeout: 2.0),
+            "Single-tapping empty viewfinder must cleanly unlock tracking"
+        )
+    }
 }

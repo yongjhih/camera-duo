@@ -1,4 +1,5 @@
 import AVFoundation
+import Combine
 import CoreVideo
 import CameraDuoCore
 import UIKit
@@ -677,5 +678,154 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
         input.markAsFinished()
         await writer.finishWriting()
         if let err = writer.error { throw err }
+    }
+
+    // MARK: - 14. FakeCamera Real-Vision 5-Phase Adversarial Plushie Tracking & HUD Isolation E2E
+
+    @MainActor
+    func testFakeCameraRealVisionStressPlushiePipelineAndHUDIsolationE2E() async throws {
+        let vm = SpatialCameraViewModel()
+        vm.fakeCameraEngine.scenario = .trackingStressPlushie
+        vm.fakeCameraUseRealVisionPipeline = true
+        vm.setFakeCameraEnabled(true)
+        // Stop wall-clock timer so test steps every frame 100% deterministically with zero sleep flakiness
+        vm.fakeCameraEngine.stopRunning()
+        vm.fakeCameraEngine.resetTimeline()
+        defer {
+            vm.clearPinnedTrackingTarget()
+            vm.setFakeCameraEnabled(false)
+            vm.fakeCameraUseRealVisionPipeline = false
+            vm.fakeCameraEngine.scenario = .defaultMultiSubject
+        }
+
+        // Frame 0: render initial plushie stress frame (plushie centered at ~0.48, 0.55)
+        guard let frame0 = vm.fakeCameraEngine.stepFrameSynchronously() else {
+            XCTFail("FakeCamera must render frame 0 for .trackingStressPlushie")
+            return
+        }
+        let gt0 = FakeCameraCaptureEngine.computePlushieStressGroundTruth(phaseSeconds: 0.0)
+        let initBox = try XCTUnwrap(gt0.plushieBox)
+        let vpSize = CGSize(width: 640, height: 360)
+
+        // Pin target & initialize real VisionSubjectDetector (CNObjectTracker on device / ViTTrack on Simulator)
+        vm.subjectTracker.isEnabled = true
+        _ = vm.subjectTracker.pinTarget(at: initBox.center, salientObjectBoxes: [initBox])
+        vm.visionDetector.startTrackingObject(
+            atViewfinderBox: initBox,
+            viewportSize: vpSize,
+            isCustomObject: true,
+            initialPixelBuffer: frame0.left,
+            previewRotationAngle: 0
+        )
+        // Flush async trackQueue initialization from startTrackingObject
+        vm.visionDetector.stepTrackedObjectSynchronouslyForTesting(
+            pixelBuffer: frame0.left,
+            previewRotationAngle: 0,
+            viewportSize: vpSize
+        )
+
+        // Observe SpatialCameraViewModel.objectWillChange to guarantee TrackingOverlayStore isolates 25Hz box updates!
+        var hudRerenderCount = 0
+        let cancellable = vm.objectWillChange.sink { _ in
+            hudRerenderCount += 1
+        }
+        defer { cancellable.cancel() }
+
+        var panUpdates = 0
+        var panErrorSum = 0.0
+        var zoomUpdates = 0
+        var brakeEvents = 0
+        var postOcclusionUpdates = 0
+        var offscreenFalseLocks = 0
+        var totalUpdates = 0
+
+        // Step full 10.5s 5-phase adversarial sequence (157 frames @ 15fps)
+        for frameIdx in 1..<158 {
+            guard let frame = vm.fakeCameraEngine.stepFrameSynchronously() else { continue }
+            let phaseSec = Double(frameIdx) / Double(vm.fakeCameraEngine.frameRate)
+            let gt = FakeCameraCaptureEngine.computePlushieStressGroundTruth(phaseSeconds: phaseSec)
+
+            var updatedBox: NormalizedRect?
+            var updatedConf: Double = 0
+            var braked = false
+
+            vm.visionDetector.stepTrackedObjectSynchronouslyForTesting(
+                pixelBuffer: frame.left,
+                previewRotationAngle: 0,
+                viewportSize: vpSize,
+                onTrackedObjectUpdate: { rect, conf in
+                    updatedBox = rect
+                    updatedConf = conf
+                },
+                onTrackedObjectReacquiring: {
+                    braked = true
+                }
+            )
+
+            if braked {
+                brakeEvents += 1
+            }
+            if let box = updatedBox {
+                totalUpdates += 1
+                vm.handleTrackedObjectBoxUpdate(box, confidence: updatedConf)
+                if gt.phaseName == "pan", let trueBox = gt.plushieBox {
+                    panUpdates += 1
+                    panErrorSum += hypot(box.center.x - trueBox.center.x, box.center.y - trueBox.center.y)
+                } else if gt.phaseName == "z_zoom" {
+                    zoomUpdates += 1
+                } else if gt.phaseName == "occlusion" && phaseSec >= 6.05 && !gt.isOccluded {
+                    postOcclusionUpdates += 1
+                } else if gt.phaseName == "offscreen_distractors" && phaseSec >= 8.9 {
+                    // After 0.4s grace period offscreen, ANY update means false lock onto yellow shirt/cup/wall!
+                    offscreenFalseLocks += 1
+                }
+            }
+        }
+
+        let meanPanErr = panUpdates > 0 ? (panErrorSum / Double(panUpdates)) : 1.0
+        let finalOverlay = vm.trackingOverlayStore.activeTarget
+        XCTAssertNotNil(finalOverlay, "TrackingOverlayStore must reflect real VisionSubjectDetector updates")
+        XCTAssertGreaterThanOrEqual(panUpdates, 22, "Phase 1 Pan must sustain continuous real-Vision lock (got \(panUpdates))")
+        XCTAssertLessThan(meanPanErr, 0.14, "Phase 1 Pan mean center error must stay tight (got \(meanPanErr))")
+        XCTAssertGreaterThanOrEqual(zoomUpdates, 18, "Phase 2 Z-depth zoom must remain locked across 1.55x -> 0.55x (got \(zoomUpdates))")
+        XCTAssertGreaterThanOrEqual(brakeEvents, 1, "Occlusion / offscreen exit must fire instant DockKit velocity brake")
+        XCTAssertGreaterThanOrEqual(postOcclusionUpdates, 1, "Tracker must automatically re-lock after foreground occlusion clears")
+        XCTAssertEqual(offscreenFalseLocks, 0, "Distractor-only offscreen phase (yellow shirt/cup/wall) must produce 0 false locks!")
+        XCTAssertGreaterThanOrEqual(totalUpdates, 40)
+        XCTAssertEqual(
+            hudRerenderCount,
+            0,
+            "Moving tracking box updates must update TrackingOverlayStore ONLY with 0 full-HUD SpatialCameraViewModel objectWillChange emissions!"
+        )
+    }
+
+    // MARK: - 15. FakeCamera Real Video File Replay E2E
+
+    func testFakeCameraVideoReplayEngineStreamsRealFrames() async throws {
+        let engine = FakeCameraCaptureEngine(width: 320, height: 180, frameRate: 15)
+        engine.scenario = .trackingStressPlushie
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("fakecam_replay_e2e_\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+
+        try engine.startRecording(to: tempURL)
+        for _ in 0..<8 {
+            _ = engine.stepFrameSynchronously()
+        }
+        let recordedURL = try await engine.stopRecording()
+        let unwrappedURL = try XCTUnwrap(recordedURL)
+
+        // Now replay that exact recorded .mov frame-by-frame through FakeCameraCaptureEngine!
+        try engine.loadVideoReplay(url: unwrappedURL, loop: false)
+        var replayedFrames = 0
+        for _ in 0..<8 {
+            if let f = engine.stepFrameSynchronously() {
+                XCTAssertEqual(CVPixelBufferGetWidth(f.left), 320)
+                XCTAssertEqual(CVPixelBufferGetHeight(f.left), 180)
+                replayedFrames += 1
+            }
+        }
+        engine.clearVideoReplay()
+        XCTAssertEqual(replayedFrames, 8, "Video replay mode must stream all recorded frames as real CVPixelBuffers")
     }
 }
