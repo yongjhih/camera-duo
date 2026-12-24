@@ -52,12 +52,94 @@ public struct RecordedSpatialClip: Identifiable, Hashable {
     }
 }
 
+/// Dedicated lightweight observable store for 15–25 Hz moving tracking reticles so
+/// box coordinate updates NEVER trigger full `CameraStudioView` Liquid Glass HUD re-renders!
+@MainActor
+public final class TrackingOverlayStore: ObservableObject {
+    @Published public var isEnabled: Bool = false
+    @Published public var isUserPinned: Bool = false
+    @Published public var activeTarget: DetectedSubject?
+    @Published public var detectedSubjects: [DetectedSubject] = []
+}
+
+/// Lock-protected snapshot read directly on `videoQueue` so 30fps preview frames
+/// never spam `Task { @MainActor }` hops just to dispatch Vision tracking!
+private struct VisionDispatchConfig: Sendable {
+    var isTrackingEnabled: Bool = false
+    var isFakeCameraActive: Bool = false
+    var enabledCategories: Set<TrackableSubjectCategory> = Set(TrackableSubjectCategory.allCases)
+    var previewRotationAngle: CGFloat = 90
+    var viewportSize: CGSize = .zero
+    var skipBackgroundDiscoveryWhenPinned: Bool = true
+    var isThermallyThrottled: Bool = false
+}
+
 @MainActor
 public final class SpatialCameraViewModel: ObservableObject {
     @Published public var sessionController: RecordingSessionController
     @Published public var viewfinderTools = ViewfinderToolsState()
     @Published public var cinemaControls = CinemaProControlsState()
-    @Published public var subjectTracker = SubjectTrackerState()
+
+    /// Lightweight store observed ONLY by the tracking reticle overlay (zero button/HUD re-render lag!).
+    public let trackingOverlayStore = TrackingOverlayStore()
+    private var _subjectTracker = SubjectTrackerState()
+    public var subjectTracker: SubjectTrackerState {
+        get { _subjectTracker }
+        set {
+            let old = _subjectTracker
+            let hudChanged =
+                old.isEnabled != newValue.isEnabled
+                || old.isUserPinned != newValue.isUserPinned
+                || old.autoFollowDockKit != newValue.autoFollowDockKit
+                || old.autoZoomEnabled != newValue.autoZoomEnabled
+                || old.enabledCategories != newValue.enabledCategories
+                || old.activeTarget?.id != newValue.activeTarget?.id
+                || old.activeTarget?.regionKind != newValue.activeTarget?.regionKind
+                || (old.activeTarget == nil) != (newValue.activeTarget == nil)
+            if hudChanged {
+                objectWillChange.send()
+            }
+            _subjectTracker = newValue
+            syncTrackingOverlayAndVisionConfig()
+        }
+    }
+
+    private let visionConfigLock = NSLock()
+    private nonisolated(unsafe) var visionDispatchConfig = VisionDispatchConfig()
+
+    private func syncTrackingOverlayAndVisionConfig() {
+        let t = _subjectTracker
+        if trackingOverlayStore.isEnabled != t.isEnabled {
+            trackingOverlayStore.isEnabled = t.isEnabled
+        }
+        if trackingOverlayStore.isUserPinned != t.isUserPinned {
+            trackingOverlayStore.isUserPinned = t.isUserPinned
+        }
+        if trackingOverlayStore.activeTarget != t.activeTarget {
+            trackingOverlayStore.activeTarget = t.activeTarget
+        }
+        if trackingOverlayStore.detectedSubjects != t.detectedSubjects {
+            trackingOverlayStore.detectedSubjects = t.detectedSubjects
+        }
+        let thermallyWarm = (sessionController.thermalLevel == .serious || sessionController.thermalLevel == .critical)
+        visionConfigLock.lock()
+        visionDispatchConfig = VisionDispatchConfig(
+            isTrackingEnabled: t.isEnabled,
+            isFakeCameraActive: isFakeCameraActive,
+            enabledCategories: t.enabledCategories,
+            previewRotationAngle: previewVideoRotationAngle,
+            viewportSize: lastViewportSize,
+            skipBackgroundDiscoveryWhenPinned: !t.autoZoomEnabled,
+            isThermallyThrottled: thermallyWarm
+        )
+        visionConfigLock.unlock()
+    }
+
+    private nonisolated func snapshotVisionDispatchConfig() -> VisionDispatchConfig {
+        visionConfigLock.lock()
+        defer { visionConfigLock.unlock() }
+        return visionDispatchConfig
+    }
     @Published public private(set) var isFakeCameraActive: Bool = false
     @Published public private(set) var fakeCameraPreviewImage: UIImage?
     @Published public private(set) var liveAudioLevelDB: Double = -60.0
@@ -1483,40 +1565,38 @@ public final class SpatialCameraViewModel: ObservableObject {
         routeBEngine.onPreviewBufferForWatch = { [weak self] pixelBuffer in
             guard let self else { return }
             self.watchManager.submitPreviewPixelBufferFromCaptureQueue(pixelBuffer)
-            Task { @MainActor [weak self] in
-                guard let self, self.subjectTracker.isEnabled, !self.isFakeCameraActive else { return }
-                let cats = self.subjectTracker.enabledCategories
-                let previewAngle = self.previewVideoRotationAngle
-                let vpSize = self.lastViewportSize
-                self.visionDetector.processFrame(
-                    pixelBuffer: pixelBuffer,
-                    enabledCategories: cats,
-                    previewRotationAngle: previewAngle,
-                    viewportSize: vpSize,
-                    skipBackgroundDiscoveryWhenPinned: !self.subjectTracker.autoZoomEnabled,
-                    onTrackedObjectUpdate: { [weak self] vfRect, confidence in
-                        Task { @MainActor [weak self] in
-                            self?.handleTrackedObjectBoxUpdate(vfRect, confidence: confidence)
-                        }
-                    },
-                    onTrackedObjectReacquiring: { [weak self] in
-                        Task { @MainActor [weak self] in
-                            guard let self, self.dockKitState.isDocked else { return }
-                            await self.dockKitController.stopVelocityImmediately()
-                        }
-                    },
-                    onTrackedObjectLost: { [weak self] in
-                        Task { @MainActor [weak self] in
-                            self?.clearPinnedTrackingTarget()
-                        }
-                    },
-                    onDetections: { [weak self] detections in
-                        Task { @MainActor [weak self] in
-                            self?.ingestSubjectDetections(detections)
-                        }
+            // Read atomic config directly on videoQueue — ZERO 30Hz MainActor hops!
+            let cfg = self.snapshotVisionDispatchConfig()
+            guard cfg.isTrackingEnabled, !cfg.isFakeCameraActive else { return }
+            self.visionDetector.processFrame(
+                pixelBuffer: pixelBuffer,
+                enabledCategories: cfg.enabledCategories,
+                previewRotationAngle: cfg.previewRotationAngle,
+                viewportSize: cfg.viewportSize,
+                skipBackgroundDiscoveryWhenPinned: cfg.skipBackgroundDiscoveryWhenPinned,
+                isThermallyThrottled: cfg.isThermallyThrottled,
+                onTrackedObjectUpdate: { [weak self] vfRect, confidence in
+                    Task { @MainActor [weak self] in
+                        self?.handleTrackedObjectBoxUpdate(vfRect, confidence: confidence)
                     }
-                )
-            }
+                },
+                onTrackedObjectReacquiring: { [weak self] in
+                    Task { @MainActor [weak self] in
+                        guard let self, self.dockKitState.isDocked else { return }
+                        await self.dockKitController.stopVelocityImmediately()
+                    }
+                },
+                onTrackedObjectLost: { [weak self] in
+                    Task { @MainActor [weak self] in
+                        self?.clearPinnedTrackingTarget()
+                    }
+                },
+                onDetections: { [weak self] detections in
+                    Task { @MainActor [weak self] in
+                        self?.ingestSubjectDetections(detections)
+                    }
+                }
+            )
         }
         // Push lightweight Watch status sync whenever Watch is connected (~1Hz while idle/recording)
         Timer.scheduledTimer(withTimeInterval: 0.8, repeats: true) { [weak self] _ in
@@ -1606,6 +1686,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// Enables or disables the deterministic synthetic dual-camera stereo engine (ideal for iOS Simulator E2E & unit testing).
     public func setFakeCameraEnabled(_ enabled: Bool) {
         isFakeCameraActive = enabled
+        syncTrackingOverlayAndVisionConfig()
         if enabled {
             // Upgrade capabilities to simulated iPhone 15 Pro so recording/photo guardrails match real hardware
             if !sessionController.capabilities.supportsMultiCam
@@ -1905,7 +1986,8 @@ public final class SpatialCameraViewModel: ObservableObject {
             confidence: confidence,
             framingTarget: currentDockKitFramingCenter(),
             maxStereoSafeVelocityDegPerSec: currentDockKitMaxVelocity(),
-            orientation: sessionController.orientation
+            orientation: sessionController.orientation,
+            responsiveScale: true
         )
         applyAutoFocusFollowIfNeeded(targetBox: boundingBox, force: false)
         applyAutoZoomFollowIfNeeded(targetBox: boundingBox)
@@ -2644,6 +2726,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func updateViewportSize(_ size: CGSize) {
         guard size.width > 0, size.height > 0 else { return }
         lastViewportSize = size
+        syncTrackingOverlayAndVisionConfig()
         let isLandscape = size.width > size.height
         if isLandscape != latestViewportIsLandscape {
             latestViewportIsLandscape = isLandscape
@@ -2669,6 +2752,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
         }
         sessionController.updateThermalLevel(mapped, now: nowTs)
+        syncTrackingOverlayAndVisionConfig()
         syncCoolingStabilization()
         evaluateSmartAutoPolicy(forceApply: false)
     }
@@ -2751,6 +2835,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         let previewAngle = CGFloat(previewOrientation.backCameraVideoRotationAngle)
         if previewVideoRotationAngle != previewAngle {
             previewVideoRotationAngle = previewAngle
+            syncTrackingOverlayAndVisionConfig()
         }
         var targetHUDRotation = previewOrientation == .portrait
             ? resolved.portraitWindowHUDRotationDegrees

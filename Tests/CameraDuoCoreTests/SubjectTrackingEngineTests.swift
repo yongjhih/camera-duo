@@ -912,4 +912,87 @@ final class SubjectTrackingEngineTests: XCTestCase {
             "Close-up plushie must expand face-only Cinematic box to clean same-height whole-plushie mask"
         )
     }
+
+    func testCinematicTrackingGateAndResponsiveScaleSmoothing() {
+        let initialBox = NormalizedRect(x: 0.40, y: 0.37, width: 0.15, height: 0.31)
+
+        // 1. Healthy CNObjectTracker frame -> locked with reset lowColorStreak
+        let ok = CinematicTrackingGate.evaluatePrimary(
+            predictedBox: NormalizedRect(x: 0.45, y: 0.40, width: 0.18, height: 0.33),
+            confidence: 0.85,
+            colorSimilarity: 0.92,
+            previousLowColorStreak: 1,
+            initialArea: initialBox.area
+        )
+        if case let .locked(box, conf, streak) = ok {
+            XCTAssertEqual(box.width, 0.18, accuracy: 0.001)
+            XCTAssertEqual(conf, 0.85, accuracy: 0.001)
+            XCTAssertEqual(streak, 0)
+        } else {
+            XCTFail("Expected locked verdict, got \(ok)")
+        }
+
+        // 2. Nil / NaN / low-confidence CNObjectTracker frame -> cleanly dropped
+        XCTAssertEqual(
+            CinematicTrackingGate.evaluatePrimary(
+                predictedBox: nil,
+                confidence: nil,
+                colorSimilarity: nil,
+                previousLowColorStreak: 0,
+                initialArea: initialBox.area
+            ),
+            .dropped
+        )
+        XCTAssertEqual(
+            CinematicTrackingGate.evaluatePrimary(
+                predictedBox: initialBox,
+                confidence: Double.nan,
+                colorSimilarity: 0.90,
+                previousLowColorStreak: 0,
+                initialArea: initialBox.area
+            ),
+            .dropped
+        )
+
+        // 3. Background yellow-shirt drift: 2 transient frames tolerated, 3rd consecutive low-color frame -> hijacked!
+        let transient = CinematicTrackingGate.evaluatePrimary(
+            predictedBox: initialBox,
+            confidence: 0.72,
+            colorSimilarity: 0.32,
+            previousLowColorStreak: 1,
+            initialArea: initialBox.area
+        )
+        if case let .locked(_, _, streak) = transient {
+            XCTAssertEqual(streak, 2)
+        } else {
+            XCTFail("Expected transient low-color frame to increment streak to 2")
+        }
+        XCTAssertEqual(
+            CinematicTrackingGate.evaluatePrimary(
+                predictedBox: initialBox,
+                confidence: 0.72,
+                colorSimilarity: 0.32,
+                previousLowColorStreak: 2,
+                initialArea: initialBox.area
+            ),
+            .hijacked
+        )
+
+        // 4. Reacquire gate: accepts distant plushie (vit 0.45 + color 0.85) & close plushie (vit 0.56 + color 0.67),
+        //    strictly rejects background yellow cup/shirt (low color or low ViT)!
+        XCTAssertTrue(CinematicTrackingGate.shouldAcceptReacquire(vitConfidence: 0.45, colorSimilarity: 0.85))
+        XCTAssertTrue(CinematicTrackingGate.shouldAcceptReacquire(vitConfidence: 0.56, colorSimilarity: 0.67))
+        XCTAssertFalse(CinematicTrackingGate.shouldAcceptReacquire(vitConfidence: 0.58, colorSimilarity: 0.35))
+        XCTAssertFalse(CinematicTrackingGate.shouldAcceptReacquire(vitConfidence: 0.38, colorSimilarity: 0.85))
+
+        // 5. Responsive Z-depth scaling for Apple CNObjectTracker tracks approach/retreat immediately
+        let pulledBack = NormalizedRect(x: 0.43, y: 0.40, width: 0.10, height: 0.21)
+        let responsive = SubjectTrackerState.smoothBoundingBox(
+            previous: initialBox,
+            incoming: pulledBack,
+            responsiveScale: true
+        )
+        XCTAssertLessThan(responsive.width, initialBox.width - 0.015, "Responsive Z-depth scaling must shrink promptly")
+        XCTAssertLessThan(responsive.height, initialBox.height - 0.030, "Responsive Z-depth scaling must shrink height promptly")
+    }
 }

@@ -840,9 +840,13 @@ struct CameraStudioView: View {
                     horizonLevelOverlay(reading: viewModel.horizonLevel)
                 }
 
-                if !viewModel.isFakeCameraActive && viewModel.subjectTracker.isEnabled
-                    && (!viewModel.subjectTracker.detectedSubjects.isEmpty || viewModel.subjectTracker.activeTarget != nil) {
-                    subjectTrackingBoxesOverlay(size: geo.size)
+                if !viewModel.isFakeCameraActive {
+                    SubjectTrackingBoxesOverlayView(
+                        store: viewModel.trackingOverlayStore,
+                        size: geo.size,
+                        language: viewModel.language,
+                        reduceMotion: reduceMotion
+                    )
                 }
 
                 #if targetEnvironment(simulator)
@@ -1357,10 +1361,12 @@ struct CameraStudioView: View {
             .scaledToFit()
             .overlay {
                 GeometryReader { imgGeo in
-                    if viewModel.subjectTracker.isEnabled
-                        && (!viewModel.subjectTracker.detectedSubjects.isEmpty || viewModel.subjectTracker.activeTarget != nil) {
-                        subjectTrackingBoxesOverlay(size: imgGeo.size)
-                    }
+                    SubjectTrackingBoxesOverlayView(
+                        store: viewModel.trackingOverlayStore,
+                        size: imgGeo.size,
+                        language: viewModel.language,
+                        reduceMotion: reduceMotion
+                    )
                 }
             }
             .scaleEffect(visualScale)
@@ -3633,5 +3639,152 @@ private struct CapturedMediaViewerSheet: View {
             }
         }
         .environment(\.colorScheme, .dark)
+    }
+}
+
+/// Isolated lightweight tracking reticle overlay observing ONLY `TrackingOverlayStore`
+/// so 15–25 Hz moving bounding boxes NEVER re-render `CameraStudioView`'s Liquid Glass buttons or HUD!
+private struct SubjectTrackingBoxesOverlayView: View {
+    @ObservedObject var store: TrackingOverlayStore
+    let size: CGSize
+    let language: CameraDuoLanguage
+    let reduceMotion: Bool
+
+    private var localizedTrackingFollowLabel: String {
+        switch language.resolved {
+        case .en: return "Tracking"
+        case .ja: return "追尾中"
+        case .ko: return "추적 중"
+        default: return "跟隨中"
+        }
+    }
+
+    private func subjectTrackingColor(for category: TrackableSubjectCategory) -> Color {
+        switch category {
+        case .face: return CameraDuoTokens.accent
+        case .animal: return .green
+        case .vehicle: return .orange
+        case .ball: return .yellow
+        }
+    }
+
+    var body: some View {
+        if store.isEnabled && (!store.detectedSubjects.isEmpty || store.activeTarget != nil) {
+            let activeTarget = store.activeTarget
+            let activeID = activeTarget?.id
+            let isUserPinned = store.isUserPinned
+            let displayedSubjects: [DetectedSubject] = {
+                var list = store.detectedSubjects
+                if let activeTarget, !list.contains(where: { $0.id == activeTarget.id }) {
+                    list.append(activeTarget)
+                }
+                return list
+            }()
+            let trackingAnim: Animation? = reduceMotion ? nil : .linear(duration: 0.05)
+
+            ZStack(alignment: .topLeading) {
+                ForEach(displayedSubjects) { subject in
+                    let isLocked = subject.id == activeID
+                    let isPinnedActive = isLocked && isUserPinned
+                    let isHintCandidate = !isUserPinned
+                    let isHiddenByPin = isUserPinned && !isLocked
+                    let color: Color = {
+                        if isPinnedActive { return CameraDuoTokens.accent }
+                        if subject.regionKind == .salientObject { return .white.opacity(0.85) }
+                        return isLocked ? CameraDuoTokens.accent : subjectTrackingColor(for: subject.category)
+                    }()
+                    let boxW = max(48, CGFloat(subject.boundingBox.width) * size.width)
+                    let boxH = max(48, CGFloat(subject.boundingBox.height) * size.height)
+                    let centerX = CGFloat(subject.boundingBox.center.x) * size.width
+                    let centerY = CGFloat(subject.boundingBox.center.y) * size.height
+                    let regionTitle = subject.regionKind.localizedName(for: language)
+                    let pillTitle: String = isPinnedActive
+                        ? "\(localizedTrackingFollowLabel) · \(regionTitle)"
+                        : regionTitle
+                    let boxAccessibilityID: String = {
+                        if isPinnedActive { return "pinnedTrackingReticle" }
+                        switch subject.regionKind {
+                        case .humanFace: return "trackedSubjectBox_face"
+                        case .humanBody: return "trackedSubjectBox_human_body"
+                        case .animalFace: return "trackedSubjectBox_animal_face"
+                        case .animalBody: return "trackedSubjectBox_animal"
+                        case .vehicle: return "trackedSubjectBox_vehicle"
+                        case .ball: return "trackedSubjectBox_ball"
+                        case .salientObject: return "trackedSubjectBox_object"
+                        case .customPoint: return "trackedSubjectBox_target"
+                        }
+                    }()
+
+                    ZStack(alignment: .top) {
+                        ZStack {
+                            if isHintCandidate {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .stroke(
+                                        color.opacity(0.78),
+                                        style: StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [6, 4])
+                                    )
+                                    .frame(width: boxW, height: boxH)
+                            } else {
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .stroke(color, lineWidth: 2.5)
+                                    .frame(width: boxW, height: boxH)
+                            }
+
+                            if isPinnedActive {
+                                VStack {
+                                    Rectangle().fill(color).frame(width: 2, height: 6)
+                                    Spacer()
+                                    Rectangle().fill(color).frame(width: 2, height: 6)
+                                }
+                                .frame(height: boxH)
+                                HStack {
+                                    Rectangle().fill(color).frame(width: 6, height: 2)
+                                    Spacer()
+                                    Rectangle().fill(color).frame(width: 6, height: 2)
+                                }
+                                .frame(width: boxW)
+                                Circle()
+                                    .fill(color.opacity(0.9))
+                                    .frame(width: 4, height: 4)
+                            }
+                        }
+                        .allowsHitTesting(false)
+
+                        HStack(spacing: 4) {
+                            Image(systemName: isPinnedActive ? subject.regionKind.systemImage : "plus.viewfinder")
+                                .font(.caption2.weight(.bold))
+                            Text(pillTitle)
+                                .font(.caption2.weight(.bold).monospacedDigit())
+                                .lineLimit(1)
+                        }
+                        .foregroundStyle(isPinnedActive ? Color.black : Color.white)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(
+                            isPinnedActive ? CameraDuoTokens.accent : Color.black.opacity(0.55),
+                            in: Capsule()
+                        )
+                        .overlay(
+                            Capsule()
+                                .stroke(isPinnedActive ? Color.clear : color.opacity(0.6), lineWidth: 0.75)
+                        )
+                        .offset(y: -30)
+                        .allowsHitTesting(false)
+                    }
+                    .frame(width: boxW, height: boxH)
+                    .position(x: centerX, y: centerY)
+                    .opacity(isHiddenByPin ? 0.0 : 1.0)
+                    .animation(trackingAnim, value: subject.boundingBox)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isHiddenByPin)
+                    .accessibilityElement(children: isPinnedActive ? .contain : .ignore)
+                    .accessibilityIdentifier(boxAccessibilityID)
+                    .accessibilityLabel(isPinnedActive ? "Pinned follow target: \(regionTitle)" : "Tap to follow \(regionTitle)")
+                    .accessibilityValue(subject.regionKind.rawValue)
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("subjectTrackingOverlay")
+        }
     }
 }

@@ -648,14 +648,19 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         framingTarget: NormalizedPoint = .center,
         maxStereoSafeVelocityDegPerSec: Double = 32.0,
         orientation: DeviceOrientation = .portrait,
-        applySmoothing: Bool = true
+        applySmoothing: Bool = true,
+        responsiveScale: Bool = false
     ) -> GimbalFollowCommand? {
         guard isEnabled, isUserPinned, let current = activeTarget else {
             return nil
         }
         let smoothedBox: NormalizedRect
         if applySmoothing {
-            smoothedBox = Self.smoothBoundingBox(previous: current.boundingBox, incoming: boundingBox)
+            smoothedBox = Self.smoothBoundingBox(
+                previous: current.boundingBox,
+                incoming: boundingBox,
+                responsiveScale: responsiveScale
+            )
         } else {
             smoothedBox = boundingBox
         }
@@ -684,21 +689,30 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
 
     /// Adaptive filter tuned for small handheld figurines & moving subjects:
     /// - Position `(cx, cy)` tracks snappily (`0.50...0.85`) with tight `0.005` (~2pt) deadband so the box sticks like glue
-    /// - Size `(width, height)` uses heavy anti-breathing damping (`0.08`) + `4.5%` deadband so the box NEVER pulses big <-> small!
+    /// - When `responsiveScale == false`: heavy anti-breathing damping (`0.08`) + `4.5%` deadband for noisy template trackers.
+    /// - When `responsiveScale == true`: Apple Cinematic `CNObjectTracker` natively outputs smooth Z-depth scale, so use
+    ///   snappy `0.36` scale tracking (`0.008` deadband) so approaching/retreating objects zoom 1:1 with the user's hand!
     public static func smoothBoundingBox(
         previous: NormalizedRect,
-        incoming: NormalizedRect
+        incoming: NormalizedRect,
+        responsiveScale: Bool = false
     ) -> NormalizedRect {
         let centerDelta = hypot(incoming.center.x - previous.center.x, incoming.center.y - previous.center.y)
         let sizeDelta = max(abs(incoming.width - previous.width), abs(incoming.height - previous.height))
+        let sizeDeadband = responsiveScale ? 0.008 : 0.045
         // Deadband: hold completely still against tiny sub-2pt sensor noise
-        if centerDelta < 0.005 && sizeDelta < 0.045 {
+        if centerDelta < 0.005 && sizeDelta < sizeDeadband {
             return previous
         }
         // Snappy position response so small moving models never outrun the reticle
         let posAlpha = centerDelta < 0.005 ? 0.0 : min(0.85, max(0.50, centerDelta * 6.0))
-        // Heavy size damping eliminates annoying big<->small breathing while still adapting to genuine Z-depth approach
-        let sizeAlpha = sizeDelta < 0.045 ? 0.0 : 0.08
+        let sizeAlpha: Double = {
+            guard sizeDelta >= sizeDeadband else { return 0.0 }
+            if responsiveScale {
+                return sizeDelta > 0.14 ? 0.22 : 0.36
+            }
+            return 0.08
+        }()
         let cx = previous.center.x + (incoming.center.x - previous.center.x) * posAlpha
         let cy = previous.center.y + (incoming.center.y - previous.center.y) * posAlpha
         let w = previous.width + (incoming.width - previous.width) * sizeAlpha
@@ -1702,5 +1716,78 @@ public enum ViTTrackOcclusionGate {
         let finalBox = NormalizedRect(x: smoothedX, y: smoothedY, width: smoothedW, height: smoothedH)
         let effectiveConf = min(0.99, max(rawConfidence, (colorSimilarity ?? rawConfidence) * 0.85))
         return .locked(box: finalBox, confidence: effectiveConf)
+    }
+}
+
+/// Decision emitted by `CinematicTrackingGate` for Apple's first-party `Cinematic.CNObjectTracker`
+/// primary tracking loop + immutable Frame-1 `ViTTrack` re-acquisition wake-up.
+public enum CinematicPrimaryVerdict: Equatable, Sendable {
+    /// Apple `CNObjectTracker` returned a healthy, appearance-consistent object box.
+    case locked(box: NormalizedRect, confidence: Double, nextLowColorStreak: Int)
+    /// `CNObjectTracker` cleanly reported target exit/occlusion (`nil`, NaN, or low confidence).
+    case dropped
+    /// `CNObjectTracker` drifted onto a visually unrelated background (e.g. solid yellow shirt)
+    /// -> reset track, brake DockKit immediately, and hand over to immutable Frame-1 `ViTTrack` re-acquire.
+    case hijacked
+}
+
+/// Pure-Swift validation & wake-up thresholds for the Apple Cinematic `CNObjectTracker` + `ViTTrack` hybrid engine.
+public enum CinematicTrackingGate {
+    /// Evaluates one `CNObjectTracker.continueTracking` output with a 0.05ms Frame-1 color anti-hijack guard.
+    public static func evaluatePrimary(
+        predictedBox: NormalizedRect?,
+        confidence: Double?,
+        colorSimilarity: Double?,
+        previousLowColorStreak: Int,
+        initialArea: Double
+    ) -> CinematicPrimaryVerdict {
+        guard let box = predictedBox,
+              let conf = confidence,
+              conf.isFinite,
+              conf >= 0.25,
+              box.width.isFinite, box.height.isFinite,
+              box.width >= 0.012, box.height >= 0.012,
+              box.width <= 0.96, box.height <= 0.96 else {
+            return .dropped
+        }
+
+        var nextStreak = previousLowColorStreak
+        if let csim = colorSimilarity {
+            if csim < 0.44 {
+                nextStreak += 1
+            } else {
+                nextStreak = 0
+            }
+            // Reject background hijack after 3 consecutive mismatched frames OR sudden >4.5x blowup on low color match
+            let areaRatio = box.area / max(0.0005, initialArea)
+            if nextStreak >= 3 || (areaRatio > 4.5 && csim < 0.52) {
+                return .hijacked
+            }
+        } else {
+            nextStreak = 0
+        }
+
+        let clampedBox = NormalizedRect(
+            x: min(max(box.x, 0.0), 1.0 - box.width),
+            y: min(max(box.y, 0.0), 1.0 - box.height),
+            width: box.width,
+            height: box.height
+        )
+        return .locked(box: clampedBox, confidence: min(1.0, conf), nextLowColorStreak: nextStreak)
+    }
+
+    /// Determines whether an immutable Frame-1 `ViTTrack` candidate is strong enough to wake up
+    /// `CNObjectTracker.resetDetectionTrack()` + `startTracking(...)` without false-locking on background clutter.
+    public static func shouldAcceptReacquire(
+        vitConfidence: Double,
+        colorSimilarity: Double?
+    ) -> Bool {
+        guard vitConfidence.isFinite else { return false }
+        guard let csim = colorSimilarity else {
+            return vitConfidence >= 0.62
+        }
+        // Either strong transformer match + solid color agreement,
+        // or moderate transformer match (e.g. object pulled far away) + very strong color match
+        return (vitConfidence >= 0.54 && csim >= 0.64) || (vitConfidence >= 0.44 && csim >= 0.76)
     }
 }

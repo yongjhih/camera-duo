@@ -115,12 +115,13 @@ public final class ViTTrackCoreMLTracker: @unchecked Sendable {
         pixelBuffer: CVPixelBuffer,
         cgOrientation: CGImagePropertyOrientation,
         searchAroundBox bufferBox: CameraDuoCore.NormalizedRect,
-        isOccluded: Bool
+        isOccluded: Bool,
+        searchFactorOverride: Double? = nil
     ) -> ViTTrackStepOutput? {
         guard let model, let template = anchorTemplateBlob, let search = searchBlob else { return nil }
 
         // Widen search crop (4.0x -> 5.2x) while occluded so re-emerging objects snap back immediately!
-        let searchFactor = isOccluded ? 5.2 : 4.0
+        let searchFactor = searchFactorOverride ?? (isOccluded ? 5.2 : 4.0)
         guard let cropMeta = renderSquareCropRGBA(
             pixelBuffer: pixelBuffer,
             cgOrientation: cgOrientation,
