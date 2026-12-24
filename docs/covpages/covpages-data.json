@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-24T06:38:49.953Z",
+  "generatedAt": "2026-12-24T06:53:15.405Z",
   "currentCommit": {
+    "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+    "shortSha": "8836c37",
+    "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+    "author": "yongjhih",
+    "date": "2026-12-24T06:53:15.365Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "da0e8de9801f21ae19459063adf019c511ea9b1e",
     "shortSha": "da0e8de",
     "message": "feat(icon): update app icon to original cute white seal with dual titanium camera-lens eyes",
@@ -13,31 +21,23 @@
     "date": "2026-12-24T06:38:49.906Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "7ff6306bf0ec0faadad4533081b16ab90acb8fd1",
-    "shortSha": "7ff6306",
-    "message": "feat(icon): replace app icon with original graphite harbor seal dual-lens emblem",
-    "author": "yongjhih",
-    "date": "2026-12-24T06:26:12.816Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": -0.02,
-    "functionsPct": 0,
+    "linesPct": 0.06,
+    "functionsPct": 0.5,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
-      "total": 4476,
-      "covered": 4036,
-      "skipped": 440,
-      "pct": 90.17
+      "total": 4697,
+      "covered": 4238,
+      "skipped": 459,
+      "pct": 90.23
     },
     "functions": {
-      "total": 628,
-      "covered": 516,
-      "skipped": 112,
-      "pct": 82.17
+      "total": 652,
+      "covered": 539,
+      "skipped": 113,
+      "pct": 82.67
     },
     "branches": {
       "total": 0,
@@ -51,16 +51,16 @@
       "path": "",
       "name": "root",
       "lines": {
-        "total": 4476,
-        "covered": 4036,
-        "skipped": 440,
-        "pct": 90.17
+        "total": 4697,
+        "covered": 4238,
+        "skipped": 459,
+        "pct": 90.23
       },
       "functions": {
-        "total": 628,
-        "covered": 516,
-        "skipped": 112,
-        "pct": 82.17
+        "total": 652,
+        "covered": 539,
+        "skipped": 113,
+        "pct": 82.67
       },
       "branches": {
         "total": 0,
@@ -68,23 +68,23 @@
         "skipped": 0,
         "pct": 100
       },
-      "filesCount": 14,
+      "filesCount": 15,
       "foldersCount": 1
     },
     "Sources": {
       "path": "Sources",
       "name": "Sources",
       "lines": {
-        "total": 4476,
-        "covered": 4036,
-        "skipped": 440,
-        "pct": 90.17
+        "total": 4697,
+        "covered": 4238,
+        "skipped": 459,
+        "pct": 90.23
       },
       "functions": {
-        "total": 628,
-        "covered": 516,
-        "skipped": 112,
-        "pct": 82.17
+        "total": 652,
+        "covered": 539,
+        "skipped": 113,
+        "pct": 82.67
       },
       "branches": {
         "total": 0,
@@ -92,23 +92,23 @@
         "skipped": 0,
         "pct": 100
       },
-      "filesCount": 14,
+      "filesCount": 15,
       "foldersCount": 1
     },
     "Sources/CameraDuoCore": {
       "path": "Sources/CameraDuoCore",
       "name": "CameraDuoCore",
       "lines": {
-        "total": 4476,
-        "covered": 4036,
-        "skipped": 440,
-        "pct": 90.17
+        "total": 4697,
+        "covered": 4238,
+        "skipped": 459,
+        "pct": 90.23
       },
       "functions": {
-        "total": 628,
-        "covered": 516,
-        "skipped": 112,
-        "pct": 82.17
+        "total": 652,
+        "covered": 539,
+        "skipped": 113,
+        "pct": 82.67
       },
       "branches": {
         "total": 0,
@@ -116,7 +116,7 @@
         "skipped": 0,
         "pct": 100
       },
-      "filesCount": 14,
+      "filesCount": 15,
       "foldersCount": 0
     }
   },
@@ -3902,6 +3902,806 @@
       ],
       "sourceCode": "import Foundation\n\n/// Tracking behavior for Apple DockKit motorized stands (e.g., Insta360 Flow 3 Pro via NFC).\npublic enum DockKitTrackingMode: String, Codable, CaseIterable, Sendable, Identifiable {\n    /// Apple DockKit system subject tracking (`DockAccessoryManager.shared.setSystemTrackingEnabled(true)`).\n    case systemTracking = \"system-tracking\"\n    /// Custom stereo-aware tracking forwarding subject rectangles from the Wide 1× camera.\n    case customStereoTracking = \"custom-stereo-tracking\"\n    /// Manual / locked gimbal head (no automatic follow; user or AI controls pan/tilt directly).\n    case manualLocked = \"manual-locked\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .systemTracking: return \"System Track\"\n        case .customStereoTracking: return \"Stereo Track\"\n        case .manualLocked: return \"Locked\"\n        }\n    }\n}\n\n/// Subject framing position matching `DockAccessory.FramingMode`.\npublic enum DockKitFramingPosition: String, Codable, CaseIterable, Sendable, Identifiable {\n    case automatic = \"automatic\"\n    case center = \"center\"\n    case left = \"left\"\n    case right = \"right\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .automatic: return \"Auto\"\n        case .center: return \"Center\"\n        case .left: return \"Left Third\"\n        case .right: return \"Right Third\"\n        }\n    }\n}\n\n/// DockKit preset physical gimbal gestures matching `DockAccessory.Animation`.\npublic enum DockKitAnimationPreset: String, Codable, CaseIterable, Sendable, Identifiable {\n    case wakeup = \"wakeup\"\n    case yes = \"yes\"\n    case no = \"no\"\n    case kapow = \"kapow\"\n\n    public var id: String { rawValue }\n}\n\n/// Hardware button / remote events forwarded by DockKit gimbals (e.g., Insta360 Flow 3 Pro).\npublic enum DockKitHardwareAction: String, Codable, Sendable {\n    case shutterPressed = \"shutter-pressed\"\n    case cameraFlipPressed = \"camera-flip-pressed\"\n    case trackingButtonToggled = \"tracking-button-toggled\"\n    case zoomWheelChanged = \"zoom-wheel-changed\"\n    case customButtonPressed = \"custom-button-pressed\"\n}\n\n/// Pure-Swift telemetry & configuration state for a DockKit NFC gimbal (such as Insta360 Flow 3 Pro).\npublic struct DockKitGimbalState: Equatable, Codable, Sendable {\n    public var isDocked: Bool\n    public var accessoryName: String\n    public var hardwareModel: String\n    public var firmwareVersion: String\n    public var trackingMode: DockKitTrackingMode\n    public var framingPosition: DockKitFramingPosition\n    public var trackingButtonEnabled: Bool\n    /// Limits pan/tilt angular speed (rad/s) during spatial video capture to prevent VR motion sickness on Vision Pro.\n    public var stereoSafeSpeedLimitEnabled: Bool\n    public var maxYawSpeedRadPerSec: Double\n    public var maxPitchSpeedRadPerSec: Double\n    public var yawDegrees: Double\n    public var pitchDegrees: Double\n    public var rollDegrees: Double\n    public var lastHardwareEvent: String?\n\n    public static let defaultStereoSafeYawSpeed: Double = 0.65   // ~37 deg/s smooth cinema pan\n    public static let defaultStereoSafePitchSpeed: Double = 0.45 // ~26 deg/s smooth cinema tilt\n\n    public init(\n        isDocked: Bool = false,\n        accessoryName: String = \"No DockKit Gimbal\",\n        hardwareModel: String = \"DockKit NFC (Flow 3 Pro compatible)\",\n        firmwareVersion: String = \"-\",\n        trackingMode: DockKitTrackingMode = .systemTracking,\n        framingPosition: DockKitFramingPosition = .center,\n        trackingButtonEnabled: Bool = false,\n        stereoSafeSpeedLimitEnabled: Bool = true,\n        maxYawSpeedRadPerSec: Double = DockKitGimbalState.defaultStereoSafeYawSpeed,\n        maxPitchSpeedRadPerSec: Double = DockKitGimbalState.defaultStereoSafePitchSpeed,\n        yawDegrees: Double = 0,\n        pitchDegrees: Double = 0,\n        rollDegrees: Double = 0,\n        lastHardwareEvent: String? = nil\n    ) {\n        self.isDocked = isDocked\n        self.accessoryName = accessoryName\n        self.hardwareModel = hardwareModel\n        self.firmwareVersion = firmwareVersion\n        self.trackingMode = trackingMode\n        self.framingPosition = framingPosition\n        self.trackingButtonEnabled = trackingButtonEnabled\n        self.stereoSafeSpeedLimitEnabled = stereoSafeSpeedLimitEnabled\n        self.maxYawSpeedRadPerSec = Self.clampSpeed(maxYawSpeedRadPerSec)\n        self.maxPitchSpeedRadPerSec = Self.clampSpeed(maxPitchSpeedRadPerSec)\n        self.yawDegrees = yawDegrees\n        self.pitchDegrees = pitchDegrees\n        self.rollDegrees = rollDegrees\n        self.lastHardwareEvent = lastHardwareEvent\n    }\n\n    public mutating func markDocked(\n        name: String,\n        model: String?,\n        firmware: String?,\n        trackingButtonEnabled: Bool\n    ) {\n        self.isDocked = true\n        self.accessoryName = name.isEmpty ? \"DockKit Gimbal\" : name\n        self.hardwareModel = model ?? \"DockKit Tracking Stand\"\n        self.firmwareVersion = firmware ?? \"-\"\n        self.trackingButtonEnabled = trackingButtonEnabled\n        self.trackingMode = trackingButtonEnabled ? .systemTracking : .manualLocked\n    }\n\n    public mutating func markUndocked() {\n        self.isDocked = false\n        self.accessoryName = \"No DockKit Gimbal\"\n        self.trackingButtonEnabled = false\n        self.yawDegrees = 0\n        self.pitchDegrees = 0\n        self.rollDegrees = 0\n    }\n\n    public mutating func updateAngles(yawRadians: Double, pitchRadians: Double, rollRadians: Double) {\n        self.yawDegrees = (yawRadians * 180.0 / .pi * 10.0).rounded() / 10.0\n        self.pitchDegrees = (pitchRadians * 180.0 / .pi * 10.0).rounded() / 10.0\n        self.rollDegrees = (rollRadians * 180.0 / .pi * 10.0).rounded() / 10.0\n    }\n\n    public mutating func setStereoSafeLimits(enabled: Bool, maxYaw: Double? = nil, maxPitch: Double? = nil) {\n        self.stereoSafeSpeedLimitEnabled = enabled\n        if let maxYaw {\n            self.maxYawSpeedRadPerSec = Self.clampSpeed(maxYaw)\n        }\n        if let maxPitch {\n            self.maxPitchSpeedRadPerSec = Self.clampSpeed(maxPitch)\n        }\n    }\n\n    /// Clamps requested pan/tilt angular velocity (rad/s) to stereo-safe limits when enabled.\n    public func clampedVelocity(yaw: Double, pitch: Double) -> (yaw: Double, pitch: Double) {\n        let yawCap = stereoSafeSpeedLimitEnabled ? maxYawSpeedRadPerSec : 2.5\n        let pitchCap = stereoSafeSpeedLimitEnabled ? maxPitchSpeedRadPerSec : 2.0\n        return (\n            yaw: min(max(yaw, -yawCap), yawCap),\n            pitch: min(max(pitch, -pitchCap), pitchCap)\n        )\n    }\n\n    /// Detects manual user intervention on the physical DockKit gimbal (joystick push or hand twist)\n    /// by comparing actual `motionStates.angularVelocities` against our last commanded angular velocity.\n    /// Carefully ignores normal motor ramp-up lag (`|actual| <= |commanded|` in the same direction)\n    /// so it never false-triggers during normal auto-follow.\n    public static func isManualMotionOverride(\n        commandedPitchRad: Double,\n        commandedYawRad: Double,\n        actualPitchRad: Double,\n        actualYawRad: Double\n    ) -> Bool {\n        func axisOverridden(commanded: Double, actual: Double) -> Bool {\n            let absCmd = abs(commanded)\n            let absAct = abs(actual)\n            // 1. We commanded stop/centered, yet user physically moved the gimbal (> ~14 deg/s)\n            if absCmd < 0.05 {\n                return absAct > 0.24\n            }\n            // 2. User pushed joystick in the OPPOSITE direction of our command (> ~14 deg/s)\n            if (commanded > 0 && actual < -0.24) || (commanded < 0 && actual > 0.24) {\n                return true\n            }\n            // 3. User cranked joystick dramatically faster than our commanded velocity (> +31 deg/s)\n            return absAct > (absCmd + 0.55)\n        }\n        return axisOverridden(commanded: commandedPitchRad, actual: actualPitchRad)\n            || axisOverridden(commanded: commandedYawRad, actual: actualYawRad)\n    }\n\n    /// Whether the HUD Follow toggle should be interactive (only when physically docked to a DockKit gimbal).\n    public var isFollowControlAvailable: Bool {\n        isDocked\n    }\n\n    /// Resolves the DockKit hardware tracking mode corresponding to the App's Follow switch state.\n    public static func resolvedTrackingMode(\n        forFollowEnabled enabled: Bool,\n        preferCustomStereo: Bool = true\n    ) -> DockKitTrackingMode {\n        guard enabled else { return .manualLocked }\n        return preferCustomStereo ? .customStereoTracking : .systemTracking\n    }\n\n    /// Resolves whether the App's Follow switch should be ON for a given DockKit hardware tracking mode.\n    public static func resolvedFollowEnabled(for trackingMode: DockKitTrackingMode) -> Bool {\n        trackingMode != .manualLocked\n    }\n\n    public var statusBadgeText: String {\n        guard isDocked else { return \"NFC Dock\" }\n        return \"\\(accessoryName) · \\(trackingMode.displayName)\"\n    }\n\n    private static func clampSpeed(_ radPerSec: Double) -> Double {\n        min(max(radPerSec, 0.15), 2.5)\n    }\n}\n"
     },
+    "Sources/CameraDuoCore/HardwareShutterController.swift": {
+      "path": "Sources/CameraDuoCore/HardwareShutterController.swift",
+      "lines": {
+        "total": 221,
+        "covered": 202,
+        "skipped": 19,
+        "pct": 91.4
+      },
+      "functions": {
+        "total": 24,
+        "covered": 23,
+        "skipped": 1,
+        "pct": 95.83
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      },
+      "lineDetails": {
+        "27": {
+          "hits": 29
+        },
+        "34": {
+          "hits": 10
+        },
+        "35": {
+          "hits": 10
+        },
+        "36": {
+          "hits": 10
+        },
+        "37": {
+          "hits": 10
+        },
+        "38": {
+          "hits": 10
+        },
+        "39": {
+          "hits": 10
+        },
+        "83": {
+          "hits": 7
+        },
+        "85": {
+          "hits": 7
+        },
+        "86": {
+          "hits": 7
+        },
+        "87": {
+          "hits": 7
+        },
+        "89": {
+          "hits": 7
+        },
+        "90": {
+          "hits": 7
+        },
+        "91": {
+          "hits": 7
+        },
+        "96": {
+          "hits": 7
+        },
+        "100": {
+          "hits": 7
+        },
+        "101": {
+          "hits": 7
+        },
+        "103": {
+          "hits": 7
+        },
+        "106": {
+          "hits": 1
+        },
+        "107": {
+          "hits": 1
+        },
+        "108": {
+          "hits": 1
+        },
+        "109": {
+          "hits": 1
+        },
+        "110": {
+          "hits": 1
+        },
+        "111": {
+          "hits": 1
+        },
+        "112": {
+          "hits": 1
+        },
+        "113": {
+          "hits": 1
+        },
+        "114": {
+          "hits": 1
+        },
+        "115": {
+          "hits": 1
+        },
+        "116": {
+          "hits": 1
+        },
+        "123": {
+          "hits": 29
+        },
+        "124": {
+          "hits": 29
+        },
+        "125": {
+          "hits": 29
+        },
+        "126": {
+          "hits": 14
+        },
+        "127": {
+          "hits": 29
+        },
+        "128": {
+          "hits": 8
+        },
+        "129": {
+          "hits": 29
+        },
+        "130": {
+          "hits": 0
+        },
+        "131": {
+          "hits": 29
+        },
+        "132": {
+          "hits": 7
+        },
+        "133": {
+          "hits": 7
+        },
+        "134": {
+          "hits": 6
+        },
+        "135": {
+          "hits": 7
+        },
+        "136": {
+          "hits": 7
+        },
+        "137": {
+          "hits": 29
+        },
+        "138": {
+          "hits": 29
+        },
+        "145": {
+          "hits": 1
+        },
+        "146": {
+          "hits": 1
+        },
+        "147": {
+          "hits": 1
+        },
+        "148": {
+          "hits": 1
+        },
+        "149": {
+          "hits": 1
+        },
+        "150": {
+          "hits": 0
+        },
+        "151": {
+          "hits": 1
+        },
+        "152": {
+          "hits": 1
+        },
+        "153": {
+          "hits": 1
+        },
+        "154": {
+          "hits": 1
+        },
+        "155": {
+          "hits": 1
+        },
+        "156": {
+          "hits": 0
+        },
+        "157": {
+          "hits": 0
+        },
+        "158": {
+          "hits": 1
+        },
+        "159": {
+          "hits": 1
+        },
+        "160": {
+          "hits": 1
+        },
+        "161": {
+          "hits": 1
+        },
+        "162": {
+          "hits": 1
+        },
+        "163": {
+          "hits": 1
+        },
+        "164": {
+          "hits": 1
+        },
+        "165": {
+          "hits": 1
+        },
+        "172": {
+          "hits": 3
+        },
+        "173": {
+          "hits": 3
+        },
+        "174": {
+          "hits": 2
+        },
+        "175": {
+          "hits": 2
+        },
+        "176": {
+          "hits": 2
+        },
+        "177": {
+          "hits": 1
+        },
+        "178": {
+          "hits": 1
+        },
+        "179": {
+          "hits": 1
+        },
+        "180": {
+          "hits": 1
+        },
+        "181": {
+          "hits": 0
+        },
+        "182": {
+          "hits": 1
+        },
+        "191": {
+          "hits": 21
+        },
+        "192": {
+          "hits": 21
+        },
+        "193": {
+          "hits": 21
+        },
+        "194": {
+          "hits": 21
+        },
+        "195": {
+          "hits": 21
+        },
+        "196": {
+          "hits": 1
+        },
+        "197": {
+          "hits": 20
+        },
+        "198": {
+          "hits": 20
+        },
+        "199": {
+          "hits": 20
+        },
+        "200": {
+          "hits": 0
+        },
+        "201": {
+          "hits": 20
+        },
+        "202": {
+          "hits": 20
+        },
+        "203": {
+          "hits": 20
+        },
+        "204": {
+          "hits": 20
+        },
+        "205": {
+          "hits": 20
+        },
+        "206": {
+          "hits": 20
+        },
+        "207": {
+          "hits": 0
+        },
+        "208": {
+          "hits": 0
+        },
+        "209": {
+          "hits": 20
+        },
+        "210": {
+          "hits": 20
+        },
+        "211": {
+          "hits": 20
+        },
+        "212": {
+          "hits": 20
+        },
+        "213": {
+          "hits": 3
+        },
+        "214": {
+          "hits": 2
+        },
+        "215": {
+          "hits": 2
+        },
+        "216": {
+          "hits": 17
+        },
+        "217": {
+          "hits": 17
+        },
+        "218": {
+          "hits": 17
+        },
+        "219": {
+          "hits": 17
+        },
+        "220": {
+          "hits": 2
+        },
+        "221": {
+          "hits": 2
+        },
+        "222": {
+          "hits": 2
+        },
+        "223": {
+          "hits": 2
+        },
+        "224": {
+          "hits": 2
+        },
+        "225": {
+          "hits": 2
+        },
+        "226": {
+          "hits": 2
+        },
+        "227": {
+          "hits": 2
+        },
+        "228": {
+          "hits": 2
+        },
+        "229": {
+          "hits": 15
+        },
+        "230": {
+          "hits": 15
+        },
+        "231": {
+          "hits": 15
+        },
+        "232": {
+          "hits": 15
+        },
+        "233": {
+          "hits": 15
+        },
+        "234": {
+          "hits": 1
+        },
+        "235": {
+          "hits": 14
+        },
+        "236": {
+          "hits": 14
+        },
+        "237": {
+          "hits": 14
+        },
+        "238": {
+          "hits": 14
+        },
+        "239": {
+          "hits": 6
+        },
+        "240": {
+          "hits": 6
+        },
+        "241": {
+          "hits": 6
+        },
+        "242": {
+          "hits": 6
+        },
+        "243": {
+          "hits": 1
+        },
+        "244": {
+          "hits": 1
+        },
+        "245": {
+          "hits": 5
+        },
+        "246": {
+          "hits": 13
+        },
+        "247": {
+          "hits": 8
+        },
+        "248": {
+          "hits": 8
+        },
+        "249": {
+          "hits": 8
+        },
+        "250": {
+          "hits": 13
+        },
+        "251": {
+          "hits": 13
+        },
+        "252": {
+          "hits": 13
+        },
+        "253": {
+          "hits": 13
+        },
+        "254": {
+          "hits": 13
+        },
+        "255": {
+          "hits": 13
+        },
+        "256": {
+          "hits": 13
+        },
+        "257": {
+          "hits": 13
+        },
+        "258": {
+          "hits": 13
+        },
+        "259": {
+          "hits": 13
+        },
+        "260": {
+          "hits": 13
+        },
+        "261": {
+          "hits": 13
+        },
+        "262": {
+          "hits": 13
+        },
+        "263": {
+          "hits": 4
+        },
+        "264": {
+          "hits": 4
+        },
+        "265": {
+          "hits": 4
+        },
+        "266": {
+          "hits": 4
+        },
+        "267": {
+          "hits": 4
+        },
+        "268": {
+          "hits": 4
+        },
+        "269": {
+          "hits": 3
+        },
+        "270": {
+          "hits": 4
+        },
+        "271": {
+          "hits": 13
+        },
+        "272": {
+          "hits": 13
+        },
+        "273": {
+          "hits": 13
+        },
+        "274": {
+          "hits": 13
+        },
+        "275": {
+          "hits": 7
+        },
+        "276": {
+          "hits": 7
+        },
+        "277": {
+          "hits": 7
+        },
+        "278": {
+          "hits": 13
+        },
+        "279": {
+          "hits": 13
+        },
+        "280": {
+          "hits": 13
+        },
+        "281": {
+          "hits": 13
+        },
+        "287": {
+          "hits": 14
+        },
+        "288": {
+          "hits": 14
+        },
+        "289": {
+          "hits": 14
+        },
+        "290": {
+          "hits": 0
+        },
+        "291": {
+          "hits": 14
+        },
+        "292": {
+          "hits": 14
+        },
+        "293": {
+          "hits": 14
+        },
+        "294": {
+          "hits": 14
+        },
+        "295": {
+          "hits": 14
+        },
+        "296": {
+          "hits": 14
+        },
+        "297": {
+          "hits": 14
+        },
+        "298": {
+          "hits": 14
+        },
+        "299": {
+          "hits": 14
+        },
+        "300": {
+          "hits": 14
+        },
+        "301": {
+          "hits": 14
+        },
+        "302": {
+          "hits": 14
+        },
+        "303": {
+          "hits": 14
+        },
+        "304": {
+          "hits": 14
+        },
+        "305": {
+          "hits": 5
+        },
+        "306": {
+          "hits": 5
+        },
+        "307": {
+          "hits": 14
+        },
+        "308": {
+          "hits": 14
+        },
+        "309": {
+          "hits": 14
+        },
+        "310": {
+          "hits": 14
+        },
+        "311": {
+          "hits": 6
+        },
+        "312": {
+          "hits": 8
+        },
+        "313": {
+          "hits": 8
+        },
+        "314": {
+          "hits": 0
+        },
+        "315": {
+          "hits": 8
+        },
+        "316": {
+          "hits": 8
+        },
+        "317": {
+          "hits": 8
+        },
+        "318": {
+          "hits": 8
+        },
+        "319": {
+          "hits": 8
+        },
+        "320": {
+          "hits": 8
+        },
+        "321": {
+          "hits": 8
+        },
+        "322": {
+          "hits": 8
+        },
+        "324": {
+          "hits": 0
+        },
+        "325": {
+          "hits": 0
+        },
+        "326": {
+          "hits": 0
+        },
+        "327": {
+          "hits": 0
+        },
+        "328": {
+          "hits": 0
+        },
+        "329": {
+          "hits": 0
+        },
+        "330": {
+          "hits": 0
+        },
+        "331": {
+          "hits": 0
+        },
+        "332": {
+          "hits": 0
+        },
+        "334": {
+          "hits": 15
+        },
+        "335": {
+          "hits": 15
+        },
+        "336": {
+          "hits": 15
+        },
+        "337": {
+          "hits": 15
+        },
+        "338": {
+          "hits": 15
+        }
+      },
+      "functionDetails": [
+        {
+          "name": "$s13CameraDuoCore22HardwareShutterContextV19isRecordingOrPausedSbvg",
+          "line": 27,
+          "hits": 29
+        },
+        {
+          "name": "$s13CameraDuoCore22HardwareShutterContextV19isRecordingOrPausedSbvgSbyKXEfu_",
+          "line": 27,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore22HardwareShutterContextV9mediaKind11isRecording0I6Paused0I15CountdownActiveAcA012CaptureMediaH0O_S3btcfC",
+          "line": 34,
+          "hits": 10
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV12isButtonHeld33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSbvpfi",
+          "line": 83,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV29startedRecordingOnCurrentHold33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSbvpfi",
+          "line": 85,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV27longPressFiredOnCurrentHold33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSbvpfi",
+          "line": 86,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV34consumedByDoubleClickOnCurrentHold33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSbvpfi",
+          "line": 87,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV22suppressPostStartUntil33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSdvpfi",
+          "line": 89,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV18lastPhotoTriggerAt33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSdvpfi",
+          "line": 90,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV11lastPressAt33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSdvpfi",
+          "line": 91,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV9nextToken33_7CC87E8EAD8A60B4724AA57F941F5B9FLLs6UInt64Vvpfi",
+          "line": 96,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV17rapidStreakLastAt33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSdvpfi",
+          "line": 100,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16rapidStreakCount33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSivpfi",
+          "line": 101,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineVACycfC",
+          "line": 103,
+          "hits": 7
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV5resetyyF",
+          "line": 106,
+          "hits": 1
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV11handleEvent6source5phase2at7contextSayAA0dE6EffectOGAA0dE6SourceO_AA0dE5PhaseOSdAA0dE7ContextVtF",
+          "line": 123,
+          "hits": 29
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV22handleLongPressTimeout5token2at7contextSayAA0dE6EffectOGs6UInt64V_SdAA0dE7ContextVtF",
+          "line": 145,
+          "hits": 1
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV24handleSingleClickTimeout5token2at7contextSayAA0dE6EffectOGs6UInt64V_SdAA0dE7ContextVtF",
+          "line": 172,
+          "hits": 3
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSayAA0dE6EffectOGAA0dE6SourceO_SdAA0dE7ContextVSbtF",
+          "line": 191,
+          "hits": 21
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSayAA0dE6EffectOGAA0dE6SourceO_SdAA0dE7ContextVSbtFSbyKXEfu_",
+          "line": 199,
+          "hits": 13
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressBegan33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7context14isInstantPulseSayAA0dE6EffectOGAA0dE6SourceO_SdAA0dE7ContextVSbtFSbyKXEfu0_",
+          "line": 212,
+          "hits": 3
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV16handlePressEnded33_7CC87E8EAD8A60B4724AA57F941F5B9FLL6source2at7contextSayAA0dE6EffectOGAA0dE6SourceO_SdAA0dE7ContextVtF",
+          "line": 287,
+          "hits": 14
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV20handlePressCancelled33_7CC87E8EAD8A60B4724AA57F941F5B9FLLSayAA0dE6EffectOGyF",
+          "line": 324,
+          "hits": 0
+        },
+        {
+          "name": "$s13CameraDuoCore27HardwareShutterStateMachineV13allocateToken33_7CC87E8EAD8A60B4724AA57F941F5B9FLLs6UInt64VyF",
+          "line": 334,
+          "hits": 15
+        }
+      ],
+      "sourceCode": "import Foundation\n\n/// Identifies the physical hardware source of a camera shutter button event.\npublic enum HardwareShutterSource: String, Codable, Sendable, Equatable {\n    /// iPhone Volume Up/Down, Bluetooth HID shutter remote, AirPods stem click, or Camera Control (`AVCaptureEventInteraction`).\n    case systemCaptureEvent\n    /// Motorized gimbal physical shutter button (`DockAccessory.AccessoryEvent.cameraShutter`).\n    case dockKitGimbal\n}\n\n/// Phase reported by a hardware shutter button event.\npublic enum HardwareShutterPhase: String, Codable, Sendable, Equatable {\n    case began\n    case ended\n    case cancelled\n    /// Instant pulse-only hardware button (no separate key-down/key-up release, e.g. DockKit `.cameraShutter`).\n    case instantPulse\n}\n\n/// Snapshot of camera capture state needed by `HardwareShutterStateMachine`.\npublic struct HardwareShutterContext: Equatable, Sendable {\n    public let mediaKind: CaptureMediaKind\n    public let isRecording: Bool\n    public let isPaused: Bool\n    public let isCountdownActive: Bool\n\n    public var isRecordingOrPaused: Bool { isRecording || isPaused }\n\n    public init(\n        mediaKind: CaptureMediaKind,\n        isRecording: Bool,\n        isPaused: Bool,\n        isCountdownActive: Bool = false\n    ) {\n        self.mediaKind = mediaKind\n        self.isRecording = isRecording\n        self.isPaused = isPaused\n        self.isCountdownActive = isCountdownActive\n    }\n}\n\n/// Deterministic actions emitted by `HardwareShutterStateMachine` for the host app to execute.\npublic enum HardwareShutterEffect: Equatable, Sendable {\n    case startVideoOrCountdown\n    case capturePhotoOrCountdown\n    case cancelCountdown\n    case pauseRecording\n    case resumeRecording\n    case captureStillWhileRecording\n    case stopAndSaveRecording\n    case scheduleLongPressCheck(delaySeconds: TimeInterval, token: UInt64)\n    case scheduleSingleClickCommit(delaySeconds: TimeInterval, token: UInt64)\n    case cancelLongPressCheck\n    case cancelSingleClickCommit\n}\n\n/// Pure-Swift, deterministic state machine governing Bluetooth shutter remotes, iPhone Volume buttons,\n/// AirPods stem clicks, and DockKit gimbal shutter buttons:\n///\n/// - **Video Mode — Idle**: Single press starts recording immediately with a `0.65s` post-start bounce shield\n///   so Bluetooth key-release / repeat pulses NEVER prematurely stop a clip after ~1s!\n/// - **Video Mode — Recording**:\n///   - **Single click**: Pauses recording (committed after a `0.36s` double-click check).\n///   - **Double click (within `0.36s`)**: Captures an in-recording photo **without pausing or stopping** the video!\n///   - **Long press (`>= 1.0s` hold, or continuous Bluetooth key-repeat `>= 0.90s`)**: Stops & saves the video!\n/// - **Video Mode — Paused**:\n///   - **Single click**: Resumes recording.\n///   - **Double click**: Captures a still photo while remaining paused.\n///   - **Long press (`>= 1.0s`)**: Stops & saves the video!\n/// - **Photo Mode — Idle**: Instant single-press photo capture with `0.25s` bounce protection.\n/// - **Cross-Source Dedupe**: Simultaneous DockKit + Bluetooth HID shutter triggers within `0.15s` are merged cleanly.\npublic struct HardwareShutterStateMachine: Sendable {\n    public static let longPressDurationSeconds: TimeInterval = 1.0\n    public static let doubleClickWindowSeconds: TimeInterval = 0.46\n    public static let postStartBounceShieldSeconds: TimeInterval = 0.65\n    public static let crossSourceDedupeSeconds: TimeInterval = 0.15\n    public static let sameSourceBounceSeconds: TimeInterval = 0.06\n    public static let photoDebounceSeconds: TimeInterval = 0.25\n    public static let keyRepeatHoldThresholdSeconds: TimeInterval = 0.90\n    public static let keyRepeatMaxGapSeconds: TimeInterval = 0.28\n    public static let keyRepeatMinPulseCount: Int = 5\n\n    private var isButtonHeld: Bool = false\n    private var activeHoldSource: HardwareShutterSource?\n    private var startedRecordingOnCurrentHold: Bool = false\n    private var longPressFiredOnCurrentHold: Bool = false\n    private var consumedByDoubleClickOnCurrentHold: Bool = false\n\n    private var suppressPostStartUntil: TimeInterval = 0\n    private var lastPhotoTriggerAt: TimeInterval = -10\n    private var lastPressAt: TimeInterval = -10\n    private var lastPressSource: HardwareShutterSource?\n\n    private var activeLongPressToken: UInt64?\n    private var pendingSingleClickToken: UInt64?\n    private var nextToken: UInt64 = 1\n\n    // Fallback streak tracker for older Bluetooth HID remotes that emit rapid press+release bursts while held\n    private var rapidStreakStartAt: TimeInterval?\n    private var rapidStreakLastAt: TimeInterval = -10\n    private var rapidStreakCount: Int = 0\n\n    public init() {}\n\n    /// Resets transient press/timer state (e.g. when recording stops via on-screen shutter).\n    public mutating func reset() {\n        isButtonHeld = false\n        activeHoldSource = nil\n        startedRecordingOnCurrentHold = false\n        longPressFiredOnCurrentHold = false\n        consumedByDoubleClickOnCurrentHold = false\n        activeLongPressToken = nil\n        pendingSingleClickToken = nil\n        rapidStreakStartAt = nil\n        rapidStreakCount = 0\n    }\n\n    public mutating func handleEvent(\n        source: HardwareShutterSource,\n        phase: HardwareShutterPhase,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        switch phase {\n        case .began:\n            return handlePressBegan(source: source, at: now, context: context, isInstantPulse: false)\n        case .ended:\n            return handlePressEnded(source: source, at: now, context: context)\n        case .cancelled:\n            return handlePressCancelled()\n        case .instantPulse:\n            var effects = handlePressBegan(source: source, at: now, context: context, isInstantPulse: true)\n            if isButtonHeld {\n                effects.append(contentsOf: handlePressEnded(source: source, at: now, context: context))\n            }\n            return effects\n        }\n    }\n\n    /// Invoked when the scheduled `1.0s` hold timer fires while the hardware button is still held down.\n    public mutating func handleLongPressTimeout(\n        token: UInt64,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        guard activeLongPressToken == token,\n              isButtonHeld,\n              !startedRecordingOnCurrentHold,\n              !longPressFiredOnCurrentHold else {\n            return []\n        }\n        activeLongPressToken = nil\n        longPressFiredOnCurrentHold = true\n        var effects: [HardwareShutterEffect] = []\n        if pendingSingleClickToken != nil {\n            pendingSingleClickToken = nil\n            effects.append(.cancelSingleClickCommit)\n        }\n        rapidStreakStartAt = nil\n        rapidStreakCount = 0\n        if context.isRecordingOrPaused {\n            effects.append(.stopAndSaveRecording)\n        }\n        return effects\n    }\n\n    /// Invoked when the `0.36s` double-click disambiguation window elapses with no second press.\n    public mutating func handleSingleClickTimeout(\n        token: UInt64,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        guard pendingSingleClickToken == token else { return [] }\n        pendingSingleClickToken = nil\n        guard !isButtonHeld else { return [] }\n        if context.isRecording {\n            return [.pauseRecording]\n        } else if context.isPaused {\n            return [.resumeRecording]\n        }\n        return []\n    }\n\n    // MARK: - Private Transitions\n\n    private mutating func handlePressBegan(\n        source: HardwareShutterSource,\n        at now: TimeInterval,\n        context: HardwareShutterContext,\n        isInstantPulse: Bool\n    ) -> [HardwareShutterEffect] {\n        // 1. Cross-source simultaneous trigger deduplication (e.g. Flow 3 Pro firing DockKit + BT Volume together)\n        if let prevSource = lastPressSource,\n           prevSource != source,\n           (now - lastPressAt) <= Self.crossSourceDedupeSeconds {\n            return []\n        }\n        // 2. Mechanical switch micro-bounce filter\n        if lastPressSource == source && (now - lastPressAt) < Self.sameSourceBounceSeconds {\n            return []\n        }\n        lastPressAt = now\n        lastPressSource = source\n\n        // 3. Countdown active -> cancel countdown immediately\n        if context.isCountdownActive {\n            reset()\n            return [.cancelLongPressCheck, .cancelSingleClickCommit, .cancelCountdown]\n        }\n\n        // 4. Photo mode (idle) -> instant photo capture with debounce\n        if context.mediaKind == .spatialPhoto && !context.isRecordingOrPaused {\n            guard (now - lastPhotoTriggerAt) >= Self.photoDebounceSeconds else { return [] }\n            lastPhotoTriggerAt = now\n            return [.capturePhotoOrCountdown]\n        }\n\n        // 5. Video mode — Idle -> start recording immediately & arm post-start bounce shield!\n        if !context.isRecordingOrPaused {\n            isButtonHeld = !isInstantPulse\n            activeHoldSource = isInstantPulse ? nil : source\n            startedRecordingOnCurrentHold = !isInstantPulse\n            longPressFiredOnCurrentHold = false\n            consumedByDoubleClickOnCurrentHold = false\n            suppressPostStartUntil = now + Self.postStartBounceShieldSeconds\n            rapidStreakStartAt = nil\n            rapidStreakCount = 0\n            return [.cancelLongPressCheck, .cancelSingleClickCommit, .startVideoOrCountdown]\n        }\n\n        // 6. Video mode — Recording or Paused\n        // Guard against immediate Bluetooth release/repeat pulses right after starting recording!\n        if now < suppressPostStartUntil {\n            return []\n        }\n\n        // Track rapid key-repeat bursts for older Bluetooth remotes that pulse instead of holding `.began`\n        if let streakStart = rapidStreakStartAt, (now - rapidStreakLastAt) <= Self.keyRepeatMaxGapSeconds {\n            rapidStreakCount += 1\n            rapidStreakLastAt = now\n            if rapidStreakCount >= Self.keyRepeatMinPulseCount,\n               (now - streakStart) >= Self.keyRepeatHoldThresholdSeconds {\n                reset()\n                return [.cancelLongPressCheck, .cancelSingleClickCommit, .stopAndSaveRecording]\n            }\n        } else {\n            rapidStreakStartAt = now\n            rapidStreakLastAt = now\n            rapidStreakCount = 1\n        }\n\n        isButtonHeld = true\n        activeHoldSource = source\n        startedRecordingOnCurrentHold = false\n        longPressFiredOnCurrentHold = false\n        consumedByDoubleClickOnCurrentHold = false\n\n        var effects: [HardwareShutterEffect] = []\n\n        // If a prior single-click is waiting in the 0.46s double-click window -> DOUBLE CLICK!\n        // Cancel pending pause/resume and capture an in-recording photo WITHOUT pausing!\n        if pendingSingleClickToken != nil {\n            pendingSingleClickToken = nil\n            consumedByDoubleClickOnCurrentHold = true\n            effects.append(.cancelSingleClickCommit)\n            // Always snap photo on double-click (even when BLE latency puts gap > 0.28s),\n            // while avoiding repeated photo spam on 3rd+ pulses of a key-repeating hold!\n            if rapidStreakCount <= 2 {\n                effects.append(.captureStillWhileRecording)\n            }\n        }\n\n        // Arm 1.0s long-press timer for true holdable buttons (Volume Up/Down, BT remotes with key-down/up)\n        if !isInstantPulse {\n            let token = allocateToken()\n            activeLongPressToken = token\n            effects.append(.scheduleLongPressCheck(delaySeconds: Self.longPressDurationSeconds, token: token))\n        }\n\n        return effects\n    }\n\n    private mutating func handlePressEnded(\n        source: HardwareShutterSource,\n        at now: TimeInterval,\n        context: HardwareShutterContext\n    ) -> [HardwareShutterEffect] {\n        guard isButtonHeld else { return [] }\n        if let activeSrc = activeHoldSource, activeSrc != source {\n            return []\n        }\n\n        let wasStartHold = startedRecordingOnCurrentHold\n        let wasLongPress = longPressFiredOnCurrentHold\n        let wasDoubleClick = consumedByDoubleClickOnCurrentHold\n\n        isButtonHeld = false\n        activeHoldSource = nil\n        startedRecordingOnCurrentHold = false\n        longPressFiredOnCurrentHold = false\n        consumedByDoubleClickOnCurrentHold = false\n\n        var effects: [HardwareShutterEffect] = []\n        if activeLongPressToken != nil {\n            activeLongPressToken = nil\n            effects.append(.cancelLongPressCheck)\n        }\n\n        // Ignore release if this press started recording, already fired 1s long-press stop, or fired double-click photo\n        guard !wasStartHold, !wasLongPress, !wasDoubleClick else {\n            return effects\n        }\n        guard context.isRecordingOrPaused else {\n            return effects\n        }\n\n        // Schedule 0.36s single-click commit (Pause if recording, Resume if paused); cancelled if 2nd click arrives!\n        let token = allocateToken()\n        pendingSingleClickToken = token\n        effects.append(.scheduleSingleClickCommit(delaySeconds: Self.doubleClickWindowSeconds, token: token))\n        return effects\n    }\n\n    private mutating func handlePressCancelled() -> [HardwareShutterEffect] {\n        let hadLong = activeLongPressToken != nil\n        let hadSingle = pendingSingleClickToken != nil\n        reset()\n        var effects: [HardwareShutterEffect] = []\n        if hadLong { effects.append(.cancelLongPressCheck) }\n        if hadSingle { effects.append(.cancelSingleClickCommit) }\n        return effects\n    }\n\n    private mutating func allocateToken() -> UInt64 {\n        let current = nextToken\n        nextToken &+= 1\n        return current\n    }\n}\n"
+    },
     "Sources/CameraDuoCore/MCPProtocol.swift": {
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
@@ -4077,10 +4877,10 @@
           "hits": 2
         },
         "71": {
-          "hits": 90
+          "hits": 88
         },
         "72": {
-          "hits": 90
+          "hits": 88
         },
         "73": {
           "hits": 82
@@ -4089,19 +4889,19 @@
           "hits": 82
         },
         "75": {
-          "hits": 8
+          "hits": 6
         },
         "76": {
           "hits": 1
         },
         "77": {
-          "hits": 7
+          "hits": 5
         },
         "78": {
-          "hits": 7
+          "hits": 5
         },
         "79": {
-          "hits": 8
+          "hits": 6
         },
         "96": {
           "hits": 119
@@ -4203,7 +5003,7 @@
           "hits": 1713
         },
         "141": {
-          "hits": 726
+          "hits": 725
         },
         "142": {
           "hits": 1713
@@ -4230,31 +5030,31 @@
           "hits": 568
         },
         "151": {
-          "hits": 1944
+          "hits": 1943
         },
         "152": {
-          "hits": 1944
+          "hits": 1943
         },
         "153": {
-          "hits": 1944
+          "hits": 1943
         },
         "154": {
-          "hits": 1944
+          "hits": 1943
         },
         "155": {
-          "hits": 1944
+          "hits": 1943
         },
         "156": {
-          "hits": 1944
+          "hits": 1943
         },
         "157": {
-          "hits": 1944
+          "hits": 1943
         },
         "158": {
-          "hits": 1944
+          "hits": 1943
         },
         "159": {
-          "hits": 1944
+          "hits": 1943
         },
         "160": {
           "hits": 1944
@@ -4716,25 +5516,25 @@
           "hits": 6
         },
         "461": {
-          "hits": 96
+          "hits": 95
         },
         "462": {
-          "hits": 96
+          "hits": 95
         },
         "463": {
           "hits": 1
         },
         "464": {
-          "hits": 95
+          "hits": 94
         },
         "465": {
-          "hits": 95
+          "hits": 94
         },
         "466": {
-          "hits": 95
+          "hits": 94
         },
         "467": {
-          "hits": 95
+          "hits": 94
         },
         "468": {
           "hits": 1
@@ -4788,10 +5588,10 @@
           "hits": 1
         },
         "485": {
-          "hits": 95
+          "hits": 94
         },
         "486": {
-          "hits": 95
+          "hits": 94
         },
         "487": {
           "hits": 1
@@ -4803,10 +5603,10 @@
           "hits": 1
         },
         "490": {
-          "hits": 95
+          "hits": 94
         },
         "491": {
-          "hits": 95
+          "hits": 94
         },
         "492": {
           "hits": 2
@@ -4878,10 +5678,10 @@
           "hits": 1
         },
         "515": {
-          "hits": 95
+          "hits": 94
         },
         "516": {
-          "hits": 95
+          "hits": 94
         },
         "517": {
           "hits": 1
@@ -4920,10 +5720,10 @@
           "hits": 1
         },
         "529": {
-          "hits": 95
+          "hits": 94
         },
         "530": {
-          "hits": 95
+          "hits": 94
         },
         "531": {
           "hits": 2
@@ -4986,10 +5786,10 @@
           "hits": 0
         },
         "551": {
-          "hits": 95
+          "hits": 94
         },
         "552": {
-          "hits": 95
+          "hits": 94
         },
         "553": {
           "hits": 1
@@ -5007,10 +5807,10 @@
           "hits": 1
         },
         "558": {
-          "hits": 95
+          "hits": 94
         },
         "559": {
-          "hits": 95
+          "hits": 94
         },
         "560": {
           "hits": 4
@@ -5037,10 +5837,10 @@
           "hits": 3
         },
         "568": {
-          "hits": 95
+          "hits": 94
         },
         "569": {
-          "hits": 95
+          "hits": 94
         },
         "570": {
           "hits": 1
@@ -5064,10 +5864,10 @@
           "hits": 1
         },
         "577": {
-          "hits": 95
+          "hits": 94
         },
         "578": {
-          "hits": 95
+          "hits": 94
         },
         "579": {
           "hits": 2
@@ -5115,13 +5915,13 @@
           "hits": 1
         },
         "594": {
-          "hits": 95
+          "hits": 94
         },
         "595": {
-          "hits": 95
+          "hits": 94
         },
         "596": {
-          "hits": 78
+          "hits": 79
         },
         "597": {
           "hits": 1
@@ -5139,16 +5939,16 @@
           "hits": 1
         },
         "602": {
-          "hits": 77
+          "hits": 78
         },
         "603": {
-          "hits": 77
+          "hits": 78
         },
         "604": {
-          "hits": 95
+          "hits": 94
         },
         "605": {
-          "hits": 95
+          "hits": 94
         },
         "606": {
           "hits": 1
@@ -5166,10 +5966,10 @@
           "hits": 1
         },
         "611": {
-          "hits": 95
+          "hits": 94
         },
         "612": {
-          "hits": 95
+          "hits": 94
         },
         "624": {
           "hits": 3
@@ -7242,7 +8042,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV11bearerTokenSSSgvg",
           "line": 71,
-          "hits": 90
+          "hits": 88
         },
         {
           "name": "$s13CameraDuoCore15MCPHTTPResponseV10statusCode12reasonPhrase11contentType4body12extraHeadersACSi_S2S10Foundation4DataVSDyS2SGtcfC",
@@ -7267,7 +8067,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 151,
-          "hits": 1944
+          "hits": 1943
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
@@ -7427,7 +8227,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF",
           "line": 461,
-          "hits": 96
+          "hits": 95
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF10Foundation4DataVyKXEfu_",
@@ -15971,6 +16771,7 @@
         "Sources/CameraDuoCore/CaptureProfile.swift",
         "Sources/CameraDuoCore/CinemaProControls.swift",
         "Sources/CameraDuoCore/DockKitControl.swift",
+        "Sources/CameraDuoCore/HardwareShutterController.swift",
         "Sources/CameraDuoCore/MCPProtocol.swift",
         "Sources/CameraDuoCore/MVHEVCMetadata.swift",
         "Sources/CameraDuoCore/RecordingSessionState.swift",
@@ -23176,11 +23977,414 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+        "shortSha": "8836c37",
+        "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+        "author": "yongjhih",
+        "date": "2026-12-24T06:53:15.365Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 4697,
+          "covered": 4238,
+          "skipped": 459,
+          "pct": 90.23
+        },
+        "functions": {
+          "total": 652,
+          "covered": 539,
+          "skipped": 113,
+          "pct": 82.67
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 4697,
+            "covered": 4238,
+            "skipped": 459,
+            "pct": 90.23
+          },
+          "functions": {
+            "total": 652,
+            "covered": 539,
+            "skipped": 113,
+            "pct": 82.67
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 4697,
+            "covered": 4238,
+            "skipped": 459,
+            "pct": 90.23
+          },
+          "functions": {
+            "total": 652,
+            "covered": 539,
+            "skipped": 113,
+            "pct": 82.67
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 4697,
+            "covered": 4238,
+            "skipped": 459,
+            "pct": 90.23
+          },
+          "functions": {
+            "total": 652,
+            "covered": 539,
+            "skipped": 113,
+            "pct": 82.67
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 394,
+            "covered": 352,
+            "skipped": 42,
+            "pct": 89.34
+          },
+          "functions": {
+            "total": 106,
+            "covered": 91,
+            "skipped": 15,
+            "pct": 85.85
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 221,
+            "covered": 202,
+            "skipped": 19,
+            "pct": 91.4
+          },
+          "functions": {
+            "total": 24,
+            "covered": 23,
+            "skipped": 1,
+            "pct": 95.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1141,
+            "covered": 1041,
+            "skipped": 100,
+            "pct": 91.24
+          },
+          "functions": {
+            "total": 74,
+            "covered": 47,
+            "skipped": 27,
+            "pct": 63.51
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 349,
+            "covered": 334,
+            "skipped": 15,
+            "pct": 95.7
+          },
+          "functions": {
+            "total": 54,
+            "covered": 51,
+            "skipped": 3,
+            "pct": 94.44
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 113,
+            "covered": 113,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1013,
+            "covered": 864,
+            "skipped": 149,
+            "pct": 85.29
+          },
+          "functions": {
+            "total": 128,
+            "covered": 99,
+            "skipped": 29,
+            "pct": 77.34
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 312,
+            "covered": 268,
+            "skipped": 44,
+            "pct": 85.9
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/88/36c37ae26a6ef2b056713736a9f69e1e84cd0b.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/88/36c37ae26a6ef2b056713736a9f69e1e84cd0b.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "da0e8de9801f21ae19459063adf019c511ea9b1e"
+      "main": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -23485,6 +24689,19 @@
         "branchesPct": 100,
         "linesCovered": 4036,
         "linesTotal": 4476
+      },
+      {
+        "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+        "shortSha": "8836c37",
+        "date": "2026-12-24T06:53:15.365Z",
+        "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 90.23,
+        "functionsPct": 82.67,
+        "branchesPct": 100,
+        "linesCovered": 4238,
+        "linesTotal": 4697
       }
     ],
     "folders": {
@@ -23781,6 +24998,19 @@
           "branchesPct": 100,
           "linesCovered": 4036,
           "linesTotal": 4476
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.23,
+          "functionsPct": 82.67,
+          "branchesPct": 100,
+          "linesCovered": 4238,
+          "linesTotal": 4697
         }
       ],
       "Sources": [
@@ -24076,6 +25306,19 @@
           "branchesPct": 100,
           "linesCovered": 4036,
           "linesTotal": 4476
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.23,
+          "functionsPct": 82.67,
+          "branchesPct": 100,
+          "linesCovered": 4238,
+          "linesTotal": 4697
         }
       ],
       "Sources/SpatiallyCore": [
@@ -24373,6 +25616,19 @@
           "branchesPct": 100,
           "linesCovered": 4036,
           "linesTotal": 4476
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.23,
+          "functionsPct": 82.67,
+          "branchesPct": 100,
+          "linesCovered": 4238,
+          "linesTotal": 4697
         }
       ]
     },
@@ -26827,6 +28083,19 @@
           "branchesPct": 100,
           "linesCovered": 352,
           "linesTotal": 394
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.34,
+          "functionsPct": 85.85,
+          "branchesPct": 100,
+          "linesCovered": 352,
+          "linesTotal": 394
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -26887,6 +28156,19 @@
           "shortSha": "da0e8de",
           "date": "2026-12-24T06:38:49.906Z",
           "message": "feat(icon): update app icon to original cute white seal with dual titanium camera-lens eyes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -26961,6 +28243,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -27021,6 +28316,19 @@
           "shortSha": "da0e8de",
           "date": "2026-12-24T06:38:49.906Z",
           "message": "feat(icon): update app icon to original cute white seal with dual titanium camera-lens eyes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -27095,6 +28403,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -27155,6 +28476,19 @@
           "shortSha": "da0e8de",
           "date": "2026-12-24T06:38:49.906Z",
           "message": "feat(icon): update app icon to original cute white seal with dual titanium camera-lens eyes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.24,
+          "functionsPct": 63.51,
+          "branchesPct": 100,
+          "linesCovered": 1041,
+          "linesTotal": 1141
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 91.24,
@@ -27229,6 +28563,19 @@
           "branchesPct": 100,
           "linesCovered": 93,
           "linesTotal": 93
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
         }
       ],
       "Sources/CameraDuoCore/RecordingSessionState.swift": [
@@ -27289,6 +28636,19 @@
           "shortSha": "da0e8de",
           "date": "2026-12-24T06:38:49.906Z",
           "message": "feat(icon): update app icon to original cute white seal with dual titanium camera-lens eyes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 95.7,
+          "functionsPct": 94.44,
+          "branchesPct": 100,
+          "linesCovered": 334,
+          "linesTotal": 349
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 95.7,
@@ -27363,6 +28723,19 @@
           "branchesPct": 100,
           "linesCovered": 113,
           "linesTotal": 113
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 113,
+          "linesTotal": 113
         }
       ],
       "Sources/CameraDuoCore/StereoExportConfig.swift": [
@@ -27423,6 +28796,19 @@
           "shortSha": "da0e8de",
           "date": "2026-12-24T06:38:49.906Z",
           "message": "feat(icon): update app icon to original cute white seal with dual titanium camera-lens eyes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -27497,6 +28883,19 @@
           "branchesPct": 100,
           "linesCovered": 864,
           "linesTotal": 1013
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 85.29,
+          "functionsPct": 77.34,
+          "branchesPct": 100,
+          "linesCovered": 864,
+          "linesTotal": 1013
         }
       ],
       "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": [
@@ -27557,6 +28956,19 @@
           "shortSha": "da0e8de",
           "date": "2026-12-24T06:38:49.906Z",
           "message": "feat(icon): update app icon to original cute white seal with dual titanium camera-lens eyes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 85.9,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 268,
+          "linesTotal": 312
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 85.9,
@@ -27631,6 +29043,19 @@
           "branchesPct": 100,
           "linesCovered": 261,
           "linesTotal": 263
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
         }
       ],
       "Sources/CameraDuoCore/WatchRemoteProtocol.swift": [
@@ -27698,6 +29123,34 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
+        }
+      ],
+      "Sources/CameraDuoCore/HardwareShutterController.swift": [
+        {
+          "sha": "8836c37ae26a6ef2b056713736a9f69e1e84cd0b",
+          "shortSha": "8836c37",
+          "date": "2026-12-24T06:53:15.365Z",
+          "message": "feat(shutter): add unified Bluetooth/Volume/DockKit hardware shutter state machine",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.4,
+          "functionsPct": 95.83,
+          "branchesPct": 100,
+          "linesCovered": 202,
+          "linesTotal": 221
         }
       ]
     }
