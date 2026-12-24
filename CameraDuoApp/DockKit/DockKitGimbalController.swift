@@ -142,10 +142,10 @@ public final class DockKitGimbalController {
     }
 
     /// Automatically transitions DockKit into custom stereo-safe angular velocity control
-    /// (disabling Apple's human-only system tracking) so our Vision 22Hz object tracker physically
-    /// pans & tilts the gimbal to follow ANY tapped object (cups, bottles, packages, pets, cars, balls, faces).
+    /// (disabling Apple's human-only system tracking and overriding any initial `manualLocked` state)
+    /// so our Vision 22Hz object tracker physically pans & tilts the Insta360 Flow 3 Pro motors!
     public func ensureCustomTrackingEnabledForAIFollow() async {
-        guard state.isDocked, state.trackingMode != .manualLocked else { return }
+        guard state.isDocked else { return }
         if state.trackingMode != .customStereoTracking {
             state.trackingMode = .customStereoTracking
             onStateUpdated?(state)
@@ -210,12 +210,15 @@ public final class DockKitGimbalController {
         case 180: camOrientation = .landscapeRight
         default: camOrientation = .landscapeLeft
         }
+        let refDims = (normAngle == 90 || normAngle == 270)
+            ? CGSize(width: 1080, height: 1920)
+            : CGSize(width: 1920, height: 1080)
         let camInfo = DockAccessory.CameraInformation(
             captureDevice: useUltraWide ? .builtInUltraWideCamera : .builtInWideAngleCamera,
             cameraPosition: .back,
             orientation: camOrientation,
             cameraIntrinsics: nil,
-            referenceDimensions: nil
+            referenceDimensions: refDims
         )
         do {
             try await accessory.track([observation], cameraInformation: camInfo)

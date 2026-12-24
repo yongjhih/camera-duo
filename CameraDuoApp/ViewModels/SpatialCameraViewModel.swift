@@ -1535,6 +1535,41 @@ public final class SpatialCameraViewModel: ObservableObject {
         lastAutoZoomTimestamp = 0
     }
 
+    /// Directly locks onto a tapped candidate hint box with zero coordinate ambiguity.
+    @discardableResult
+    public func pinTrackingTarget(subject: DetectedSubject) -> DetectedSubject? {
+        guard subjectTracker.isEnabled else { return nil }
+        pinRequestGeneration &+= 1
+        subjectTracker.activeTarget = subject
+        subjectTracker.isUserPinned = true
+        subjectTracker.lastFollowCommand = SubjectTrackerState.computeFollowCommand(
+            subjectCenter: subject.center,
+            framingTarget: currentDockKitFramingCenter(),
+            maxVelocityDegPerSec: currentDockKitMaxVelocity(),
+            orientation: sessionController.orientation
+        )
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        if !isFakeCameraActive {
+            let isCustomOrObject = (subject.id == SubjectTrackerState.pinnedCustomTargetID
+                || subject.regionKind == .salientObject
+                || subject.regionKind == .customPoint)
+            visionDetector.startTrackingObject(
+                atViewfinderBox: subject.boundingBox,
+                viewportSize: lastViewportSize,
+                isCustomObject: isCustomOrObject
+            )
+        }
+        applyAutoFocusFollowIfNeeded(targetBox: subject.boundingBox, force: true)
+        if subjectTracker.autoFollowDockKit && dockKitState.isDocked {
+            let cmd = subjectTracker.lastFollowCommand
+            Task {
+                await dockKitController.ensureCustomTrackingEnabledForAIFollow()
+                dispatchDockKitFollowIfNeeded(cmd, forceImmediate: true)
+            }
+        }
+        return subject
+    }
+
     /// Tap-to-Follow: designates a subject or arbitrary object at `point` to track continuously.
     /// The selection window moves with the object via Vision `VNTrackObjectRequest` (~22 Hz) / FakeCamera
     /// and drives both continuous AF/AE focus tracking and stereo-safe DockKit gimbal auto-follow.
@@ -1558,16 +1593,18 @@ public final class SpatialCameraViewModel: ObservableObject {
         )
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         if !isFakeCameraActive {
-            let isCustom = (target.id == SubjectTrackerState.pinnedCustomTargetID)
+            let isNeedsOnDemandSeg = (target.id == SubjectTrackerState.pinnedCustomTargetID)
+            let isCustomOrObject = isNeedsOnDemandSeg
+                || target.regionKind == .salientObject
+                || target.regionKind == .customPoint
             visionDetector.startTrackingObject(
                 atViewfinderBox: target.boundingBox,
                 viewportSize: lastViewportSize,
-                isCustomObject: isCustom
+                isCustomObject: isCustomOrObject
             )
-            // For arbitrary tapped items (bottles, cans, jars, cups, snack wrappers, boxes),
-            // fire one-shot Neural Engine Foreground Instance Mask + Rectangle segmentation (~25ms)
-            // to snap the tracking box pixel-tight around the exact item!
-            if isCustom, let latestBuf {
+            // For arbitrary tapped items without a pre-detected hint box, fire one-shot Neural Engine
+            // Foreground Instance Mask + Rectangle segmentation (~25ms) to snap pixel-tight!
+            if isNeedsOnDemandSeg, let latestBuf {
                 let previewAngle = previewVideoRotationAngle
                 let vpSize = lastViewportSize
                 visionDetector.segmentTappedObject(
@@ -1750,25 +1787,12 @@ public final class SpatialCameraViewModel: ObservableObject {
         lastDockKitFollowTimestamp = now
 
         let mode = dockKitState.trackingMode
-        let forceCustomTracking = subjectTracker.isUserPinned && mode != .manualLocked
-        let activeTargetSnapshot = subjectTracker.activeTarget
-        let previewAngle = previewVideoRotationAngle
-        let useUW = viewfinderTools.zoomFactor < 0.99
+        let shouldDriveMotors = subjectTracker.isUserPinned || mode != .systemTracking
         Task {
-            if forceCustomTracking || mode == .customStereoTracking {
+            if shouldDriveMotors {
                 await dockKitController.ensureCustomTrackingEnabledForAIFollow()
-                // Primary: Feed exact Vision bounding box directly into Apple DockKit's native
-                // `accessory.track([Observation], cameraInformation:)` hardware PID servo controller!
-                if let activeTargetSnapshot {
-                    let accepted = await dockKitController.trackObservation(
-                        viewfinderBox: activeTargetSnapshot.boundingBox,
-                        regionKind: activeTargetSnapshot.regionKind,
-                        previewRotationAngle: previewAngle,
-                        useUltraWide: useUW
-                    )
-                    if accepted { return }
-                }
-                // Fallback: Direct stereo-safe angular velocity drive (with explicit zeroing when centered)
+                // Directly drive physical DockKit brushless pan/tilt motors via `setAngularVelocity`
+                // (never silently swallowed by human-only system tracking or missing intrinsics!)
                 if cmd.isCentered {
                     await dockKitController.setVelocity(yaw: 0, pitch: 0)
                 } else {
@@ -1776,7 +1800,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                     let pitchRad = cmd.tiltVelocityDegPerSec * .pi / 180.0
                     await dockKitController.setVelocity(yaw: yawRad, pitch: pitchRad)
                 }
-            } else if mode == .systemTracking {
+            } else {
                 await dockKitController.selectSubject(at: cmd.targetPoint)
             }
         }

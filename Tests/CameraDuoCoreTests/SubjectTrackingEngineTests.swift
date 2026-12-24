@@ -401,4 +401,57 @@ final class SubjectTrackingEngineTests: XCTestCase {
         XCTAssertLessThan(zoomedOut2D ?? 9, 0.95)
         XCTAssertGreaterThanOrEqual(zoomedOut2D ?? 0, 0.5)
     }
+
+    func testMultiInstanceHintExtractionAndTapLockResistsHijack() {
+        // Synthetic 100x100 mask with a plushie (id=1), bottle (id=2), and snack package (id=3)
+        let w = 100
+        let h = 100
+        var mask = [UInt8](repeating: 0, count: w * h)
+        for y in 20..<55 { for x in 10..<35 { mask[y * w + x] = 1 } }
+        for y in 30..<80 { for x in 45..<60 { mask[y * w + x] = 2 } }
+        for y in 55..<85 { for x in 70..<92 { mask[y * w + x] = 3 } }
+
+        let hints = mask.withUnsafeBufferPointer { ptr in
+            SubjectTrackerState.extractAllInstanceBoundingBoxes(
+                maskBytes: ptr.baseAddress!,
+                width: w,
+                height: h,
+                bytesPerRow: w,
+                maxInstances: 5
+            )
+        }
+        XCTAssertEqual(hints.count, 3, "Must extract all 3 distinct foreground object hint boxes")
+
+        var tracker = SubjectTrackerState(isEnabled: true)
+        let hintSubjects = hints.enumerated().map { idx, rect in
+            DetectedSubject(
+                id: "object-hint-\(idx)",
+                category: .face,
+                regionKind: .salientObject,
+                boundingBox: rect,
+                confidence: 0.86,
+                label: "Object"
+            )
+        }
+        _ = tracker.ingest(detections: hintSubjects)
+        XCTAssertEqual(tracker.detectedSubjects.count, 3)
+
+        // Tap on the bottle hint box (x=0.52, y=0.55) -> locks onto bottle and marks isPinnedCustomTarget = true
+        let locked = tracker.pinTarget(at: NormalizedPoint(x: 0.52, y: 0.55))
+        XCTAssertEqual(locked.regionKind, .salientObject)
+        XCTAssertTrue(tracker.isUserPinned)
+        XCTAssertTrue(tracker.isPinnedCustomTarget)
+
+        // Even when an unrelated face appears on the next frame, lock stays strictly on the tapped bottle!
+        let distractingFace = DetectedSubject(
+            id: "human-face-0",
+            category: .face,
+            regionKind: .humanFace,
+            boundingBox: NormalizedRect(x: 0.05, y: 0.05, width: 0.12, height: 0.12),
+            confidence: 0.99,
+            label: "Face"
+        )
+        _ = tracker.ingest(detections: [distractingFace])
+        XCTAssertEqual(tracker.activeTarget?.id, locked.id)
+    }
 }

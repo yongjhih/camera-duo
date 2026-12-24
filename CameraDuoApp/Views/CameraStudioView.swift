@@ -1395,7 +1395,13 @@ struct CameraStudioView: View {
             ForEach(displayedSubjects) { subject in
                 let isLocked = subject.id == activeID
                 let isPinnedActive = isLocked && isUserPinned
-                let color = isLocked ? CameraDuoTokens.accent : subjectTrackingColor(for: subject.category)
+                let isHintCandidate = !isUserPinned
+                let isHiddenByPin = isUserPinned && !isLocked
+                let color: Color = {
+                    if isPinnedActive { return CameraDuoTokens.accent }
+                    if subject.regionKind == .salientObject { return .white.opacity(0.85) }
+                    return isLocked ? CameraDuoTokens.accent : subjectTrackingColor(for: subject.category)
+                }()
                 let boxW = max(48, CGFloat(subject.boundingBox.width) * size.width)
                 let boxH = max(48, CGFloat(subject.boundingBox.height) * size.height)
                 let centerX = CGFloat(subject.boundingBox.center.x) * size.width
@@ -1405,7 +1411,7 @@ struct CameraStudioView: View {
                     if isPinnedActive {
                         return "\(localizedTrackingFollowLabel) · \(regionTitle)"
                     }
-                    return "\(regionTitle) \(Int((subject.confidence * 100).rounded()))%"
+                    return regionTitle
                 }()
                 let boxAccessibilityID: String = {
                     if isPinnedActive {
@@ -1424,13 +1430,22 @@ struct CameraStudioView: View {
                 }()
 
                 ZStack(alignment: .top) {
-                    // Selection / tracking reticle frame (moves smoothly with object)
+                    // Selection / tracking reticle frame (subtle dashed hint before tap -> bold solid teal once locked!)
                     ZStack {
-                        RoundedRectangle(cornerRadius: isPinnedActive ? 6 : 8, style: .continuous)
-                            .stroke(color, lineWidth: isPinnedActive ? 2.5 : (isLocked ? 2.2 : 1.3))
-                            .frame(width: boxW, height: boxH)
+                        if isHintCandidate {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .stroke(
+                                    color.opacity(0.78),
+                                    style: StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [6, 4])
+                                )
+                                .frame(width: boxW, height: boxH)
+                        } else {
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .stroke(color, lineWidth: 2.5)
+                                .frame(width: boxW, height: boxH)
+                        }
 
-                        if isLocked {
+                        if isPinnedActive {
                             // Precision camera focus-tracking edge ticks + center optical pip
                             VStack {
                                 Rectangle().fill(color).frame(width: 2, height: 6)
@@ -1451,9 +1466,11 @@ struct CameraStudioView: View {
                     }
                     .allowsHitTesting(false)
 
-                    // Top floating badge (includes 1-tap unpin '×' button when user-pinned, cleanly above subject box)
+                    // Top floating badge:
+                    // - Before tap: subtle tappable hint chip (`+ 物品` / `+ 人臉`) that locks onto this exact box on tap!
+                    // - After tap: bright optical-teal locked badge (`跟隨中 · 物品`) with 1-tap `×` release button!
                     HStack(spacing: 4) {
-                        Image(systemName: subject.regionKind.systemImage)
+                        Image(systemName: isPinnedActive ? subject.regionKind.systemImage : "plus.viewfinder")
                             .font(.caption2.weight(.bold))
                         Text(pillTitle)
                             .font(.caption2.weight(.bold).monospacedDigit())
@@ -1474,20 +1491,28 @@ struct CameraStudioView: View {
                             .accessibilityLabel("Cancel pinned target follow")
                         }
                     }
-                    .foregroundStyle(isLocked ? Color.black : Color.white)
+                    .foregroundStyle(isPinnedActive ? Color.black : Color.white)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                    .background(isLocked ? CameraDuoTokens.accent : color.opacity(0.88), in: Capsule())
+                    .background(
+                        isPinnedActive ? CameraDuoTokens.accent : Color.black.opacity(0.55),
+                        in: Capsule()
+                    )
+                    .overlay(
+                        Capsule()
+                            .stroke(isPinnedActive ? Color.clear : color.opacity(0.6), lineWidth: 0.75)
+                    )
                     .offset(y: -30)
                     .allowsHitTesting(isPinnedActive)
                 }
                 .frame(width: boxW, height: boxH)
                 .position(x: centerX, y: centerY)
-                .opacity(isUserPinned && !isLocked ? 0.28 : 1.0)
+                .opacity(isHiddenByPin ? 0.0 : 1.0)
                 .animation(trackingSpring, value: subject.boundingBox)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isHiddenByPin)
                 .accessibilityElement(children: isPinnedActive ? .contain : .ignore)
                 .accessibilityIdentifier(boxAccessibilityID)
-                .accessibilityLabel(isPinnedActive ? "Pinned follow target: \(regionTitle)" : "Tracked \(regionTitle): \(subject.label)")
+                .accessibilityLabel(isPinnedActive ? "Pinned follow target: \(regionTitle)" : "Tap to follow \(regionTitle)")
                 .accessibilityValue(subject.regionKind.rawValue)
             }
         }
@@ -2631,10 +2656,15 @@ struct CameraStudioView: View {
 
             if let target = viewModel.subjectTracker.activeTarget {
                 let followText: String = {
-                    if let cmd = viewModel.subjectTracker.lastFollowCommand, viewModel.subjectTracker.autoFollowDockKit {
-                        return cmd.isCentered ? "Centered" : String(format: "Pan %.0f°/s", cmd.panVelocityDegPerSec)
+                    if let cmd = viewModel.subjectTracker.lastFollowCommand,
+                       viewModel.subjectTracker.autoFollowDockKit,
+                       viewModel.dockKitState.isDocked {
+                        if cmd.isCentered {
+                            return viewModel.language.resolved == .en ? "Gimbal OK" : "雲台置中"
+                        }
+                        return String(format: "雲台 %.0f°/s", cmd.panVelocityDegPerSec)
                     }
-                    return "Locked"
+                    return viewModel.language.resolved == .en ? "Locked" : "鎖定追焦"
                 }()
                 let regionTitle = target.regionKind.localizedName(for: viewModel.language)
                 Text("\(regionTitle) · \(followText)")

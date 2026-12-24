@@ -44,6 +44,9 @@ public final class VisionSubjectDetector: @unchecked Sendable {
     private var lastKnownBufferAspect: Double = 9.0 / 16.0
     private var lastKnownViewportAspect: Double = 9.0 / 19.5
     private var cachedSalientBoxes: [CameraDuoCore.NormalizedRect] = []
+    private var cachedObjectHintBoxes: [CameraDuoCore.NormalizedRect] = []
+    private var lastObjectHintScanAt: TimeInterval = 0
+    private let minObjectHintIntervalSeconds: TimeInterval = 0.42
 
     public init() {}
 
@@ -539,11 +542,37 @@ public final class VisionSubjectDetector: @unchecked Sendable {
             requests.append(contourReq)
         }
 
+        // While scanning (no locked object yet), run Foreground Instance Mask at ~2.4 Hz so plushies,
+        // bottles, jars & packages appear as clean tappable candidate hint boxes!
+        let now = Date().timeIntervalSinceReferenceDate
+        stateLock.lock()
+        let shouldScanObjectHints = (activeTrackObservation == nil)
+            && ((now - lastObjectHintScanAt) >= minObjectHintIntervalSeconds)
+        if shouldScanObjectHints {
+            lastObjectHintScanAt = now
+        }
+        stateLock.unlock()
+
+        let hintMaskReq = VNGenerateForegroundInstanceMaskRequest()
+        if shouldScanObjectHints {
+            requests.append(hintMaskReq)
+        }
+
         let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: cgOrientation, options: [:])
         do {
             try handler.perform(requests)
         } catch {
-            return []
+            if shouldScanObjectHints {
+                // Retry without instance mask if unavailable on current runtime (e.g. Simulator)
+                let fallbackReqs = requests.filter { $0 !== hintMaskReq }
+                do {
+                    try handler.perform(fallbackReqs)
+                } catch {
+                    return []
+                }
+            } else {
+                return []
+            }
         }
 
         func mapBox(_ b: CGRect) -> CameraDuoCore.NormalizedRect {
@@ -703,6 +732,52 @@ public final class VisionSubjectDetector: @unchecked Sendable {
                     ))
                     break
                 }
+            }
+        }
+
+        // 5. Foreground Object Hint Boxes (plushies, packages, bottles, jars, cups) for 1-tap follow lock!
+        if shouldScanObjectHints {
+            var freshHints: [CameraDuoCore.NormalizedRect] = []
+            if let obs = hintMaskReq.results?.first {
+                let maskBuf = obs.instanceMask
+                if CVPixelBufferGetPixelFormatType(maskBuf) == kCVPixelFormatType_OneComponent8 {
+                    CVPixelBufferLockBaseAddress(maskBuf, .readOnly)
+                    defer { CVPixelBufferUnlockBaseAddress(maskBuf, .readOnly) }
+                    if let base = CVPixelBufferGetBaseAddress(maskBuf) {
+                        let bufBoxes = SubjectTrackerState.extractAllInstanceBoundingBoxes(
+                            maskBytes: base.assumingMemoryBound(to: UInt8.self),
+                            width: CVPixelBufferGetWidth(maskBuf),
+                            height: CVPixelBufferGetHeight(maskBuf),
+                            bytesPerRow: CVPixelBufferGetBytesPerRow(maskBuf),
+                            maxInstances: 4
+                        )
+                        freshHints = bufBoxes.map {
+                            $0.bufferToViewfinder(bufferAspect: bufferAspect, viewportAspect: viewportAspect)
+                        }
+                    }
+                }
+            }
+            stateLock.lock()
+            cachedObjectHintBoxes = freshHints
+            stateLock.unlock()
+        }
+
+        stateLock.lock()
+        let activeHintBoxes = (activeTrackObservation == nil) ? cachedObjectHintBoxes : []
+        stateLock.unlock()
+
+        for (idx, objBox) in activeHintBoxes.enumerated() {
+            // Skip if this foreground instance is already covered by a Face/Body/Animal/Vehicle/Ball box
+            let overlapsExisting = results.contains { $0.boundingBox.iou(with: objBox) >= 0.42 }
+            if !overlapsExisting {
+                results.append(DetectedSubject(
+                    id: "object-hint-\(idx)",
+                    category: enabledCategories.first ?? .face,
+                    regionKind: .salientObject,
+                    boundingBox: objBox,
+                    confidence: 0.86,
+                    label: "Object"
+                ))
             }
         }
 

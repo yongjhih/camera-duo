@@ -45,16 +45,16 @@
           "date": "2026-12-24",
           "localizedDescription": "Camera Duo v1.0.0: Full dual-lens 4K 30fps / 1080p 60fps 10-bit HLG HDR Spatial Video & StereoPair Photo studio with 1:1 Apple iOS 26 Native Camera UX, centered Liquid Glass mode & zoom dials, zero-jump shutter, Tap-to-Follow multi-region & object tracking (Human Face/Body, Animal Face/Body, Bottles, Packages & Plushies via Vision Foreground Instance Mask + 2.8Hz re-anchor), hardware sensor-accurate Z-depth AF/AE, opt-in tracking Auto-Zoom (default OFF), native Apple DockKit hardware servo follow (Insta360 Flow 3 Pro NFC), Blackmagic Cinema controls, Apple Watch live viewfinder remote, 3D Viewer/SBS Export, Phone-AI REST API + 18-tool MCP + cameraduo:// URL scheme, and Apple-gray white baby seal dual-lens App Icon.",
           "downloadURL": "https://github.com/yongjhih/camera-duo/releases/download/v1.0.0/CameraDuo.ipa",
-          "size": 5750031,
+          "size": 5767454,
           "minOSVersion": "17.4",
-          "sha256": "fe869b019a160cd49cd2d6cd8a37d9be15ef399d0aa1fe93aaad82d381c0845c"
+          "sha256": "f9f30fd5a70a4f1daaf38579ad4b9b3a8489844d4e5033f001af560d75fb7928"
         }
       ],
       "version": "1.0.0",
       "versionDate": "2026-12-24",
       "versionDescription": "Camera Duo v1.0.0: Dual-lens 4K HDR Spatial Video Studio, Tap-to-Follow Multi-Region & Object Tracking (Vision Foreground Instance Mask + Apple DockKit native servo follow), Z-depth AF/AE, opt-in Auto-Zoom, Blackmagic Cinema controls, Apple Watch Remote & white baby seal dual-lens icon.",
       "downloadURL": "https://github.com/yongjhih/camera-duo/releases/download/v1.0.0/CameraDuo.ipa",
-      "size": 5750031
+      "size": 5767454
     }
   ],
   "news": [

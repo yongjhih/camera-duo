@@ -357,7 +357,10 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
     public var lastFollowCommand: GimbalFollowCommand?
 
     public var isPinnedCustomTarget: Bool {
-        isUserPinned && activeTarget?.id == Self.pinnedCustomTargetID
+        guard isUserPinned, let active = activeTarget else { return false }
+        return active.id == Self.pinnedCustomTargetID
+            || active.regionKind == .salientObject
+            || active.regionKind == .customPoint
     }
 
     public init(
@@ -414,7 +417,14 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
         }
 
         let filtered = detections
-            .filter { enabledCategories.contains($0.category) && $0.confidence >= 0.35 }
+            .filter { det in
+                guard det.confidence >= 0.35 else { return false }
+                // Always surface foreground object hint boxes (bottles, packages, plushies, cups) when tracking is enabled
+                if det.regionKind == .salientObject {
+                    return true
+                }
+                return enabledCategories.contains(det.category)
+            }
             .sorted { lhs, rhs in
                 if lhs.confidence != rhs.confidence {
                     return lhs.confidence > rhs.confidence
@@ -652,6 +662,68 @@ public struct SubjectTrackerState: Equatable, Codable, Sendable {
             orientation: orientation
         )
         return refined
+    }
+
+    /// Single-pass O(W*H) extractor returning pixel-tight bounding boxes for ALL distinct foreground
+    /// object instances (`1...255`) in a Vision `VNInstanceMaskObservation.instanceMask` (`OneComponent8`).
+    /// Powers live tappable candidate hint boxes for plushies, packages, bottles, jars & cups!
+    public static func extractAllInstanceBoundingBoxes(
+        maskBytes: UnsafePointer<UInt8>,
+        width: Int,
+        height: Int,
+        bytesPerRow: Int,
+        maxInstances: Int = 5
+    ) -> [NormalizedRect] {
+        guard width > 4, height > 4, bytesPerRow >= width else { return [] }
+        let stride = (width >= 256 && height >= 256) ? 2 : 1
+        var minX = [Int](repeating: width, count: 256)
+        var maxX = [Int](repeating: -1, count: 256)
+        var minY = [Int](repeating: height, count: 256)
+        var maxY = [Int](repeating: -1, count: 256)
+        var present = [Bool](repeating: false, count: 256)
+
+        var y = 0
+        while y < height {
+            let row = maskBytes.advanced(by: y * bytesPerRow)
+            var x = 0
+            while x < width {
+                let id = Int(row[x])
+                if id != 0 {
+                    present[id] = true
+                    if x < minX[id] { minX[id] = x }
+                    if x > maxX[id] { maxX[id] = x }
+                    if y < minY[id] { minY[id] = y }
+                    if y > maxY[id] { maxY[id] = y }
+                }
+                x += stride
+            }
+            y += stride
+        }
+
+        var boxes: [NormalizedRect] = []
+        for id in 1..<256 where present[id] && maxX[id] >= minX[id] && maxY[id] >= minY[id] {
+            let w = Double(maxX[id] - minX[id] + stride) / Double(width)
+            let h = Double(maxY[id] - minY[id] + stride) / Double(height)
+            let area = w * h
+            guard area >= 0.004, area <= 0.72 else { continue }
+            let padX = min(0.012, w * 0.05)
+            let padY = min(0.012, h * 0.05)
+            let left = max(0.0, Double(minX[id]) / Double(width) - padX)
+            let top = max(0.0, Double(minY[id]) / Double(height) - padY)
+            let right = min(1.0, Double(maxX[id] + stride) / Double(width) + padX)
+            let bottom = min(1.0, Double(maxY[id] + stride) / Double(height) + padY)
+            boxes.append(NormalizedRect(x: left, y: top, width: right - left, height: bottom - top))
+        }
+
+        // Prioritize medium-large centered foreground items first
+        boxes.sort { a, b in
+            let distA = hypot(a.center.x - 0.5, a.center.y - 0.5)
+            let distB = hypot(b.center.x - 0.5, b.center.y - 0.5)
+            let scoreA = a.area * 0.5 + max(0.0, 1.0 - distA) * 0.5
+            let scoreB = b.area * 0.5 + max(0.0, 1.0 - distB) * 0.5
+            return scoreA > scoreB
+        }
+        return Array(boxes.prefix(maxInstances))
     }
 
     /// Extracts the pixel-tight bounding box of the exact foreground object instance tapped at
