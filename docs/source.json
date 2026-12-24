@@ -45,16 +45,16 @@
           "date": "2026-12-24",
           "localizedDescription": "Camera Duo v1.0.0: Full dual-lens 4K 30fps / 1080p 60fps 10-bit HLG HDR Spatial Video & StereoPair Photo studio with 1:1 Apple iOS 26 Native Camera UX, centered Liquid Glass mode & zoom dials, zero-jump shutter, fixed non-rotating recording timer, double-tap viewfinder object/subject tracking (2.6x zoomed ROI silhouette & contour lock, 30Hz Vision .accurate tracker with anti-inflation scale lock, single-tap cancel & instant one-shot PDAF tap-to-focus), fixed HUD unlock controls, cinema-slow opt-in group Auto-Zoom (default OFF), native Apple DockKit hardware servo follow with manual joystick interrupt & HW/SW sync (Insta360 Flow 3 Pro NFC), non-blocking thermal cooling mode, Blackmagic Cinema controls, Apple Watch live viewfinder remote, 3D Viewer/SBS Export, Phone-AI REST API + 18-tool MCP + cameraduo:// URL scheme, and original white seal dual-lens App Icon.",
           "downloadURL": "https://github.com/yongjhih/camera-duo/releases/download/v1.0.0/CameraDuo.ipa",
-          "size": 4474146,
+          "size": 4496734,
           "minOSVersion": "17.4",
-          "sha256": "5de97fa0a1fd328adae8f4bc3496c5dd32bc3238bc3a1fbb6c642a0859ba5fe4"
+          "sha256": "11b18b71c3685c43e3d8af8ed4d651f35eef561b417d580aa80f48e0fd747bdb"
         }
       ],
       "version": "1.0.0",
       "versionDate": "2026-12-24",
-      "versionDescription": "Camera Duo v1.0.0: Dual-lens 4K HDR Spatial Video Studio, Double-Tap 2.6x ROI Object & Subject Tracking + Single-Tap Focus, Cinema-Slow Auto-Zoom, Apple DockKit Servo Follow (HW/SW sync + manual override), Fixed HUD Unlock & Non-Rotating Timer, Blackmagic Cinema controls, Apple Watch Remote & original white seal dual-lens icon.",
+      "versionDescription": "Camera Duo v1.0.0: Dual-lens 4K HDR Spatial Video Studio, Double-Tap 2.6x ROI Object & Subject Tracking + Single-Tap Focus, Cinema-Slow Auto-Zoom, Apple DockKit Servo Follow (HW/SW sync + manual override), Bluetooth/Volume/DockKit Hardware Shutter (Start, Pause/Resume, Double-Click Photo, 1s Hold Save), Fixed HUD Unlock & Non-Rotating Timer, Blackmagic Cinema controls, Apple Watch Remote & original white seal dual-lens icon.",
       "downloadURL": "https://github.com/yongjhih/camera-duo/releases/download/v1.0.0/CameraDuo.ipa",
-      "size": 4474146
+      "size": 4496734
     }
   ],
   "news": [

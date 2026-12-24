@@ -134,6 +134,9 @@ public final class SpatialCameraViewModel: ObservableObject {
     private var coolingDimTask: Task<Void, Never>?
     private var pausedViewfinderSleepTask: Task<Void, Never>?
     private var countdownTask: Task<Void, Never>?
+    private var hardwareShutterStateMachine = HardwareShutterStateMachine()
+    private var hardwareLongPressTask: Task<Void, Never>?
+    private var hardwareSingleClickTask: Task<Void, Never>?
     private var brightnessFadeTask: Task<Void, Never>?
     private var savedBrightnessBeforeCoolingDim: CGFloat?
     private var lastAppliedEISEnabled: Bool?
@@ -622,7 +625,99 @@ public final class SpatialCameraViewModel: ObservableObject {
         activeCountdownSeconds = nil
     }
 
-    /// Unified shutter entrypoint used by on-screen shutter button AND physical iPhone Volume buttons:
+    /// Handles physical hardware shutter presses from Bluetooth HID shutter remotes, iPhone Volume buttons,
+    /// AirPods stem clicks, Camera Control (`AVCaptureEventInteraction`), and DockKit gimbals:
+    /// - Video Idle -> Start recording (with 0.65s bounce shield so BT remotes never stop at 1s!)
+    /// - Video Recording -> Single click: Pause | Double click: Capture photo WITHOUT pausing | Long press 1s: Stop & Save
+    /// - Video Paused -> Single click: Resume | Double click: Capture photo | Long press 1s: Stop & Save
+    /// - Photo Idle -> Instant photo capture
+    public func handleHardwareShutterEvent(
+        source: HardwareShutterSource,
+        phase: HardwareShutterPhase
+    ) {
+        let now = Date().timeIntervalSinceReferenceDate
+        let effects = hardwareShutterStateMachine.handleEvent(
+            source: source,
+            phase: phase,
+            at: now,
+            context: currentHardwareShutterContext()
+        )
+        applyHardwareShutterEffects(effects)
+    }
+
+    private func currentHardwareShutterContext() -> HardwareShutterContext {
+        HardwareShutterContext(
+            mediaKind: viewfinderTools.mediaKind,
+            isRecording: sessionController.phase.isRecording,
+            isPaused: sessionController.phase.isPaused,
+            isCountdownActive: activeCountdownSeconds != nil
+        )
+    }
+
+    private func applyHardwareShutterEffects(_ effects: [HardwareShutterEffect]) {
+        for effect in effects {
+            switch effect {
+            case .startVideoOrCountdown:
+                triggerPrimaryShutter()
+            case .capturePhotoOrCountdown:
+                triggerPrimaryShutter()
+            case .cancelCountdown:
+                cancelShutterCountdown()
+            case .pauseRecording:
+                if sessionController.phase.isRecording {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    togglePauseRecording()
+                }
+            case .resumeRecording:
+                if sessionController.phase.isPaused {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    togglePauseRecording()
+                }
+            case .captureStillWhileRecording:
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                captureSpatialPhoto()
+            case .stopAndSaveRecording:
+                if sessionController.phase.isRecordingOrPaused {
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    stopRecording()
+                }
+            case .cancelLongPressCheck:
+                hardwareLongPressTask?.cancel()
+                hardwareLongPressTask = nil
+            case .cancelSingleClickCommit:
+                hardwareSingleClickTask?.cancel()
+                hardwareSingleClickTask = nil
+            case .scheduleLongPressCheck(let delaySeconds, let token):
+                hardwareLongPressTask?.cancel()
+                hardwareLongPressTask = Task { @MainActor [weak self] in
+                    let ns = UInt64(max(0.05, delaySeconds) * 1_000_000_000)
+                    try? await Task.sleep(nanoseconds: ns)
+                    guard !Task.isCancelled, let self else { return }
+                    let followUp = self.hardwareShutterStateMachine.handleLongPressTimeout(
+                        token: token,
+                        at: Date().timeIntervalSinceReferenceDate,
+                        context: self.currentHardwareShutterContext()
+                    )
+                    self.applyHardwareShutterEffects(followUp)
+                }
+            case .scheduleSingleClickCommit(let delaySeconds, let token):
+                hardwareSingleClickTask?.cancel()
+                hardwareSingleClickTask = Task { @MainActor [weak self] in
+                    let ns = UInt64(max(0.05, delaySeconds) * 1_000_000_000)
+                    try? await Task.sleep(nanoseconds: ns)
+                    guard !Task.isCancelled, let self else { return }
+                    let followUp = self.hardwareShutterStateMachine.handleSingleClickTimeout(
+                        token: token,
+                        at: Date().timeIntervalSinceReferenceDate,
+                        context: self.currentHardwareShutterContext()
+                    )
+                    self.applyHardwareShutterEffects(followUp)
+                }
+            }
+        }
+    }
+
+    /// Unified shutter entrypoint used by on-screen shutter button AND hardware triggers:
     /// - If recording or paused: stops immediately
     /// - If countdown is running: cancels countdown
     /// - If 3s/10s timer is selected: counts down with haptic ticks before shooting/recording
@@ -1223,6 +1318,11 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public func stopRecording() {
         stopElapsedTimer()
+        hardwareLongPressTask?.cancel()
+        hardwareLongPressTask = nil
+        hardwareSingleClickTask?.cancel()
+        hardwareSingleClickTask = nil
+        hardwareShutterStateMachine.reset()
         UIApplication.shared.isIdleTimerDisabled = false
         cancelPausedViewfinderSleep()
         restoreScreenBrightnessAfterCoolingDim()
@@ -2051,7 +2151,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             guard let self else { return }
             switch action {
             case .shutterPressed:
-                self.toggleRecording()
+                self.handleHardwareShutterEvent(source: .dockKitGimbal, phase: .instantPulse)
             case .cameraFlipPressed:
                 let all = StereoPreviewMode.allCases
                 if let idx = all.firstIndex(of: self.previewMode) {

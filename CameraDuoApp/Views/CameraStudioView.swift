@@ -125,15 +125,17 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
     }
 }
 
-/// Captures physical iPhone Volume Up / Volume Down button presses via iOS 17.2+ `AVCaptureEventInteraction`
-/// so hardware buttons act as an authentic Apple Native Camera shutter without interfering with touch hit-testing.
+/// Captures physical iPhone Volume Up / Volume Down, Bluetooth HID shutter remotes, AirPods stem clicks,
+/// and Camera Control presses via iOS 17.2+ `AVCaptureEventInteraction` (forwarding `.began`, `.ended`, and
+/// `.cancelled` phases so single-click Pause/Resume, double-click in-recording Photo, and 1s Long-Press Save
+/// work seamlessly without interfering with touch hit-testing).
 private struct HardwareVolumeShutterRepresentable: UIViewRepresentable {
-    let onTrigger: () -> Void
+    let onEvent: (HardwareShutterPhase) -> Void
 
     final class Coordinator {
-        var onTrigger: () -> Void
-        init(onTrigger: @escaping () -> Void) {
-            self.onTrigger = onTrigger
+        var onEvent: (HardwareShutterPhase) -> Void
+        init(onEvent: @escaping (HardwareShutterPhase) -> Void) {
+            self.onEvent = onEvent
         }
     }
 
@@ -144,7 +146,7 @@ private struct HardwareVolumeShutterRepresentable: UIViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onTrigger: onTrigger)
+        Coordinator(onEvent: onEvent)
     }
 
     func makeUIView(context: Context) -> PassthroughVolumeView {
@@ -154,10 +156,15 @@ private struct HardwareVolumeShutterRepresentable: UIViewRepresentable {
         if #available(iOS 17.2, *) {
             let coordinator = context.coordinator
             let interaction = AVCaptureEventInteraction { event in
-                if event.phase == .began {
-                    Task { @MainActor in
-                        coordinator.onTrigger()
-                    }
+                let mappedPhase: HardwareShutterPhase
+                switch event.phase {
+                case .began: mappedPhase = .began
+                case .ended: mappedPhase = .ended
+                case .cancelled: mappedPhase = .cancelled
+                @unknown default: return
+                }
+                Task { @MainActor in
+                    coordinator.onEvent(mappedPhase)
                 }
             }
             view.addInteraction(interaction)
@@ -167,7 +174,7 @@ private struct HardwareVolumeShutterRepresentable: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: PassthroughVolumeView, context: Context) {
-        context.coordinator.onTrigger = onTrigger
+        context.coordinator.onEvent = onEvent
     }
 }
 
@@ -330,9 +337,9 @@ struct CameraStudioView: View {
         .environment(\.colorScheme, .dark)
         .liquidGlassViewfinderTabBar()
         .background {
-            // Physical Volume Up/Down shutter via iOS 17.2+ AVCaptureEventInteraction
-            HardwareVolumeShutterRepresentable {
-                viewModel.triggerPrimaryShutter()
+            // Physical Volume Up/Down, Bluetooth HID shutter remotes, AirPods & Camera Control via AVCaptureEventInteraction
+            HardwareVolumeShutterRepresentable { phase in
+                viewModel.handleHardwareShutterEvent(source: .systemCaptureEvent, phase: phase)
             }
             // Hardware keyboard shortcuts for iPad Magic Keyboard & Touch MacBook
             Group {
