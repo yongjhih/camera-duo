@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-24T05:10:10.447Z",
+  "generatedAt": "2026-12-24T05:17:53.884Z",
   "currentCommit": {
+    "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+    "shortSha": "5bb1f6d",
+    "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+    "author": "yongjhih",
+    "date": "2026-12-24T05:17:53.839Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "2f242c35ec89c08cf675d1f61e6e40f1d773fff2",
     "shortSha": "2f242c3",
     "message": "feat(v1.0.0): launch Camera Duo — dual-lens 4K HDR Spatial Video Studio, DockKit native object follow, multi-region & instance-mask tracking, Z-depth AF/AE, opt-in Auto-Zoom & white baby seal icon",
@@ -13,31 +21,23 @@
     "date": "2026-12-24T05:10:10.401Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "c909f6214fea443a0f614bbb1054d70840892ded",
-    "shortSha": "c909f62",
-    "message": "feat(v1.6.0): Apple Watch live preview remote, Vision AI tracking (Face/Animal/Vehicle/Ball) + DockKit follow, Phone-AI REST/MCP/URL API, and FakeCamera Simulator E2E engine",
-    "author": "yongjhih",
-    "date": "2026-12-24T03:32:15.735Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": -1.01,
-    "functionsPct": -0.37,
+    "linesPct": 0.19,
+    "functionsPct": -0.03,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
-      "total": 4154,
-      "covered": 3726,
+      "total": 4233,
+      "covered": 3805,
       "skipped": 428,
-      "pct": 89.7
+      "pct": 89.89
     },
     "functions": {
-      "total": 573,
-      "covered": 477,
-      "skipped": 96,
-      "pct": 83.25
+      "total": 578,
+      "covered": 481,
+      "skipped": 97,
+      "pct": 83.22
     },
     "branches": {
       "total": 0,
@@ -51,16 +51,16 @@
       "path": "",
       "name": "root",
       "lines": {
-        "total": 4154,
-        "covered": 3726,
+        "total": 4233,
+        "covered": 3805,
         "skipped": 428,
-        "pct": 89.7
+        "pct": 89.89
       },
       "functions": {
-        "total": 573,
-        "covered": 477,
-        "skipped": 96,
-        "pct": 83.25
+        "total": 578,
+        "covered": 481,
+        "skipped": 97,
+        "pct": 83.22
       },
       "branches": {
         "total": 0,
@@ -75,16 +75,16 @@
       "path": "Sources",
       "name": "Sources",
       "lines": {
-        "total": 4154,
-        "covered": 3726,
+        "total": 4233,
+        "covered": 3805,
         "skipped": 428,
-        "pct": 89.7
+        "pct": 89.89
       },
       "functions": {
-        "total": 573,
-        "covered": 477,
-        "skipped": 96,
-        "pct": 83.25
+        "total": 578,
+        "covered": 481,
+        "skipped": 97,
+        "pct": 83.22
       },
       "branches": {
         "total": 0,
@@ -99,16 +99,16 @@
       "path": "Sources/CameraDuoCore",
       "name": "CameraDuoCore",
       "lines": {
-        "total": 4154,
-        "covered": 3726,
+        "total": 4233,
+        "covered": 3805,
         "skipped": 428,
-        "pct": 89.7
+        "pct": 89.89
       },
       "functions": {
-        "total": 573,
-        "covered": 477,
-        "skipped": 96,
-        "pct": 83.25
+        "total": 578,
+        "covered": 481,
+        "skipped": 97,
+        "pct": 83.22
       },
       "branches": {
         "total": 0,
@@ -4047,85 +4047,85 @@
           "hits": 1
         },
         "132": {
-          "hits": 1711
+          "hits": 1713
         },
         "133": {
-          "hits": 1711
+          "hits": 1713
         },
         "134": {
-          "hits": 1711
+          "hits": 1713
         },
         "135": {
           "hits": 1
         },
         "136": {
-          "hits": 1711
+          "hits": 1713
         },
         "137": {
           "hits": 149
         },
         "138": {
-          "hits": 1711
+          "hits": 1713
         },
         "139": {
           "hits": 184
         },
         "140": {
-          "hits": 1711
+          "hits": 1713
         },
         "141": {
           "hits": 726
         },
         "142": {
-          "hits": 1711
+          "hits": 1713
         },
         "143": {
           "hits": 85
         },
         "144": {
-          "hits": 1711
+          "hits": 1713
         },
         "145": {
-          "hits": 568
+          "hits": 567
         },
         "146": {
-          "hits": 1711
+          "hits": 1713
         },
         "147": {
-          "hits": 1143
+          "hits": 1146
         },
         "148": {
-          "hits": 1143
+          "hits": 1146
         },
         "149": {
-          "hits": 568
+          "hits": 567
         },
         "151": {
-          "hits": 1944
+          "hits": 1943
         },
         "152": {
-          "hits": 1944
+          "hits": 1943
         },
         "153": {
-          "hits": 1944
+          "hits": 1943
         },
         "154": {
-          "hits": 1944
+          "hits": 1943
         },
         "155": {
-          "hits": 1944
+          "hits": 1943
         },
         "156": {
-          "hits": 1944
+          "hits": 1943
         },
         "157": {
-          "hits": 1944
+          "hits": 1943
         },
         "158": {
-          "hits": 1944
+          "hits": 1943
         },
         "159": {
-          "hits": 1944
+          "hits": 1943
         },
         "160": {
           "hits": 1944
@@ -7133,12 +7133,12 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 132,
-          "hits": 1711
+          "hits": 1713
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 151,
-          "hits": 1944
+          "hits": 1943
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
@@ -9811,16 +9811,16 @@
     "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
       "path": "Sources/CameraDuoCore/SubjectTrackingEngine.swift",
       "lines": {
-        "total": 736,
-        "covered": 597,
+        "total": 815,
+        "covered": 676,
         "skipped": 139,
-        "pct": 81.11
+        "pct": 82.94
       },
       "functions": {
-        "total": 82,
-        "covered": 68,
-        "skipped": 14,
-        "pct": 82.93
+        "total": 87,
+        "covered": 72,
+        "skipped": 15,
+        "pct": 82.76
       },
       "branches": {
         "total": 0,
@@ -10118,28 +10118,28 @@
           "hits": 6
         },
         "130": {
-          "hits": 30
+          "hits": 34
         },
         "131": {
-          "hits": 30
+          "hits": 34
         },
         "132": {
-          "hits": 30
+          "hits": 34
         },
         "133": {
-          "hits": 30
+          "hits": 34
         },
         "134": {
-          "hits": 30
+          "hits": 34
         },
         "135": {
-          "hits": 30
+          "hits": 34
         },
         "136": {
-          "hits": 30
+          "hits": 34
         },
         "137": {
-          "hits": 30
+          "hits": 34
         },
         "140": {
           "hits": 1
@@ -10253,31 +10253,31 @@
           "hits": 1
         },
         "182": {
-          "hits": 62
+          "hits": 81
         },
         "183": {
-          "hits": 62
+          "hits": 81
         },
         "184": {
-          "hits": 62
+          "hits": 81
         },
         "186": {
-          "hits": 32
+          "hits": 40
         },
         "187": {
-          "hits": 32
+          "hits": 40
         },
         "188": {
-          "hits": 32
+          "hits": 40
         },
         "190": {
-          "hits": 27
+          "hits": 30
         },
         "191": {
-          "hits": 27
+          "hits": 30
         },
         "192": {
-          "hits": 27
+          "hits": 30
         },
         "194": {
           "hits": 5
@@ -10529,145 +10529,145 @@
           "hits": 5
         },
         "312": {
-          "hits": 14
+          "hits": 18
         },
         "313": {
-          "hits": 14
+          "hits": 18
         },
         "314": {
-          "hits": 14
+          "hits": 18
         },
         "315": {
-          "hits": 14
+          "hits": 18
         },
         "316": {
-          "hits": 14
+          "hits": 18
         },
         "317": {
-          "hits": 14
+          "hits": 18
         },
         "318": {
-          "hits": 14
+          "hits": 18
         },
         "319": {
-          "hits": 14
+          "hits": 18
         },
         "321": {
-          "hits": 48
+          "hits": 59
         },
         "322": {
-          "hits": 48
+          "hits": 59
         },
         "323": {
-          "hits": 48
+          "hits": 59
         },
         "338": {
-          "hits": 17
+          "hits": 20
         },
         "339": {
-          "hits": 17
+          "hits": 20
         },
         "340": {
-          "hits": 17
+          "hits": 20
         },
         "341": {
-          "hits": 17
+          "hits": 20
         },
         "342": {
-          "hits": 17
+          "hits": 20
         },
         "343": {
-          "hits": 17
+          "hits": 20
         },
         "350": {
-          "hits": 8
+          "hits": 9
         },
         "351": {
-          "hits": 8
+          "hits": 9
         },
         "352": {
-          "hits": 8
+          "hits": 9
         },
         "353": {
-          "hits": 8
+          "hits": 9
         },
         "354": {
-          "hits": 8
+          "hits": 9
         },
         "356": {
-          "hits": 8
+          "hits": 9
         },
         "359": {
-          "hits": 9
+          "hits": 12
         },
         "360": {
-          "hits": 9
+          "hits": 12
         },
         "361": {
-          "hits": 9
-        },
-        "372": {
           "hits": 8
         },
-        "373": {
+        "362": {
           "hits": 8
         },
-        "374": {
+        "363": {
           "hits": 8
+        },
+        "364": {
+          "hits": 12
         },
         "375": {
-          "hits": 8
+          "hits": 9
         },
         "376": {
-          "hits": 8
+          "hits": 9
         },
         "377": {
-          "hits": 8
+          "hits": 9
         },
         "378": {
-          "hits": 8
+          "hits": 9
         },
         "379": {
-          "hits": 8
+          "hits": 9
         },
         "380": {
-          "hits": 8
+          "hits": 9
         },
         "381": {
-          "hits": 8
+          "hits": 9
+        },
+        "382": {
+          "hits": 9
         },
         "383": {
-          "hits": 4
+          "hits": 9
         },
         "384": {
-          "hits": 4
-        },
-        "385": {
-          "hits": 4
+          "hits": 9
         },
         "386": {
           "hits": 4
         },
         "387": {
-          "hits": 0
+          "hits": 4
         },
         "388": {
-          "hits": 0
+          "hits": 4
         },
         "389": {
           "hits": 4
         },
         "390": {
-          "hits": 4
+          "hits": 0
         },
         "391": {
-          "hits": 1
+          "hits": 0
         },
         "392": {
-          "hits": 1
+          "hits": 4
         },
         "393": {
-          "hits": 1
+          "hits": 4
         },
         "394": {
           "hits": 1
@@ -10676,25 +10676,25 @@
           "hits": 1
         },
         "396": {
-          "hits": 4
+          "hits": 1
         },
         "397": {
+          "hits": 1
+        },
+        "398": {
+          "hits": 1
+        },
+        "399": {
           "hits": 4
         },
-        "407": {
-          "hits": 5
-        },
-        "408": {
-          "hits": 5
-        },
-        "409": {
-          "hits": 0
+        "400": {
+          "hits": 4
         },
         "410": {
-          "hits": 0
+          "hits": 7
         },
         "411": {
-          "hits": 0
+          "hits": 7
         },
         "412": {
           "hits": 0
@@ -10703,421 +10703,421 @@
           "hits": 0
         },
         "414": {
-          "hits": 5
+          "hits": 0
         },
         "415": {
-          "hits": 5
+          "hits": 0
         },
         "416": {
-          "hits": 5
+          "hits": 0
         },
         "417": {
-          "hits": 11
+          "hits": 7
         },
         "418": {
-          "hits": 5
+          "hits": 7
         },
         "419": {
-          "hits": 5
+          "hits": 7
         },
         "420": {
-          "hits": 5
+          "hits": 15
         },
         "421": {
-          "hits": 5
+          "hits": 15
         },
         "422": {
-          "hits": 0
+          "hits": 14
         },
         "423": {
-          "hits": 5
+          "hits": 14
         },
         "424": {
-          "hits": 5
+          "hits": 3
         },
         "425": {
-          "hits": 5
+          "hits": 11
         },
         "426": {
-          "hits": 5
+          "hits": 11
         },
         "427": {
-          "hits": 5
+          "hits": 14
         },
         "428": {
-          "hits": 5
+          "hits": 7
         },
         "429": {
-          "hits": 1
+          "hits": 7
         },
         "430": {
-          "hits": 1
+          "hits": 5
         },
         "431": {
-          "hits": 1
+          "hits": 5
         },
         "432": {
-          "hits": 1
+          "hits": 2
         },
         "433": {
-          "hits": 1
+          "hits": 7
         },
         "434": {
-          "hits": 1
+          "hits": 7
         },
         "435": {
-          "hits": 1
+          "hits": 7
         },
         "436": {
-          "hits": 1
+          "hits": 7
         },
         "437": {
-          "hits": 4
+          "hits": 7
         },
         "438": {
-          "hits": 4
+          "hits": 7
         },
         "439": {
-          "hits": 4
+          "hits": 2
         },
         "440": {
-          "hits": 0
+          "hits": 2
         },
         "441": {
-          "hits": 0
+          "hits": 2
         },
         "442": {
-          "hits": 0
+          "hits": 2
         },
         "443": {
-          "hits": 0
+          "hits": 2
         },
         "444": {
-          "hits": 0
+          "hits": 2
         },
         "445": {
-          "hits": 4
+          "hits": 2
         },
         "446": {
-          "hits": 4
+          "hits": 2
         },
         "447": {
-          "hits": 4
+          "hits": 5
         },
         "448": {
-          "hits": 4
+          "hits": 5
         },
         "449": {
-          "hits": 2
+          "hits": 5
         },
         "450": {
           "hits": 0
         },
         "451": {
-          "hits": 1
+          "hits": 0
         },
         "452": {
-          "hits": 1
+          "hits": 0
         },
         "453": {
-          "hits": 1
+          "hits": 0
         },
         "454": {
-          "hits": 1
+          "hits": 0
         },
         "455": {
-          "hits": 1
+          "hits": 5
         },
         "456": {
-          "hits": 1
+          "hits": 5
         },
         "457": {
-          "hits": 1
+          "hits": 5
         },
         "458": {
-          "hits": 0
+          "hits": 5
         },
         "459": {
-          "hits": 1
+          "hits": 2
         },
         "460": {
-          "hits": 1
+          "hits": 0
         },
         "461": {
-          "hits": 4
+          "hits": 1
         },
         "462": {
-          "hits": 3
+          "hits": 1
         },
         "463": {
-          "hits": 4
+          "hits": 1
         },
         "464": {
-          "hits": 4
+          "hits": 1
         },
         "465": {
-          "hits": 4
+          "hits": 1
         },
         "466": {
-          "hits": 0
+          "hits": 1
         },
         "467": {
-          "hits": 0
+          "hits": 1
         },
         "468": {
-          "hits": 4
+          "hits": 0
         },
         "469": {
-          "hits": 4
+          "hits": 1
         },
         "470": {
-          "hits": 4
+          "hits": 1
         },
         "471": {
-          "hits": 4
+          "hits": 5
         },
         "472": {
           "hits": 4
         },
         "473": {
-          "hits": 4
+          "hits": 5
         },
         "474": {
-          "hits": 4
+          "hits": 5
         },
         "475": {
-          "hits": 4
+          "hits": 5
         },
         "476": {
-          "hits": 4
+          "hits": 0
         },
         "477": {
-          "hits": 4
+          "hits": 0
         },
         "478": {
-          "hits": 4
+          "hits": 5
+        },
+        "479": {
+          "hits": 5
+        },
+        "480": {
+          "hits": 5
+        },
+        "481": {
+          "hits": 5
+        },
+        "482": {
+          "hits": 5
+        },
+        "483": {
+          "hits": 5
+        },
+        "484": {
+          "hits": 5
         },
         "485": {
-          "hits": 8
+          "hits": 5
         },
         "486": {
-          "hits": 8
+          "hits": 5
         },
         "487": {
-          "hits": 23
+          "hits": 5
         },
         "488": {
-          "hits": 7
-        },
-        "489": {
           "hits": 5
-        },
-        "490": {
-          "hits": 2
-        },
-        "491": {
-          "hits": 2
-        },
-        "492": {
-          "hits": 0
-        },
-        "493": {
-          "hits": 0
-        },
-        "494": {
-          "hits": 0
         },
         "495": {
-          "hits": 0
+          "hits": 9
         },
         "496": {
-          "hits": 2
+          "hits": 9
         },
         "497": {
-          "hits": 2
+          "hits": 26
         },
         "498": {
-          "hits": 2
+          "hits": 8
         },
         "499": {
-          "hits": 5
+          "hits": 6
         },
         "500": {
-          "hits": 5
-        },
-        "501": {
-          "hits": 5
-        },
-        "502": {
-          "hits": 5
-        },
-        "503": {
-          "hits": 5
-        },
-        "504": {
           "hits": 2
         },
+        "501": {
+          "hits": 2
+        },
+        "502": {
+          "hits": 0
+        },
+        "503": {
+          "hits": 0
+        },
+        "504": {
+          "hits": 0
+        },
         "505": {
-          "hits": 3
+          "hits": 0
         },
         "506": {
-          "hits": 3
+          "hits": 2
         },
         "507": {
-          "hits": 3
+          "hits": 2
         },
         "508": {
           "hits": 2
         },
         "509": {
-          "hits": 2
+          "hits": 6
         },
         "510": {
-          "hits": 2
+          "hits": 6
         },
         "511": {
-          "hits": 0
+          "hits": 6
         },
         "512": {
-          "hits": 0
+          "hits": 6
         },
         "513": {
-          "hits": 0
+          "hits": 6
         },
         "514": {
           "hits": 2
         },
         "515": {
-          "hits": 2
+          "hits": 3
         },
         "516": {
+          "hits": 3
+        },
+        "517": {
+          "hits": 3
+        },
+        "518": {
           "hits": 2
         },
-        "531": {
-          "hits": 7
+        "519": {
+          "hits": 2
         },
-        "532": {
-          "hits": 7
+        "520": {
+          "hits": 2
         },
-        "533": {
-          "hits": 4
+        "521": {
+          "hits": 0
         },
-        "534": {
-          "hits": 4
+        "522": {
+          "hits": 0
         },
-        "535": {
-          "hits": 4
+        "523": {
+          "hits": 0
         },
-        "536": {
-          "hits": 4
+        "524": {
+          "hits": 2
         },
-        "537": {
-          "hits": 4
+        "525": {
+          "hits": 2
         },
-        "538": {
-          "hits": 4
-        },
-        "539": {
-          "hits": 4
-        },
-        "540": {
-          "hits": 4
+        "526": {
+          "hits": 2
         },
         "541": {
-          "hits": 4
+          "hits": 8
         },
         "542": {
-          "hits": 3
+          "hits": 8
         },
         "543": {
-          "hits": 3
+          "hits": 5
         },
         "544": {
-          "hits": 3
+          "hits": 5
         },
         "545": {
-          "hits": 3
+          "hits": 5
         },
         "546": {
-          "hits": 3
+          "hits": 5
         },
         "547": {
-          "hits": 3
+          "hits": 5
         },
         "548": {
-          "hits": 3
+          "hits": 5
         },
         "549": {
-          "hits": 3
+          "hits": 5
         },
         "550": {
-          "hits": 3
+          "hits": 5
         },
         "551": {
-          "hits": 3
+          "hits": 5
         },
         "552": {
-          "hits": 1
+          "hits": 3
         },
         "553": {
-          "hits": 1
+          "hits": 3
         },
         "554": {
-          "hits": 1
+          "hits": 3
         },
         "555": {
           "hits": 3
         },
         "556": {
-          "hits": 2
+          "hits": 3
         },
         "557": {
-          "hits": 2
+          "hits": 3
         },
         "558": {
-          "hits": 2
+          "hits": 3
         },
         "559": {
-          "hits": 2
+          "hits": 3
         },
         "560": {
-          "hits": 2
+          "hits": 3
         },
         "561": {
-          "hits": 2
+          "hits": 3
         },
         "562": {
-          "hits": 2
+          "hits": 1
         },
         "563": {
-          "hits": 3
+          "hits": 1
         },
         "564": {
-          "hits": 3
+          "hits": 1
         },
         "565": {
           "hits": 3
         },
         "566": {
-          "hits": 3
+          "hits": 2
         },
         "567": {
-          "hits": 3
+          "hits": 2
         },
         "568": {
-          "hits": 3
+          "hits": 2
         },
         "569": {
-          "hits": 3
+          "hits": 2
         },
         "570": {
-          "hits": 3
+          "hits": 2
         },
         "571": {
-          "hits": 3
+          "hits": 2
         },
         "572": {
-          "hits": 3
+          "hits": 2
         },
         "573": {
           "hits": 3
@@ -11149,50 +11149,50 @@
         "582": {
           "hits": 3
         },
+        "583": {
+          "hits": 3
+        },
         "584": {
-          "hits": 8
+          "hits": 3
         },
         "585": {
-          "hits": 8
+          "hits": 3
         },
         "586": {
-          "hits": 8
+          "hits": 3
         },
         "587": {
-          "hits": 8
+          "hits": 3
         },
         "588": {
+          "hits": 3
+        },
+        "589": {
+          "hits": 3
+        },
+        "590": {
+          "hits": 3
+        },
+        "591": {
+          "hits": 3
+        },
+        "592": {
+          "hits": 3
+        },
+        "594": {
           "hits": 8
         },
-        "599": {
-          "hits": 1
+        "595": {
+          "hits": 8
         },
-        "600": {
-          "hits": 1
+        "596": {
+          "hits": 8
         },
-        "601": {
-          "hits": 0
+        "597": {
+          "hits": 8
         },
-        "602": {
-          "hits": 1
-        },
-        "603": {
-          "hits": 1
-        },
-        "604": {
-          "hits": 1
-        },
-        "605": {
-          "hits": 1
-        },
-        "606": {
-          "hits": 1
-        },
-        "607": {
-          "hits": 1
-        },
-        "608": {
-          "hits": 1
+        "598": {
+          "hits": 8
         },
         "609": {
           "hits": 1
@@ -11201,7 +11201,7 @@
           "hits": 1
         },
         "611": {
-          "hits": 1
+          "hits": 0
         },
         "612": {
           "hits": 1
@@ -11210,7 +11210,7 @@
           "hits": 1
         },
         "614": {
-          "hits": 0
+          "hits": 1
         },
         "615": {
           "hits": 1
@@ -11240,36 +11240,36 @@
           "hits": 1
         },
         "624": {
-          "hits": 1
-        },
-        "635": {
-          "hits": 1
-        },
-        "636": {
-          "hits": 1
-        },
-        "637": {
           "hits": 0
         },
-        "638": {
+        "625": {
           "hits": 1
         },
-        "639": {
+        "626": {
           "hits": 1
         },
-        "640": {
+        "627": {
           "hits": 1
         },
-        "641": {
+        "628": {
           "hits": 1
         },
-        "642": {
+        "629": {
           "hits": 1
         },
-        "643": {
+        "630": {
           "hits": 1
         },
-        "644": {
+        "631": {
+          "hits": 1
+        },
+        "632": {
+          "hits": 1
+        },
+        "633": {
+          "hits": 1
+        },
+        "634": {
           "hits": 1
         },
         "645": {
@@ -11279,7 +11279,7 @@
           "hits": 1
         },
         "647": {
-          "hits": 1
+          "hits": 0
         },
         "648": {
           "hits": 1
@@ -11305,161 +11305,170 @@
         "655": {
           "hits": 1
         },
-        "669": {
-          "hits": 3
+        "656": {
+          "hits": 1
         },
-        "670": {
-          "hits": 3
+        "657": {
+          "hits": 1
         },
-        "671": {
-          "hits": 3
+        "658": {
+          "hits": 1
         },
-        "672": {
-          "hits": 3
+        "659": {
+          "hits": 1
         },
-        "673": {
-          "hits": 3
+        "660": {
+          "hits": 1
         },
-        "674": {
-          "hits": 3
+        "661": {
+          "hits": 1
         },
-        "675": {
-          "hits": 3
+        "662": {
+          "hits": 1
+        },
+        "663": {
+          "hits": 1
+        },
+        "664": {
+          "hits": 1
+        },
+        "665": {
+          "hits": 1
         },
         "676": {
-          "hits": 2
+          "hits": 1
         },
         "677": {
-          "hits": 2
+          "hits": 1
         },
         "678": {
-          "hits": 4
+          "hits": 1
         },
         "679": {
-          "hits": 4
+          "hits": 1
         },
         "680": {
-          "hits": 4
+          "hits": 1
         },
         "681": {
-          "hits": 4
+          "hits": 1
         },
         "682": {
-          "hits": 4
+          "hits": 1
         },
         "683": {
-          "hits": 16
+          "hits": 1
         },
         "684": {
-          "hits": 16
+          "hits": 1
         },
         "685": {
-          "hits": 16
+          "hits": 1
         },
         "686": {
-          "hits": 15
+          "hits": 101
         },
         "687": {
-          "hits": 15
+          "hits": 100
         },
         "688": {
-          "hits": 15
+          "hits": 100
         },
         "689": {
-          "hits": 15
+          "hits": 10100
         },
         "690": {
-          "hits": 15
+          "hits": 10000
         },
         "691": {
-          "hits": 15
+          "hits": 10000
         },
         "692": {
-          "hits": 15
+          "hits": 2285
         },
         "693": {
-          "hits": 15
+          "hits": 2285
         },
         "694": {
-          "hits": 15
+          "hits": 2285
         },
         "695": {
-          "hits": 3
+          "hits": 2285
         },
         "696": {
-          "hits": 2
+          "hits": 2285
         },
         "697": {
-          "hits": 3
+          "hits": 10000
         },
         "698": {
-          "hits": 3
+          "hits": 10000
         },
         "699": {
-          "hits": 2
+          "hits": 10000
         },
         "700": {
-          "hits": 2
+          "hits": 100
         },
         "701": {
-          "hits": 2
+          "hits": 100
         },
         "702": {
-          "hits": 2
+          "hits": 1
         },
         "703": {
-          "hits": 2
+          "hits": 1
         },
         "704": {
-          "hits": 2
+          "hits": 255
         },
         "705": {
-          "hits": 2
+          "hits": 255
         },
         "706": {
-          "hits": 2
+          "hits": 255
         },
         "707": {
-          "hits": 202
+          "hits": 255
         },
         "708": {
-          "hits": 200
+          "hits": 255
         },
         "709": {
-          "hits": 200
+          "hits": 255
         },
         "710": {
-          "hits": 20200
+          "hits": 255
         },
         "711": {
-          "hits": 20000
+          "hits": 255
         },
         "712": {
-          "hits": 1575
+          "hits": 255
         },
         "713": {
-          "hits": 1575
+          "hits": 255
         },
         "714": {
-          "hits": 1575
+          "hits": 255
         },
         "715": {
-          "hits": 1575
+          "hits": 255
         },
         "716": {
-          "hits": 20000
+          "hits": 255
         },
         "717": {
-          "hits": 20000
+          "hits": 1
         },
         "718": {
-          "hits": 20000
+          "hits": 1
         },
         "719": {
-          "hits": 200
+          "hits": 2
         },
         "720": {
-          "hits": 200
+          "hits": 2
         },
         "721": {
           "hits": 2
@@ -11477,343 +11486,337 @@
           "hits": 2
         },
         "726": {
-          "hits": 2
+          "hits": 1
         },
         "727": {
-          "hits": 2
+          "hits": 1
         },
-        "728": {
-          "hits": 2
+        "741": {
+          "hits": 3
         },
-        "729": {
-          "hits": 2
+        "742": {
+          "hits": 3
         },
-        "730": {
-          "hits": 2
+        "743": {
+          "hits": 3
         },
-        "731": {
-          "hits": 2
+        "744": {
+          "hits": 3
         },
-        "732": {
-          "hits": 2
+        "745": {
+          "hits": 3
         },
-        "733": {
-          "hits": 2
-        },
-        "734": {
-          "hits": 2
-        },
-        "735": {
-          "hits": 2
-        },
-        "736": {
-          "hits": 2
+        "746": {
+          "hits": 3
         },
         "747": {
-          "hits": 1
+          "hits": 3
         },
         "748": {
-          "hits": 1
-        },
-        "749": {
-          "hits": 0
-        },
-        "750": {
-          "hits": 1
-        },
-        "751": {
-          "hits": 1
-        },
-        "752": {
           "hits": 2
         },
+        "749": {
+          "hits": 2
+        },
+        "750": {
+          "hits": 4
+        },
+        "751": {
+          "hits": 4
+        },
+        "752": {
+          "hits": 4
+        },
         "753": {
-          "hits": 1
+          "hits": 4
         },
         "754": {
-          "hits": 1
+          "hits": 4
         },
         "755": {
-          "hits": 1
+          "hits": 16
         },
         "756": {
-          "hits": 0
+          "hits": 16
         },
         "757": {
-          "hits": 0
+          "hits": 16
         },
         "758": {
-          "hits": 0
+          "hits": 15
         },
         "759": {
-          "hits": 0
+          "hits": 15
         },
         "760": {
-          "hits": 0
+          "hits": 15
         },
         "761": {
-          "hits": 0
+          "hits": 15
         },
         "762": {
-          "hits": 0
+          "hits": 15
+        },
+        "763": {
+          "hits": 15
+        },
+        "764": {
+          "hits": 15
         },
         "765": {
-          "hits": 1
+          "hits": 15
         },
         "766": {
-          "hits": 1
+          "hits": 15
         },
         "767": {
-          "hits": 1
+          "hits": 3
         },
         "768": {
-          "hits": 1
+          "hits": 2
         },
         "769": {
-          "hits": 1
+          "hits": 3
         },
         "770": {
-          "hits": 1
+          "hits": 3
         },
         "771": {
-          "hits": 1
+          "hits": 2
         },
         "772": {
-          "hits": 1
+          "hits": 2
+        },
+        "773": {
+          "hits": 2
+        },
+        "774": {
+          "hits": 2
+        },
+        "775": {
+          "hits": 2
+        },
+        "776": {
+          "hits": 2
+        },
+        "777": {
+          "hits": 2
+        },
+        "778": {
+          "hits": 2
+        },
+        "779": {
+          "hits": 202
+        },
+        "780": {
+          "hits": 200
+        },
+        "781": {
+          "hits": 200
+        },
+        "782": {
+          "hits": 20200
+        },
+        "783": {
+          "hits": 20000
         },
         "784": {
-          "hits": 4
+          "hits": 1575
         },
         "785": {
-          "hits": 4
+          "hits": 1575
         },
         "786": {
-          "hits": 4
+          "hits": 1575
         },
         "787": {
-          "hits": 4
+          "hits": 1575
         },
         "788": {
-          "hits": 4
+          "hits": 20000
         },
         "789": {
-          "hits": 4
+          "hits": 20000
         },
         "790": {
-          "hits": 3
+          "hits": 20000
         },
         "791": {
-          "hits": 3
+          "hits": 200
         },
         "792": {
-          "hits": 3
+          "hits": 200
         },
         "793": {
-          "hits": 3
+          "hits": 2
         },
         "794": {
-          "hits": 3
+          "hits": 2
         },
         "795": {
-          "hits": 3
+          "hits": 2
         },
         "796": {
-          "hits": 3
+          "hits": 2
         },
         "797": {
-          "hits": 3
+          "hits": 2
         },
         "798": {
-          "hits": 3
+          "hits": 2
         },
         "799": {
-          "hits": 3
+          "hits": 2
+        },
+        "800": {
+          "hits": 2
+        },
+        "801": {
+          "hits": 2
+        },
+        "802": {
+          "hits": 2
+        },
+        "803": {
+          "hits": 2
+        },
+        "804": {
+          "hits": 2
+        },
+        "805": {
+          "hits": 2
+        },
+        "806": {
+          "hits": 2
+        },
+        "807": {
+          "hits": 2
         },
         "808": {
-          "hits": 3
-        },
-        "809": {
-          "hits": 3
-        },
-        "810": {
-          "hits": 3
-        },
-        "811": {
-          "hits": 3
-        },
-        "812": {
-          "hits": 3
-        },
-        "813": {
-          "hits": 0
-        },
-        "814": {
-          "hits": 3
-        },
-        "815": {
-          "hits": 3
-        },
-        "816": {
-          "hits": 3
-        },
-        "817": {
-          "hits": 3
-        },
-        "818": {
-          "hits": 3
+          "hits": 2
         },
         "819": {
           "hits": 1
         },
         "820": {
-          "hits": 2
+          "hits": 1
         },
         "821": {
-          "hits": 2
+          "hits": 0
         },
         "822": {
-          "hits": 2
+          "hits": 1
         },
         "823": {
-          "hits": 2
+          "hits": 1
         },
         "824": {
-          "hits": 0
+          "hits": 2
         },
         "825": {
-          "hits": 2
+          "hits": 1
         },
         "826": {
-          "hits": 2
+          "hits": 1
         },
         "827": {
-          "hits": 2
+          "hits": 1
+        },
+        "828": {
+          "hits": 0
+        },
+        "829": {
+          "hits": 0
+        },
+        "830": {
+          "hits": 0
+        },
+        "831": {
+          "hits": 0
+        },
+        "832": {
+          "hits": 0
+        },
+        "833": {
+          "hits": 0
+        },
+        "834": {
+          "hits": 0
+        },
+        "837": {
+          "hits": 1
         },
         "838": {
-          "hits": 17
+          "hits": 1
         },
         "839": {
-          "hits": 17
+          "hits": 1
         },
         "840": {
-          "hits": 17
+          "hits": 1
         },
         "841": {
-          "hits": 17
+          "hits": 1
         },
         "842": {
-          "hits": 17
+          "hits": 1
         },
         "843": {
-          "hits": 17
+          "hits": 1
         },
         "844": {
-          "hits": 17
-        },
-        "845": {
-          "hits": 15
-        },
-        "846": {
-          "hits": 15
-        },
-        "847": {
-          "hits": 17
-        },
-        "848": {
           "hits": 1
-        },
-        "849": {
-          "hits": 1
-        },
-        "850": {
-          "hits": 1
-        },
-        "851": {
-          "hits": 17
-        },
-        "852": {
-          "hits": 1
-        },
-        "853": {
-          "hits": 1
-        },
-        "854": {
-          "hits": 1
-        },
-        "855": {
-          "hits": 17
         },
         "856": {
-          "hits": 0
+          "hits": 4
         },
         "857": {
-          "hits": 0
+          "hits": 4
         },
         "858": {
-          "hits": 17
+          "hits": 4
         },
         "859": {
-          "hits": 17
+          "hits": 4
         },
         "860": {
-          "hits": 17
+          "hits": 4
         },
         "861": {
-          "hits": 1
+          "hits": 4
         },
         "862": {
-          "hits": 1
+          "hits": 3
         },
         "863": {
-          "hits": 1
+          "hits": 3
         },
         "864": {
-          "hits": 1
+          "hits": 3
         },
         "865": {
-          "hits": 1
+          "hits": 3
         },
         "866": {
-          "hits": 1
+          "hits": 3
         },
         "867": {
-          "hits": 16
+          "hits": 3
         },
         "868": {
-          "hits": 16
+          "hits": 3
         },
         "869": {
-          "hits": 16
+          "hits": 3
         },
         "870": {
-          "hits": 16
+          "hits": 3
         },
         "871": {
-          "hits": 16
+          "hits": 3
         },
-        "872": {
-          "hits": 16
-        },
-        "873": {
-          "hits": 16
-        },
-        "874": {
-          "hits": 16
-        },
-        "875": {
-          "hits": 16
-        },
-        "876": {
-          "hits": 16
-        },
-        "877": {
-          "hits": 16
-        },
-        "878": {
-          "hits": 16
-        },
-        "879": {
-          "hits": 17
+        "880": {
+          "hits": 3
         },
         "881": {
           "hits": 3
@@ -11828,7 +11831,7 @@
           "hits": 3
         },
         "885": {
-          "hits": 3
+          "hits": 0
         },
         "886": {
           "hits": 3
@@ -11836,26 +11839,209 @@
         "887": {
           "hits": 3
         },
+        "888": {
+          "hits": 3
+        },
         "889": {
           "hits": 3
         },
         "890": {
-          "hits": 4
+          "hits": 3
         },
         "891": {
-          "hits": 4
+          "hits": 1
         },
         "892": {
-          "hits": 4
+          "hits": 2
         },
         "893": {
-          "hits": 4
+          "hits": 2
         },
         "894": {
-          "hits": 4
+          "hits": 2
         },
         "895": {
+          "hits": 2
+        },
+        "896": {
+          "hits": 0
+        },
+        "897": {
+          "hits": 2
+        },
+        "898": {
+          "hits": 2
+        },
+        "899": {
+          "hits": 2
+        },
+        "910": {
+          "hits": 20
+        },
+        "911": {
+          "hits": 20
+        },
+        "912": {
+          "hits": 20
+        },
+        "913": {
+          "hits": 20
+        },
+        "914": {
+          "hits": 20
+        },
+        "915": {
+          "hits": 20
+        },
+        "916": {
+          "hits": 20
+        },
+        "917": {
+          "hits": 18
+        },
+        "918": {
+          "hits": 18
+        },
+        "919": {
+          "hits": 20
+        },
+        "920": {
+          "hits": 1
+        },
+        "921": {
+          "hits": 1
+        },
+        "922": {
+          "hits": 1
+        },
+        "923": {
+          "hits": 20
+        },
+        "924": {
+          "hits": 1
+        },
+        "925": {
+          "hits": 1
+        },
+        "926": {
+          "hits": 1
+        },
+        "927": {
+          "hits": 20
+        },
+        "928": {
+          "hits": 0
+        },
+        "929": {
+          "hits": 0
+        },
+        "930": {
+          "hits": 20
+        },
+        "931": {
+          "hits": 20
+        },
+        "932": {
+          "hits": 20
+        },
+        "933": {
+          "hits": 1
+        },
+        "934": {
+          "hits": 1
+        },
+        "935": {
+          "hits": 1
+        },
+        "936": {
+          "hits": 1
+        },
+        "937": {
+          "hits": 1
+        },
+        "938": {
+          "hits": 1
+        },
+        "939": {
+          "hits": 19
+        },
+        "940": {
+          "hits": 19
+        },
+        "941": {
+          "hits": 19
+        },
+        "942": {
+          "hits": 19
+        },
+        "943": {
+          "hits": 19
+        },
+        "944": {
+          "hits": 19
+        },
+        "945": {
+          "hits": 19
+        },
+        "946": {
+          "hits": 19
+        },
+        "947": {
+          "hits": 19
+        },
+        "948": {
+          "hits": 19
+        },
+        "949": {
+          "hits": 19
+        },
+        "950": {
+          "hits": 19
+        },
+        "951": {
+          "hits": 20
+        },
+        "953": {
           "hits": 3
+        },
+        "954": {
+          "hits": 3
+        },
+        "955": {
+          "hits": 3
+        },
+        "956": {
+          "hits": 3
+        },
+        "957": {
+          "hits": 3
+        },
+        "958": {
+          "hits": 3
+        },
+        "959": {
+          "hits": 3
+        },
+        "961": {
+          "hits": 4
+        },
+        "962": {
+          "hits": 6
+        },
+        "963": {
+          "hits": 6
+        },
+        "964": {
+          "hits": 6
+        },
+        "965": {
+          "hits": 6
+        },
+        "966": {
+          "hits": 6
+        },
+        "967": {
+          "hits": 4
         }
       },
       "functionDetails": [
@@ -11912,7 +12098,7 @@
         {
           "name": "$s13CameraDuoCore14NormalizedRectV1x1y5width6heightACSd_S3dtcfC",
           "line": 130,
-          "hits": 30
+          "hits": 34
         },
         {
           "name": "$s13CameraDuoCore14NormalizedRectV20fromVisionBottomLeft1x1y5width6heightACSd_S3dtFZ",
@@ -11932,32 +12118,32 @@
         {
           "name": "$s13CameraDuoCore14NormalizedRectV6centerAA0D5PointVvg",
           "line": 182,
-          "hits": 62
+          "hits": 81
         },
         {
           "name": "$s13CameraDuoCore14NormalizedRectV4areaSdvg",
           "line": 186,
-          "hits": 32
+          "hits": 40
         },
         {
           "name": "$s13CameraDuoCore14NormalizedRectV8containsySbAA0D5PointVF",
           "line": 190,
-          "hits": 27
+          "hits": 30
         },
         {
           "name": "$s13CameraDuoCore14NormalizedRectV8containsySbAA0D5PointVFSbyKXEfu_",
           "line": 191,
-          "hits": 20
+          "hits": 22
         },
         {
           "name": "$s13CameraDuoCore14NormalizedRectV8containsySbAA0D5PointVFSbyKXEfu0_",
           "line": 191,
-          "hits": 12
+          "hits": 13
         },
         {
           "name": "$s13CameraDuoCore14NormalizedRectV8containsySbAA0D5PointVFSbyKXEfu1_",
           "line": 191,
-          "hits": 12
+          "hits": 13
         },
         {
           "name": "$s13CameraDuoCore14NormalizedRectV3iou4withSdAC_tF",
@@ -11987,7 +12173,7 @@
         {
           "name": "$s13CameraDuoCore15DetectedSubjectV2id8category10regionKind11boundingBox10confidence5labelACSS_AA09TrackableE8CategoryOAA0e14TrackingRegionI0OSgAA14NormalizedRectVSdSStcfC",
           "line": 312,
-          "hits": 14
+          "hits": 18
         },
         {
           "name": "$s13CameraDuoCore15DetectedSubjectV2id8category10regionKind11boundingBox10confidence5labelACSS_AA09TrackableE8CategoryOAA0e14TrackingRegionI0OSgAA14NormalizedRectVSdSStcfcAMyKXEfu_",
@@ -11997,280 +12183,305 @@
         {
           "name": "$s13CameraDuoCore15DetectedSubjectV6centerAA15NormalizedPointVvg",
           "line": 321,
-          "hits": 48
+          "hits": 59
         },
         {
           "name": "$s13CameraDuoCore19GimbalFollowCommandV11targetPoint20panVelocityDegPerSec04tiltjklM010isCenteredAcA010NormalizedH0V_S2dSbtcfC",
           "line": 338,
-          "hits": 17
+          "hits": 20
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV9isEnabledSbvpfi",
           "line": 350,
-          "hits": 8
+          "hits": 9
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV17enabledCategoriesShyAA09TrackableD8CategoryOGvpfi",
           "line": 351,
-          "hits": 8
+          "hits": 9
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV17autoFollowDockKitSbvpfi",
           "line": 352,
-          "hits": 8
+          "hits": 9
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV15autoZoomEnabledSbvpfi",
           "line": 353,
-          "hits": 8
+          "hits": 9
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV16detectedSubjectsSayAA08DetectedD0VGvpfi",
           "line": 354,
-          "hits": 8
+          "hits": 9
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV12isUserPinnedSbvpfi",
           "line": 356,
-          "hits": 8
+          "hits": 9
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV20isPinnedCustomTargetSbvg",
           "line": 359,
-          "hits": 9
+          "hits": 12
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV20isPinnedCustomTargetSbvgSbyKXEfu_",
-          "line": 360,
-          "hits": 6
+          "line": 362,
+          "hits": 3
+        },
+        {
+          "name": "$s13CameraDuoCore19SubjectTrackerStateV20isPinnedCustomTargetSbvgSbyKXEfu0_",
+          "line": 363,
+          "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV9isEnabled17enabledCategories17autoFollowDockKit0k4ZoomH016detectedSubjects12activeTarget0G10UserPinned04lastL7CommandACSb_ShyAA09TrackableD8CategoryOGS2bSayAA08DetectedD0VGAPSgSbAA06GimballW0VSgtcfC",
-          "line": 372,
-          "hits": 8
+          "line": 375,
+          "hits": 9
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV14toggleCategoryyyAA09TrackabledH0OF",
-          "line": 383,
+          "line": 386,
           "hits": 4
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV6ingest10detections13framingTarget30maxStereoSafeVelocityDegPerSec11orientationAA19GimbalFollowCommandVSgSayAA08DetectedD0VG_AA15NormalizedPointVSdAA17DeviceOrientationOtF",
-          "line": 407,
-          "hits": 5
+          "line": 410,
+          "hits": 7
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV6ingest10detections13framingTarget30maxStereoSafeVelocityDegPerSec11orientationAA19GimbalFollowCommandVSgSayAA08DetectedD0VG_AA15NormalizedPointVSdAA17DeviceOrientationOtFSbAMXEfU_",
-          "line": 417,
-          "hits": 11
-        },
-        {
-          "name": "$s13CameraDuoCore19SubjectTrackerStateV6ingest10detections13framingTarget30maxStereoSafeVelocityDegPerSec11orientationAA19GimbalFollowCommandVSgSayAA08DetectedD0VG_AA15NormalizedPointVSdAA17DeviceOrientationOtFSbAMXEfU_SbyKXEfu_",
-          "line": 417,
-          "hits": 11
+          "line": 420,
+          "hits": 15
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV6ingest10detections13framingTarget30maxStereoSafeVelocityDegPerSec11orientationAA19GimbalFollowCommandVSgSayAA08DetectedD0VG_AA15NormalizedPointVSdAA17DeviceOrientationOtFSbAM_AMtXEfU0_",
-          "line": 418,
-          "hits": 5
+          "line": 428,
+          "hits": 7
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV6ingest10detections13framingTarget30maxStereoSafeVelocityDegPerSec11orientationAA19GimbalFollowCommandVSgSayAA08DetectedD0VG_AA15NormalizedPointVSdAA17DeviceOrientationOtFSbAMXEfU1_",
-          "line": 449,
+          "line": 459,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV6ingest10detections13framingTarget30maxStereoSafeVelocityDegPerSec11orientationAA19GimbalFollowCommandVSgSayAA08DetectedD0VG_AA15NormalizedPointVSdAA17DeviceOrientationOtFSbAM_AMtXEfU2_",
-          "line": 452,
+          "line": 462,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV10lockTarget4nearAA08DetectedD0VSgAA15NormalizedPointV_tF",
-          "line": 485,
-          "hits": 8
+          "line": 495,
+          "hits": 9
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV10lockTarget4nearAA08DetectedD0VSgAA15NormalizedPointV_tFSbAGXEfU_",
-          "line": 487,
-          "hits": 23
+          "line": 497,
+          "hits": 26
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV10lockTarget4nearAA08DetectedD0VSgAA15NormalizedPointV_tFSbAG_AGtXEfU0_",
-          "line": 489,
+          "line": 499,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV10lockTarget4nearAA08DetectedD0VSgAA15NormalizedPointV_tFSbAG_AGtXEfU0_SbyKXEfu_",
-          "line": 491,
+          "line": 501,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV10lockTarget4nearAA08DetectedD0VSgAA15NormalizedPointV_tFSbAG_AGtXEfU1_",
-          "line": 505,
+          "line": 515,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV10lockTarget4nearAA08DetectedD0VSgAA15NormalizedPointV_tFSbyKXEfu_",
-          "line": 510,
+          "line": 520,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV9pinTarget2at18salientObjectBoxes15defaultBoxWidth0mN6Height07framingH030maxStereoSafeVelocityDegPerSec11orientationAA08DetectedD0VAA15NormalizedPointV_SayAA14NormalizedRectVGS2dAOSdAA17DeviceOrientationOtF",
-          "line": 531,
-          "hits": 7
+          "line": 541,
+          "hits": 8
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV9pinTarget2at18salientObjectBoxes15defaultBoxWidth0mN6Height07framingH030maxStereoSafeVelocityDegPerSec11orientationAA08DetectedD0VAA15NormalizedPointV_SayAA14NormalizedRectVGS2dAOSdAA17DeviceOrientationOtFSbAQXEfU_",
-          "line": 545,
+          "line": 555,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV9pinTarget2at18salientObjectBoxes15defaultBoxWidth0mN6Height07framingH030maxStereoSafeVelocityDegPerSec11orientationAA08DetectedD0VAA15NormalizedPointV_SayAA14NormalizedRectVGS2dAOSdAA17DeviceOrientationOtFSbAQXEfU_SbyKXEfu_",
-          "line": 545,
+          "line": 555,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV9pinTarget2at18salientObjectBoxes15defaultBoxWidth0mN6Height07framingH030maxStereoSafeVelocityDegPerSec11orientationAA08DetectedD0VAA15NormalizedPointV_SayAA14NormalizedRectVGS2dAOSdAA17DeviceOrientationOtFSbAQXEfU_SbyKXEfu0_",
-          "line": 545,
+          "line": 555,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV9pinTarget2at18salientObjectBoxes15defaultBoxWidth0mN6Height07framingH030maxStereoSafeVelocityDegPerSec11orientationAA08DetectedD0VAA15NormalizedPointV_SayAA14NormalizedRectVGS2dAOSdAA17DeviceOrientationOtFSbAQ_AQtXEfU0_",
-          "line": 546,
+          "line": 556,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV9pinTarget2at18salientObjectBoxes15defaultBoxWidth0mN6Height07framingH030maxStereoSafeVelocityDegPerSec11orientationAA08DetectedD0VAA15NormalizedPointV_SayAA14NormalizedRectVGS2dAOSdAA17DeviceOrientationOtFAA09TrackableD8CategoryOyKXEfu_",
-          "line": 567,
+          "line": 577,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV8distance33_6D252225F40676424C2950970B79ADB4LL4from2toSdAA15NormalizedPointV_AA0O4RectVtFZ",
-          "line": 584,
+          "line": 594,
           "hits": 8
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV21updatePinnedObjectBox_10confidence13framingTarget30maxStereoSafeVelocityDegPerSec11orientationAA19GimbalFollowCommandVSgAA14NormalizedRectV_SdAA0Y5PointVSdAA17DeviceOrientationOtF",
-          "line": 599,
+          "line": 609,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV21updatePinnedObjectBox_10confidence13framingTarget30maxStereoSafeVelocityDegPerSec11orientationAA19GimbalFollowCommandVSgAA14NormalizedRectV_SdAA0Y5PointVSdAA17DeviceOrientationOtFSbAA08DetectedD0VXEfU_",
-          "line": 613,
+          "line": 623,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV21refinePinnedTargetBox_10regionKind07framingI030maxStereoSafeVelocityDegPerSec11orientationAA08DetectedD0VSgAA14NormalizedRectV_AA0d14TrackingRegionL0OAA0W5PointVSdAA17DeviceOrientationOtF",
-          "line": 635,
+          "line": 645,
           "hits": 1
         },
         {
+          "name": "$s13CameraDuoCore19SubjectTrackerStateV31extractAllInstanceBoundingBoxes9maskBytes5width6height11bytesPerRow12maxInstancesSayAA14NormalizedRectVGSPys5UInt8VG_S4itFZ",
+          "line": 676,
+          "hits": 1
+        },
+        {
+          "name": "$s13CameraDuoCore19SubjectTrackerStateV31extractAllInstanceBoundingBoxes9maskBytes5width6height11bytesPerRow12maxInstancesSayAA14NormalizedRectVGSPys5UInt8VG_S4itFZSbyKXEfu_",
+          "line": 678,
+          "hits": 0
+        },
+        {
+          "name": "$s13CameraDuoCore19SubjectTrackerStateV31extractAllInstanceBoundingBoxes9maskBytes5width6height11bytesPerRow12maxInstancesSayAA14NormalizedRectVGSPys5UInt8VG_S4itFZSbyKXEfu0_",
+          "line": 704,
+          "hits": 3
+        },
+        {
+          "name": "$s13CameraDuoCore19SubjectTrackerStateV31extractAllInstanceBoundingBoxes9maskBytes5width6height11bytesPerRow12maxInstancesSayAA14NormalizedRectVGSPys5UInt8VG_S4itFZSbyKXEfu1_",
+          "line": 704,
+          "hits": 3
+        },
+        {
+          "name": "$s13CameraDuoCore19SubjectTrackerStateV31extractAllInstanceBoundingBoxes9maskBytes5width6height11bytesPerRow12maxInstancesSayAA14NormalizedRectVGSPys5UInt8VG_S4itFZSbAK_AKtXEfU_",
+          "line": 719,
+          "hits": 2
+        },
+        {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV26extractInstanceBoundingBox9maskBytes5width6height11bytesPerRow14tapBufferPointAA14NormalizedRectVSgSPys5UInt8VG_S3iAA0uT0VtFZ",
-          "line": 669,
+          "line": 741,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV26extractInstanceBoundingBox9maskBytes5width6height11bytesPerRow14tapBufferPointAA14NormalizedRectVSgSPys5UInt8VG_S3iAA0uT0VtFZSbyKXEfu_",
-          "line": 700,
+          "line": 772,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV28selectBestSegmentedObjectBox2at08instanceK014rectangleBoxes07salientO0AA14NormalizedRectVSgAA0Q5PointV_AKSayAJGANtFZ",
-          "line": 747,
+          "line": 819,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV28selectBestSegmentedObjectBox2at08instanceK014rectangleBoxes07salientO0AA14NormalizedRectVSgAA0Q5PointV_AKSayAJGANtFZSbAJXEfU_",
-          "line": 752,
+          "line": 824,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV28selectBestSegmentedObjectBox2at08instanceK014rectangleBoxes07salientO0AA14NormalizedRectVSgAA0Q5PointV_AKSayAJGANtFZSbAJXEfU_SbyKXEfu_",
-          "line": 752,
+          "line": 824,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV28selectBestSegmentedObjectBox2at08instanceK014rectangleBoxes07salientO0AA14NormalizedRectVSgAA0Q5PointV_AKSayAJGANtFZSbAJXEfU_SbyKXEfu0_",
-          "line": 752,
+          "line": 824,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV28selectBestSegmentedObjectBox2at08instanceK014rectangleBoxes07salientO0AA14NormalizedRectVSgAA0Q5PointV_AKSayAJGANtFZSbAJ_AJtXEfU0_",
-          "line": 753,
+          "line": 825,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV28selectBestSegmentedObjectBox2at08instanceK014rectangleBoxes07salientO0AA14NormalizedRectVSgAA0Q5PointV_AKSayAJGANtFZSbAJXEfU1_",
-          "line": 757,
+          "line": 829,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV28selectBestSegmentedObjectBox2at08instanceK014rectangleBoxes07salientO0AA14NormalizedRectVSgAA0Q5PointV_AKSayAJGANtFZSbAJXEfU1_SbyKXEfu_",
-          "line": 757,
+          "line": 829,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV28selectBestSegmentedObjectBox2at08instanceK014rectangleBoxes07salientO0AA14NormalizedRectVSgAA0Q5PointV_AKSayAJGANtFZSbAJXEfU1_SbyKXEfu0_",
-          "line": 757,
+          "line": 829,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV28selectBestSegmentedObjectBox2at08instanceK014rectangleBoxes07salientO0AA14NormalizedRectVSgAA0Q5PointV_AKSayAJGANtFZSbAJ_AJtXEfU2_",
-          "line": 758,
+          "line": 830,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV17clearPinnedTargetyyF",
-          "line": 765,
+          "line": 837,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV21computeAutoZoomTarget07currentI010subjectBox03minI003maxI0SdSgSd_AA14NormalizedRectVS2dtFZ",
-          "line": 784,
+          "line": 856,
           "hits": 4
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV21computeAutoZoomTarget07currentI010subjectBox03minI003maxI0SdSgSd_AA14NormalizedRectVS2dtFZSbyKXEfu_",
-          "line": 789,
+          "line": 861,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV22shouldRefreshTrackedAF11previousBox07currentL014elapsedSecondsSbAA14NormalizedRectVSg_AISdtFZ",
-          "line": 808,
+          "line": 880,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV22shouldRefreshTrackedAF11previousBox07currentL014elapsedSecondsSbAA14NormalizedRectVSg_AISdtFZSbyKXEfu_",
-          "line": 823,
+          "line": 895,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV20computeFollowCommand13subjectCenter13framingTarget8deadzone20maxVelocityDegPerSec11orientationAA06GimbalhI0VAA15NormalizedPointV_AMS2dAA17DeviceOrientationOtFZ",
-          "line": 838,
-          "hits": 17
+          "line": 910,
+          "hits": 20
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV20computeFollowCommand13subjectCenter13framingTarget8deadzone20maxVelocityDegPerSec11orientationAA06GimbalhI0VAA15NormalizedPointV_AMS2dAA17DeviceOrientationOtFZSbyKXEfu_",
-          "line": 859,
-          "hits": 2
+          "line": 931,
+          "hits": 5
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV16scoreStickyMatch33_6D252225F40676424C2950970B79ADB4LL9candidate8previousSdAA08DetectedD0V_AItF",
-          "line": 881,
+          "line": 953,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV17pickPrimaryTarget33_6D252225F40676424C2950970B79ADB4LL4from4nearAA08DetectedD0VSgSayAIG_AA15NormalizedPointVtF",
-          "line": 889,
-          "hits": 3
+          "line": 961,
+          "hits": 4
         },
         {
           "name": "$s13CameraDuoCore19SubjectTrackerStateV17pickPrimaryTarget33_6D252225F40676424C2950970B79ADB4LL4from4nearAA08DetectedD0VSgSayAIG_AA15NormalizedPointVtFSbAI_AItXEfU_",
-          "line": 890,
-          "hits": 4
+          "line": 962,
+          "hits": 6
         }
       ],
-      "sourceCode": "import Foundation\n\n/// Subject categories supported by Camera Duo's Apple Vision + DockKit Auto-Follow tracker.\npublic enum TrackableSubjectCategory: String, Codable, CaseIterable, Hashable, Sendable, Identifiable {\n    case face = \"face\"\n    case animal = \"animal\"\n    case vehicle = \"vehicle\"\n    case ball = \"ball\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .face: return \"Face\"\n        case .animal: return \"Animal\"\n        case .vehicle: return \"Vehicle\"\n        case .ball: return \"Ball\"\n        }\n    }\n\n    public var shortLocalizedName: String {\n        switch self {\n        case .face: return \"人臉\"\n        case .animal: return \"動物\"\n        case .vehicle: return \"載具\"\n        case .ball: return \"球體\"\n        }\n    }\n\n    public var systemImage: String {\n        switch self {\n        case .face: return \"face.smiling\"\n        case .animal: return \"pawprint.fill\"\n        case .vehicle: return \"car.fill\"\n        case .ball: return \"soccerball\"\n        }\n    }\n\n    /// Maps Apple `VNClassifyImageRequest` / `VNRecognizeAnimalsRequest` taxonomy identifiers\n    /// into Camera Duo's four high-signal DockKit tracking categories.\n    public static func classify(visionIdentifier: String) -> TrackableSubjectCategory? {\n        let key = visionIdentifier.lowercased()\n        let ballTokens = [\n            \"ball\", \"soccer\", \"basketball\", \"tennis\", \"baseball\", \"volleyball\",\n            \"football\", \"golf\", \"bowling\", \"billiard\", \"ping_pong\", \"rugby\"\n        ]\n        if ballTokens.contains(where: { key.contains($0) }) {\n            return .ball\n        }\n\n        let vehicleTokens = [\n            \"car\", \"vehicle\", \"automobile\", \"truck\", \"bus\", \"van\", \"suv\",\n            \"motorcycle\", \"motorbike\", \"bicycle\", \"bike\", \"scooter\", \"train\",\n            \"airplane\", \"aircraft\", \"boat\", \"ship\", \"yacht\", \"helicopter\", \"drone\"\n        ]\n        if vehicleTokens.contains(where: { key.contains($0) }) {\n            return .vehicle\n        }\n\n        let animalTokens = [\n            \"cat\", \"dog\", \"animal\", \"pet\", \"bird\", \"horse\", \"puppy\", \"kitten\",\n            \"wildlife\", \"mammal\", \"rabbit\", \"deer\", \"bear\", \"fox\", \"duck\", \"seal\"\n        ]\n        if animalTokens.contains(where: { key.contains($0) }) {\n            return .animal\n        }\n\n        let faceTokens = [\"face\", \"person\", \"human\", \"portrait\", \"head\"]\n        if faceTokens.contains(where: { key.contains($0) }) {\n            return .face\n        }\n\n        return nil\n    }\n}\n\npublic extension NormalizedPoint {\n    /// Converts a visible `.resizeAspectFill` viewfinder normalized point into raw back-camera\n    /// `AVCaptureDevice.focusPointOfInterest` / `exposurePointOfInterest` sensor coordinates (`0...1`).\n    func viewfinderToCaptureDevicePoint(\n        previewRotationAngle: Double,\n        bufferAspect: Double,\n        viewportAspect: Double\n    ) -> NormalizedPoint {\n        var bufX = x\n        var bufY = y\n        if bufferAspect > 0, viewportAspect > 0 {\n            if bufferAspect > viewportAspect {\n                let visW = viewportAspect / bufferAspect\n                let marginX = (1.0 - visW) / 2.0\n                bufX = marginX + x * visW\n            } else if bufferAspect < viewportAspect {\n                let visH = bufferAspect / viewportAspect\n                let marginY = (1.0 - visH) / 2.0\n                bufY = marginY + y * visH\n            }\n        }\n        let normalizedAngle = ((Int(previewRotationAngle.rounded()) % 360) + 360) % 360\n        let sensorX: Double\n        let sensorY: Double\n        switch normalizedAngle {\n        case 90:\n            // Portrait-locked iPhone preview (90° CW): portrait (x, y) -> landscape sensor (y, 1 - x)\n            sensorX = bufY\n            sensorY = 1.0 - bufX\n        case 270:\n            sensorX = 1.0 - bufY\n            sensorY = bufX\n        case 180:\n            sensorX = 1.0 - bufX\n            sensorY = 1.0 - bufY\n        default:\n            sensorX = bufX\n            sensorY = bufY\n        }\n        return NormalizedPoint(\n            x: min(max(sensorX, 0.0), 1.0),\n            y: min(max(sensorY, 0.0), 1.0)\n        )\n    }\n}\n\n/// Normalized bounding rectangle in top-left SwiftUI viewfinder coordinates (`0...1`).\npublic struct NormalizedRect: Equatable, Codable, Sendable {\n    public let x: Double\n    public let y: Double\n    public let width: Double\n    public let height: Double\n\n    public init(x: Double, y: Double, width: Double, height: Double) {\n        let clampedX = min(max(x, 0.0), 1.0)\n        let clampedY = min(max(y, 0.0), 1.0)\n        self.x = clampedX\n        self.y = clampedY\n        self.width = min(max(width, 0.0), 1.0 - clampedX)\n        self.height = min(max(height, 0.0), 1.0 - clampedY)\n    }\n\n    /// Converts an Apple Vision bottom-left normalized rect into top-left viewfinder coordinates.\n    public static func fromVisionBottomLeft(x: Double, y: Double, width: Double, height: Double) -> NormalizedRect {\n        NormalizedRect(x: x, y: 1.0 - y - height, width: width, height: height)\n    }\n\n    /// Converts a top-left Vision/buffer normalized rect into visible `.resizeAspectFill` viewfinder coordinates.\n    public func bufferToViewfinder(bufferAspect: Double, viewportAspect: Double) -> NormalizedRect {\n        guard bufferAspect > 0, viewportAspect > 0 else { return self }\n        if bufferAspect > viewportAspect {\n            let visW = viewportAspect / bufferAspect\n            let marginX = (1.0 - visW) / 2.0\n            let left = (x - marginX) / visW\n            let right = ((x + width) - marginX) / visW\n            let clampedLeft = min(max(left, 0.0), 1.0)\n            let clampedRight = min(max(right, clampedLeft), 1.0)\n            return NormalizedRect(x: clampedLeft, y: y, width: clampedRight - clampedLeft, height: height)\n        } else if bufferAspect < viewportAspect {\n            let visH = bufferAspect / viewportAspect\n            let marginY = (1.0 - visH) / 2.0\n            let top = (y - marginY) / visH\n            let bottom = ((y + height) - marginY) / visH\n            let clampedTop = min(max(top, 0.0), 1.0)\n            let clampedBottom = min(max(bottom, clampedTop), 1.0)\n            return NormalizedRect(x: x, y: clampedTop, width: width, height: clampedBottom - clampedTop)\n        }\n        return self\n    }\n\n    /// Converts a top-left `.resizeAspectFill` viewfinder normalized rect into oriented buffer coordinates.\n    public func viewfinderToBuffer(bufferAspect: Double, viewportAspect: Double) -> NormalizedRect {\n        guard bufferAspect > 0, viewportAspect > 0 else { return self }\n        if bufferAspect > viewportAspect {\n            let visW = viewportAspect / bufferAspect\n            let marginX = (1.0 - visW) / 2.0\n            return NormalizedRect(x: marginX + x * visW, y: y, width: width * visW, height: height)\n        } else if bufferAspect < viewportAspect {\n            let visH = bufferAspect / viewportAspect\n            let marginY = (1.0 - visH) / 2.0\n            return NormalizedRect(x: x, y: marginY + y * visH, width: width, height: height * visH)\n        }\n        return self\n    }\n\n    public var center: NormalizedPoint {\n        NormalizedPoint(x: x + width / 2.0, y: y + height / 2.0)\n    }\n\n    public var area: Double {\n        width * height\n    }\n\n    public func contains(_ point: NormalizedPoint) -> Bool {\n        point.x >= x && point.x <= (x + width) && point.y >= y && point.y <= (y + height)\n    }\n\n    public func iou(with other: NormalizedRect) -> Double {\n        let interLeft = max(x, other.x)\n        let interTop = max(y, other.y)\n        let interRight = min(x + width, other.x + other.width)\n        let interBottom = min(y + height, other.y + other.height)\n        let interW = max(0.0, interRight - interLeft)\n        let interH = max(0.0, interBottom - interTop)\n        let interArea = interW * interH\n        let unionArea = area + other.area - interArea\n        guard unionArea > 0 else { return 0 }\n        return interArea / unionArea\n    }\n}\n\n/// Fine-grained tracking region automatically selected when tapping a subject or object.\npublic enum SubjectTrackingRegionKind: String, Codable, CaseIterable, Hashable, Sendable {\n    case humanFace = \"human_face\"\n    case humanBody = \"human_body\"\n    case animalFace = \"animal_face\"\n    case animalBody = \"animal_body\"\n    case vehicle = \"vehicle\"\n    case ball = \"ball\"\n    case salientObject = \"salient_object\"\n    case customPoint = \"custom_point\"\n\n    public var systemImage: String {\n        switch self {\n        case .humanFace: return \"face.smiling\"\n        case .humanBody: return \"figure.stand\"\n        case .animalFace: return \"pawprint.circle.fill\"\n        case .animalBody: return \"pawprint.fill\"\n        case .vehicle: return \"car.fill\"\n        case .ball: return \"soccerball\"\n        case .salientObject: return \"viewfinder\"\n        case .customPoint: return \"scope\"\n        }\n    }\n\n    public func localizedName(for language: CameraDuoLanguage) -> String {\n        switch (self, language.resolved) {\n        case (.humanFace, .en): return \"Face\"\n        case (.humanBody, .en): return \"Body\"\n        case (.animalFace, .en): return \"Pet Face\"\n        case (.animalBody, .en): return \"Pet Body\"\n        case (.vehicle, .en): return \"Vehicle\"\n        case (.ball, .en): return \"Ball\"\n        case (.salientObject, .en): return \"Object\"\n        case (.customPoint, .en): return \"Target\"\n\n        case (.humanFace, .ja): return \"人顔\"\n        case (.humanBody, .ja): return \"人物\"\n        case (.animalFace, .ja): return \"動物の顔\"\n        case (.animalBody, .ja): return \"動物の体\"\n        case (.vehicle, .ja): return \"乗物\"\n        case (.ball, .ja): return \"ボール\"\n        case (.salientObject, .ja): return \"被写体\"\n        case (.customPoint, .ja): return \"対象\"\n\n        case (.humanFace, .ko): return \"얼굴\"\n        case (.humanBody, .ko): return \"인물\"\n        case (.animalFace, .ko): return \"동물 얼굴\"\n        case (.animalBody, .ko): return \"동물 몸\"\n        case (.vehicle, .ko): return \"차량\"\n        case (.ball, .ko): return \"공\"\n        case (.salientObject, .ko): return \"피사체\"\n        case (.customPoint, .ko): return \"대상\"\n\n        case (.humanFace, _): return \"人臉\"\n        case (.humanBody, _): return \"人體\"\n        case (.animalFace, _): return \"動物臉\"\n        case (.animalBody, _): return \"動物身體\"\n        case (.vehicle, _): return \"載具\"\n        case (.ball, _): return \"球體\"\n        case (.salientObject, _): return \"物件\"\n        case (.customPoint, _): return \"目標\"\n        }\n    }\n\n    /// Higher value wins tie-breaks when two overlapping boxes have nearly identical area.\n    public var specificityRank: Int {\n        switch self {\n        case .humanFace: return 7\n        case .animalFace: return 6\n        case .ball: return 5\n        case .humanBody: return 4\n        case .animalBody: return 3\n        case .vehicle: return 2\n        case .salientObject: return 1\n        case .customPoint: return 0\n        }\n    }\n\n    public static func defaultKind(for category: TrackableSubjectCategory) -> SubjectTrackingRegionKind {\n        switch category {\n        case .face: return .humanFace\n        case .animal: return .animalBody\n        case .vehicle: return .vehicle\n        case .ball: return .ball\n        }\n    }\n}\n\n/// A single recognized subject ready for viewfinder overlay and DockKit gimbal tracking.\npublic struct DetectedSubject: Equatable, Codable, Sendable, Identifiable {\n    public let id: String\n    public let category: TrackableSubjectCategory\n    public let regionKind: SubjectTrackingRegionKind\n    public let boundingBox: NormalizedRect\n    public let confidence: Double\n    public let label: String\n\n    public init(\n        id: String,\n        category: TrackableSubjectCategory,\n        regionKind: SubjectTrackingRegionKind? = nil,\n        boundingBox: NormalizedRect,\n        confidence: Double,\n        label: String\n    ) {\n        self.id = id\n        self.category = category\n        self.regionKind = regionKind ?? SubjectTrackingRegionKind.defaultKind(for: category)\n        self.boundingBox = boundingBox\n        self.confidence = min(max(confidence, 0.0), 1.0)\n        self.label = label\n    }\n\n    public var center: NormalizedPoint {\n        boundingBox.center\n    }\n}\n\n/// Stereo-safe DockKit gimbal follow command computed from the locked subject's viewport offset.\npublic struct GimbalFollowCommand: Equatable, Codable, Sendable {\n    public let targetPoint: NormalizedPoint\n    public let panVelocityDegPerSec: Double\n    public let tiltVelocityDegPerSec: Double\n    public let isCentered: Bool\n\n    public init(\n        targetPoint: NormalizedPoint,\n        panVelocityDegPerSec: Double,\n        tiltVelocityDegPerSec: Double,\n        isCentered: Bool\n    ) {\n        self.targetPoint = targetPoint\n        self.panVelocityDegPerSec = panVelocityDegPerSec\n        self.tiltVelocityDegPerSec = tiltVelocityDegPerSec\n        self.isCentered = isCentered\n    }\n}\n\n/// Pure-Swift deterministic multi-category subject tracking & DockKit follow state machine.\npublic struct SubjectTrackerState: Equatable, Codable, Sendable {\n    public static let pinnedCustomTargetID = \"pinned-target\"\n\n    public var isEnabled: Bool = false\n    public var enabledCategories: Set<TrackableSubjectCategory> = Set(TrackableSubjectCategory.allCases)\n    public var autoFollowDockKit: Bool = true\n    public var autoZoomEnabled: Bool = false\n    public var detectedSubjects: [DetectedSubject] = []\n    public var activeTarget: DetectedSubject?\n    public var isUserPinned: Bool = false\n    public var lastFollowCommand: GimbalFollowCommand?\n\n    public var isPinnedCustomTarget: Bool {\n        isUserPinned && activeTarget?.id == Self.pinnedCustomTargetID\n    }\n\n    public init(\n        isEnabled: Bool = false,\n        enabledCategories: Set<TrackableSubjectCategory> = Set(TrackableSubjectCategory.allCases),\n        autoFollowDockKit: Bool = true,\n        autoZoomEnabled: Bool = false,\n        detectedSubjects: [DetectedSubject] = [],\n        activeTarget: DetectedSubject? = nil,\n        isUserPinned: Bool = false,\n        lastFollowCommand: GimbalFollowCommand? = nil\n    ) {\n        self.isEnabled = isEnabled\n        self.enabledCategories = enabledCategories\n        self.autoFollowDockKit = autoFollowDockKit\n        self.autoZoomEnabled = autoZoomEnabled\n        self.detectedSubjects = detectedSubjects\n        self.activeTarget = activeTarget\n        self.isUserPinned = isUserPinned\n        self.lastFollowCommand = lastFollowCommand\n    }\n\n    public mutating func toggleCategory(_ category: TrackableSubjectCategory) {\n        if enabledCategories.contains(category) {\n            enabledCategories.remove(category)\n        } else {\n            enabledCategories.insert(category)\n            isEnabled = true\n        }\n        if enabledCategories.isEmpty {\n            isEnabled = false\n            detectedSubjects = []\n            activeTarget = nil\n            isUserPinned = false\n            lastFollowCommand = nil\n        }\n    }\n\n    /// Updates detections from Vision or FakeCamera, maintaining sticky lock on the active subject\n    /// and computing a smooth stereo-safe DockKit gimbal follow command.\n    @discardableResult\n    public mutating func ingest(\n        detections: [DetectedSubject],\n        framingTarget: NormalizedPoint = .center,\n        maxStereoSafeVelocityDegPerSec: Double = 32.0,\n        orientation: DeviceOrientation = .portrait\n    ) -> GimbalFollowCommand? {\n        guard isEnabled else {\n            detectedSubjects = []\n            activeTarget = nil\n            isUserPinned = false\n            lastFollowCommand = nil\n            return nil\n        }\n\n        let filtered = detections\n            .filter { enabledCategories.contains($0.category) && $0.confidence >= 0.35 }\n            .sorted { lhs, rhs in\n                if lhs.confidence != rhs.confidence {\n                    return lhs.confidence > rhs.confidence\n                }\n                return lhs.boundingBox.area > rhs.boundingBox.area\n            }\n        detectedSubjects = filtered\n\n        // When the user explicitly tapped an arbitrary object (tracked via Vision VNTrackObjectRequest),\n        // preserve that pinned target instead of letting unrelated auto-detections hijack it.\n        if isPinnedCustomTarget, let pinned = activeTarget {\n            let cmd = Self.computeFollowCommand(\n                subjectCenter: pinned.center,\n                framingTarget: framingTarget,\n                maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n                orientation: orientation\n            )\n            lastFollowCommand = cmd\n            return cmd\n        }\n\n        guard !filtered.isEmpty else {\n            if !isUserPinned {\n                activeTarget = nil\n                lastFollowCommand = nil\n            }\n            return nil\n        }\n\n        // Sticky lock: prefer the detection best matching the previous active target (exact ID or IoU + proximity)\n        if let previous = activeTarget {\n            if let exactID = filtered.first(where: { $0.id == previous.id }) {\n                activeTarget = exactID\n            } else {\n                let bestSticky = filtered.max { a, b in\n                    scoreStickyMatch(candidate: a, previous: previous) < scoreStickyMatch(candidate: b, previous: previous)\n                }\n                if let bestSticky, scoreStickyMatch(candidate: bestSticky, previous: previous) >= 0.25 {\n                    activeTarget = bestSticky\n                } else if !isUserPinned {\n                    activeTarget = pickPrimaryTarget(from: filtered, near: framingTarget)\n                }\n            }\n        } else {\n            activeTarget = pickPrimaryTarget(from: filtered, near: framingTarget)\n        }\n\n        guard let locked = activeTarget else {\n            lastFollowCommand = nil\n            return nil\n        }\n\n        let cmd = Self.computeFollowCommand(\n            subjectCenter: locked.center,\n            framingTarget: framingTarget,\n            maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n            orientation: orientation\n        )\n        lastFollowCommand = cmd\n        return cmd\n    }\n\n    /// Locks onto whichever currently detected subject region best matches a user tap on the viewfinder.\n    /// When nested boxes both contain `point` (e.g., `humanFace` inside `humanBody`, or `animalFace` inside\n    /// `animalBody`), automatically selects the tightest, most specific region so tapping a face locks the\n    /// face while tapping the torso locks the body!\n    @discardableResult\n    public mutating func lockTarget(near point: NormalizedPoint) -> DetectedSubject? {\n        guard !detectedSubjects.isEmpty else { return nil }\n        let containing = detectedSubjects.filter { $0.boundingBox.contains(point) }\n        if !containing.isEmpty {\n            let best = containing.min { a, b in\n                let areaRatio = a.boundingBox.area / max(0.0001, b.boundingBox.area)\n                if areaRatio > 0.85 && areaRatio < 1.18 {\n                    if a.regionKind.specificityRank != b.regionKind.specificityRank {\n                        return a.regionKind.specificityRank > b.regionKind.specificityRank\n                    }\n                    return a.confidence > b.confidence\n                }\n                return a.boundingBox.area < b.boundingBox.area\n            }\n            if let best {\n                activeTarget = best\n                isUserPinned = true\n                return best\n            }\n        }\n        let nearest = detectedSubjects.min { a, b in\n            Self.distance(from: point, to: a.boundingBox) < Self.distance(from: point, to: b.boundingBox)\n        }\n        if let nearest,\n           Self.distance(from: point, to: nearest.boundingBox) <= 0.07\n            || hypot(nearest.center.x - point.x, nearest.center.y - point.y) <= 0.16 {\n            activeTarget = nearest\n            isUserPinned = true\n            return nearest\n        }\n        return nil\n    }\n\n    /// Tap-to-Follow: automatically determines the best tracking bounding box at `point`:\n    /// 1. Tightest containing detected region (`humanFace` vs `humanBody`, `animalFace` vs `animalBody`, `vehicle`, `ball`)\n    /// 2. Best containing Vision salient object box (`salientObjectBoxes`) for arbitrary desk/real-world objects\n    /// 3. Fallback tight custom tracking box centered on `point` (`customPoint`) to avoid grabbing background\n    @discardableResult\n    public mutating func pinTarget(\n        at point: NormalizedPoint,\n        salientObjectBoxes: [NormalizedRect] = [],\n        defaultBoxWidth: Double = 0.13,\n        defaultBoxHeight: Double = 0.13,\n        framingTarget: NormalizedPoint = .center,\n        maxStereoSafeVelocityDegPerSec: Double = 32.0,\n        orientation: DeviceOrientation = .portrait\n    ) -> DetectedSubject {\n        if let matched = lockTarget(near: point) {\n            let cmd = Self.computeFollowCommand(\n                subjectCenter: matched.center,\n                framingTarget: framingTarget,\n                maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n                orientation: orientation\n            )\n            lastFollowCommand = cmd\n            return matched\n        }\n\n        // Auto-snap to the tightest salient object box containing the tap point (ignoring near-fullscreen boxes)\n        let matchingSalient = salientObjectBoxes\n            .filter { $0.contains(point) && $0.area >= 0.004 && $0.area <= 0.65 }\n            .min { $0.area < $1.area }\n\n        let targetBox: NormalizedRect\n        let regionKind: SubjectTrackingRegionKind\n        let label: String\n        if let salient = matchingSalient {\n            targetBox = salient\n            regionKind = .salientObject\n            label = \"Object\"\n        } else {\n            let boxW = min(max(defaultBoxWidth, 0.08), 0.50)\n            let boxH = min(max(defaultBoxHeight, 0.08), 0.50)\n            let clampedX = min(max(point.x - boxW / 2.0, 0.0), 1.0 - boxW)\n            let clampedY = min(max(point.y - boxH / 2.0, 0.0), 1.0 - boxH)\n            targetBox = NormalizedRect(x: clampedX, y: clampedY, width: boxW, height: boxH)\n            regionKind = .customPoint\n            label = \"Target\"\n        }\n\n        let custom = DetectedSubject(\n            id: Self.pinnedCustomTargetID,\n            category: enabledCategories.first ?? .face,\n            regionKind: regionKind,\n            boundingBox: targetBox,\n            confidence: 1.0,\n            label: label\n        )\n        activeTarget = custom\n        isUserPinned = true\n        lastFollowCommand = Self.computeFollowCommand(\n            subjectCenter: custom.center,\n            framingTarget: framingTarget,\n            maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n            orientation: orientation\n        )\n        return custom\n    }\n\n    private static func distance(from p: NormalizedPoint, to rect: NormalizedRect) -> Double {\n        let dx = max(rect.x - p.x, 0.0, p.x - (rect.x + rect.width))\n        let dy = max(rect.y - p.y, 0.0, p.y - (rect.y + rect.height))\n        return hypot(dx, dy)\n    }\n\n    /// Updates the moving bounding box of a user-pinned target from high-frequency Vision `VNTrackObjectRequest`\n    /// frames (~20 Hz) so the on-screen selection window glides continuously with the tracked object.\n    @discardableResult\n    public mutating func updatePinnedObjectBox(\n        _ boundingBox: NormalizedRect,\n        confidence: Double,\n        framingTarget: NormalizedPoint = .center,\n        maxStereoSafeVelocityDegPerSec: Double = 32.0,\n        orientation: DeviceOrientation = .portrait\n    ) -> GimbalFollowCommand? {\n        guard isEnabled, isUserPinned, let current = activeTarget else {\n            return nil\n        }\n        let updated = DetectedSubject(\n            id: current.id,\n            category: current.category,\n            regionKind: current.regionKind,\n            boundingBox: boundingBox,\n            confidence: confidence,\n            label: current.label\n        )\n        activeTarget = updated\n        // Keep matching detectedSubjects entry in sync if the pinned target is also in detectedSubjects\n        if let idx = detectedSubjects.firstIndex(where: { $0.id == updated.id }) {\n            detectedSubjects[idx] = updated\n        }\n        let cmd = Self.computeFollowCommand(\n            subjectCenter: updated.center,\n            framingTarget: framingTarget,\n            maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n            orientation: orientation\n        )\n        lastFollowCommand = cmd\n        return cmd\n    }\n\n    /// Snaps a user-pinned custom target box to a higher-precision bounding box returned by\n    /// on-demand Apple Vision Foreground Instance Segmentation / Rectangle Detection (~25 ms after tap).\n    @discardableResult\n    public mutating func refinePinnedTargetBox(\n        _ boundingBox: NormalizedRect,\n        regionKind: SubjectTrackingRegionKind = .salientObject,\n        framingTarget: NormalizedPoint = .center,\n        maxStereoSafeVelocityDegPerSec: Double = 32.0,\n        orientation: DeviceOrientation = .portrait\n    ) -> DetectedSubject? {\n        guard isEnabled, isPinnedCustomTarget, let current = activeTarget else {\n            return nil\n        }\n        let refined = DetectedSubject(\n            id: current.id,\n            category: current.category,\n            regionKind: regionKind,\n            boundingBox: boundingBox,\n            confidence: 1.0,\n            label: regionKind == .salientObject ? \"Object\" : current.label\n        )\n        activeTarget = refined\n        lastFollowCommand = Self.computeFollowCommand(\n            subjectCenter: refined.center,\n            framingTarget: framingTarget,\n            maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n            orientation: orientation\n        )\n        return refined\n    }\n\n    /// Extracts the pixel-tight bounding box of the exact foreground object instance tapped at\n    /// `tapBufferPoint` (top-left normalized `0...1`) from a Vision `VNInstanceMaskObservation.instanceMask`\n    /// (`OneComponent8` pixel buffer where `0` = background and `1...255` = distinct object instances).\n    ///\n    /// Separates adjacent bottles/cans/jars cleanly and searches a tiny edge radius (~3.5%) if the user\n    /// tapped slightly off the edge of a thin bottle neck or wrapper corner.\n    public static func extractInstanceBoundingBox(\n        maskBytes: UnsafePointer<UInt8>,\n        width: Int,\n        height: Int,\n        bytesPerRow: Int,\n        tapBufferPoint: NormalizedPoint\n    ) -> NormalizedRect? {\n        guard width > 4, height > 4, bytesPerRow >= width else { return nil }\n        let cx = min(max(Int((tapBufferPoint.x * Double(width - 1)).rounded()), 0), width - 1)\n        let cy = min(max(Int((tapBufferPoint.y * Double(height - 1)).rounded()), 0), height - 1)\n\n        var targetInstance = maskBytes[cy * bytesPerRow + cx]\n        if targetInstance == 0 {\n            let maxRadius = max(3, min(width, height) / 28)\n            var found: UInt8 = 0\n            outer: for r in 1...maxRadius {\n                let minY = max(0, cy - r)\n                let maxY = min(height - 1, cy + r)\n                let minX = max(0, cx - r)\n                let maxX = min(width - 1, cx + r)\n                for x in minX...maxX {\n                    let topVal = maskBytes[minY * bytesPerRow + x]\n                    if topVal != 0 { found = topVal; break outer }\n                    let botVal = maskBytes[maxY * bytesPerRow + x]\n                    if botVal != 0 { found = botVal; break outer }\n                }\n                for y in minY...maxY {\n                    let leftVal = maskBytes[y * bytesPerRow + minX]\n                    if leftVal != 0 { found = leftVal; break outer }\n                    let rightVal = maskBytes[y * bytesPerRow + maxX]\n                    if rightVal != 0 { found = rightVal; break outer }\n                }\n            }\n            targetInstance = found\n        }\n        guard targetInstance != 0 else { return nil }\n\n        let stride = (width >= 256 && height >= 256) ? 2 : 1\n        var minX = width\n        var maxX = -1\n        var minY = height\n        var maxY = -1\n\n        var y = 0\n        while y < height {\n            let row = maskBytes.advanced(by: y * bytesPerRow)\n            var x = 0\n            while x < width {\n                if row[x] == targetInstance {\n                    if x < minX { minX = x }\n                    if x > maxX { maxX = x }\n                    if y < minY { minY = y }\n                    if y > maxY { maxY = y }\n                }\n                x += stride\n            }\n            y += stride\n        }\n        guard maxX >= minX, maxY >= minY else { return nil }\n\n        let w = Double(maxX - minX + stride) / Double(width)\n        let h = Double(maxY - minY + stride) / Double(height)\n        let area = w * h\n        guard area >= 0.0025, area <= 0.82 else { return nil }\n\n        // Subtle 1% margin so tracking corner ticks hug the bottle/package without clipping its rim\n        let padX = min(0.012, w * 0.05)\n        let padY = min(0.012, h * 0.05)\n        let left = max(0.0, Double(minX) / Double(width) - padX)\n        let top = max(0.0, Double(minY) / Double(height) - padY)\n        let right = min(1.0, Double(maxX + stride) / Double(width) + padX)\n        let bottom = min(1.0, Double(maxY + stride) / Double(height) + padY)\n        return NormalizedRect(x: left, y: top, width: right - left, height: bottom - top)\n    }\n\n    /// 3-tier object box selector for arbitrary tapped items (bottles, jars, snack wrappers, boxes):\n    /// 1. Pixel-exact Foreground Instance Mask box (best for bottles, cans, jars, cups & 3D items)\n    /// 2. Tightest containing detected Rectangle box (best for flat wrappers, pouches, cartons & cards)\n    /// 3. Tightest containing Saliency box (general fallback)\n    public static func selectBestSegmentedObjectBox(\n        at viewfinderPoint: NormalizedPoint,\n        instanceBox: NormalizedRect?,\n        rectangleBoxes: [NormalizedRect],\n        salientBoxes: [NormalizedRect]\n    ) -> NormalizedRect? {\n        if let inst = instanceBox, inst.area >= 0.0025, inst.area <= 0.82 {\n            return inst\n        }\n        if let bestRect = rectangleBoxes\n            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.003 && $0.area <= 0.72 })\n            .min(by: { $0.area < $1.area }) {\n            return bestRect\n        }\n        if let bestSalient = salientBoxes\n            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.004 && $0.area <= 0.65 })\n            .min(by: { $0.area < $1.area }) {\n            return bestSalient\n        }\n        return nil\n    }\n\n    /// Releases manual tap-to-follow pin and returns to automatic AI subject selection.\n    public mutating func clearPinnedTarget() {\n        let wasCustom = isPinnedCustomTarget\n        isUserPinned = false\n        if wasCustom {\n            activeTarget = nil\n            lastFollowCommand = nil\n        }\n    }\n\n    /// Smooth, anti-hunting cinematic auto-zoom framing policy (opt-in, default OFF).\n    /// Keeps the tracked subject comfortably sized within `22%...44%` of the viewfinder frame:\n    /// - Inside deadband (`0.22...0.44`): returns `nil` (zero zoom hunting)\n    /// - Too small (`< 0.22`): smoothly damps zoom IN toward `maxZoom`\n    /// - Too large (`> 0.44`): smoothly damps zoom OUT toward `minZoom` (`1.0×` in 3D Spatial mode, `0.5×` in 2D)\n    public static func computeAutoZoomTarget(\n        currentZoom: Double,\n        subjectBox: NormalizedRect,\n        minZoom: Double = 1.0,\n        maxZoom: Double = 3.0\n    ) -> Double? {\n        let sizeRatio = max(subjectBox.width, subjectBox.height)\n        guard sizeRatio > 0.02 else { return nil }\n        let lowerBand = 0.22\n        let upperBand = 0.44\n        guard sizeRatio < lowerBand || sizeRatio > upperBand else { return nil }\n\n        let targetRatio = sizeRatio < lowerBand ? 0.30 : 0.34\n        let rawIdeal = currentZoom * (targetRatio / max(0.08, sizeRatio))\n        let damping = sizeRatio < lowerBand ? 0.30 : 0.35\n        let blended = currentZoom + (rawIdeal - currentZoom) * damping\n        let clamped = min(max(blended, minZoom), maxZoom)\n        let rounded = (clamped * 20.0).rounded() / 20.0\n        guard abs(rounded - currentZoom) >= 0.08 else { return nil }\n        return rounded\n    }\n\n    /// Determines whether live hardware AF/AE should immediately refresh on the tracked object.\n    /// Triggers on 2D lateral shift, Z-axis depth/scale change (object moving closer/farther while center\n    /// stays still), or periodic heartbeat to prevent focus/metering drift on close-up objects.\n    public static func shouldRefreshTrackedAF(\n        previousBox: NormalizedRect?,\n        currentBox: NormalizedRect,\n        elapsedSeconds: Double\n    ) -> Bool {\n        guard let prev = previousBox else { return true }\n        guard elapsedSeconds >= 0.20 else { return false }\n        let centerMoved = hypot(currentBox.center.x - prev.center.x, currentBox.center.y - prev.center.y)\n        if centerMoved >= 0.028 {\n            return true\n        }\n        let prevArea = max(0.0001, prev.area)\n        let curArea = max(0.0001, currentBox.area)\n        let areaRatio = max(curArea / prevArea, prevArea / curArea)\n        if areaRatio >= 1.10 {\n            return true\n        }\n        let wRatio = max(currentBox.width / max(0.001, prev.width), prev.width / max(0.001, currentBox.width))\n        let hRatio = max(currentBox.height / max(0.001, prev.height), prev.height / max(0.001, currentBox.height))\n        if wRatio >= 1.06 || hRatio >= 1.06 {\n            return true\n        }\n        return elapsedSeconds >= 0.75\n    }\n\n    /// Computes stereo-safe DockKit gimbal pan/tilt angular velocity (deg/s) mapped to the phone's\n    /// true physical gravity axes (`portrait`, `landscapeLeft`, `landscapeRight`, `portraitUpsideDown`).\n    /// Positive `panVelocityDegPerSec` = pan physically RIGHT; positive `tiltVelocityDegPerSec` = tilt physically UP.\n    public static func computeFollowCommand(\n        subjectCenter: NormalizedPoint,\n        framingTarget: NormalizedPoint = .center,\n        deadzone: Double = 0.045,\n        maxVelocityDegPerSec: Double = 32.0,\n        orientation: DeviceOrientation = .portrait\n    ) -> GimbalFollowCommand {\n        let dx = subjectCenter.x - framingTarget.x\n        let dy = subjectCenter.y - framingTarget.y\n        let panError: Double\n        let tiltError: Double\n        switch orientation {\n        case .portrait:\n            panError = dx\n            tiltError = -dy\n        case .landscapeLeft:\n            // Portrait-locked window rotated 90° CCW physically: +Y is physical RIGHT, -X is physical UP\n            panError = dy\n            tiltError = -dx\n        case .landscapeRight:\n            // Portrait-locked window rotated 90° CW physically: -Y is physical RIGHT, +X is physical UP\n            panError = -dy\n            tiltError = dx\n        case .portraitUpsideDown:\n            panError = -dx\n            tiltError = dy\n        }\n        let isCentered = abs(panError) <= deadzone && abs(tiltError) <= deadzone\n        if isCentered {\n            return GimbalFollowCommand(\n                targetPoint: subjectCenter,\n                panVelocityDegPerSec: 0,\n                tiltVelocityDegPerSec: 0,\n                isCentered: true\n            )\n        }\n        // Proportional gain clamped strictly to stereo-safe gimbal angular velocity (prevents Vision Pro nausea)\n        let rawPan = panError * 95.0\n        let rawTilt = tiltError * 70.0\n        let pan = min(max(rawPan, -maxVelocityDegPerSec), maxVelocityDegPerSec)\n        let tilt = min(max(rawTilt, -maxVelocityDegPerSec * 0.75), maxVelocityDegPerSec * 0.75)\n        return GimbalFollowCommand(\n            targetPoint: subjectCenter,\n            panVelocityDegPerSec: (pan * 10.0).rounded() / 10.0,\n            tiltVelocityDegPerSec: (tilt * 10.0).rounded() / 10.0,\n            isCentered: false\n        )\n    }\n\n    private func scoreStickyMatch(candidate: DetectedSubject, previous: DetectedSubject) -> Double {\n        let iou = candidate.boundingBox.iou(with: previous.boundingBox)\n        let dist = hypot(candidate.center.x - previous.center.x, candidate.center.y - previous.center.y)\n        let proximity = max(0.0, 1.0 - dist * 2.5)\n        let sameRegionBonus = candidate.regionKind == previous.regionKind ? 0.40 : (candidate.category == previous.category ? 0.12 : 0.0)\n        return iou * 0.50 + proximity * 0.40 + sameRegionBonus\n    }\n\n    private func pickPrimaryTarget(from list: [DetectedSubject], near target: NormalizedPoint) -> DetectedSubject? {\n        list.max { a, b in\n            let scoreA = a.confidence * 0.6 + max(0.0, 1.0 - hypot(a.center.x - target.x, a.center.y - target.y)) * 0.4\n            let scoreB = b.confidence * 0.6 + max(0.0, 1.0 - hypot(b.center.x - target.x, b.center.y - target.y)) * 0.4\n            return scoreA < scoreB\n        }\n    }\n}\n"
+      "sourceCode": "import Foundation\n\n/// Subject categories supported by Camera Duo's Apple Vision + DockKit Auto-Follow tracker.\npublic enum TrackableSubjectCategory: String, Codable, CaseIterable, Hashable, Sendable, Identifiable {\n    case face = \"face\"\n    case animal = \"animal\"\n    case vehicle = \"vehicle\"\n    case ball = \"ball\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .face: return \"Face\"\n        case .animal: return \"Animal\"\n        case .vehicle: return \"Vehicle\"\n        case .ball: return \"Ball\"\n        }\n    }\n\n    public var shortLocalizedName: String {\n        switch self {\n        case .face: return \"人臉\"\n        case .animal: return \"動物\"\n        case .vehicle: return \"載具\"\n        case .ball: return \"球體\"\n        }\n    }\n\n    public var systemImage: String {\n        switch self {\n        case .face: return \"face.smiling\"\n        case .animal: return \"pawprint.fill\"\n        case .vehicle: return \"car.fill\"\n        case .ball: return \"soccerball\"\n        }\n    }\n\n    /// Maps Apple `VNClassifyImageRequest` / `VNRecognizeAnimalsRequest` taxonomy identifiers\n    /// into Camera Duo's four high-signal DockKit tracking categories.\n    public static func classify(visionIdentifier: String) -> TrackableSubjectCategory? {\n        let key = visionIdentifier.lowercased()\n        let ballTokens = [\n            \"ball\", \"soccer\", \"basketball\", \"tennis\", \"baseball\", \"volleyball\",\n            \"football\", \"golf\", \"bowling\", \"billiard\", \"ping_pong\", \"rugby\"\n        ]\n        if ballTokens.contains(where: { key.contains($0) }) {\n            return .ball\n        }\n\n        let vehicleTokens = [\n            \"car\", \"vehicle\", \"automobile\", \"truck\", \"bus\", \"van\", \"suv\",\n            \"motorcycle\", \"motorbike\", \"bicycle\", \"bike\", \"scooter\", \"train\",\n            \"airplane\", \"aircraft\", \"boat\", \"ship\", \"yacht\", \"helicopter\", \"drone\"\n        ]\n        if vehicleTokens.contains(where: { key.contains($0) }) {\n            return .vehicle\n        }\n\n        let animalTokens = [\n            \"cat\", \"dog\", \"animal\", \"pet\", \"bird\", \"horse\", \"puppy\", \"kitten\",\n            \"wildlife\", \"mammal\", \"rabbit\", \"deer\", \"bear\", \"fox\", \"duck\", \"seal\"\n        ]\n        if animalTokens.contains(where: { key.contains($0) }) {\n            return .animal\n        }\n\n        let faceTokens = [\"face\", \"person\", \"human\", \"portrait\", \"head\"]\n        if faceTokens.contains(where: { key.contains($0) }) {\n            return .face\n        }\n\n        return nil\n    }\n}\n\npublic extension NormalizedPoint {\n    /// Converts a visible `.resizeAspectFill` viewfinder normalized point into raw back-camera\n    /// `AVCaptureDevice.focusPointOfInterest` / `exposurePointOfInterest` sensor coordinates (`0...1`).\n    func viewfinderToCaptureDevicePoint(\n        previewRotationAngle: Double,\n        bufferAspect: Double,\n        viewportAspect: Double\n    ) -> NormalizedPoint {\n        var bufX = x\n        var bufY = y\n        if bufferAspect > 0, viewportAspect > 0 {\n            if bufferAspect > viewportAspect {\n                let visW = viewportAspect / bufferAspect\n                let marginX = (1.0 - visW) / 2.0\n                bufX = marginX + x * visW\n            } else if bufferAspect < viewportAspect {\n                let visH = bufferAspect / viewportAspect\n                let marginY = (1.0 - visH) / 2.0\n                bufY = marginY + y * visH\n            }\n        }\n        let normalizedAngle = ((Int(previewRotationAngle.rounded()) % 360) + 360) % 360\n        let sensorX: Double\n        let sensorY: Double\n        switch normalizedAngle {\n        case 90:\n            // Portrait-locked iPhone preview (90° CW): portrait (x, y) -> landscape sensor (y, 1 - x)\n            sensorX = bufY\n            sensorY = 1.0 - bufX\n        case 270:\n            sensorX = 1.0 - bufY\n            sensorY = bufX\n        case 180:\n            sensorX = 1.0 - bufX\n            sensorY = 1.0 - bufY\n        default:\n            sensorX = bufX\n            sensorY = bufY\n        }\n        return NormalizedPoint(\n            x: min(max(sensorX, 0.0), 1.0),\n            y: min(max(sensorY, 0.0), 1.0)\n        )\n    }\n}\n\n/// Normalized bounding rectangle in top-left SwiftUI viewfinder coordinates (`0...1`).\npublic struct NormalizedRect: Equatable, Codable, Sendable {\n    public let x: Double\n    public let y: Double\n    public let width: Double\n    public let height: Double\n\n    public init(x: Double, y: Double, width: Double, height: Double) {\n        let clampedX = min(max(x, 0.0), 1.0)\n        let clampedY = min(max(y, 0.0), 1.0)\n        self.x = clampedX\n        self.y = clampedY\n        self.width = min(max(width, 0.0), 1.0 - clampedX)\n        self.height = min(max(height, 0.0), 1.0 - clampedY)\n    }\n\n    /// Converts an Apple Vision bottom-left normalized rect into top-left viewfinder coordinates.\n    public static func fromVisionBottomLeft(x: Double, y: Double, width: Double, height: Double) -> NormalizedRect {\n        NormalizedRect(x: x, y: 1.0 - y - height, width: width, height: height)\n    }\n\n    /// Converts a top-left Vision/buffer normalized rect into visible `.resizeAspectFill` viewfinder coordinates.\n    public func bufferToViewfinder(bufferAspect: Double, viewportAspect: Double) -> NormalizedRect {\n        guard bufferAspect > 0, viewportAspect > 0 else { return self }\n        if bufferAspect > viewportAspect {\n            let visW = viewportAspect / bufferAspect\n            let marginX = (1.0 - visW) / 2.0\n            let left = (x - marginX) / visW\n            let right = ((x + width) - marginX) / visW\n            let clampedLeft = min(max(left, 0.0), 1.0)\n            let clampedRight = min(max(right, clampedLeft), 1.0)\n            return NormalizedRect(x: clampedLeft, y: y, width: clampedRight - clampedLeft, height: height)\n        } else if bufferAspect < viewportAspect {\n            let visH = bufferAspect / viewportAspect\n            let marginY = (1.0 - visH) / 2.0\n            let top = (y - marginY) / visH\n            let bottom = ((y + height) - marginY) / visH\n            let clampedTop = min(max(top, 0.0), 1.0)\n            let clampedBottom = min(max(bottom, clampedTop), 1.0)\n            return NormalizedRect(x: x, y: clampedTop, width: width, height: clampedBottom - clampedTop)\n        }\n        return self\n    }\n\n    /// Converts a top-left `.resizeAspectFill` viewfinder normalized rect into oriented buffer coordinates.\n    public func viewfinderToBuffer(bufferAspect: Double, viewportAspect: Double) -> NormalizedRect {\n        guard bufferAspect > 0, viewportAspect > 0 else { return self }\n        if bufferAspect > viewportAspect {\n            let visW = viewportAspect / bufferAspect\n            let marginX = (1.0 - visW) / 2.0\n            return NormalizedRect(x: marginX + x * visW, y: y, width: width * visW, height: height)\n        } else if bufferAspect < viewportAspect {\n            let visH = bufferAspect / viewportAspect\n            let marginY = (1.0 - visH) / 2.0\n            return NormalizedRect(x: x, y: marginY + y * visH, width: width, height: height * visH)\n        }\n        return self\n    }\n\n    public var center: NormalizedPoint {\n        NormalizedPoint(x: x + width / 2.0, y: y + height / 2.0)\n    }\n\n    public var area: Double {\n        width * height\n    }\n\n    public func contains(_ point: NormalizedPoint) -> Bool {\n        point.x >= x && point.x <= (x + width) && point.y >= y && point.y <= (y + height)\n    }\n\n    public func iou(with other: NormalizedRect) -> Double {\n        let interLeft = max(x, other.x)\n        let interTop = max(y, other.y)\n        let interRight = min(x + width, other.x + other.width)\n        let interBottom = min(y + height, other.y + other.height)\n        let interW = max(0.0, interRight - interLeft)\n        let interH = max(0.0, interBottom - interTop)\n        let interArea = interW * interH\n        let unionArea = area + other.area - interArea\n        guard unionArea > 0 else { return 0 }\n        return interArea / unionArea\n    }\n}\n\n/// Fine-grained tracking region automatically selected when tapping a subject or object.\npublic enum SubjectTrackingRegionKind: String, Codable, CaseIterable, Hashable, Sendable {\n    case humanFace = \"human_face\"\n    case humanBody = \"human_body\"\n    case animalFace = \"animal_face\"\n    case animalBody = \"animal_body\"\n    case vehicle = \"vehicle\"\n    case ball = \"ball\"\n    case salientObject = \"salient_object\"\n    case customPoint = \"custom_point\"\n\n    public var systemImage: String {\n        switch self {\n        case .humanFace: return \"face.smiling\"\n        case .humanBody: return \"figure.stand\"\n        case .animalFace: return \"pawprint.circle.fill\"\n        case .animalBody: return \"pawprint.fill\"\n        case .vehicle: return \"car.fill\"\n        case .ball: return \"soccerball\"\n        case .salientObject: return \"viewfinder\"\n        case .customPoint: return \"scope\"\n        }\n    }\n\n    public func localizedName(for language: CameraDuoLanguage) -> String {\n        switch (self, language.resolved) {\n        case (.humanFace, .en): return \"Face\"\n        case (.humanBody, .en): return \"Body\"\n        case (.animalFace, .en): return \"Pet Face\"\n        case (.animalBody, .en): return \"Pet Body\"\n        case (.vehicle, .en): return \"Vehicle\"\n        case (.ball, .en): return \"Ball\"\n        case (.salientObject, .en): return \"Object\"\n        case (.customPoint, .en): return \"Target\"\n\n        case (.humanFace, .ja): return \"人顔\"\n        case (.humanBody, .ja): return \"人物\"\n        case (.animalFace, .ja): return \"動物の顔\"\n        case (.animalBody, .ja): return \"動物の体\"\n        case (.vehicle, .ja): return \"乗物\"\n        case (.ball, .ja): return \"ボール\"\n        case (.salientObject, .ja): return \"被写体\"\n        case (.customPoint, .ja): return \"対象\"\n\n        case (.humanFace, .ko): return \"얼굴\"\n        case (.humanBody, .ko): return \"인물\"\n        case (.animalFace, .ko): return \"동물 얼굴\"\n        case (.animalBody, .ko): return \"동물 몸\"\n        case (.vehicle, .ko): return \"차량\"\n        case (.ball, .ko): return \"공\"\n        case (.salientObject, .ko): return \"피사체\"\n        case (.customPoint, .ko): return \"대상\"\n\n        case (.humanFace, _): return \"人臉\"\n        case (.humanBody, _): return \"人體\"\n        case (.animalFace, _): return \"動物臉\"\n        case (.animalBody, _): return \"動物身體\"\n        case (.vehicle, _): return \"載具\"\n        case (.ball, _): return \"球體\"\n        case (.salientObject, _): return \"物件\"\n        case (.customPoint, _): return \"目標\"\n        }\n    }\n\n    /// Higher value wins tie-breaks when two overlapping boxes have nearly identical area.\n    public var specificityRank: Int {\n        switch self {\n        case .humanFace: return 7\n        case .animalFace: return 6\n        case .ball: return 5\n        case .humanBody: return 4\n        case .animalBody: return 3\n        case .vehicle: return 2\n        case .salientObject: return 1\n        case .customPoint: return 0\n        }\n    }\n\n    public static func defaultKind(for category: TrackableSubjectCategory) -> SubjectTrackingRegionKind {\n        switch category {\n        case .face: return .humanFace\n        case .animal: return .animalBody\n        case .vehicle: return .vehicle\n        case .ball: return .ball\n        }\n    }\n}\n\n/// A single recognized subject ready for viewfinder overlay and DockKit gimbal tracking.\npublic struct DetectedSubject: Equatable, Codable, Sendable, Identifiable {\n    public let id: String\n    public let category: TrackableSubjectCategory\n    public let regionKind: SubjectTrackingRegionKind\n    public let boundingBox: NormalizedRect\n    public let confidence: Double\n    public let label: String\n\n    public init(\n        id: String,\n        category: TrackableSubjectCategory,\n        regionKind: SubjectTrackingRegionKind? = nil,\n        boundingBox: NormalizedRect,\n        confidence: Double,\n        label: String\n    ) {\n        self.id = id\n        self.category = category\n        self.regionKind = regionKind ?? SubjectTrackingRegionKind.defaultKind(for: category)\n        self.boundingBox = boundingBox\n        self.confidence = min(max(confidence, 0.0), 1.0)\n        self.label = label\n    }\n\n    public var center: NormalizedPoint {\n        boundingBox.center\n    }\n}\n\n/// Stereo-safe DockKit gimbal follow command computed from the locked subject's viewport offset.\npublic struct GimbalFollowCommand: Equatable, Codable, Sendable {\n    public let targetPoint: NormalizedPoint\n    public let panVelocityDegPerSec: Double\n    public let tiltVelocityDegPerSec: Double\n    public let isCentered: Bool\n\n    public init(\n        targetPoint: NormalizedPoint,\n        panVelocityDegPerSec: Double,\n        tiltVelocityDegPerSec: Double,\n        isCentered: Bool\n    ) {\n        self.targetPoint = targetPoint\n        self.panVelocityDegPerSec = panVelocityDegPerSec\n        self.tiltVelocityDegPerSec = tiltVelocityDegPerSec\n        self.isCentered = isCentered\n    }\n}\n\n/// Pure-Swift deterministic multi-category subject tracking & DockKit follow state machine.\npublic struct SubjectTrackerState: Equatable, Codable, Sendable {\n    public static let pinnedCustomTargetID = \"pinned-target\"\n\n    public var isEnabled: Bool = false\n    public var enabledCategories: Set<TrackableSubjectCategory> = Set(TrackableSubjectCategory.allCases)\n    public var autoFollowDockKit: Bool = true\n    public var autoZoomEnabled: Bool = false\n    public var detectedSubjects: [DetectedSubject] = []\n    public var activeTarget: DetectedSubject?\n    public var isUserPinned: Bool = false\n    public var lastFollowCommand: GimbalFollowCommand?\n\n    public var isPinnedCustomTarget: Bool {\n        guard isUserPinned, let active = activeTarget else { return false }\n        return active.id == Self.pinnedCustomTargetID\n            || active.regionKind == .salientObject\n            || active.regionKind == .customPoint\n    }\n\n    public init(\n        isEnabled: Bool = false,\n        enabledCategories: Set<TrackableSubjectCategory> = Set(TrackableSubjectCategory.allCases),\n        autoFollowDockKit: Bool = true,\n        autoZoomEnabled: Bool = false,\n        detectedSubjects: [DetectedSubject] = [],\n        activeTarget: DetectedSubject? = nil,\n        isUserPinned: Bool = false,\n        lastFollowCommand: GimbalFollowCommand? = nil\n    ) {\n        self.isEnabled = isEnabled\n        self.enabledCategories = enabledCategories\n        self.autoFollowDockKit = autoFollowDockKit\n        self.autoZoomEnabled = autoZoomEnabled\n        self.detectedSubjects = detectedSubjects\n        self.activeTarget = activeTarget\n        self.isUserPinned = isUserPinned\n        self.lastFollowCommand = lastFollowCommand\n    }\n\n    public mutating func toggleCategory(_ category: TrackableSubjectCategory) {\n        if enabledCategories.contains(category) {\n            enabledCategories.remove(category)\n        } else {\n            enabledCategories.insert(category)\n            isEnabled = true\n        }\n        if enabledCategories.isEmpty {\n            isEnabled = false\n            detectedSubjects = []\n            activeTarget = nil\n            isUserPinned = false\n            lastFollowCommand = nil\n        }\n    }\n\n    /// Updates detections from Vision or FakeCamera, maintaining sticky lock on the active subject\n    /// and computing a smooth stereo-safe DockKit gimbal follow command.\n    @discardableResult\n    public mutating func ingest(\n        detections: [DetectedSubject],\n        framingTarget: NormalizedPoint = .center,\n        maxStereoSafeVelocityDegPerSec: Double = 32.0,\n        orientation: DeviceOrientation = .portrait\n    ) -> GimbalFollowCommand? {\n        guard isEnabled else {\n            detectedSubjects = []\n            activeTarget = nil\n            isUserPinned = false\n            lastFollowCommand = nil\n            return nil\n        }\n\n        let filtered = detections\n            .filter { det in\n                guard det.confidence >= 0.35 else { return false }\n                // Always surface foreground object hint boxes (bottles, packages, plushies, cups) when tracking is enabled\n                if det.regionKind == .salientObject {\n                    return true\n                }\n                return enabledCategories.contains(det.category)\n            }\n            .sorted { lhs, rhs in\n                if lhs.confidence != rhs.confidence {\n                    return lhs.confidence > rhs.confidence\n                }\n                return lhs.boundingBox.area > rhs.boundingBox.area\n            }\n        detectedSubjects = filtered\n\n        // When the user explicitly tapped an arbitrary object (tracked via Vision VNTrackObjectRequest),\n        // preserve that pinned target instead of letting unrelated auto-detections hijack it.\n        if isPinnedCustomTarget, let pinned = activeTarget {\n            let cmd = Self.computeFollowCommand(\n                subjectCenter: pinned.center,\n                framingTarget: framingTarget,\n                maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n                orientation: orientation\n            )\n            lastFollowCommand = cmd\n            return cmd\n        }\n\n        guard !filtered.isEmpty else {\n            if !isUserPinned {\n                activeTarget = nil\n                lastFollowCommand = nil\n            }\n            return nil\n        }\n\n        // Sticky lock: prefer the detection best matching the previous active target (exact ID or IoU + proximity)\n        if let previous = activeTarget {\n            if let exactID = filtered.first(where: { $0.id == previous.id }) {\n                activeTarget = exactID\n            } else {\n                let bestSticky = filtered.max { a, b in\n                    scoreStickyMatch(candidate: a, previous: previous) < scoreStickyMatch(candidate: b, previous: previous)\n                }\n                if let bestSticky, scoreStickyMatch(candidate: bestSticky, previous: previous) >= 0.25 {\n                    activeTarget = bestSticky\n                } else if !isUserPinned {\n                    activeTarget = pickPrimaryTarget(from: filtered, near: framingTarget)\n                }\n            }\n        } else {\n            activeTarget = pickPrimaryTarget(from: filtered, near: framingTarget)\n        }\n\n        guard let locked = activeTarget else {\n            lastFollowCommand = nil\n            return nil\n        }\n\n        let cmd = Self.computeFollowCommand(\n            subjectCenter: locked.center,\n            framingTarget: framingTarget,\n            maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n            orientation: orientation\n        )\n        lastFollowCommand = cmd\n        return cmd\n    }\n\n    /// Locks onto whichever currently detected subject region best matches a user tap on the viewfinder.\n    /// When nested boxes both contain `point` (e.g., `humanFace` inside `humanBody`, or `animalFace` inside\n    /// `animalBody`), automatically selects the tightest, most specific region so tapping a face locks the\n    /// face while tapping the torso locks the body!\n    @discardableResult\n    public mutating func lockTarget(near point: NormalizedPoint) -> DetectedSubject? {\n        guard !detectedSubjects.isEmpty else { return nil }\n        let containing = detectedSubjects.filter { $0.boundingBox.contains(point) }\n        if !containing.isEmpty {\n            let best = containing.min { a, b in\n                let areaRatio = a.boundingBox.area / max(0.0001, b.boundingBox.area)\n                if areaRatio > 0.85 && areaRatio < 1.18 {\n                    if a.regionKind.specificityRank != b.regionKind.specificityRank {\n                        return a.regionKind.specificityRank > b.regionKind.specificityRank\n                    }\n                    return a.confidence > b.confidence\n                }\n                return a.boundingBox.area < b.boundingBox.area\n            }\n            if let best {\n                activeTarget = best\n                isUserPinned = true\n                return best\n            }\n        }\n        let nearest = detectedSubjects.min { a, b in\n            Self.distance(from: point, to: a.boundingBox) < Self.distance(from: point, to: b.boundingBox)\n        }\n        if let nearest,\n           Self.distance(from: point, to: nearest.boundingBox) <= 0.07\n            || hypot(nearest.center.x - point.x, nearest.center.y - point.y) <= 0.16 {\n            activeTarget = nearest\n            isUserPinned = true\n            return nearest\n        }\n        return nil\n    }\n\n    /// Tap-to-Follow: automatically determines the best tracking bounding box at `point`:\n    /// 1. Tightest containing detected region (`humanFace` vs `humanBody`, `animalFace` vs `animalBody`, `vehicle`, `ball`)\n    /// 2. Best containing Vision salient object box (`salientObjectBoxes`) for arbitrary desk/real-world objects\n    /// 3. Fallback tight custom tracking box centered on `point` (`customPoint`) to avoid grabbing background\n    @discardableResult\n    public mutating func pinTarget(\n        at point: NormalizedPoint,\n        salientObjectBoxes: [NormalizedRect] = [],\n        defaultBoxWidth: Double = 0.13,\n        defaultBoxHeight: Double = 0.13,\n        framingTarget: NormalizedPoint = .center,\n        maxStereoSafeVelocityDegPerSec: Double = 32.0,\n        orientation: DeviceOrientation = .portrait\n    ) -> DetectedSubject {\n        if let matched = lockTarget(near: point) {\n            let cmd = Self.computeFollowCommand(\n                subjectCenter: matched.center,\n                framingTarget: framingTarget,\n                maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n                orientation: orientation\n            )\n            lastFollowCommand = cmd\n            return matched\n        }\n\n        // Auto-snap to the tightest salient object box containing the tap point (ignoring near-fullscreen boxes)\n        let matchingSalient = salientObjectBoxes\n            .filter { $0.contains(point) && $0.area >= 0.004 && $0.area <= 0.65 }\n            .min { $0.area < $1.area }\n\n        let targetBox: NormalizedRect\n        let regionKind: SubjectTrackingRegionKind\n        let label: String\n        if let salient = matchingSalient {\n            targetBox = salient\n            regionKind = .salientObject\n            label = \"Object\"\n        } else {\n            let boxW = min(max(defaultBoxWidth, 0.08), 0.50)\n            let boxH = min(max(defaultBoxHeight, 0.08), 0.50)\n            let clampedX = min(max(point.x - boxW / 2.0, 0.0), 1.0 - boxW)\n            let clampedY = min(max(point.y - boxH / 2.0, 0.0), 1.0 - boxH)\n            targetBox = NormalizedRect(x: clampedX, y: clampedY, width: boxW, height: boxH)\n            regionKind = .customPoint\n            label = \"Target\"\n        }\n\n        let custom = DetectedSubject(\n            id: Self.pinnedCustomTargetID,\n            category: enabledCategories.first ?? .face,\n            regionKind: regionKind,\n            boundingBox: targetBox,\n            confidence: 1.0,\n            label: label\n        )\n        activeTarget = custom\n        isUserPinned = true\n        lastFollowCommand = Self.computeFollowCommand(\n            subjectCenter: custom.center,\n            framingTarget: framingTarget,\n            maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n            orientation: orientation\n        )\n        return custom\n    }\n\n    private static func distance(from p: NormalizedPoint, to rect: NormalizedRect) -> Double {\n        let dx = max(rect.x - p.x, 0.0, p.x - (rect.x + rect.width))\n        let dy = max(rect.y - p.y, 0.0, p.y - (rect.y + rect.height))\n        return hypot(dx, dy)\n    }\n\n    /// Updates the moving bounding box of a user-pinned target from high-frequency Vision `VNTrackObjectRequest`\n    /// frames (~20 Hz) so the on-screen selection window glides continuously with the tracked object.\n    @discardableResult\n    public mutating func updatePinnedObjectBox(\n        _ boundingBox: NormalizedRect,\n        confidence: Double,\n        framingTarget: NormalizedPoint = .center,\n        maxStereoSafeVelocityDegPerSec: Double = 32.0,\n        orientation: DeviceOrientation = .portrait\n    ) -> GimbalFollowCommand? {\n        guard isEnabled, isUserPinned, let current = activeTarget else {\n            return nil\n        }\n        let updated = DetectedSubject(\n            id: current.id,\n            category: current.category,\n            regionKind: current.regionKind,\n            boundingBox: boundingBox,\n            confidence: confidence,\n            label: current.label\n        )\n        activeTarget = updated\n        // Keep matching detectedSubjects entry in sync if the pinned target is also in detectedSubjects\n        if let idx = detectedSubjects.firstIndex(where: { $0.id == updated.id }) {\n            detectedSubjects[idx] = updated\n        }\n        let cmd = Self.computeFollowCommand(\n            subjectCenter: updated.center,\n            framingTarget: framingTarget,\n            maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n            orientation: orientation\n        )\n        lastFollowCommand = cmd\n        return cmd\n    }\n\n    /// Snaps a user-pinned custom target box to a higher-precision bounding box returned by\n    /// on-demand Apple Vision Foreground Instance Segmentation / Rectangle Detection (~25 ms after tap).\n    @discardableResult\n    public mutating func refinePinnedTargetBox(\n        _ boundingBox: NormalizedRect,\n        regionKind: SubjectTrackingRegionKind = .salientObject,\n        framingTarget: NormalizedPoint = .center,\n        maxStereoSafeVelocityDegPerSec: Double = 32.0,\n        orientation: DeviceOrientation = .portrait\n    ) -> DetectedSubject? {\n        guard isEnabled, isPinnedCustomTarget, let current = activeTarget else {\n            return nil\n        }\n        let refined = DetectedSubject(\n            id: current.id,\n            category: current.category,\n            regionKind: regionKind,\n            boundingBox: boundingBox,\n            confidence: 1.0,\n            label: regionKind == .salientObject ? \"Object\" : current.label\n        )\n        activeTarget = refined\n        lastFollowCommand = Self.computeFollowCommand(\n            subjectCenter: refined.center,\n            framingTarget: framingTarget,\n            maxVelocityDegPerSec: maxStereoSafeVelocityDegPerSec,\n            orientation: orientation\n        )\n        return refined\n    }\n\n    /// Single-pass O(W*H) extractor returning pixel-tight bounding boxes for ALL distinct foreground\n    /// object instances (`1...255`) in a Vision `VNInstanceMaskObservation.instanceMask` (`OneComponent8`).\n    /// Powers live tappable candidate hint boxes for plushies, packages, bottles, jars & cups!\n    public static func extractAllInstanceBoundingBoxes(\n        maskBytes: UnsafePointer<UInt8>,\n        width: Int,\n        height: Int,\n        bytesPerRow: Int,\n        maxInstances: Int = 5\n    ) -> [NormalizedRect] {\n        guard width > 4, height > 4, bytesPerRow >= width else { return [] }\n        let stride = (width >= 256 && height >= 256) ? 2 : 1\n        var minX = [Int](repeating: width, count: 256)\n        var maxX = [Int](repeating: -1, count: 256)\n        var minY = [Int](repeating: height, count: 256)\n        var maxY = [Int](repeating: -1, count: 256)\n        var present = [Bool](repeating: false, count: 256)\n\n        var y = 0\n        while y < height {\n            let row = maskBytes.advanced(by: y * bytesPerRow)\n            var x = 0\n            while x < width {\n                let id = Int(row[x])\n                if id != 0 {\n                    present[id] = true\n                    if x < minX[id] { minX[id] = x }\n                    if x > maxX[id] { maxX[id] = x }\n                    if y < minY[id] { minY[id] = y }\n                    if y > maxY[id] { maxY[id] = y }\n                }\n                x += stride\n            }\n            y += stride\n        }\n\n        var boxes: [NormalizedRect] = []\n        for id in 1..<256 where present[id] && maxX[id] >= minX[id] && maxY[id] >= minY[id] {\n            let w = Double(maxX[id] - minX[id] + stride) / Double(width)\n            let h = Double(maxY[id] - minY[id] + stride) / Double(height)\n            let area = w * h\n            guard area >= 0.004, area <= 0.72 else { continue }\n            let padX = min(0.012, w * 0.05)\n            let padY = min(0.012, h * 0.05)\n            let left = max(0.0, Double(minX[id]) / Double(width) - padX)\n            let top = max(0.0, Double(minY[id]) / Double(height) - padY)\n            let right = min(1.0, Double(maxX[id] + stride) / Double(width) + padX)\n            let bottom = min(1.0, Double(maxY[id] + stride) / Double(height) + padY)\n            boxes.append(NormalizedRect(x: left, y: top, width: right - left, height: bottom - top))\n        }\n\n        // Prioritize medium-large centered foreground items first\n        boxes.sort { a, b in\n            let distA = hypot(a.center.x - 0.5, a.center.y - 0.5)\n            let distB = hypot(b.center.x - 0.5, b.center.y - 0.5)\n            let scoreA = a.area * 0.5 + max(0.0, 1.0 - distA) * 0.5\n            let scoreB = b.area * 0.5 + max(0.0, 1.0 - distB) * 0.5\n            return scoreA > scoreB\n        }\n        return Array(boxes.prefix(maxInstances))\n    }\n\n    /// Extracts the pixel-tight bounding box of the exact foreground object instance tapped at\n    /// `tapBufferPoint` (top-left normalized `0...1`) from a Vision `VNInstanceMaskObservation.instanceMask`\n    /// (`OneComponent8` pixel buffer where `0` = background and `1...255` = distinct object instances).\n    ///\n    /// Separates adjacent bottles/cans/jars cleanly and searches a tiny edge radius (~3.5%) if the user\n    /// tapped slightly off the edge of a thin bottle neck or wrapper corner.\n    public static func extractInstanceBoundingBox(\n        maskBytes: UnsafePointer<UInt8>,\n        width: Int,\n        height: Int,\n        bytesPerRow: Int,\n        tapBufferPoint: NormalizedPoint\n    ) -> NormalizedRect? {\n        guard width > 4, height > 4, bytesPerRow >= width else { return nil }\n        let cx = min(max(Int((tapBufferPoint.x * Double(width - 1)).rounded()), 0), width - 1)\n        let cy = min(max(Int((tapBufferPoint.y * Double(height - 1)).rounded()), 0), height - 1)\n\n        var targetInstance = maskBytes[cy * bytesPerRow + cx]\n        if targetInstance == 0 {\n            let maxRadius = max(3, min(width, height) / 28)\n            var found: UInt8 = 0\n            outer: for r in 1...maxRadius {\n                let minY = max(0, cy - r)\n                let maxY = min(height - 1, cy + r)\n                let minX = max(0, cx - r)\n                let maxX = min(width - 1, cx + r)\n                for x in minX...maxX {\n                    let topVal = maskBytes[minY * bytesPerRow + x]\n                    if topVal != 0 { found = topVal; break outer }\n                    let botVal = maskBytes[maxY * bytesPerRow + x]\n                    if botVal != 0 { found = botVal; break outer }\n                }\n                for y in minY...maxY {\n                    let leftVal = maskBytes[y * bytesPerRow + minX]\n                    if leftVal != 0 { found = leftVal; break outer }\n                    let rightVal = maskBytes[y * bytesPerRow + maxX]\n                    if rightVal != 0 { found = rightVal; break outer }\n                }\n            }\n            targetInstance = found\n        }\n        guard targetInstance != 0 else { return nil }\n\n        let stride = (width >= 256 && height >= 256) ? 2 : 1\n        var minX = width\n        var maxX = -1\n        var minY = height\n        var maxY = -1\n\n        var y = 0\n        while y < height {\n            let row = maskBytes.advanced(by: y * bytesPerRow)\n            var x = 0\n            while x < width {\n                if row[x] == targetInstance {\n                    if x < minX { minX = x }\n                    if x > maxX { maxX = x }\n                    if y < minY { minY = y }\n                    if y > maxY { maxY = y }\n                }\n                x += stride\n            }\n            y += stride\n        }\n        guard maxX >= minX, maxY >= minY else { return nil }\n\n        let w = Double(maxX - minX + stride) / Double(width)\n        let h = Double(maxY - minY + stride) / Double(height)\n        let area = w * h\n        guard area >= 0.0025, area <= 0.82 else { return nil }\n\n        // Subtle 1% margin so tracking corner ticks hug the bottle/package without clipping its rim\n        let padX = min(0.012, w * 0.05)\n        let padY = min(0.012, h * 0.05)\n        let left = max(0.0, Double(minX) / Double(width) - padX)\n        let top = max(0.0, Double(minY) / Double(height) - padY)\n        let right = min(1.0, Double(maxX + stride) / Double(width) + padX)\n        let bottom = min(1.0, Double(maxY + stride) / Double(height) + padY)\n        return NormalizedRect(x: left, y: top, width: right - left, height: bottom - top)\n    }\n\n    /// 3-tier object box selector for arbitrary tapped items (bottles, jars, snack wrappers, boxes):\n    /// 1. Pixel-exact Foreground Instance Mask box (best for bottles, cans, jars, cups & 3D items)\n    /// 2. Tightest containing detected Rectangle box (best for flat wrappers, pouches, cartons & cards)\n    /// 3. Tightest containing Saliency box (general fallback)\n    public static func selectBestSegmentedObjectBox(\n        at viewfinderPoint: NormalizedPoint,\n        instanceBox: NormalizedRect?,\n        rectangleBoxes: [NormalizedRect],\n        salientBoxes: [NormalizedRect]\n    ) -> NormalizedRect? {\n        if let inst = instanceBox, inst.area >= 0.0025, inst.area <= 0.82 {\n            return inst\n        }\n        if let bestRect = rectangleBoxes\n            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.003 && $0.area <= 0.72 })\n            .min(by: { $0.area < $1.area }) {\n            return bestRect\n        }\n        if let bestSalient = salientBoxes\n            .filter({ $0.contains(viewfinderPoint) && $0.area >= 0.004 && $0.area <= 0.65 })\n            .min(by: { $0.area < $1.area }) {\n            return bestSalient\n        }\n        return nil\n    }\n\n    /// Releases manual tap-to-follow pin and returns to automatic AI subject selection.\n    public mutating func clearPinnedTarget() {\n        let wasCustom = isPinnedCustomTarget\n        isUserPinned = false\n        if wasCustom {\n            activeTarget = nil\n            lastFollowCommand = nil\n        }\n    }\n\n    /// Smooth, anti-hunting cinematic auto-zoom framing policy (opt-in, default OFF).\n    /// Keeps the tracked subject comfortably sized within `22%...44%` of the viewfinder frame:\n    /// - Inside deadband (`0.22...0.44`): returns `nil` (zero zoom hunting)\n    /// - Too small (`< 0.22`): smoothly damps zoom IN toward `maxZoom`\n    /// - Too large (`> 0.44`): smoothly damps zoom OUT toward `minZoom` (`1.0×` in 3D Spatial mode, `0.5×` in 2D)\n    public static func computeAutoZoomTarget(\n        currentZoom: Double,\n        subjectBox: NormalizedRect,\n        minZoom: Double = 1.0,\n        maxZoom: Double = 3.0\n    ) -> Double? {\n        let sizeRatio = max(subjectBox.width, subjectBox.height)\n        guard sizeRatio > 0.02 else { return nil }\n        let lowerBand = 0.22\n        let upperBand = 0.44\n        guard sizeRatio < lowerBand || sizeRatio > upperBand else { return nil }\n\n        let targetRatio = sizeRatio < lowerBand ? 0.30 : 0.34\n        let rawIdeal = currentZoom * (targetRatio / max(0.08, sizeRatio))\n        let damping = sizeRatio < lowerBand ? 0.30 : 0.35\n        let blended = currentZoom + (rawIdeal - currentZoom) * damping\n        let clamped = min(max(blended, minZoom), maxZoom)\n        let rounded = (clamped * 20.0).rounded() / 20.0\n        guard abs(rounded - currentZoom) >= 0.08 else { return nil }\n        return rounded\n    }\n\n    /// Determines whether live hardware AF/AE should immediately refresh on the tracked object.\n    /// Triggers on 2D lateral shift, Z-axis depth/scale change (object moving closer/farther while center\n    /// stays still), or periodic heartbeat to prevent focus/metering drift on close-up objects.\n    public static func shouldRefreshTrackedAF(\n        previousBox: NormalizedRect?,\n        currentBox: NormalizedRect,\n        elapsedSeconds: Double\n    ) -> Bool {\n        guard let prev = previousBox else { return true }\n        guard elapsedSeconds >= 0.20 else { return false }\n        let centerMoved = hypot(currentBox.center.x - prev.center.x, currentBox.center.y - prev.center.y)\n        if centerMoved >= 0.028 {\n            return true\n        }\n        let prevArea = max(0.0001, prev.area)\n        let curArea = max(0.0001, currentBox.area)\n        let areaRatio = max(curArea / prevArea, prevArea / curArea)\n        if areaRatio >= 1.10 {\n            return true\n        }\n        let wRatio = max(currentBox.width / max(0.001, prev.width), prev.width / max(0.001, currentBox.width))\n        let hRatio = max(currentBox.height / max(0.001, prev.height), prev.height / max(0.001, currentBox.height))\n        if wRatio >= 1.06 || hRatio >= 1.06 {\n            return true\n        }\n        return elapsedSeconds >= 0.75\n    }\n\n    /// Computes stereo-safe DockKit gimbal pan/tilt angular velocity (deg/s) mapped to the phone's\n    /// true physical gravity axes (`portrait`, `landscapeLeft`, `landscapeRight`, `portraitUpsideDown`).\n    /// Positive `panVelocityDegPerSec` = pan physically RIGHT; positive `tiltVelocityDegPerSec` = tilt physically UP.\n    public static func computeFollowCommand(\n        subjectCenter: NormalizedPoint,\n        framingTarget: NormalizedPoint = .center,\n        deadzone: Double = 0.045,\n        maxVelocityDegPerSec: Double = 32.0,\n        orientation: DeviceOrientation = .portrait\n    ) -> GimbalFollowCommand {\n        let dx = subjectCenter.x - framingTarget.x\n        let dy = subjectCenter.y - framingTarget.y\n        let panError: Double\n        let tiltError: Double\n        switch orientation {\n        case .portrait:\n            panError = dx\n            tiltError = -dy\n        case .landscapeLeft:\n            // Portrait-locked window rotated 90° CCW physically: +Y is physical RIGHT, -X is physical UP\n            panError = dy\n            tiltError = -dx\n        case .landscapeRight:\n            // Portrait-locked window rotated 90° CW physically: -Y is physical RIGHT, +X is physical UP\n            panError = -dy\n            tiltError = dx\n        case .portraitUpsideDown:\n            panError = -dx\n            tiltError = dy\n        }\n        let isCentered = abs(panError) <= deadzone && abs(tiltError) <= deadzone\n        if isCentered {\n            return GimbalFollowCommand(\n                targetPoint: subjectCenter,\n                panVelocityDegPerSec: 0,\n                tiltVelocityDegPerSec: 0,\n                isCentered: true\n            )\n        }\n        // Proportional gain clamped strictly to stereo-safe gimbal angular velocity (prevents Vision Pro nausea)\n        let rawPan = panError * 95.0\n        let rawTilt = tiltError * 70.0\n        let pan = min(max(rawPan, -maxVelocityDegPerSec), maxVelocityDegPerSec)\n        let tilt = min(max(rawTilt, -maxVelocityDegPerSec * 0.75), maxVelocityDegPerSec * 0.75)\n        return GimbalFollowCommand(\n            targetPoint: subjectCenter,\n            panVelocityDegPerSec: (pan * 10.0).rounded() / 10.0,\n            tiltVelocityDegPerSec: (tilt * 10.0).rounded() / 10.0,\n            isCentered: false\n        )\n    }\n\n    private func scoreStickyMatch(candidate: DetectedSubject, previous: DetectedSubject) -> Double {\n        let iou = candidate.boundingBox.iou(with: previous.boundingBox)\n        let dist = hypot(candidate.center.x - previous.center.x, candidate.center.y - previous.center.y)\n        let proximity = max(0.0, 1.0 - dist * 2.5)\n        let sameRegionBonus = candidate.regionKind == previous.regionKind ? 0.40 : (candidate.category == previous.category ? 0.12 : 0.0)\n        return iou * 0.50 + proximity * 0.40 + sameRegionBonus\n    }\n\n    private func pickPrimaryTarget(from list: [DetectedSubject], near target: NormalizedPoint) -> DetectedSubject? {\n        list.max { a, b in\n            let scoreA = a.confidence * 0.6 + max(0.0, 1.0 - hypot(a.center.x - target.x, a.center.y - target.y)) * 0.4\n            let scoreB = b.confidence * 0.6 + max(0.0, 1.0 - hypot(b.center.x - target.x, b.center.y - target.y)) * 0.4\n            return scoreA < scoreB\n        }\n    }\n}\n"
     },
     "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
       "path": "Sources/CameraDuoCore/ThermalEndurancePredictor.swift",
@@ -13614,16 +13825,16 @@
           "hits": 5
         },
         "136": {
-          "hits": 92
+          "hits": 112
         },
         "137": {
-          "hits": 92
+          "hits": 112
         },
         "138": {
-          "hits": 92
+          "hits": 112
         },
         "139": {
-          "hits": 92
+          "hits": 112
         },
         "157": {
           "hits": 5
@@ -14215,7 +14426,7 @@
         {
           "name": "$s13CameraDuoCore15NormalizedPointV1x1yACSd_SdtcfC",
           "line": 136,
-          "hits": 92
+          "hits": 112
         },
         {
           "name": "$s13CameraDuoCore16StudioFormFactorO8classify5width6height14isRegularWidth0jK6Height0J3MacACSd_SdS3btFZ",
@@ -20679,11 +20890,394 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+        "shortSha": "5bb1f6d",
+        "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+        "author": "yongjhih",
+        "date": "2026-12-24T05:17:53.839Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 4233,
+          "covered": 3805,
+          "skipped": 428,
+          "pct": 89.89
+        },
+        "functions": {
+          "total": 578,
+          "covered": 481,
+          "skipped": 97,
+          "pct": 83.22
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 4233,
+            "covered": 3805,
+            "skipped": 428,
+            "pct": 89.89
+          },
+          "functions": {
+            "total": 578,
+            "covered": 481,
+            "skipped": 97,
+            "pct": 83.22
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 4233,
+            "covered": 3805,
+            "skipped": 428,
+            "pct": 89.89
+          },
+          "functions": {
+            "total": 578,
+            "covered": 481,
+            "skipped": 97,
+            "pct": 83.22
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 4233,
+            "covered": 3805,
+            "skipped": 428,
+            "pct": 89.89
+          },
+          "functions": {
+            "total": 578,
+            "covered": 481,
+            "skipped": 97,
+            "pct": 83.22
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 394,
+            "covered": 352,
+            "skipped": 42,
+            "pct": 89.34
+          },
+          "functions": {
+            "total": 106,
+            "covered": 91,
+            "skipped": 15,
+            "pct": 85.85
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 81,
+            "covered": 79,
+            "skipped": 2,
+            "pct": 97.53
+          },
+          "functions": {
+            "total": 15,
+            "covered": 13,
+            "skipped": 2,
+            "pct": 86.67
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1141,
+            "covered": 1042,
+            "skipped": 99,
+            "pct": 91.32
+          },
+          "functions": {
+            "total": 74,
+            "covered": 47,
+            "skipped": 27,
+            "pct": 63.51
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 350,
+            "covered": 335,
+            "skipped": 15,
+            "pct": 95.71
+          },
+          "functions": {
+            "total": 54,
+            "covered": 51,
+            "skipped": 3,
+            "pct": 94.44
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 113,
+            "covered": 113,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 815,
+            "covered": 676,
+            "skipped": 139,
+            "pct": 82.94
+          },
+          "functions": {
+            "total": 87,
+            "covered": 72,
+            "skipped": 15,
+            "pct": 82.76
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 312,
+            "covered": 268,
+            "skipped": 44,
+            "pct": 85.9
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/5b/b1f6d23166f8a1c31b71894ab80c161b0265f2.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/5b/b1f6d23166f8a1c31b71894ab80c161b0265f2.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "2f242c35ec89c08cf675d1f61e6e40f1d773fff2"
+      "main": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -20936,6 +21530,19 @@
         "branchesPct": 100,
         "linesCovered": 3726,
         "linesTotal": 4154
+      },
+      {
+        "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+        "shortSha": "5bb1f6d",
+        "date": "2026-12-24T05:17:53.839Z",
+        "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.89,
+        "functionsPct": 83.22,
+        "branchesPct": 100,
+        "linesCovered": 3805,
+        "linesTotal": 4233
       }
     ],
     "folders": {
@@ -21180,6 +21787,19 @@
           "branchesPct": 100,
           "linesCovered": 3726,
           "linesTotal": 4154
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.89,
+          "functionsPct": 83.22,
+          "branchesPct": 100,
+          "linesCovered": 3805,
+          "linesTotal": 4233
         }
       ],
       "Sources": [
@@ -21423,6 +22043,19 @@
           "branchesPct": 100,
           "linesCovered": 3726,
           "linesTotal": 4154
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.89,
+          "functionsPct": 83.22,
+          "branchesPct": 100,
+          "linesCovered": 3805,
+          "linesTotal": 4233
         }
       ],
       "Sources/SpatiallyCore": [
@@ -21668,6 +22301,19 @@
           "branchesPct": 100,
           "linesCovered": 3726,
           "linesTotal": 4154
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.89,
+          "functionsPct": 83.22,
+          "branchesPct": 100,
+          "linesCovered": 3805,
+          "linesTotal": 4233
         }
       ]
     },
@@ -24070,6 +24716,19 @@
           "branchesPct": 100,
           "linesCovered": 352,
           "linesTotal": 394
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.34,
+          "functionsPct": 85.85,
+          "branchesPct": 100,
+          "linesCovered": 352,
+          "linesTotal": 394
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -24078,6 +24737,19 @@
           "shortSha": "2f242c3",
           "date": "2026-12-24T05:10:10.401Z",
           "message": "feat(v1.0.0): launch Camera Duo — dual-lens 4K HDR Spatial Video Studio, DockKit native object follow, multi-region & instance-mask tracking, Z-depth AF/AE, opt-in Auto-Zoom & white baby seal icon",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -24100,6 +24772,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -24108,6 +24793,19 @@
           "shortSha": "2f242c3",
           "date": "2026-12-24T05:10:10.401Z",
           "message": "feat(v1.0.0): launch Camera Duo — dual-lens 4K HDR Spatial Video Studio, DockKit native object follow, multi-region & instance-mask tracking, Z-depth AF/AE, opt-in Auto-Zoom & white baby seal icon",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -24130,6 +24828,19 @@
           "branchesPct": 100,
           "linesCovered": 79,
           "linesTotal": 81
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.53,
+          "functionsPct": 86.67,
+          "branchesPct": 100,
+          "linesCovered": 79,
+          "linesTotal": 81
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -24138,6 +24849,19 @@
           "shortSha": "2f242c3",
           "date": "2026-12-24T05:10:10.401Z",
           "message": "feat(v1.0.0): launch Camera Duo — dual-lens 4K HDR Spatial Video Studio, DockKit native object follow, multi-region & instance-mask tracking, Z-depth AF/AE, opt-in Auto-Zoom & white baby seal icon",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.32,
+          "functionsPct": 63.51,
+          "branchesPct": 100,
+          "linesCovered": 1042,
+          "linesTotal": 1141
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 91.32,
@@ -24160,6 +24884,19 @@
           "branchesPct": 100,
           "linesCovered": 93,
           "linesTotal": 93
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
         }
       ],
       "Sources/CameraDuoCore/RecordingSessionState.swift": [
@@ -24168,6 +24905,19 @@
           "shortSha": "2f242c3",
           "date": "2026-12-24T05:10:10.401Z",
           "message": "feat(v1.0.0): launch Camera Duo — dual-lens 4K HDR Spatial Video Studio, DockKit native object follow, multi-region & instance-mask tracking, Z-depth AF/AE, opt-in Auto-Zoom & white baby seal icon",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 95.71,
+          "functionsPct": 94.44,
+          "branchesPct": 100,
+          "linesCovered": 335,
+          "linesTotal": 350
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 95.71,
@@ -24190,6 +24940,19 @@
           "branchesPct": 100,
           "linesCovered": 113,
           "linesTotal": 113
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 113,
+          "linesTotal": 113
         }
       ],
       "Sources/CameraDuoCore/StereoExportConfig.swift": [
@@ -24198,6 +24961,19 @@
           "shortSha": "2f242c3",
           "date": "2026-12-24T05:10:10.401Z",
           "message": "feat(v1.0.0): launch Camera Duo — dual-lens 4K HDR Spatial Video Studio, DockKit native object follow, multi-region & instance-mask tracking, Z-depth AF/AE, opt-in Auto-Zoom & white baby seal icon",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -24220,6 +24996,19 @@
           "branchesPct": 100,
           "linesCovered": 597,
           "linesTotal": 736
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 82.94,
+          "functionsPct": 82.76,
+          "branchesPct": 100,
+          "linesCovered": 676,
+          "linesTotal": 815
         }
       ],
       "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": [
@@ -24228,6 +25017,19 @@
           "shortSha": "2f242c3",
           "date": "2026-12-24T05:10:10.401Z",
           "message": "feat(v1.0.0): launch Camera Duo — dual-lens 4K HDR Spatial Video Studio, DockKit native object follow, multi-region & instance-mask tracking, Z-depth AF/AE, opt-in Auto-Zoom & white baby seal icon",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 85.9,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 268,
+          "linesTotal": 312
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 85.9,
@@ -24250,6 +25052,19 @@
           "branchesPct": 100,
           "linesCovered": 261,
           "linesTotal": 263
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
         }
       ],
       "Sources/CameraDuoCore/WatchRemoteProtocol.swift": [
@@ -24258,6 +25073,19 @@
           "shortSha": "2f242c3",
           "date": "2026-12-24T05:10:10.401Z",
           "message": "feat(v1.0.0): launch Camera Duo — dual-lens 4K HDR Spatial Video Studio, DockKit native object follow, multi-region & instance-mask tracking, Z-depth AF/AE, opt-in Auto-Zoom & white baby seal icon",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
+        },
+        {
+          "sha": "5bb1f6d23166f8a1c31b71894ab80c161b0265f2",
+          "shortSha": "5bb1f6d",
+          "date": "2026-12-24T05:17:53.839Z",
+          "message": "feat(tracking): tappable foreground object hint boxes & direct DockKit motorized follow",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 91.3,
