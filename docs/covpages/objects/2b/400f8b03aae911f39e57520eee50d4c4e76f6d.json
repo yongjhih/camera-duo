@@ -1,0 +1,403 @@
+{
+  "commit": {
+    "sha": "2b400f8b03aae911f39e57520eee50d4c4e76f6d",
+    "shortSha": "2b400f8",
+    "message": "feat(tracking): feed real stereo DisparityFloat16, monotonic CMTime, and occlusion AF freeze into CNObjectTracker",
+    "author": "yongjhih",
+    "date": "2026-12-24T12:25:30.179Z",
+    "branch": "main"
+  },
+  "summary": {
+    "lines": {
+      "total": 5608,
+      "covered": 5043,
+      "skipped": 565,
+      "pct": 89.93
+    },
+    "functions": {
+      "total": 763,
+      "covered": 635,
+      "skipped": 128,
+      "pct": 83.22
+    },
+    "branches": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "folderSummaries": {
+    "": {
+      "lines": {
+        "total": 5608,
+        "covered": 5043,
+        "skipped": 565,
+        "pct": 89.93
+      },
+      "functions": {
+        "total": 763,
+        "covered": 635,
+        "skipped": 128,
+        "pct": 83.22
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources": {
+      "lines": {
+        "total": 5608,
+        "covered": 5043,
+        "skipped": 565,
+        "pct": 89.93
+      },
+      "functions": {
+        "total": 763,
+        "covered": 635,
+        "skipped": 128,
+        "pct": 83.22
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore": {
+      "lines": {
+        "total": 5608,
+        "covered": 5043,
+        "skipped": 565,
+        "pct": 89.93
+      },
+      "functions": {
+        "total": 763,
+        "covered": 635,
+        "skipped": 128,
+        "pct": 83.22
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    }
+  },
+  "fileSummaries": {
+    "Sources/CameraDuoCore/AIChatEngine.swift": {
+      "lines": {
+        "total": 394,
+        "covered": 352,
+        "skipped": 42,
+        "pct": 89.34
+      },
+      "functions": {
+        "total": 106,
+        "covered": 91,
+        "skipped": 15,
+        "pct": 85.85
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+      "lines": {
+        "total": 76,
+        "covered": 67,
+        "skipped": 9,
+        "pct": 88.16
+      },
+      "functions": {
+        "total": 17,
+        "covered": 9,
+        "skipped": 8,
+        "pct": 52.94
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/CaptureProfile.swift": {
+      "lines": {
+        "total": 177,
+        "covered": 164,
+        "skipped": 13,
+        "pct": 92.66
+      },
+      "functions": {
+        "total": 30,
+        "covered": 28,
+        "skipped": 2,
+        "pct": 93.33
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/CinemaProControls.swift": {
+      "lines": {
+        "total": 208,
+        "covered": 157,
+        "skipped": 51,
+        "pct": 75.48
+      },
+      "functions": {
+        "total": 48,
+        "covered": 38,
+        "skipped": 10,
+        "pct": 79.17
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/DockKitControl.swift": {
+      "lines": {
+        "total": 127,
+        "covered": 124,
+        "skipped": 3,
+        "pct": 97.64
+      },
+      "functions": {
+        "total": 24,
+        "covered": 21,
+        "skipped": 3,
+        "pct": 87.5
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/HardwareShutterController.swift": {
+      "lines": {
+        "total": 300,
+        "covered": 272,
+        "skipped": 28,
+        "pct": 90.67
+      },
+      "functions": {
+        "total": 34,
+        "covered": 33,
+        "skipped": 1,
+        "pct": 97.06
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/MCPProtocol.swift": {
+      "lines": {
+        "total": 1141,
+        "covered": 1041,
+        "skipped": 100,
+        "pct": 91.24
+      },
+      "functions": {
+        "total": 74,
+        "covered": 47,
+        "skipped": 27,
+        "pct": 63.51
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+      "lines": {
+        "total": 93,
+        "covered": 93,
+        "skipped": 0,
+        "pct": 100
+      },
+      "functions": {
+        "total": 6,
+        "covered": 6,
+        "skipped": 0,
+        "pct": 100
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/RecordingSessionState.swift": {
+      "lines": {
+        "total": 414,
+        "covered": 392,
+        "skipped": 22,
+        "pct": 94.69
+      },
+      "functions": {
+        "total": 62,
+        "covered": 59,
+        "skipped": 3,
+        "pct": 95.16
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/StereoCalibration.swift": {
+      "lines": {
+        "total": 113,
+        "covered": 113,
+        "skipped": 0,
+        "pct": 100
+      },
+      "functions": {
+        "total": 15,
+        "covered": 15,
+        "skipped": 0,
+        "pct": 100
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/StereoExportConfig.swift": {
+      "lines": {
+        "total": 72,
+        "covered": 72,
+        "skipped": 0,
+        "pct": 100
+      },
+      "functions": {
+        "total": 6,
+        "covered": 6,
+        "skipped": 0,
+        "pct": 100
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+      "lines": {
+        "total": 1780,
+        "covered": 1541,
+        "skipped": 239,
+        "pct": 86.57
+      },
+      "functions": {
+        "total": 221,
+        "covered": 177,
+        "skipped": 44,
+        "pct": 80.09
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+      "lines": {
+        "total": 312,
+        "covered": 268,
+        "skipped": 44,
+        "pct": 85.9
+      },
+      "functions": {
+        "total": 32,
+        "covered": 29,
+        "skipped": 3,
+        "pct": 90.63
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/ViewfinderControls.swift": {
+      "lines": {
+        "total": 263,
+        "covered": 261,
+        "skipped": 2,
+        "pct": 99.24
+      },
+      "functions": {
+        "total": 65,
+        "covered": 65,
+        "skipped": 0,
+        "pct": 100
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+      "lines": {
+        "total": 138,
+        "covered": 126,
+        "skipped": 12,
+        "pct": 91.3
+      },
+      "functions": {
+        "total": 23,
+        "covered": 11,
+        "skipped": 12,
+        "pct": 47.83
+      },
+      "branches": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    }
+  },
+  "artifacts": {
+    "lcov": "objects/2b/400f8b03aae911f39e57520eee50d4c4e76f6d.lcov",
+    "sources": [
+      {
+        "format": "lcov",
+        "path": "objects/2b/400f8b03aae911f39e57520eee50d4c4e76f6d.lcov.info"
+      }
+    ]
+  }
+}
