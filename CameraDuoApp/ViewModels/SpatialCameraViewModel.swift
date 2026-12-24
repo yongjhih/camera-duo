@@ -1322,7 +1322,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         hardwareLongPressTask = nil
         hardwareSingleClickTask?.cancel()
         hardwareSingleClickTask = nil
-        hardwareShutterStateMachine.reset()
+        hardwareShutterStateMachine.onRecordingStopped()
         UIApplication.shared.isIdleTimerDisabled = false
         cancelPausedViewfinderSleep()
         restoreScreenBrightnessAfterCoolingDim()
@@ -2128,7 +2128,12 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     private func setupDockKit() {
         dockKitController.onStateUpdated = { [weak self] updated in
-            self?.dockKitState = updated
+            guard let self else { return }
+            let wasDocked = self.dockKitState.isDocked
+            self.dockKitState = updated
+            if wasDocked && !updated.isDocked {
+                self.hardwareShutterStateMachine.reset()
+            }
         }
         dockKitController.onManualFollowInterrupted = { [weak self] _ in
             guard let self, self.subjectTracker.autoFollowDockKit else { return }
@@ -2151,7 +2156,8 @@ public final class SpatialCameraViewModel: ObservableObject {
             guard let self else { return }
             switch action {
             case .shutterPressed:
-                self.handleHardwareShutterEvent(source: .dockKitGimbal, phase: .instantPulse)
+                // Apple DockKit `.cameraShutter` emits paired key-down + key-up edges without a `pressed` flag
+                self.handleHardwareShutterEvent(source: .dockKitGimbal, phase: .edgeToggle)
             case .cameraFlipPressed:
                 let all = StereoPreviewMode.allCases
                 if let idx = all.firstIndex(of: self.previewMode) {

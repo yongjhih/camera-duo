@@ -130,11 +130,11 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
 /// `.cancelled` phases so single-click Pause/Resume, double-click in-recording Photo, and 1s Long-Press Save
 /// work seamlessly without interfering with touch hit-testing).
 private struct HardwareVolumeShutterRepresentable: UIViewRepresentable {
-    let onEvent: (HardwareShutterPhase) -> Void
+    let onEvent: (HardwareShutterSource, HardwareShutterPhase) -> Void
 
     final class Coordinator {
-        var onEvent: (HardwareShutterPhase) -> Void
-        init(onEvent: @escaping (HardwareShutterPhase) -> Void) {
+        var onEvent: (HardwareShutterSource, HardwareShutterPhase) -> Void
+        init(onEvent: @escaping (HardwareShutterSource, HardwareShutterPhase) -> Void) {
             self.onEvent = onEvent
         }
     }
@@ -155,7 +155,7 @@ private struct HardwareVolumeShutterRepresentable: UIViewRepresentable {
         #if os(iOS)
         if #available(iOS 17.2, *) {
             let coordinator = context.coordinator
-            let interaction = AVCaptureEventInteraction { event in
+            func forward(_ event: AVCaptureEvent, source: HardwareShutterSource) {
                 let mappedPhase: HardwareShutterPhase
                 switch event.phase {
                 case .began: mappedPhase = .began
@@ -164,9 +164,15 @@ private struct HardwareVolumeShutterRepresentable: UIViewRepresentable {
                 @unknown default: return
                 }
                 Task { @MainActor in
-                    coordinator.onEvent(mappedPhase)
+                    coordinator.onEvent(source, mappedPhase)
                 }
             }
+            // Separate primary (Volume Up / BT Primary) & secondary (Volume Down / BT Secondary)
+            // so gimbal shutters firing VolumeUp+VolumeDown simultaneously are deduplicated as ONE click!
+            let interaction = AVCaptureEventInteraction(
+                primary: { event in forward(event, source: .systemPrimary) },
+                secondary: { event in forward(event, source: .systemSecondary) }
+            )
             view.addInteraction(interaction)
         }
         #endif
@@ -338,8 +344,8 @@ struct CameraStudioView: View {
         .liquidGlassViewfinderTabBar()
         .background {
             // Physical Volume Up/Down, Bluetooth HID shutter remotes, AirPods & Camera Control via AVCaptureEventInteraction
-            HardwareVolumeShutterRepresentable { phase in
-                viewModel.handleHardwareShutterEvent(source: .systemCaptureEvent, phase: phase)
+            HardwareVolumeShutterRepresentable { source, phase in
+                viewModel.handleHardwareShutterEvent(source: source, phase: phase)
             }
             // Hardware keyboard shortcuts for iPad Magic Keyboard & Touch MacBook
             Group {
