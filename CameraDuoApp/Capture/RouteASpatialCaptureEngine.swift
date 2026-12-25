@@ -35,6 +35,13 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     private var isVisionFrameCallbackEnabled: Bool = false
     private var latestVideoBuffer: CVPixelBuffer?
 
+    /// Live diagnostic snapshot of whether Apple's native spatial capture (`AVCaptureMovieFileOutput`)
+    /// actually activated on the current Dual-Wide session (used by hardware tests & diagnostics).
+    public private(set) var isSpatialCaptureSupportedNow: Bool = false
+    public private(set) var isSpatialCaptureEnabledNow: Bool = false
+    public private(set) var activeVideoStabilizationModeRaw: Int = 0
+    public private(set) var spatialDiagnosticsNote: String = ""
+
     /// Live preview pixel buffer delivered on `videoQueue` when Cinematic subject tracking is enabled
     /// in Route A Apple Native Spatial mode (zero idle cost when tracking is OFF).
     public var onPreviewBufferForVision: ((CVPixelBuffer) -> Void)?
@@ -93,7 +100,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
 
         session.beginConfiguration()
-        defer { session.commitConfiguration() }
+        session.sessionPreset = .inputPriority
 
         for input in session.inputs { session.removeInput(input) }
         for output in session.outputs { session.removeOutput(output) }
@@ -101,72 +108,6 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         let videoInput = try AVCaptureDeviceInput(device: dualWide)
         if session.canAddInput(videoInput) {
             session.addInput(videoInput)
-        }
-
-        try dualWide.lockForConfiguration()
-        defer { dualWide.unlockForConfiguration() }
-        dualWide.activeVideoMinFrameDuration = .invalid
-        dualWide.activeVideoMaxFrameDuration = .invalid
-        dualWide.activeFormat = spatialFormat
-
-        // Explicitly lock SDR color space (.P3_D65 / .sRGB) when !preferHDR so iPhone 15 Pro never leaves
-        // a 10-bit HLG format un-tonemapped (which blows out highlights / overexposes the viewfinder!).
-        // On 8-bit SDR formats (no HLG_BT2020), enable Apple's automatic sensor-level Video HDR highlight roll-off.
-        if profile.hdrMode.isHDR && spatialFormat.supportedColorSpaces.contains(.HLG_BT2020) {
-            dualWide.activeColorSpace = .HLG_BT2020
-        } else {
-            dualWide.automaticallyAdjustsVideoHDREnabled = false
-            if spatialFormat.supportedColorSpaces.contains(.P3_D65) {
-                dualWide.activeColorSpace = .P3_D65
-            } else if spatialFormat.supportedColorSpaces.contains(.sRGB) {
-                dualWide.activeColorSpace = .sRGB
-            }
-            if !spatialFormat.supportedColorSpaces.contains(.HLG_BT2020), spatialFormat.isVideoHDRSupported {
-                dualWide.automaticallyAdjustsVideoHDREnabled = true
-            }
-        }
-
-        // Reset clean center-weighted continuous AE / AWB / 0.0 EV on session configure
-        if dualWide.isExposurePointOfInterestSupported {
-            dualWide.exposurePointOfInterest = CGPoint(x: 0.5, y: 0.5)
-        }
-        if dualWide.isExposureModeSupported(.continuousAutoExposure) {
-            dualWide.exposureMode = .continuousAutoExposure
-        }
-        dualWide.setExposureTargetBias(0.0, completionHandler: nil)
-        if dualWide.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) {
-            dualWide.whiteBalanceMode = .continuousAutoWhiteBalance
-        }
-
-        // Initialize Dual-Wide zoom cleanly to 1x Wide switchover on configure so the first
-        // optical control sync never triggers an unexpected 1.0 -> 2.0 zoom jump!
-        let initSwitchOver = dualWide.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
-        let initZoom = max(dualWide.minAvailableVideoZoomFactor, min(CGFloat(initSwitchOver), dualWide.activeFormat.videoMaxZoomFactor))
-        if abs(dualWide.videoZoomFactor - initZoom) > 0.005 {
-            dualWide.videoZoomFactor = initZoom
-        }
-
-        // Prevent Auto-Macro / close-subject Wide <-> Ultra-Wide constituent lens jumps!
-        // Wide and Ultra-Wide are 19.2 mm apart horizontally; automatic focus-distance or exposure
-        // fallback lens switching causes an instant horizontal shift & perspective angle jump
-        // whenever a close target enters or exits the frame.
-        // Using `.restricted` with `[]` (`.none`) disallows all fallback switching (including on
-        // tracked AF/AE updates) while still allowing explicit zoom-factor changes.
-        let supportsConstituentSwitching = dualWide.primaryConstituentDeviceSwitchingBehavior != .unsupported
-        if supportsConstituentSwitching {
-            dualWide.setPrimaryConstituentDeviceSwitchingBehavior(
-                .restricted,
-                restrictedSwitchingBehaviorConditions: []
-            )
-        }
-
-        let targetFPS = Float64(profile.frameRate)
-        if let range = dualWide.activeFormat.videoSupportedFrameRateRanges.first(where: { $0.minFrameRate <= targetFPS && targetFPS <= $0.maxFrameRate }) {
-            let duration = abs(targetFPS - range.maxFrameRate) < 0.01
-                ? range.minFrameDuration
-                : CMTime(value: 1, timescale: CMTimeScale(profile.frameRate))
-            dualWide.activeVideoMinFrameDuration = duration
-            dualWide.activeVideoMaxFrameDuration = duration
         }
 
         if let audioDevice = AVCaptureDevice.default(for: .audio),
@@ -188,9 +129,77 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             videoOutput.setSampleBufferDelegate(self, queue: videoQueue)
         }
 
-        if movieOutput.isSpatialVideoCaptureSupported {
-            movieOutput.isSpatialVideoCaptureEnabled = true
+        // Configure Dual-Wide format AFTER inputs/outputs are attached and sessionPreset is `.inputPriority`
+        // so adding outputs can never reset `activeFormat` away from the spatial-capable format!
+        var supportsConstituentSwitching = false
+        try dualWide.lockForConfiguration()
+        do {
+            defer { dualWide.unlockForConfiguration() }
+            dualWide.activeVideoMinFrameDuration = .invalid
+            dualWide.activeVideoMaxFrameDuration = .invalid
+            dualWide.activeFormat = spatialFormat
+
+            // Explicitly lock SDR color space (.P3_D65 / .sRGB) when !preferHDR so iPhone 15 Pro never leaves
+            // a 10-bit HLG format un-tonemapped (which blows out highlights / overexposes the viewfinder!).
+            // On 8-bit SDR formats (no HLG_BT2020), enable Apple's automatic sensor-level Video HDR highlight roll-off.
+            if profile.hdrMode.isHDR && spatialFormat.supportedColorSpaces.contains(.HLG_BT2020) {
+                dualWide.activeColorSpace = .HLG_BT2020
+            } else {
+                dualWide.automaticallyAdjustsVideoHDREnabled = false
+                if spatialFormat.supportedColorSpaces.contains(.P3_D65) {
+                    dualWide.activeColorSpace = .P3_D65
+                } else if spatialFormat.supportedColorSpaces.contains(.sRGB) {
+                    dualWide.activeColorSpace = .sRGB
+                }
+                if !spatialFormat.supportedColorSpaces.contains(.HLG_BT2020), spatialFormat.isVideoHDRSupported {
+                    dualWide.automaticallyAdjustsVideoHDREnabled = true
+                }
+            }
+
+            // Reset clean center-weighted continuous AE / AWB / 0.0 EV on session configure
+            if dualWide.isExposurePointOfInterestSupported {
+                dualWide.exposurePointOfInterest = CGPoint(x: 0.5, y: 0.5)
+            }
+            if dualWide.isExposureModeSupported(.continuousAutoExposure) {
+                dualWide.exposureMode = .continuousAutoExposure
+            }
+            dualWide.setExposureTargetBias(0.0, completionHandler: nil)
+            if dualWide.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) {
+                dualWide.whiteBalanceMode = .continuousAutoWhiteBalance
+            }
+
+            // Initialize Dual-Wide zoom cleanly to 1x Wide switchover on configure so the first
+            // optical control sync never triggers an unexpected 1.0 -> 2.0 zoom jump!
+            let initSwitchOver = dualWide.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
+            let initZoom = max(dualWide.minAvailableVideoZoomFactor, min(CGFloat(initSwitchOver), dualWide.maxAvailableVideoZoomFactor))
+            if abs(dualWide.videoZoomFactor - initZoom) > 0.005 {
+                dualWide.videoZoomFactor = initZoom
+            }
+
+            // Prevent Auto-Macro / close-subject Wide <-> Ultra-Wide constituent lens jumps!
+            // Wide and Ultra-Wide are 19.2 mm apart horizontally; automatic focus-distance or exposure
+            // fallback lens switching causes an instant horizontal shift & perspective angle jump
+            // whenever a close target enters or exits the frame.
+            // Using `.restricted` with `[]` (`.none`) disallows all fallback switching (including on
+            // tracked AF/AE updates) while still allowing explicit zoom-factor changes.
+            supportsConstituentSwitching = dualWide.primaryConstituentDeviceSwitchingBehavior != .unsupported
+            if supportsConstituentSwitching {
+                dualWide.setPrimaryConstituentDeviceSwitchingBehavior(
+                    .restricted,
+                    restrictedSwitchingBehaviorConditions: []
+                )
+            }
+
+            let targetFPS = Float64(profile.frameRate)
+            if let range = dualWide.activeFormat.videoSupportedFrameRateRanges.first(where: { $0.minFrameRate <= targetFPS && targetFPS <= $0.maxFrameRate }) {
+                let duration = abs(targetFPS - range.maxFrameRate) < 0.01
+                    ? range.minFrameDuration
+                    : CMTime(value: 1, timescale: CMTimeScale(profile.frameRate))
+                dualWide.activeVideoMinFrameDuration = duration
+                dualWide.activeVideoMaxFrameDuration = duration
+            }
         }
+
         if supportsConstituentSwitching,
            movieOutput.isPrimaryConstituentDeviceSwitchingBehaviorForRecordingEnabled {
             movieOutput.setPrimaryConstituentDeviceSwitchingBehaviorForRecording(
@@ -199,12 +208,46 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             )
         }
 
-        if let connection = movieOutput.connection(with: .video) {
-            if connection.isVideoStabilizationSupported {
-                // Preserve Apple's full native spatial gyroscope stabilization in Route A!
-                connection.preferredVideoStabilizationMode = .standard
+        // Apple SDK Requirement (`AVCaptureFileOutput.h` — `spatialVideoCaptureSupported`):
+        // Condition (1): `activeFormat.isSpatialVideoCaptureSupported == true`
+        // Condition (2): `movieOutput.connection(with: .video).activeVideoStabilizationMode` MUST be
+        // `.cinematic`, `.cinematicExtended`, or `.cinematicExtendedEnhanced` (NOT `.standard`!).
+        if let connection = movieOutput.connection(with: .video), connection.isVideoStabilizationSupported {
+            if spatialFormat.isVideoStabilizationModeSupported(.cinematicExtendedEnhanced) {
+                connection.preferredVideoStabilizationMode = .cinematicExtendedEnhanced
+            } else if spatialFormat.isVideoStabilizationModeSupported(.cinematicExtended) {
+                connection.preferredVideoStabilizationMode = .cinematicExtended
+            } else if spatialFormat.isVideoStabilizationModeSupported(.cinematic) {
+                connection.preferredVideoStabilizationMode = .cinematic
+            } else {
+                connection.preferredVideoStabilizationMode = .auto
             }
-            if movieOutput.availableVideoCodecTypes.contains(.hevc) {
+        }
+
+        // Commit Pass 1 so AVFoundation resolves `connection.activeVideoStabilizationMode`
+        // before querying `movieOutput.isSpatialVideoCaptureSupported`!
+        session.commitConfiguration()
+
+        // Pass 2: Activate Apple native Spatial Video (MV-HEVC) capture once cinematic stabilization is active!
+        session.beginConfiguration()
+        var spatialSupported = movieOutput.isSpatialVideoCaptureSupported
+        if !spatialSupported, session.outputs.contains(videoOutput) {
+            // Diagnostic fallback: if AVCaptureVideoDataOutput prevented spatial stabilization negotiation,
+            // verify whether removing it unlocks spatial capture (never silently record 2D!).
+            session.removeOutput(videoOutput)
+            session.commitConfiguration()
+            session.beginConfiguration()
+            spatialSupported = movieOutput.isSpatialVideoCaptureSupported
+            spatialDiagnosticsNote = "removedVideoOutputToUnlockSpatial=\(spatialSupported)"
+        }
+        if spatialSupported {
+            movieOutput.isSpatialVideoCaptureEnabled = true
+        }
+        if let connection = movieOutput.connection(with: .video) {
+            activeVideoStabilizationModeRaw = connection.activeVideoStabilizationMode.rawValue
+            // Do NOT blindly overwrite codec/output settings with plain 2D `.hevc` when spatial MV-HEVC is enabled,
+            // unless bitrate override preserves spatial encoding — start with Apple's native MV-HEVC settings when spatial!
+            if !movieOutput.isSpatialVideoCaptureEnabled, movieOutput.availableVideoCodecTypes.contains(.hevc) {
                 let customSettings: [String: Any] = [
                     AVVideoCodecKey: AVVideoCodecType.hevc,
                     AVVideoCompressionPropertiesKey: [
@@ -213,6 +256,15 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                 ]
                 movieOutput.setOutputSettings(customSettings, for: connection)
             }
+        }
+        session.commitConfiguration()
+
+        isSpatialCaptureSupportedNow = movieOutput.isSpatialVideoCaptureSupported
+        isSpatialCaptureEnabledNow = movieOutput.isSpatialVideoCaptureEnabled
+        if spatialDiagnosticsNote.isEmpty {
+            let activeStab = movieOutput.connection(with: .video)?.activeVideoStabilizationMode.rawValue ?? -1
+            let prefStab = movieOutput.connection(with: .video)?.preferredVideoStabilizationMode.rawValue ?? -1
+            spatialDiagnosticsNote = "fmtSpatial=\(dualWide.activeFormat.isSpatialVideoCaptureSupported) prefStab=\(prefStab) activeStab=\(activeStab) movieSupported=\(isSpatialCaptureSupportedNow) movieEnabled=\(isSpatialCaptureEnabledNow) hasVideoOut=\(session.outputs.contains(videoOutput))"
         }
         let rotAngle = previewRotationAngle
         DispatchQueue.main.async { [weak self] in
@@ -360,6 +412,19 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             sessionQueue.async { [weak self] in
                 if let self, !self.session.isRunning {
                     self.session.startRunning()
+                    #if compiler(>=6.0)
+                    if #available(iOS 18.0, *) {
+                        if !self.movieOutput.isSpatialVideoCaptureEnabled,
+                           self.movieOutput.isSpatialVideoCaptureSupported {
+                            self.session.beginConfiguration()
+                            self.movieOutput.isSpatialVideoCaptureEnabled = true
+                            self.session.commitConfiguration()
+                        }
+                        self.isSpatialCaptureSupportedNow = self.movieOutput.isSpatialVideoCaptureSupported
+                        self.isSpatialCaptureEnabledNow = self.movieOutput.isSpatialVideoCaptureEnabled
+                        self.activeVideoStabilizationModeRaw = self.movieOutput.connection(with: .video)?.activeVideoStabilizationMode.rawValue ?? 0
+                    }
+                    #endif
                 }
                 continuation.resume()
             }
@@ -409,8 +474,8 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             guard let self else { return }
             let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
             for device in devices {
-                let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, 3.0)
-                let targetZoom = max(1.0, min(CGFloat(zoomFactor), maxAllowed))
+                let maxAllowed = min(device.maxAvailableVideoZoomFactor, device.activeFormat.videoMaxZoomFactor, 3.0)
+                let targetZoom = max(device.minAvailableVideoZoomFactor, min(CGFloat(zoomFactor), maxAllowed))
                 guard abs(device.videoZoomFactor - targetZoom) > 0.01 else { continue }
                 do {
                     try device.lockForConfiguration()
@@ -626,9 +691,12 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
 
                     // Map user zoom (0.5x Ultra-Wide, 1x Wide, 2x, 3x) using Dual-Wide switchover factor
                     // so 0.5x cleanly maps to 1.0 on Dual-Wide while 1.0x maps to the Wide switchover!
+                    // Note: When `movieOutput.isSpatialVideoCaptureEnabled == true`, Apple locks
+                    // `minAvailableVideoZoomFactor` & `maxAvailableVideoZoomFactor` to the narrower lens (~2.0),
+                    // so we MUST clamp against `device.maxAvailableVideoZoomFactor` to avoid NSRangeException!
                     let switchOver = device.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
                     let mappedZoom = zoomFactor * switchOver
-                    let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, CGFloat(3.0 * switchOver))
+                    let maxAllowed = min(device.maxAvailableVideoZoomFactor, device.activeFormat.videoMaxZoomFactor, CGFloat(3.0 * switchOver))
                     let targetZoom = max(device.minAvailableVideoZoomFactor, min(CGFloat(mappedZoom), maxAllowed))
                     if abs(device.videoZoomFactor - targetZoom) > 0.005 {
                         if device.isRampingVideoZoom {
@@ -660,7 +728,13 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             guard let self else { return }
             #if compiler(>=6.0)
             if #available(iOS 18.0, *), self.movieOutput.isSpatialVideoCaptureSupported {
-                self.movieOutput.isSpatialVideoCaptureEnabled = orientation.isHorizontalStereoAligned
+                let wantSpatial = orientation.isHorizontalStereoAligned
+                if self.movieOutput.isSpatialVideoCaptureEnabled != wantSpatial {
+                    self.session.beginConfiguration()
+                    self.movieOutput.isSpatialVideoCaptureEnabled = wantSpatial
+                    self.session.commitConfiguration()
+                }
+                self.isSpatialCaptureEnabledNow = self.movieOutput.isSpatialVideoCaptureEnabled
             }
             #endif
             if let connection = self.movieOutput.connection(with: .video) {
@@ -668,7 +742,18 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                 if connection.isVideoRotationAngleSupported(angle) {
                     connection.videoRotationAngle = angle
                 }
-                if let mbps = targetBitrateMbps, self.movieOutput.availableVideoCodecTypes.contains(.hevc) {
+                // Preserve Apple's native MV-HEVC spatial encoder settings when spatial capture is active!
+                let isSpatialRecording: Bool
+                #if compiler(>=6.0)
+                if #available(iOS 18.0, *) {
+                    isSpatialRecording = self.movieOutput.isSpatialVideoCaptureEnabled
+                } else {
+                    isSpatialRecording = false
+                }
+                #else
+                isSpatialRecording = false
+                #endif
+                if !isSpatialRecording, let mbps = targetBitrateMbps, self.movieOutput.availableVideoCodecTypes.contains(.hevc) {
                     let customSettings: [String: Any] = [
                         AVVideoCodecKey: AVVideoCodecType.hevc,
                         AVVideoCompressionPropertiesKey: [
