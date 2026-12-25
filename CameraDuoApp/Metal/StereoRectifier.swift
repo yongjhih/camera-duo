@@ -121,6 +121,13 @@ public final class StereoRectifier {
         encoder.endEncoding()
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
+        // Propagate BT.2020 / HLG / YCbCr color attachments from source camera frames onto pooled buffers
+        // so Left & Right eyes keep identical gamma & color matrix, and flush texture cache to prevent IOSurface leaks!
+        CVBufferPropagateAttachments(leftBuffer, destinationLeftBuffer)
+        CVBufferPropagateAttachments(ultraWideBuffer, destinationRightBuffer)
+        if let cache = textureCache {
+            CVMetalTextureCacheFlush(cache, 0)
+        }
         return commandBuffer.status == .completed
     }
 
@@ -158,6 +165,10 @@ public final class StereoRectifier {
         encoder.endEncoding()
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
+        CVBufferPropagateAttachments(ultraWideBuffer, destinationBuffer)
+        if let cache = textureCache {
+            CVMetalTextureCacheFlush(cache, 0)
+        }
         return commandBuffer.status == .completed
     }
 
@@ -188,6 +199,9 @@ public final class StereoRectifier {
         encoder.endEncoding()
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
+        if let cache = textureCache {
+            CVMetalTextureCacheFlush(cache, 0)
+        }
         return commandBuffer.status == .completed
     }
 

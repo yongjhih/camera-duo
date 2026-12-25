@@ -461,8 +461,9 @@ public struct SpatialDynamicEISController: Sendable {
         let shakeContribution: Double = {
             switch policy {
             case .dockedPro:
+                // DockKit gimbal keeps EIS strictly within 3–5% (`1.03...1.05`) to maximize 4K pixels!
                 let excess = max(0.0, rms - 0.15)
-                return min(0.04, excess * 0.045)
+                return min(max(0.0, Self.dockedPanBaseScale - baseScale), excess * 0.045)
             case .staticTripodDetected:
                 return 0.0
             case .handheldSafe:
@@ -471,7 +472,8 @@ public struct SpatialDynamicEISController: Sendable {
                 return min(maxExtra, excess * 0.06)
             }
         }()
-        let targetScale = min(dynamicCeiling, max(baseScale, baseScale + shakeContribution))
+        let policyCeiling = policy == .dockedPro ? Self.dockedPanBaseScale : dynamicCeiling
+        let targetScale = min(policyCeiling, max(baseScale, baseScale + shakeContribution))
 
         // 3. Asymmetric "Fast Attack (~120ms tau / ~180ms smooth undock ramp) / Slow S-Curve Release (~2.0s)" damping
         let tau = targetScale > currentCropScale
@@ -537,6 +539,8 @@ public struct SpatialDynamicEISController: Sendable {
 public struct SpatialDockKitVelocityDamper: Sendable {
     public private(set) var currentYawDegPerSec: Double = 0.0
     public private(set) var currentPitchDegPerSec: Double = 0.0
+    private var currentYawAccelDegPerSec2: Double = 0.0
+    private var currentPitchAccelDegPerSec2: Double = 0.0
     private var lastUpdateTimestamp: TimeInterval?
 
     public init() {}
@@ -544,6 +548,8 @@ public struct SpatialDockKitVelocityDamper: Sendable {
     public mutating func resetToZero() {
         currentYawDegPerSec = 0.0
         currentPitchDegPerSec = 0.0
+        currentYawAccelDegPerSec2 = 0.0
+        currentPitchAccelDegPerSec2 = 0.0
         lastUpdateTimestamp = nil
     }
 
@@ -561,18 +567,33 @@ public struct SpatialDockKitVelocityDamper: Sendable {
         }()
         lastUpdateTimestamp = timestamp
 
-        // Tighter S-curve acceleration cap in Spatial 3D eliminates Wide/UltraWide rolling-shutter skew
+        // Jerk-limited S-curve acceleration shaping in Spatial 3D eliminates Wide/UltraWide rolling-shutter skew
+        // during sudden reversals while still reaching maxAccel smoothly within ~0.1s.
         let maxAccel: Double = isSpatial3D ? 95.0 : 240.0
-        let maxDelta = maxAccel * dt
+        let maxJerk: Double = maxAccel * 10.0
+        let maxAccelDelta = maxJerk * dt
 
-        func ramp(_ current: Double, toward target: Double) -> Double {
-            let diff = target - current
-            if abs(diff) <= maxDelta { return target }
-            return current + (diff > 0 ? maxDelta : -maxDelta)
+        func sCurveStep(_ vel: Double, accel: inout Double, toward target: Double) -> Double {
+            let diff = target - vel
+            let desiredAccel = min(max(diff / dt, -maxAccel), maxAccel)
+            let accelDiff = desiredAccel - accel
+            if abs(accelDiff) <= maxAccelDelta {
+                accel = desiredAccel
+            } else {
+                accel += (accelDiff > 0 ? maxAccelDelta : -maxAccelDelta)
+            }
+            accel = min(max(accel, -maxAccel), maxAccel)
+            let nextVel = vel + accel * dt
+            // Never overshoot target when closing in
+            if (diff > 0 && nextVel > target) || (diff < 0 && nextVel < target) {
+                accel = 0.0
+                return target
+            }
+            return nextVel
         }
 
-        currentYawDegPerSec = ramp(currentYawDegPerSec, toward: targetYawDegPerSec)
-        currentPitchDegPerSec = ramp(currentPitchDegPerSec, toward: targetPitchDegPerSec)
+        currentYawDegPerSec = sCurveStep(currentYawDegPerSec, accel: &currentYawAccelDegPerSec2, toward: targetYawDegPerSec)
+        currentPitchDegPerSec = sCurveStep(currentPitchDegPerSec, accel: &currentPitchAccelDegPerSec2, toward: targetPitchDegPerSec)
         return (currentYawDegPerSec, currentPitchDegPerSec)
     }
 }

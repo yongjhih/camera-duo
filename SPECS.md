@@ -1,0 +1,99 @@
+# Camera Duo — Engineering Specifications, Optical Invariants & Test Traceability
+
+This document is the **canonical specification** for Camera Duo's Spatial 3D capture, Dynamic EIS, Apple Cinematic tracking, Route A / Route B parity, and automated E2E verification. Every architectural rule below exists to solve a concrete optical, thermal, or AVFoundation/Metal failure mode and maps directly to automated regression tests so future changes never drift.
+
+---
+
+## 1. Apple Native Spatial Guardrails & DockKit-Gated 4K 30fps HDR
+
+### Rationale
+On iPhone 15 Pro, the Ultra-Wide sensor (12 MP, f/2.2, no OIS) must be cropped ~2× (~3 MP effective) to match the Wide sensor (48 MP, f/1.78, Sensor-Shift OIS). Apple locks native Spatial Video to `1080p 30fps SDR` to guarantee 1:1 Ultra-Wide pixel sampling, large handheld EIS margins, zero HDR binocular noise rivalry, and 20–30 minute outdoor thermal endurance.
+
+### Invariants
+- **SPEC-1.1 (Handheld Default Safety)**: When undocked (`!dockKitState.isDocked`) and Smart Auto is active (`isAutoQualityEnabled == true`), Camera Duo defaults conservatively to **Apple Native `1080p 30fps SDR`** (`Route A`, `.routeANative1080p30`, native Apple gyroscope EIS).
+- **SPEC-1.2 (DockKit Auto-Unlock 4K 30 HDR)**: The moment `DockAccessoryManager.shared.accessoryStateChanges` reports `.docked` (e.g., Insta360 Flow 3 Pro) while idle in Smart Auto, Camera Duo automatically unlocks **`4K 30fps 10-bit HLG HDR`** (`Route B`). Undocking while idle returns safely to `1080p 30fps SDR` (never interrupting an active recording).
+- **SPEC-1.3 (Manual Override Always Preserved)**: Users may manually select `4K 30fps HDR`, `1080p 60fps HDR`, or toggle HDR while handheld at any time; manual selection exits Smart Auto and engages our 10-bit Metal Dynamic EIS guardrails.
+- **SPEC-1.4 (One-Tap "原廠標準 / Apple Safe" Mode)**: Toggling `isAppleNativeGuardrailMode` enforces Apple's exact limits (`1080p 30fps SDR` Route A native EIS, `1.0×` zoom lock in Spatial 3D including Portrait → Landscape rotation, framing Auto-Zoom forced OFF) while keeping **ONLY** our Apple Cinematic subject tracking + tracked focus/metering + DockKit follow active. Relaunch fallback on pre-iOS 18 hardware uses SDR (never HDR).
+
+---
+
+## 2. 100Hz Gyro Stereo-Locked Metal Dynamic EIS & Zoom Redundancy Harvesting
+
+### Rationale
+Independent per-lens iOS EIS (`.standard` on both Wide and Ultra-Wide in `AVCaptureMultiCamSession`) causes Vision Pro **Stereo Swimming** (left/right drift) and double-cropping (~21% loss). Instead, Spatial 3D uses a single 100Hz CoreMotion quaternion stream driving identical homographies on both eyes inside one Metal Command Buffer.
+
+### Invariants
+- **SPEC-2.1 (10-bit HLG HDR + 8-bit YUV + BGRA Single-Pass Metal)**: `StereoRectifier` supports `420YpCbCr10BiPlanarVideoRange` (`.r16Unorm` Y + `.rg16Unorm` UV), `420YpCbCr8BiPlanar*` (`.r8Unorm` / `.rg8Unorm`), and `32BGRA` (`.bgra8Unorm`) in one Command Buffer (`stabilizeLeftEye` + `rectifyRightEye`).
+- **SPEC-2.2 (Color Attachment & GPU Memory Safety)**: Pooled destination `CVPixelBuffer`s MUST receive `CVBufferPropagateAttachments(src, dst)` (preserving `BT.2020 / ITU_R_2100_HLG` color tags so Left/Right gamma stays identical), and `CVMetalTextureCacheFlush(cache, 0)` MUST run after `waitUntilCompleted()` to prevent IOSurface leaks on long 4K clips.
+- **SPEC-2.3 (Aspect-Safe 16:9 Roll & Landscape Gyro Axes)**:
+  - Roll rotation in `StereoRectify.metal` scales `x * aspect` before rotating and divides by `aspect` afterward (zero 16:9 parallelogram shear).
+  - CoreMotion device-frame residuals (Portrait `X=right, Y=up, Z=out`) are mapped via `SpatialDynamicEISController.mapDeviceResidualToSensorAxes(euler:orientation:)` so `landscapeLeft`, `landscapeRight`, and `portrait` cancel tremor in the exact physical direction.
+- **SPEC-2.4 (Zero Double-EIS in Spatial 3D)**: In Spatial 3D mode, Apple's per-connection `preferredVideoStabilizationMode` MUST be `.off` on Route B; Apple `.standard` ISP EIS is enabled only in 2D single-lens Portrait mode (and in Route A Native mode).
+- **SPEC-2.5 (Three Automatic Stabilization Policies)**:
+  - **`.dockedPro`** (`DockKit .docked`): strictly **`3%–5%`** (`1.03×...1.05×`, never exceeding `1.05×`) to maximize 4K pixels and wide FOV.
+  - **`.staticTripodDetected`** (undocked AND 100Hz gyro RMS `< 0.02 rad/s` continuously for `>= 2.0s`): glides slowly (`~2.0s` release) down to **`4%`** (`1.04×`); pickup motion (`>= 0.06 rad/s`) immediately restores `.handheldSafe`.
+  - **`.handheldSafe`** (default undocked): **`10%`** (`1.10×`) base expanding up to **`14%`** (`1.14×`) hard ceiling at `1.0×` zoom; fast attack (`tau = 0.12s`, `~150–200ms` smooth mid-recording undock ramp with no single-frame jump > `0.015×`) and slow anti-breathing release (`tau = 2.0s`).
+- **SPEC-2.6 (Manual Zoom-In Redundancy Harvesting)**:
+  - `SpatialZoomStabilizationSplit` splits manual zoom (`userZoom > 1.0`) as `hardwareSensorZoom = max(1.0, effectiveOutputZoom / requiredEISScale)`.
+  - When `userZoom >= requiredEISScale` (e.g. `1.5×`, `2.0×`), `extraZoomAddedForEIS == 1.0` (**100% FREE stabilization**, zero stacked crop), allowing up to **`18%`** (`1.18×`) under heavy handheld shake.
+  - `StereoCalibrationProfile.makeShaderUniforms` MUST allow `eisScale` up to `maxHarvestedManualZoomEISScale` (`1.18`), matching the ISP split 1:1. Stopping Route B recording restores `videoZoomFactor` back to full user zoom.
+- **SPEC-2.7 (Framing Auto-Zoom Default OFF & Disabled in 3D)**: `SubjectTrackerState.autoZoomEnabled` defaults to `false`; automatic zoom in Spatial 3D is dedicated solely to stabilization (wider when stabilized, zoomed-in margin when handheld), not framing.
+
+---
+
+## 3. Apple Cinematic Hybrid Subject Tracking & DockKit S-Curve Damping
+
+### Rationale
+Apple's native `Cinematic.CNObjectTracker` runs in 3.5–5.4 ms/frame on Metal+ANE, scales naturally across Z-depth, and returns `nil` cleanly on occlusion or pure background (0% yellow-shirt hijack), but terminates a track once occluded and requires native landscape sensor orientation.
+
+### Invariants
+- **SPEC-3.1 (Native Landscape Sensor Space)**: `CNObjectTracker` and `ViTTrack` MUST ALWAYS run in native camera sensor landscape orientation (`.up`, width > height); only normalized rects are converted via `orientedToSensor` / `sensorToOriented`.
+- **SPEC-3.2 (Neutral Disparity — No Uncalibrated Software SAD)**: Feed neutral constant `1.0` `DisparityFloat16` into `CNObjectTracker`; never feed uncalibrated software SAD disparity (which inverts smooth foreground objects vs textured backgrounds).
+- **SPEC-3.3 (Immutable Frame-1 Re-Acquire & Honest UI)**: When `CNObjectTracker` returns `nil`, immutable Frame-1 `ViTTrack` searches in background via 2D 5-point re-acquire while UI renders a dashed orange `"搜尋中"` reticle; once verified, `CNObjectTracker.startTracking` re-locks seamlessly.
+- **SPEC-3.4 (0ms Instant Brake, 1.25s Occlusion AF Freeze & Continuous Pinned AE/AF)**:
+  - On occlusion/drop, DockKit velocity brakes in `0ms` (`resetDockKitVelocityDamper()` + `stopVelocityImmediately()`) and lens focus freezes transiently for up to `1.25s` (`OcclusionFocusFreezePolicy`) to prevent background focus pumping.
+  - During active pinned tracking (`trackFocusAndExposure`), both Route A and Route B MUST stay in `.continuousAutoFocus` and `.continuousAutoExposure` (never freezing stationary targets in one-shot `.autoFocus`/`.autoExpose`).
+- **SPEC-3.5 (Jerk-Limited S-Curve DockKit Damper)**: `SpatialDockKitVelocityDamper` shapes pan/tilt acceleration with jerk-limited S-curve smoothing (`95°/s²` in Spatial 3D to prevent Wide vs Ultra-Wide rolling-shutter skew; `240°/s²` in 2D) while preserving `0ms` hard brake on `resetToZero()`.
+- **SPEC-3.6 (Zero Full-HUD Re-Render Isolation)**: Moving 15–25 Hz tracking box coordinates update `TrackingOverlayStore` ONLY (`0` `SpatialCameraViewModel.objectWillChange` emissions per frame).
+
+---
+
+## 4. Optical, Color, Thermal, MV-HEVC & Route A/B Parity Invariants
+
+### Invariants
+- **SPEC-4.1 (Route A SDR Color Space & Active Preview Layer Metering)**:
+  - Route A selects an 8-bit `420v/420f` spatial format when `!preferHDR` with explicit `.P3_D65`/`.sRGB` color space, native YUV `videoOutput.videoSettings = nil` (never forced `32BGRA`), and clean center-weighted continuous AE/AWB on configure.
+  - Route A converts tap/tracking points via the LIVE `routeALayer` (`layer.connection?.isActive == true`), never a disconnected Route B layer.
+  - Route A separates `previewRotationAngle` (`90°` for portrait-locked window) from `recordingRotationAngle` (`movieOutput`).
+- **SPEC-4.2 (Route A Feature Parity)**: On Route A default startup, Still Photo capture (`captureSpatialPhoto()`), Apple Watch preview (`onPreviewBufferForWatch`), MCP `latestPreviewJPEG()`, Focus Lock `currentLensPosition()`, ambient exposure metrics, Cinema manual Shutter/ISO/WB, and `virtualDeviceSwitchOverVideoZoomFactors` zoom mapping MUST all function cleanly without requiring Route B.
+- **SPEC-4.3 (Route B Thread Safety & Color Integrity)**:
+  - `RouteBMultiCamCaptureEngine` guards cross-queue state (`isSpatialRecordingActive`, `isPreviewingUltraWide`, `lastRequestedZoomFactor`, `_latestDynamicEIS`) with `NSLock` (zero unsynchronized reads of `writer` on `sessionQueue`).
+  - Route B SDR explicitly clears `automaticallyAdjustsVideoHDREnabled = false` and `isVideoHDREnabled = false`.
+  - Apple Log (`preferAppleLog == true`) MUST NOT be falsely tagged with `AVVideoTransferFunction_ITU_R_2100_HLG`.
+  - Stereo AWB lock (`syncWideWhiteBalanceToUltraWide`) is preserved on Ultra-Wide during Spatial 3D recording and is not overwritten by `applyOpticalControls`.
+- **SPEC-4.4 (MV-HEVC 1s IDR, Thermal Bitrate Guard & Pause/Resume)**:
+  - `MVHEVCSpatialWriter` sets `MaxKeyFrameInterval = frameRate` and `MaxKeyFrameIntervalDuration = 1.0` for crisp Pause/Resume & Vision Pro scrubbing, with strictly monotonic PTS subtraction across any number of Pause/Resume cycles.
+  - `ThermalBitrateGuard` scales bitrate `.serious` → `65%`, `.critical` → `50%` (minimum `12 Mbps`) to preserve 4K 30fps HDR resolution under DockKit MagSafe + 4K heat.
+  - While paused, Video/Photo mode switcher stays locked while zero-drop in-recording still capture remains enabled.
+- **SPEC-4.5 (Spatial 3D Non-Blocking Safety Alerts & UI Standards)**:
+  - `SpatialSafetyMonitor` alerts gently in Spatial 3D on: Ultra-Wide `ISO > 1000` sustained `>= 2.0s` in HDR, tracked subject `< 0.8m` (oversized box), and handheld high gyro shake (`>= 0.85 rad/s`); silent in 2D Portrait.
+  - All interactive controls meet `44×44 pt` minimum hit targets, use `CameraDuoTokens.accent` (optical teal) as the single active voice, scale with Dynamic Type without clipping, and render live numeric telemetry with `.monospacedDigit()`.
+
+---
+
+## 5. Automated Test-Case Traceability Matrix
+
+| Spec ID | Invariant Verified | Enforcing Test Case | Location |
+| --- | --- | --- | --- |
+| SPEC-1.1, 1.2 | Undocked default = Apple Native 1080p30 SDR; DockKit auto-unlocks 4K30 HDR | `testSmartAutoCapturePolicyLightAndThermalStepDown` & `testAppleNativeGuardrailModeOneTapEnforcesNativeLimitsAndPreservesCinematicTracking` | `Tests/CameraDuoCoreTests/ThermalAndL10nTests.swift`, `CameraDuoAppTests/CameraDuoAppIntegrationTests.swift` |
+| SPEC-1.4, 2.7 | One-tap Apple Safe 1080p30 SDR + `1.0×` zoom lock + Auto-Zoom OFF + Cinematic tracking ON | `testAppleNativeGuardrailModeOneTapEnforcesNativeLimitsAndPreservesCinematicTracking` | `CameraDuoAppTests/CameraDuoAppIntegrationTests.swift` |
+| SPEC-2.1, 2.2 | 10-bit HLG HDR BiPlanar YUV (`r16Unorm`/`rg16Unorm`) & BGRA Metal EIS valid non-zero planes | `testStereoRectifier10BitHLGHDRAndBGRADynamicEISProducesValidNonZeroPlanes` | `CameraDuoAppTests/CameraDuoAppIntegrationTests.swift` |
+| SPEC-2.3 | Quaternion SLERP, 100Hz PTS interpolation & landscape gyro axis sign mapping | `testGyroQuaternionSLERPAndEulerRoundTrip`, `testPTSSLERPInterpolationFrom100HzRingBuffer`, `testLandscapeGyroAxisMappingCancelsHorizontalAndVerticalShake` | `Tests/CameraDuoCoreTests/SpatialDynamicEISTests.swift` |
+| SPEC-2.5 | Docked `<= 5%`, handheld `10%–14%`, 2s auto-tripod `4%`, smooth `150–200ms` undock, `2.0s` slow release | `testDockedSteadyVsHandheldVsHeavyShakeHardCeiling14Percent`, `testAsymmetricFastAttackAndSlowAntiBreathingRelease`, `testAutoTripodStillnessDetectionAndSmoothMidRecordingUndockTransition`, `testDockedProEISNeverExceeds5PercentCeiling` | `Tests/CameraDuoCoreTests/SpatialDynamicEISTests.swift` |
+| SPEC-2.6 | Manual zoom-in redundancy harvested 100% free (up to 18%) & GPU uniform unclipped at `1.18` | `testManualZoomInRedundancyIsHarvestedForFreeStabilization`, `testStereoRectifyUniformsCarryStereoLockedEISFields` | `Tests/CameraDuoCoreTests/SpatialDynamicEISTests.swift` |
+| SPEC-2.3, 2.5, 2.6 | Real pixel-centroid jitter reduced `>= 45%` under FakeCamera simulated walk shake | `testFakeCameraSimulatedShakeDrivesDynamicEISStabilizesPixelsAndSwitchesPoliciesE2E` | `CameraDuoAppTests/CameraDuoAppIntegrationTests.swift` |
+| SPEC-3.1–3.6 | 5-phase plushie tracking (Pan, Z-zoom, Occlusion brake + AF freeze, Re-entry, 0% false lock) + 0 HUD re-renders | `testFakeCameraRealVisionStressPlushiePipelineAndHUDIsolationE2E` & `./scripts/tracking-e2e-benchmark.sh` | `CameraDuoAppTests/CameraDuoAppIntegrationTests.swift`, `scripts/tracking-e2e-benchmark.sh` |
+| SPEC-3.5 | Jerk-limited S-curve DockKit acceleration cap (`95°/s²` 3D vs `240°/s²` 2D) + `0ms` reset | `testSpatialDockKitVelocityDamperCapsAccelerationAndBrakesInstantly` | `Tests/CameraDuoCoreTests/SpatialDynamicEISTests.swift` |
+| SPEC-4.4 | Thermal bitrate scaling (`.serious` 65%, `.critical` 50%, 12 Mbps floor) | `testThermalBitrateGuardPreserves4KResolutionWhileCuttingBitrate` | `Tests/CameraDuoCoreTests/SpatialDynamicEISTests.swift` |
+| SPEC-4.4 | Paused recording locks mode & allows zero-drop still capture | `testPausedRecordingLocksModeAndAllowsStillSpatialPhotoE2E` | `CameraDuoUITests/CameraDuoE2EUITests.swift` |
+| SPEC-4.5 | Spatial 3D safety alerts (UW ISO > 1000 >= 2s, close `< 0.8m`, high shake, 2D silent) | `testSpatialSafetyMonitorLowLightSustainCloseSubjectAnd2DSilence` | `Tests/CameraDuoCoreTests/SpatialDynamicEISTests.swift` |

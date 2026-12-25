@@ -337,7 +337,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             self.isAutoQualityEnabled = false
             let nativeProfile: SpatialCaptureProfile = caps.supportsNativeSpatialAPI
                 ? .routeANative1080p30
-                : .routeB1080p30HDR.withBitrateMbps(22.0)
+                : SpatialCaptureProfile.forTier(.standard, hdr: false)
             self.sessionController.selectProfile(nativeProfile)
             self.bitrateMbps = nativeProfile.targetBitrateMbps
         }
@@ -629,6 +629,10 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func cycleQuickResolution() {
         guard !sessionController.phase.isRecordingOrPaused else { return }
         UISelectionFeedbackGenerator().selectionChanged()
+        if isAppleNativeGuardrailMode {
+            isAppleNativeGuardrailMode = false
+            UserDefaults.standard.set(false, forKey: Self.nativeGuardrailDefaultsKey)
+        }
         if isAutoQualityEnabled {
             isAutoQualityEnabled = false
             let next = SpatialCaptureProfile.forTier(
@@ -651,6 +655,10 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func enableSmartAutoQuality() {
         guard !sessionController.phase.isRecordingOrPaused else { return }
         UISelectionFeedbackGenerator().selectionChanged()
+        if isAppleNativeGuardrailMode {
+            isAppleNativeGuardrailMode = false
+            UserDefaults.standard.set(false, forKey: Self.nativeGuardrailDefaultsKey)
+        }
         isAutoQualityEnabled = true
         evaluateSmartAutoPolicy(forceApply: true)
     }
@@ -718,7 +726,10 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func evaluateSmartAutoPolicy(forceApply: Bool = false) {
-        if let metrics = routeBEngine.currentAmbientExposureMetrics() {
+        let metrics = activeProfile.route == .routeANativeAPI
+            ? routeAEngine.currentAmbientExposureMetrics()
+            : routeBEngine.currentAmbientExposureMetrics()
+        if let metrics {
             ambientLightLevel = AmbientLightLevel.classify(
                 iso: metrics.iso,
                 exposureSeconds: metrics.exposureSeconds,
@@ -774,8 +785,14 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
     }
 
+    private func currentActiveLensPosition() -> Double? {
+        activeProfile.route == .routeANativeAPI
+            ? routeAEngine.currentLensPosition()
+            : routeBEngine.currentWideLensPosition()
+    }
+
     public func focusViewfinder(at point: NormalizedPoint, lockAEAF: Bool) {
-        if lockAEAF, let livePos = routeBEngine.currentWideLensPosition() {
+        if lockAEAF, let livePos = currentActiveLensPosition() {
             viewfinderTools.manualLensPosition = (livePos * 100.0).rounded() / 100.0
         } else if !lockAEAF {
             viewfinderTools.setExposureBias(0.0)
@@ -798,7 +815,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             viewfinderTools.unlockFocus()
             statusMessage = nil
         } else {
-            if let livePos = routeBEngine.currentWideLensPosition() {
+            if let livePos = currentActiveLensPosition() {
                 viewfinderTools.manualLensPosition = (livePos * 100.0).rounded() / 100.0
             }
             // Freeze cameras at their exact current sharp autofocus position (never jump to 0.75!)
@@ -1148,7 +1165,9 @@ public final class SpatialCameraViewModel: ObservableObject {
                 exposureBiasEV: current.exposureBiasEV,
                 torchMode: current.torchMode,
                 zoomFactor: current.zoomFactor,
-                animateZoom: animateZoom
+                animateZoom: animateZoom,
+                cinema: currentCinema,
+                frameRate: self.activeProfile.frameRate
             )
         }
     }
@@ -1357,8 +1376,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             defer {
                 syncIdlePowerSavingState()
             }
-            if isSpatial3D {
-                // Landscape (>= 1x): capture genuine Apple StereoPair 3D Spatial Photo (.heic)
+            let captureRouteB3DStereo = isSpatial3D && (isFakeCameraActive || activeProfile.route == .routeBCustomMultiCam)
+            if captureRouteB3DStereo {
+                // Landscape (>= 1x) on Route B Multi-Cam: capture genuine Apple StereoPair 3D Spatial Photo (.heic)
                 var pair: (CVPixelBuffer, CVPixelBuffer)?
                 if isFakeCameraActive {
                     pair = fakeCameraEngine.latestCapturedStereoBuffers()
@@ -1411,11 +1431,20 @@ public final class SpatialCameraViewModel: ObservableObject {
                     statusMessage = "⚠️ 空間照片儲存失敗：\(error.localizedDescription)"
                 }
             } else {
-                // Portrait OR 0.5x Ultra-Wide: seamlessly capture upright standard HEIC photo!
+                // Portrait, 0.5x Ultra-Wide, OR Route A Native Spatial session: capture crisp upright HEIC photo!
                 var buf: CVPixelBuffer?
                 if isFakeCameraActive {
                     buf = fakeCameraEngine.latestCapturedWideBuffer()
                         ?? fakeCameraEngine.stepFrameSynchronously()?.left
+                } else if activeProfile.route == .routeANativeAPI {
+                    buf = routeAEngine.latestCapturedBuffer()
+                    if buf == nil {
+                        for _ in 0..<8 {
+                            try? await Task.sleep(nanoseconds: 50_000_000)
+                            buf = routeAEngine.latestCapturedBuffer()
+                            if buf != nil { break }
+                        }
+                    }
                 } else {
                     buf = isUltraWideSub1x
                         ? (routeBEngine.latestCapturedUltraWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.1)
@@ -1561,9 +1590,14 @@ public final class SpatialCameraViewModel: ObservableObject {
             } else {
                 switch activeProfile.route {
                 case .routeANativeAPI:
+                    let thermalSafeRouteABitrate = ThermalBitrateGuard.adjustedBitrateMbps(
+                        baseMbps: activeProfile.targetBitrateMbps,
+                        thermalLevel: sessionController.thermalLevel
+                    )
                     routeAEngine.startRecording(
                         to: outputURL,
-                        orientation: sessionController.orientation
+                        orientation: sessionController.orientation,
+                        targetBitrateMbps: thermalSafeRouteABitrate
                     ) { [weak self] result in
                         Task { @MainActor in
                             self?.handleFinishedClip(result: result)
@@ -1754,95 +1788,17 @@ public final class SpatialCameraViewModel: ObservableObject {
             guard let self else { return }
             self.handleWatchRemoteCommand(command)
         }
+        routeAEngine.onPreviewBufferForWatch = { [weak self] pixelBuffer in
+            self?.watchManager.submitPreviewPixelBufferFromCaptureQueue(pixelBuffer)
+        }
         routeBEngine.onPreviewBufferForWatch = { [weak self] pixelBuffer in
             self?.watchManager.submitPreviewPixelBufferFromCaptureQueue(pixelBuffer)
         }
         routeAEngine.onPreviewBufferForVision = { [weak self] buffer in
-            guard let self else { return }
-            let cfg = self.snapshotVisionDispatchConfig()
-            guard cfg.isTrackingEnabled, !cfg.isFakeCameraActive else { return }
-            self.visionDetector.processFrame(
-                pixelBuffer: buffer,
-                rightEyePixelBuffer: nil,
-                rightEyeCropScale: 1.0,
-                enabledCategories: cfg.enabledCategories,
-                previewRotationAngle: cfg.previewRotationAngle,
-                viewportSize: cfg.viewportSize,
-                skipBackgroundDiscoveryWhenPinned: cfg.skipBackgroundDiscoveryWhenPinned,
-                isThermallyThrottled: cfg.isThermallyThrottled,
-                onTrackedObjectUpdate: { [weak self] vfRect, confidence in
-                    Task { @MainActor [weak self] in
-                        self?.handleTrackedObjectBoxUpdate(vfRect, confidence: confidence)
-                    }
-                },
-                onTrackedObjectReacquiring: { [weak self] in
-                    Task { @MainActor [weak self] in
-                        guard let self else { return }
-                        self.trackingBrakeEventCount += 1
-                        if self.subjectTracker.isUserPinned {
-                            self.subjectTracker.isReacquiring = true
-                        }
-                        self.engageTransientOcclusionFocusFreezeIfNeeded()
-                        self.resetDockKitVelocityDamper()
-                        guard self.dockKitState.isDocked else { return }
-                        await self.dockKitController.stopVelocityImmediately()
-                    }
-                },
-                onTrackedObjectLost: { [weak self] in
-                    Task { @MainActor [weak self] in
-                        self?.clearPinnedTrackingTarget()
-                    }
-                },
-                onDetections: { [weak self] detections in
-                    Task { @MainActor [weak self] in
-                        self?.ingestSubjectDetections(detections)
-                    }
-                }
-            )
+            self?.dispatchLiveVisionFrame(leftBuffer: buffer, rightBuffer: nil)
         }
         routeBEngine.onPreviewStereoPairForVision = { [weak self] leftBuffer, rightBuffer in
-            guard let self else { return }
-            // Read atomic config directly on videoQueue — ZERO 30Hz MainActor hops!
-            let cfg = self.snapshotVisionDispatchConfig()
-            guard cfg.isTrackingEnabled, !cfg.isFakeCameraActive else { return }
-            self.visionDetector.processFrame(
-                pixelBuffer: leftBuffer,
-                rightEyePixelBuffer: rightBuffer,
-                rightEyeCropScale: cfg.rightEyeCropScale,
-                enabledCategories: cfg.enabledCategories,
-                previewRotationAngle: cfg.previewRotationAngle,
-                viewportSize: cfg.viewportSize,
-                skipBackgroundDiscoveryWhenPinned: cfg.skipBackgroundDiscoveryWhenPinned,
-                isThermallyThrottled: cfg.isThermallyThrottled,
-                onTrackedObjectUpdate: { [weak self] vfRect, confidence in
-                    Task { @MainActor [weak self] in
-                        self?.handleTrackedObjectBoxUpdate(vfRect, confidence: confidence)
-                    }
-                },
-                onTrackedObjectReacquiring: { [weak self] in
-                    Task { @MainActor [weak self] in
-                        guard let self else { return }
-                        self.trackingBrakeEventCount += 1
-                        if self.subjectTracker.isUserPinned {
-                            self.subjectTracker.isReacquiring = true
-                        }
-                        self.engageTransientOcclusionFocusFreezeIfNeeded()
-                        self.resetDockKitVelocityDamper()
-                        guard self.dockKitState.isDocked else { return }
-                        await self.dockKitController.stopVelocityImmediately()
-                    }
-                },
-                onTrackedObjectLost: { [weak self] in
-                    Task { @MainActor [weak self] in
-                        self?.clearPinnedTrackingTarget()
-                    }
-                },
-                onDetections: { [weak self] detections in
-                    Task { @MainActor [weak self] in
-                        self?.ingestSubjectDetections(detections)
-                    }
-                }
-            )
+            self?.dispatchLiveVisionFrame(leftBuffer: leftBuffer, rightBuffer: rightBuffer)
         }
         // Push lightweight Watch status sync whenever Watch is connected (~1Hz while idle/recording)
         Timer.scheduledTimer(withTimeInterval: 0.8, repeats: true) { [weak self] _ in
@@ -1851,6 +1807,50 @@ public final class SpatialCameraViewModel: ObservableObject {
                 self.pushWatchStatusSnapshot(force: false)
             }
         }
+    }
+
+    /// Shared nonisolated Vision frame dispatcher for both Route A & Route B capture queues (ZERO 30Hz MainActor hops!).
+    private nonisolated func dispatchLiveVisionFrame(leftBuffer: CVPixelBuffer, rightBuffer: CVPixelBuffer?) {
+        let cfg = snapshotVisionDispatchConfig()
+        guard cfg.isTrackingEnabled, !cfg.isFakeCameraActive else { return }
+        visionDetector.processFrame(
+            pixelBuffer: leftBuffer,
+            rightEyePixelBuffer: rightBuffer,
+            rightEyeCropScale: rightBuffer == nil ? 1.0 : cfg.rightEyeCropScale,
+            enabledCategories: cfg.enabledCategories,
+            previewRotationAngle: cfg.previewRotationAngle,
+            viewportSize: cfg.viewportSize,
+            skipBackgroundDiscoveryWhenPinned: cfg.skipBackgroundDiscoveryWhenPinned,
+            isThermallyThrottled: cfg.isThermallyThrottled,
+            onTrackedObjectUpdate: { [weak self] vfRect, confidence in
+                Task { @MainActor [weak self] in
+                    self?.handleTrackedObjectBoxUpdate(vfRect, confidence: confidence)
+                }
+            },
+            onTrackedObjectReacquiring: { [weak self] in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    self.trackingBrakeEventCount += 1
+                    if self.subjectTracker.isUserPinned {
+                        self.subjectTracker.isReacquiring = true
+                    }
+                    self.engageTransientOcclusionFocusFreezeIfNeeded()
+                    self.resetDockKitVelocityDamper()
+                    guard self.dockKitState.isDocked else { return }
+                    await self.dockKitController.stopVelocityImmediately()
+                }
+            },
+            onTrackedObjectLost: { [weak self] in
+                Task { @MainActor [weak self] in
+                    self?.clearPinnedTrackingTarget()
+                }
+            },
+            onDetections: { [weak self] detections in
+                Task { @MainActor [weak self] in
+                    self?.ingestSubjectDetections(detections)
+                }
+            }
+        )
     }
 
     public func makeWatchStatusSnapshot() -> WatchRemoteStatusSnapshot {
@@ -1974,6 +1974,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                             guard let self else { return }
                             self.trackingBrakeEventCount += 1
                             self.engageTransientOcclusionFocusFreezeIfNeeded()
+                            self.resetDockKitVelocityDamper()
                             guard self.dockKitState.isDocked else { return }
                             await self.dockKitController.stopVelocityImmediately()
                         }
@@ -2411,7 +2412,14 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     private func resolvedCaptureDevicePoint(for viewfinderPoint: NormalizedPoint) -> CGPoint {
-        routeBEngine.captureDevicePoint(
+        if activeProfile.route == .routeANativeAPI {
+            return routeAEngine.captureDevicePoint(
+                forViewfinderPoint: viewfinderPoint,
+                viewportSize: lastViewportSize,
+                previewRotationAngle: previewVideoRotationAngle
+            )
+        }
+        return routeBEngine.captureDevicePoint(
             forViewfinderPoint: viewfinderPoint,
             viewportSize: lastViewportSize,
             previewRotationAngle: previewVideoRotationAngle,
@@ -2455,7 +2463,8 @@ public final class SpatialCameraViewModel: ObservableObject {
             fastTrackingAF: true,
             forceImmediateFocus: force,
             lockFocus: lockFocus,
-            lockExposure: lockExposure
+            lockExposure: lockExposure,
+            isManualCinemaExposure: cinemaControls.isManualExposure
         )
     }
 
@@ -2574,7 +2583,10 @@ public final class SpatialCameraViewModel: ObservableObject {
             _ = fakeCameraEngine.stepFrameSynchronously()
             return fakeCameraEngine.latestPreviewJPEG()
         }
-        guard let buffer = routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0 else {
+        let activeBuffer: CVPixelBuffer? = activeProfile.route == .routeANativeAPI
+            ? routeAEngine.latestCapturedBuffer()
+            : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
+        guard let buffer = activeBuffer else {
             return nil
         }
         let cgOrientation: CGImagePropertyOrientation
@@ -3344,6 +3356,10 @@ public final class SpatialCameraViewModel: ObservableObject {
             dynamicEISLock.lock()
             cachedOrientationForMotion = resolved
             dynamicEISLock.unlock()
+            if isAppleNativeGuardrailMode && resolved.isHorizontalStereoAligned && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
+                // Rotating Portrait (>1x) -> Landscape 3D in Apple Safe mode immediately clamps zoom back to 1.0x!
+                setZoomFactor(1.0, animated: false)
+            }
             syncCoolingStabilization()
             refreshSpatialSafetyAlerts()
         }
@@ -3386,10 +3402,12 @@ public final class SpatialCameraViewModel: ObservableObject {
                 continuousTiltDegrees = targetHUDRotation
             }
         }
-        // Distinct guard: only touch AVCaptureConnection rotation when angle actually changed!
+        // Distinct guard: keep preview layer aligned to UIWindowScene (90° on portrait-locked iPhone)
+        // while keeping Route A movieOutput aligned to physical device orientation!
         if lastAppliedRouteBRotation != previewAngle {
             lastAppliedRouteBRotation = previewAngle
             routeBEngine.updateVideoRotationAngle(previewAngle)
+            routeAEngine.updatePreviewRotationAngle(previewAngle)
         }
         let routeAAngle = CGFloat(resolved.backCameraVideoRotationAngle)
         if lastAppliedRouteARotation != routeAAngle {

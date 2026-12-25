@@ -5,13 +5,13 @@ import SwiftUI
 
 struct CameraSessionPreviewRepresentable: UIViewRepresentable {
     let route: CaptureRoute
-    let routeASession: AVCaptureSession
+    let routeAEngine: RouteASpatialCaptureEngine
     let routeBEngine: RouteBMultiCamCaptureEngine
     let videoRotationAngle: CGFloat
     let useUltraWidePreview: Bool
 
     func makeUIView(context: Context) -> PreviewContainerView {
-        let view = PreviewContainerView(routeASession: routeASession, routeBEngine: routeBEngine)
+        let view = PreviewContainerView(routeAEngine: routeAEngine, routeBEngine: routeBEngine)
         view.apply(route: route, rotationAngle: videoRotationAngle, useUltraWide: useUltraWidePreview)
         return view
     }
@@ -35,14 +35,15 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
         private var lastAngle: CGFloat?
         private var lastUseUltraWide: Bool?
 
-        init(routeASession: AVCaptureSession, routeBEngine: RouteBMultiCamCaptureEngine) {
+        init(routeAEngine: RouteASpatialCaptureEngine, routeBEngine: RouteBMultiCamCaptureEngine) {
             self.routeBEngine = routeBEngine
             super.init(frame: .zero)
             backgroundColor = .black
 
             routeALayer.videoGravity = .resizeAspectFill
-            routeALayer.session = routeASession
+            routeALayer.session = routeAEngine.session
             layer.addSublayer(routeALayer)
+            routeAEngine.attachPreviewLayer(routeALayer)
 
             routeBWideLayer.videoGravity = .resizeAspectFill
             routeBWideLayer.setSessionWithNoConnection(routeBEngine.session)
@@ -819,7 +820,7 @@ struct CameraStudioView: View {
                     #else
                     CameraSessionPreviewRepresentable(
                         route: viewModel.activeProfile.route,
-                        routeASession: viewModel.routeAEngine.session,
+                        routeAEngine: viewModel.routeAEngine,
                         routeBEngine: viewModel.routeBEngine,
                         videoRotationAngle: viewModel.previewVideoRotationAngle,
                         useUltraWidePreview: viewModel.viewfinderTools.zoomFactor < 0.99
@@ -2035,12 +2036,14 @@ struct CameraStudioView: View {
                     Text(nativeLabel)
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(viewModel.isAppleNativeGuardrailMode ? Color.black : Color.secondary)
-                        .padding(.horizontal, 8)
-                        .frame(height: 24)
+                        .padding(.horizontal, 10)
+                        .frame(height: 28)
                         .background(
-                            viewModel.isAppleNativeGuardrailMode ? Color.green : Color.white.opacity(0.1),
+                            viewModel.isAppleNativeGuardrailMode ? CameraDuoTokens.accent : Color.white.opacity(0.1),
                             in: Capsule()
                         )
+                        .frame(minWidth: CameraDuoTokens.minTouchTarget, minHeight: CameraDuoTokens.minTouchTarget)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(viewModel.sessionController.phase.isRecordingOrPaused)
@@ -2088,8 +2091,8 @@ struct CameraStudioView: View {
                     : "Apple 原廠 1080p 30 SDR 防抖 · 1× 鎖定 · 僅保留電影級跟隨測光"
                 Text(note)
                     .font(.caption2.weight(.medium))
-                    .foregroundStyle(.green)
-                    .lineLimit(1)
+                    .foregroundStyle(CameraDuoTokens.accent)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // Single intuitive Quality ↔ Low-Heat Seekbar with Cool (-) and High Quality (+) step buttons
@@ -2215,7 +2218,7 @@ struct CameraStudioView: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 5)
-                            .liquidGlassCapsule(tint: .green.opacity(0.45), interactive: false)
+                            .liquidGlassCapsule(tint: CameraDuoTokens.accent.opacity(0.45), interactive: false)
                             .accessibilityIdentifier("appleNativeGuardrailBadge")
                         } else {
                             let eis = viewModel.activeDynamicEIS
@@ -2238,12 +2241,10 @@ struct CameraStudioView: View {
                                 return "\(label) \(eis.marginPercent)%"
                             }()
                             let policyTint: Color = {
-                                if isHarvesting { return .cyan.opacity(0.45) }
-                                switch eis.policy {
-                                case .dockedPro: return .green.opacity(0.42)
-                                case .staticTripodDetected: return .mint.opacity(0.42)
-                                case .handheldSafe: return eis.isHighShakeWarning ? .orange.opacity(0.55) : .white.opacity(0.18)
+                                if isHarvesting || eis.policy.isStabilizedSupport {
+                                    return CameraDuoTokens.accent.opacity(0.42)
                                 }
+                                return eis.isHighShakeWarning ? .orange.opacity(0.55) : .white.opacity(0.18)
                             }()
                             HStack(spacing: 4) {
                                 Image(systemName: policyIcon)
@@ -3342,7 +3343,7 @@ struct CameraStudioView: View {
                         .foregroundStyle(.orange)
                         .accessibilityHidden(true)
                     Text(alert.localizedBanner(for: viewModel.language))
-                        .font(.caption)
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

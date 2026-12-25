@@ -43,7 +43,10 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     private weak var mainUltraWidePreviewLayer: AVCaptureVideoPreviewLayer?
     private var previewConnection: AVCaptureConnection?
     private var ultraWidePreviewConnection: AVCaptureConnection?
-    private var isPreviewingUltraWide = false
+    private let stateLock = NSLock()
+    private var _isPreviewingUltraWide = false
+    private var _isSpatialRecordingActive = false
+    private var _lastRequestedZoomFactor: Double = 1.0
     private var desiredRotationAngle: CGFloat = 90
     private var isGraphBuilt = false
     private var lastAudioMeterTimestamp: TimeInterval = 0
@@ -310,6 +313,45 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         return nil
     }
 
+    private var isPreviewingUltraWide: Bool {
+        get {
+            stateLock.lock()
+            defer { stateLock.unlock() }
+            return _isPreviewingUltraWide
+        }
+        set {
+            stateLock.lock()
+            _isPreviewingUltraWide = newValue
+            stateLock.unlock()
+        }
+    }
+
+    private var isSpatialRecordingActive: Bool {
+        get {
+            stateLock.lock()
+            defer { stateLock.unlock() }
+            return _isSpatialRecordingActive
+        }
+        set {
+            stateLock.lock()
+            _isSpatialRecordingActive = newValue
+            stateLock.unlock()
+        }
+    }
+
+    private var lastRequestedZoomFactor: Double {
+        get {
+            stateLock.lock()
+            defer { stateLock.unlock() }
+            return _lastRequestedZoomFactor
+        }
+        set {
+            stateLock.lock()
+            _lastRequestedZoomFactor = newValue
+            stateLock.unlock()
+        }
+    }
+
     /// Thread-safe setter fed at 100Hz from `SpatialDynamicEISController` for stereo-locked Metal EIS.
     public func updateDynamicEIS(_ output: DynamicEISFrameOutput) {
         dynamicEISLock.lock()
@@ -539,7 +581,10 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         useUltraWide: Bool
     ) -> CGPoint {
         let layer = useUltraWide ? (mainUltraWidePreviewLayer ?? mainWidePreviewLayer) : mainWidePreviewLayer
-        if let layer, layer.bounds.width > 1, layer.bounds.height > 1 {
+        if let layer,
+           layer.connection?.isActive == true,
+           layer.bounds.width > 1,
+           layer.bounds.height > 1 {
             let layerPt = CGPoint(
                 x: CGFloat(point.x) * layer.bounds.width,
                 y: CGFloat(point.y) * layer.bounds.height
@@ -584,6 +629,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         sessionQueue.async { [weak self] in
             guard let self else { return }
             self.isPreviewingUltraWide = (zoomFactor < 0.99)
+            self.lastRequestedZoomFactor = zoomFactor
             let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
             for device in devices {
                 let isUltraWide = device.deviceType == .builtInUltraWideCamera
@@ -667,9 +713,9 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                         if device.isFocusPointOfInterestSupported {
                             device.focusPointOfInterest = clamped
                         }
-                        if forceImmediateFocus && device.isFocusModeSupported(.autoFocus) {
-                            device.focusMode = .autoFocus
-                        } else if device.isFocusModeSupported(.continuousAutoFocus) {
+                        // Always stay in `.continuousAutoFocus` during tracking so stationary pinned targets
+                        // never freeze focus or exposure if subject distance or room lighting changes!
+                        if device.isFocusModeSupported(.continuousAutoFocus) {
                             device.focusMode = .continuousAutoFocus
                         } else if device.isFocusModeSupported(.autoFocus) {
                             device.focusMode = .autoFocus
@@ -680,10 +726,10 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                         if device.isExposurePointOfInterestSupported {
                             device.exposurePointOfInterest = clamped
                         }
-                        if forceImmediateFocus && device.isExposureModeSupported(.autoExpose) {
-                            device.exposureMode = .autoExpose
-                        } else if device.isExposureModeSupported(.continuousAutoExposure) {
+                        if device.isExposureModeSupported(.continuousAutoExposure) {
                             device.exposureMode = .continuousAutoExposure
+                        } else if device.isExposureModeSupported(.autoExpose) {
+                            device.exposureMode = .autoExpose
                         }
                     }
                 } catch {
@@ -714,6 +760,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         sessionQueue.async { [weak self] in
             guard let self else { return }
             self.isPreviewingUltraWide = (zoomFactor < 0.99)
+            self.lastRequestedZoomFactor = zoomFactor
             let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
             let cgPoint: CGPoint
             if let explicit = deviceFocusPoint {
@@ -796,7 +843,8 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                         device.setExposureTargetBias(clampedEV, completionHandler: nil)
                     }
 
-                    // 3. Blackmagic Cinema White Balance (locked identically across both eyes when manual)
+                    // 3. Blackmagic Cinema White Balance (locked identically across both eyes when manual).
+                    // In auto-WB Spatial 3D, keep Ultra-Wide synced to Wide rather than clobbering stereo AWB lock!
                     if cinema.isManualWhiteBalance, device.isWhiteBalanceModeSupported(.locked) {
                         let tt = AVCaptureDevice.WhiteBalanceTemperatureAndTintValues(
                             temperature: Float(cinema.whiteBalanceKelvin),
@@ -810,7 +858,13 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                             blueGain: min(max(rawGains.blueGain, 1.0), maxGain)
                         )
                         device.setWhiteBalanceModeLocked(with: safeGains, completionHandler: nil)
-                    } else if device.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance),
+                    } else if device.deviceType == .builtInWideAngleCamera,
+                              device.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance),
+                              device.whiteBalanceMode != .continuousAutoWhiteBalance {
+                        device.whiteBalanceMode = .continuousAutoWhiteBalance
+                    } else if device.deviceType == .builtInUltraWideCamera,
+                              !self.isSpatialRecordingActive,
+                              device.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance),
                               device.whiteBalanceMode != .continuousAutoWhiteBalance {
                         device.whiteBalanceMode = .continuousAutoWhiteBalance
                     }
@@ -838,8 +892,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                         rawTarget = isUltraWide ? CGFloat(zoomFactor * 2.0) : 1.0
                     } else if let rectifier = self.rectifier,
                               rectifier.supportsPixelFormat(self.negotiatedPixelFormat),
-                              let activeWriter = self.writer,
-                              activeWriter.isSpatial3D {
+                              self.isSpatialRecordingActive {
                         let eisOut = self.snapshotDynamicEIS()
                         let split = SpatialZoomStabilizationSplit.resolve(
                             userZoomFactor: zoomFactor,
@@ -951,9 +1004,11 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             sourcePixelFormat: negotiatedPixelFormat,
             enableAudio: micAuthorized,
             videoTransform: transform,
-            isSpatial3D: isSpatial
+            isSpatial3D: isSpatial,
+            isAppleLog: preferAppleLog
         )
         try newWriter.start()
+        self.isSpatialRecordingActive = isSpatial
         // Immediately wake Wide, Ultra-Wide (if 3D), and Audio outputs with zero session rebuild
         setIdlePowerSavingState(
             needsVideoData: true,
@@ -979,10 +1034,28 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     }
 
     public func stopRecording() async throws -> URL? {
+        self.isSpatialRecordingActive = false
         let activeWriter: MVHEVCSpatialWriter? = videoQueue.sync {
             let current = self.writer
             self.writer = nil
             return current
+        }
+        // Restore hardware videoZoomFactor back to full user zoom after ending Spatial 3D zoom-split!
+        let restoreZoom = lastRequestedZoomFactor
+        if restoreZoom > 1.01 {
+            sessionQueue.async { [weak self] in
+                guard let self else { return }
+                let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
+                for device in devices {
+                    let target = max(1.0, min(CGFloat(restoreZoom), min(device.activeFormat.videoMaxZoomFactor, 3.0)))
+                    guard abs(device.videoZoomFactor - target) > 0.005 else { continue }
+                    do {
+                        try device.lockForConfiguration()
+                        device.videoZoomFactor = target
+                        device.unlockForConfiguration()
+                    } catch {}
+                }
+            }
         }
         guard let activeWriter else { return nil }
         return try await activeWriter.finish()
@@ -1085,8 +1158,17 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         } else if preferHDR10 && format.isVideoHDRSupported {
             device.automaticallyAdjustsVideoHDREnabled = false
             device.isVideoHDREnabled = true
-        } else if format.supportedColorSpaces.contains(.sRGB) {
-            device.activeColorSpace = .sRGB
+        } else {
+            // Explicitly clear HDR flag when switching to SDR so highlights never stay in stale HDR state!
+            device.automaticallyAdjustsVideoHDREnabled = false
+            if format.isVideoHDRSupported {
+                device.isVideoHDREnabled = false
+            }
+            if format.supportedColorSpaces.contains(.P3_D65) {
+                device.activeColorSpace = .P3_D65
+            } else if format.supportedColorSpaces.contains(.sRGB) {
+                device.activeColorSpace = .sRGB
+            }
         }
 
         // Clamp strictly to the ACTIVE format's supported frame-rate range after colorSpace selection.

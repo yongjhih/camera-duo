@@ -58,7 +58,8 @@ public final class MVHEVCSpatialWriter {
         sourcePixelFormat: OSType? = nil,
         enableAudio: Bool = true,
         videoTransform: CGAffineTransform = .identity,
-        isSpatial3D: Bool = true
+        isSpatial3D: Bool = true,
+        isAppleLog: Bool = false
     ) throws {
         try descriptor.validate()
         if isSpatial3D {
@@ -118,11 +119,14 @@ public final class MVHEVCSpatialWriter {
         ]
 
         if descriptor.hdrMode.isHDR {
-            videoSettings[AVVideoColorPropertiesKey] = [
-                AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_2020,
-                AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_2100_HLG,
-                AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_2020
-            ]
+            // Never falsely tag Apple Log footage as HLG_BT2020; preserve Main10 encoding with BT.2020 primaries/matrix!
+            if !isAppleLog {
+                videoSettings[AVVideoColorPropertiesKey] = [
+                    AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_2020,
+                    AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_2100_HLG,
+                    AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_2020
+                ]
+            }
             compressionProps[kVTCompressionPropertyKey_ProfileLevel as String] = kVTProfileLevel_HEVC_Main10_AutoLevel
             videoSettings[AVVideoCompressionPropertiesKey] = compressionProps
         }

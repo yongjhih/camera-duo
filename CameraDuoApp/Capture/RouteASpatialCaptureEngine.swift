@@ -28,6 +28,9 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     private let videoQueue = DispatchQueue(label: "dev.cameraduo.routea.video", qos: .userInitiated)
     private let movieOutput = AVCaptureMovieFileOutput()
     private let videoOutput = AVCaptureVideoDataOutput()
+    private weak var mainPreviewLayer: AVCaptureVideoPreviewLayer?
+    private var previewRotationAngle: CGFloat = 90
+    private var recordingRotationAngle: CGFloat = 90
     private var completionHandler: ((Result<URL, Error>) -> Void)?
     private var isVisionFrameCallbackEnabled: Bool = false
     private var latestVideoBuffer: CVPixelBuffer?
@@ -35,6 +38,8 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     /// Live preview pixel buffer delivered on `videoQueue` when Cinematic subject tracking is enabled
     /// in Route A Apple Native Spatial mode (zero idle cost when tracking is OFF).
     public var onPreviewBufferForVision: ((CVPixelBuffer) -> Void)?
+    /// Live preview pixel buffer delivered on `videoQueue` for Apple Watch remote preview.
+    public var onPreviewBufferForWatch: ((CVPixelBuffer) -> Void)?
 
     public static var isRuntimeSupported: Bool {
         #if compiler(>=6.0)
@@ -77,7 +82,13 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             throw RouteACaptureError.dualWideCameraUnavailable
         }
 
-        guard let spatialFormat = dualWide.formats.first(where: { $0.isSpatialVideoCaptureSupported }) else {
+        let spatialFormats = dualWide.formats.filter { $0.isSpatialVideoCaptureSupported }
+        guard let spatialFormat = Self.bestSpatialFormat(
+            from: spatialFormats,
+            dimensions: profile.dimensions,
+            fps: profile.frameRate,
+            preferHDR: profile.hdrMode.isHDR
+        ) else {
             throw RouteACaptureError.spatialFormatUnavailable
         }
 
@@ -97,6 +108,36 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         dualWide.activeVideoMinFrameDuration = .invalid
         dualWide.activeVideoMaxFrameDuration = .invalid
         dualWide.activeFormat = spatialFormat
+
+        // Explicitly lock SDR color space (.P3_D65 / .sRGB) when !preferHDR so iPhone 15 Pro never leaves
+        // a 10-bit HLG format un-tonemapped (which blows out highlights / overexposes the viewfinder!).
+        // On 8-bit SDR formats (no HLG_BT2020), enable Apple's automatic sensor-level Video HDR highlight roll-off.
+        if profile.hdrMode.isHDR && spatialFormat.supportedColorSpaces.contains(.HLG_BT2020) {
+            dualWide.activeColorSpace = .HLG_BT2020
+        } else {
+            dualWide.automaticallyAdjustsVideoHDREnabled = false
+            if spatialFormat.supportedColorSpaces.contains(.P3_D65) {
+                dualWide.activeColorSpace = .P3_D65
+            } else if spatialFormat.supportedColorSpaces.contains(.sRGB) {
+                dualWide.activeColorSpace = .sRGB
+            }
+            if !spatialFormat.supportedColorSpaces.contains(.HLG_BT2020), spatialFormat.isVideoHDRSupported {
+                dualWide.automaticallyAdjustsVideoHDREnabled = true
+            }
+        }
+
+        // Reset clean center-weighted continuous AE / AWB / 0.0 EV on session configure
+        if dualWide.isExposurePointOfInterestSupported {
+            dualWide.exposurePointOfInterest = CGPoint(x: 0.5, y: 0.5)
+        }
+        if dualWide.isExposureModeSupported(.continuousAutoExposure) {
+            dualWide.exposureMode = .continuousAutoExposure
+        }
+        dualWide.setExposureTargetBias(0.0, completionHandler: nil)
+        if dualWide.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) {
+            dualWide.whiteBalanceMode = .continuousAutoWhiteBalance
+        }
+
         let targetFPS = Float64(profile.frameRate)
         if let range = dualWide.activeFormat.videoSupportedFrameRateRanges.first(where: { $0.minFrameRate <= targetFPS && targetFPS <= $0.maxFrameRate }) {
             let duration = abs(targetFPS - range.maxFrameRate) < 0.01
@@ -116,13 +157,10 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             session.addOutput(movieOutput)
         }
 
-        // Attach lightweight video data output alongside AVCaptureMovieFileOutput so Apple Cinematic
-        // subject tracking (`CNObjectTracker + ViTTrack`) & tracked focus/metering work identically
-        // inside Apple Native Spatial 1080p 30fps SDR Guardrail Mode!
+        // Attach native-format YUV video data output (nil videoSettings = zero forced BGRA tone-map conversion!)
+        // so Apple Cinematic tracking (`CNObjectTracker + ViTTrack`) & tracked AF/AE work cleanly on Route A.
         videoOutput.alwaysDiscardsLateVideoFrames = true
-        videoOutput.videoSettings = [
-            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
-        ]
+        videoOutput.videoSettings = nil
         if session.canAddOutput(videoOutput) {
             session.addOutput(videoOutput)
             videoOutput.setSampleBufferDelegate(self, queue: videoQueue)
@@ -147,9 +185,102 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                 movieOutput.setOutputSettings(customSettings, for: connection)
             }
         }
+        let rotAngle = previewRotationAngle
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let conn = self.mainPreviewLayer?.connection else { return }
+            if conn.isVideoRotationAngleSupported(rotAngle) {
+                conn.videoRotationAngle = rotAngle
+            }
+        }
         #else
         throw RouteACaptureError.requiresIOS18
         #endif
+    }
+
+    private static func bestSpatialFormat(
+        from formats: [AVCaptureDevice.Format],
+        dimensions: VideoDimensions,
+        fps: Int,
+        preferHDR: Bool
+    ) -> AVCaptureDevice.Format? {
+        guard !formats.isEmpty else { return nil }
+        let targetW = Int32(dimensions.width)
+        let targetH = Int32(dimensions.height)
+        let targetFPS = Float64(fps)
+
+        let matchingSizeAndFPS = formats.filter { fmt in
+            let dims = CMVideoFormatDescriptionGetDimensions(fmt.formatDescription)
+            let matchesSize = dims.width == targetW && dims.height == targetH
+            let matchesFPS = fmt.videoSupportedFrameRateRanges.contains {
+                $0.minFrameRate <= targetFPS && targetFPS <= $0.maxFrameRate
+            }
+            return matchesSize && matchesFPS
+        }
+        let pool = matchingSizeAndFPS.isEmpty ? formats : matchingSizeAndFPS
+
+        if preferHDR {
+            if let hlg = pool.first(where: { fmt in
+                let sub = CMFormatDescriptionGetMediaSubType(fmt.formatDescription)
+                return sub == kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange
+                    && fmt.supportedColorSpaces.contains(.HLG_BT2020)
+            }) {
+                return hlg
+            }
+        } else {
+            // Strictly prefer 8-bit SDR YUV (420v / 420f) so iPhone 15 Pro never feeds un-tonemapped 10-bit HLG into SDR!
+            if let sdr8 = pool.first(where: { fmt in
+                let sub = CMFormatDescriptionGetMediaSubType(fmt.formatDescription)
+                return sub == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+                    || sub == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
+            }) {
+                return sdr8
+            }
+        }
+        return pool.first
+    }
+
+    public func attachPreviewLayer(_ previewLayer: AVCaptureVideoPreviewLayer) {
+        if Thread.isMainThread {
+            self.mainPreviewLayer = previewLayer
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.mainPreviewLayer = previewLayer
+            }
+        }
+    }
+
+    /// Converts a visible viewfinder normalized point (`0...1`) into exact Route A sensor coordinates
+    /// using the LIVE `routeALayer` (never a disconnected Route B layer!).
+    public func captureDevicePoint(
+        forViewfinderPoint point: NormalizedPoint,
+        viewportSize: CGSize,
+        previewRotationAngle: CGFloat
+    ) -> CGPoint {
+        if let layer = mainPreviewLayer,
+           layer.connection?.isActive == true,
+           layer.bounds.width > 1,
+           layer.bounds.height > 1 {
+            let layerPt = CGPoint(
+                x: CGFloat(point.x) * layer.bounds.width,
+                y: CGFloat(point.y) * layer.bounds.height
+            )
+            let converted = layer.captureDevicePointConverted(fromLayerPoint: layerPt)
+            if converted.x.isFinite && converted.y.isFinite {
+                return CGPoint(
+                    x: min(max(converted.x, 0.0), 1.0),
+                    y: min(max(converted.y, 0.0), 1.0)
+                )
+            }
+        }
+        let vpAspect = viewportSize.height > 0 ? Double(viewportSize.width / viewportSize.height) : (9.0 / 19.5)
+        let normAngle = ((Int(previewRotationAngle.rounded()) % 360) + 360) % 360
+        let bufAspect = (normAngle == 90 || normAngle == 270) ? (9.0 / 16.0) : (16.0 / 9.0)
+        let mapped = point.viewfinderToCaptureDevicePoint(
+            previewRotationAngle: Double(previewRotationAngle),
+            bufferAspect: bufAspect,
+            viewportAspect: vpAspect
+        )
+        return CGPoint(x: mapped.x, y: mapped.y)
     }
 
     public func setVisionFrameCallbackEnabled(_ enabled: Bool) {
@@ -160,6 +291,39 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
 
     public func latestCapturedBuffer() -> CVPixelBuffer? {
         videoQueue.sync { latestVideoBuffer }
+    }
+
+    public func currentLensPosition() -> Double? {
+        for input in session.inputs {
+            guard let devInput = input as? AVCaptureDeviceInput, devInput.device.hasMediaType(.video) else { continue }
+            let pos = Double(devInput.device.lensPosition)
+            if pos.isFinite, pos >= 0.0, pos <= 1.0 { return pos }
+        }
+        return nil
+    }
+
+    public func currentAmbientExposureMetrics() -> (iso: Double, exposureSeconds: Double, lensAperture: Double)? {
+        for input in session.inputs {
+            guard let devInput = input as? AVCaptureDeviceInput, devInput.device.hasMediaType(.video) else { continue }
+            let dev = devInput.device
+            let seconds = CMTimeGetSeconds(dev.exposureDuration)
+            guard seconds.isFinite, seconds > 0, dev.iso > 0 else { return nil }
+            return (Double(dev.iso), seconds, Double(dev.lensAperture))
+        }
+        return nil
+    }
+
+    public func updatePreviewRotationAngle(_ angle: CGFloat) {
+        sessionQueue.async { [weak self] in
+            self?.previewRotationAngle = angle
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let conn = self?.mainPreviewLayer?.connection,
+                  conn.isVideoRotationAngleSupported(angle),
+                  conn.videoRotationAngle != angle
+            else { return }
+            conn.videoRotationAngle = angle
+        }
     }
 
     public func startRunning() async {
@@ -187,6 +351,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     public func updateVideoRotationAngle(_ angle: CGFloat) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
+            self.recordingRotationAngle = angle
             if let connection = self.movieOutput.connection(with: .video),
                connection.isVideoRotationAngleSupported(angle) {
                 connection.videoRotationAngle = angle
@@ -236,7 +401,8 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         fastTrackingAF: Bool,
         forceImmediateFocus: Bool = false,
         lockFocus: Bool,
-        lockExposure: Bool
+        lockExposure: Bool,
+        isManualCinemaExposure: Bool = false
     ) {
         let clamped = CGPoint(
             x: min(max(cgPoint.x, 0.0), 1.0),
@@ -261,20 +427,21 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                         if device.isFocusPointOfInterestSupported {
                             device.focusPointOfInterest = clamped
                         }
-                        if forceImmediateFocus && device.isFocusModeSupported(.autoFocus) {
-                            device.focusMode = .autoFocus
-                        } else if device.isFocusModeSupported(.continuousAutoFocus) {
+                        // Keep continuous AF active during pinned tracking so stationary targets never freeze focus!
+                        if device.isFocusModeSupported(.continuousAutoFocus) {
                             device.focusMode = .continuousAutoFocus
+                        } else if device.isFocusModeSupported(.autoFocus) {
+                            device.focusMode = .autoFocus
                         }
                     }
-                    if !lockExposure {
+                    if !lockExposure && !isManualCinemaExposure {
                         if device.isExposurePointOfInterestSupported {
                             device.exposurePointOfInterest = clamped
                         }
-                        if forceImmediateFocus && device.isExposureModeSupported(.autoExpose) {
-                            device.exposureMode = .autoExpose
-                        } else if device.isExposureModeSupported(.continuousAutoExposure) {
+                        if device.isExposureModeSupported(.continuousAutoExposure) {
                             device.exposureMode = .continuousAutoExposure
+                        } else if device.isExposureModeSupported(.autoExpose) {
+                            device.exposureMode = .autoExpose
                         }
                     }
                 } catch {
@@ -307,7 +474,8 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
-    /// Applies real hardware Focus Lock (manual lens position), AE/AF lock, EV bias, and torch to Dual-Wide camera.
+    /// Applies real hardware Focus Lock (manual lens position), AE/AF lock, Cinema manual Shutter/ISO/WB,
+    /// EV bias, torch, and virtual-device switchover-aware zoom to the Dual-Wide camera.
     public func applyOpticalControls(
         focusPoint: NormalizedPoint,
         deviceFocusPoint: CGPoint? = nil,
@@ -319,7 +487,9 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         exposureBiasEV: Double,
         torchMode: TorchAssistMode,
         zoomFactor: Double = 1.0,
-        animateZoom: Bool = true
+        animateZoom: Bool = true,
+        cinema: CinemaProControlsState = CinemaProControlsState(),
+        frameRate: Int = 30
     ) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
@@ -329,7 +499,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                 cgPoint = CGPoint(x: min(max(explicit.x, 0.0), 1.0), y: min(max(explicit.y, 0.0), 1.0))
             } else {
                 let mapped = focusPoint.viewfinderToCaptureDevicePoint(
-                    previewRotationAngle: 90,
+                    previewRotationAngle: Double(self.previewRotationAngle),
                     bufferAspect: 9.0 / 16.0,
                     viewportAspect: 9.0 / 16.0
                 )
@@ -367,23 +537,51 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                         }
                     }
 
-                    if lockExposure {
-                        if device.isExposureModeSupported(.locked) {
-                            device.exposureMode = .locked
-                        }
+                    if cinema.isManualExposure,
+                       let targetSeconds = cinema.shutterAngle.exposureDurationSeconds(forFrameRate: frameRate),
+                       device.isExposureModeSupported(.custom) {
+                        let minSec = CMTimeGetSeconds(device.activeFormat.minExposureDuration)
+                        let maxSec = CMTimeGetSeconds(device.activeFormat.maxExposureDuration)
+                        let clampedSec = min(max(targetSeconds, minSec), maxSec)
+                        let duration = CMTimeMakeWithSeconds(clampedSec, preferredTimescale: 1_000_000_000)
+                        let clampedISO = min(max(Float(cinema.manualISO), device.activeFormat.minISO), device.activeFormat.maxISO)
+                        device.setExposureModeCustom(duration: duration, iso: clampedISO, completionHandler: nil)
                     } else {
-                        if device.isExposurePointOfInterestSupported {
-                            device.exposurePointOfInterest = cgPoint
+                        if lockExposure {
+                            if device.isExposureModeSupported(.locked) {
+                                device.exposureMode = .locked
+                            }
+                        } else {
+                            if device.isExposurePointOfInterestSupported {
+                                device.exposurePointOfInterest = cgPoint
+                            }
+                            if explicitTapFocus && device.isExposureModeSupported(.autoExpose) {
+                                device.exposureMode = .autoExpose
+                            } else if device.isExposureModeSupported(.continuousAutoExposure) {
+                                device.exposureMode = .continuousAutoExposure
+                            }
                         }
-                        if explicitTapFocus && device.isExposureModeSupported(.autoExpose) {
-                            device.exposureMode = .autoExpose
-                        } else if device.isExposureModeSupported(.continuousAutoExposure) {
-                            device.exposureMode = .continuousAutoExposure
-                        }
+                        let clampedEV = Float(min(max(exposureBiasEV, Double(device.minExposureTargetBias)), Double(device.maxExposureTargetBias)))
+                        device.setExposureTargetBias(clampedEV, completionHandler: nil)
                     }
 
-                    let clampedEV = Float(min(max(exposureBiasEV, Double(device.minExposureTargetBias)), Double(device.maxExposureTargetBias)))
-                    device.setExposureTargetBias(clampedEV, completionHandler: nil)
+                    if cinema.isManualWhiteBalance, device.isWhiteBalanceModeSupported(.locked) {
+                        let tt = AVCaptureDevice.WhiteBalanceTemperatureAndTintValues(
+                            temperature: Float(cinema.whiteBalanceKelvin),
+                            tint: Float(cinema.whiteBalanceTint)
+                        )
+                        let rawGains = device.deviceWhiteBalanceGains(for: tt)
+                        let maxGain = device.maxWhiteBalanceGain
+                        let safeGains = AVCaptureDevice.WhiteBalanceGains(
+                            redGain: min(max(rawGains.redGain, 1.0), maxGain),
+                            greenGain: min(max(rawGains.greenGain, 1.0), maxGain),
+                            blueGain: min(max(rawGains.blueGain, 1.0), maxGain)
+                        )
+                        device.setWhiteBalanceModeLocked(with: safeGains, completionHandler: nil)
+                    } else if device.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance),
+                              device.whiteBalanceMode != .continuousAutoWhiteBalance {
+                        device.whiteBalanceMode = .continuousAutoWhiteBalance
+                    }
 
                     if device.hasTorch && device.isTorchAvailable {
                         let target: AVCaptureDevice.TorchMode
@@ -397,8 +595,12 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                         }
                     }
 
-                    let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, 3.0)
-                    let targetZoom = max(1.0, min(CGFloat(zoomFactor), maxAllowed))
+                    // Map user zoom (0.5x Ultra-Wide, 1x Wide, 2x, 3x) using Dual-Wide switchover factor
+                    // so 0.5x cleanly maps to 1.0 on Dual-Wide while 1.0x maps to the Wide switchover!
+                    let switchOver = device.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
+                    let mappedZoom = zoomFactor * switchOver
+                    let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, CGFloat(3.0 * switchOver))
+                    let targetZoom = max(device.minAvailableVideoZoomFactor, min(CGFloat(mappedZoom), maxAllowed))
                     if abs(device.videoZoomFactor - targetZoom) > 0.005 {
                         if device.isRampingVideoZoom {
                             device.cancelVideoZoomRamp()
@@ -422,6 +624,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     public func startRecording(
         to outputURL: URL,
         orientation: DeviceOrientation = .landscapeLeft,
+        targetBitrateMbps: Double? = nil,
         completion: @escaping (Result<URL, Error>) -> Void
     ) {
         sessionQueue.async { [weak self] in
@@ -435,6 +638,15 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                 let angle = CGFloat(orientation.backCameraVideoRotationAngle)
                 if connection.isVideoRotationAngleSupported(angle) {
                     connection.videoRotationAngle = angle
+                }
+                if let mbps = targetBitrateMbps, self.movieOutput.availableVideoCodecTypes.contains(.hevc) {
+                    let customSettings: [String: Any] = [
+                        AVVideoCodecKey: AVVideoCodecType.hevc,
+                        AVVideoCompressionPropertiesKey: [
+                            AVVideoAverageBitRateKey: Int(mbps * 1_000_000.0)
+                        ]
+                    ]
+                    self.movieOutput.setOutputSettings(customSettings, for: connection)
                 }
             }
             self.completionHandler = completion
@@ -482,6 +694,7 @@ extension RouteASpatialCaptureEngine: AVCaptureVideoDataOutputSampleBufferDelega
               let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer)
         else { return }
         latestVideoBuffer = pixelBuffer
+        onPreviewBufferForWatch?(pixelBuffer)
         if isVisionFrameCallbackEnabled {
             onPreviewBufferForVision?(pixelBuffer)
         }

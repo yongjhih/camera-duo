@@ -319,6 +319,32 @@ final class SpatialDynamicEISTests: XCTestCase {
         XCTAssertEqual(uniforms.eisSinRoll, Float(sin(0.02)), accuracy: 1e-5)
         XCTAssertEqual(uniforms.eisShiftX, -0.015, accuracy: 1e-5)
         XCTAssertEqual(uniforms.eisShiftY, 0.01, accuracy: 1e-5)
+
+        // Manual zoom-in harvested 18% EIS must pass through unclipped (NOT clamped to 1.14!)
+        let harvestedEIS = DynamicEISFrameOutput(
+            policy: .handheldSafe,
+            cropScale: 1.18,
+            compRollRadians: 0.0,
+            compShiftX: 0.0,
+            compShiftY: 0.0,
+            rmsAngularSpeedRadPerSec: 1.5,
+            isHighShakeWarning: true
+        )
+        let harvestedUniforms = StereoCalibrationProfile.iPhone15ProDefault.makeShaderUniforms(eisOutput: harvestedEIS)
+        XCTAssertEqual(harvestedUniforms.eisScale, 1.18, accuracy: 1e-5)
+    }
+
+    func testDockedProEISNeverExceeds5PercentCeiling() {
+        var controller = SpatialDynamicEISController(initialScale: 1.03)
+        var t = 0.0
+        var out = DynamicEISFrameOutput.neutral
+        for _ in 0..<80 {
+            t += 0.01
+            controller.ingest(GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 1.5, rotationRateY: 1.2, rotationRateZ: 0.8))
+            out = controller.evaluateFrame(pts: t, isDocked: true, dockKitCommandedSpeedDegPerSec: 45.0)
+        }
+        XCTAssertEqual(out.policy, .dockedPro)
+        XCTAssertLessThanOrEqual(out.cropScale, 1.05 + 1e-6, "DockKit Pro EIS must stay strictly <= 5% (1.05x) to preserve 4K pixels")
     }
 
     func testLandscapeGyroAxisMappingCancelsHorizontalAndVerticalShake() {

@@ -219,7 +219,7 @@ public struct StereoCalibrationProfile: Equatable, Codable, Sendable {
             p1: Float(ultraWideDistortion.p1),
             p2: Float(ultraWideDistortion.p2),
             previewMode: previewMode.rawValue,
-            eisScale: Float(max(1.0, min(eisOutput.cropScale, SpatialDynamicEISController.maxEISCropScale))),
+            eisScale: Float(max(1.0, min(eisOutput.cropScale, SpatialDynamicEISController.maxHarvestedManualZoomEISScale))),
             eisCosRoll: cos(eisRoll),
             eisSinRoll: sin(eisRoll),
             eisShiftX: Float(eisOutput.compShiftX),
