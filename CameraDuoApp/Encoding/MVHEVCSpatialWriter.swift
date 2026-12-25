@@ -83,7 +83,11 @@ public final class MVHEVCSpatialWriter {
 
         var compressionProps: [String: Any] = [
             kVTCompressionPropertyKey_AverageBitRate as String: descriptor.averageBitRateBitsPerSecond,
-            kVTCompressionPropertyKey_ExpectedFrameRate as String: descriptor.frameRate
+            kVTCompressionPropertyKey_ExpectedFrameRate as String: descriptor.frameRate,
+            // Enforce crisp 1-second IDR keyframe cadence so MV-HEVC Pause/Resume transitions
+            // and Vision Pro timeline scrubbing always hit clean inter-view reference frames.
+            kVTCompressionPropertyKey_MaxKeyFrameInterval as String: max(1, descriptor.frameRate),
+            kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration as String: 1.0
         ]
 
         if isSpatial3D {

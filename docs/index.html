@@ -460,6 +460,8 @@
       </a>
       <nav aria-label="主導覽">
         <a href="#app-showcase">App 畫面</a>
+        <a href="#dynamic-eis">動態防抖與電影追蹤</a>
+        <a href="#hands-on-scenarios">實戰體驗情境</a>
         <a href="#native-comparison">原廠對比</a>
         <a href="#architecture">技術架構</a>
         <a href="#benchmarks">器材與容量</a>
@@ -484,7 +486,7 @@
           <p class="lead">
             保留 <strong>1:1 Apple 原廠 iOS 26 相機直覺手感</strong>，同時突破 iPhone 15 Pro 原生空間錄影 1080p 30fps SDR 限制。
             直拿自動拍一般 2D 照片與影片，轉橫即自動啟動 <strong>4K 30fps / 1080p 60fps 10-bit HLG HDR MV-HEVC</strong> 空間錄製與 StereoPair 空間照片；
-            內建 <strong>待機節能預覽降溫引擎</strong>、<strong>零跳動快門與置中 Liquid Glass 模式／變焦滑輪</strong>、<strong>Blackmagic Camera 級電影控制</strong>、<strong>Apple Watch 即時取景遙控</strong>、<strong>Vision AI 四類目標追蹤（人臉／動物／載具／球體）連動 DockKit 雲台</strong>，以及<strong>手機 AI 專用 REST API + 18 工具 MCP + <code>cameraduo://</code> 捷徑控制</strong>。
+            內建 <strong>100Hz 陀螺儀雙眼同步 Metal 動態防手震（10-bit YUV + 手動變焦冗餘免費回收）</strong>、<strong>Apple 原廠電影級 <code>CNObjectTracker</code> + <code>ViTTrack</code> 3.5ms 混合追蹤</strong>、<strong>待機節能預覽降溫引擎</strong>、<strong>Blackmagic Camera 級電影控制</strong>、<strong>Apple Watch 即時取景遙控</strong>，以及<strong>手機 AI REST API + 18 工具 MCP + <code>cameraduo://</code> 捷徑控制</strong>。
           </p>
           <div class="actions">
             <a class="btn primary" href="sidestore://source?url=https://yongjhih.github.io/camera-duo/source.json">加入 SideStore 一鍵安裝</a>
@@ -567,7 +569,7 @@
           <div class="device-bezel">
             <img src="assets/app-ai-chat.webp" width="600" height="1302" alt="Camera Duo 內建 AI Copilot 對話頁，透過 MCP 工具即時切換 4K HDR 並控制 Flow 3 Pro 雲台追蹤" loading="lazy" />
           </div>
-          <figcaption>內建 AI Chat Copilot：離線 MCP 指令或 OpenAI / ai-proxy 端點直控 13 個相機工具與 Flow 3 Pro 雲台</figcaption>
+          <figcaption>內建 AI Chat Copilot：離線 MCP 指令或 OpenAI / ai-proxy 端點直控 18 個相機工具與 Flow 3 Pro 雲台</figcaption>
         </figure>
 
         <figure class="device-figure">
@@ -587,8 +589,8 @@
 
       <div class="feature-split">
         <div class="feature-item">
-          <h3>原廠 iOS 26 相機 1:1 手感與直橫雙態自動切換</h3>
-          <p>觀景窗左右滑動即可切換模式，支援實體音量鍵快門（<code>AVCaptureEventInteraction</code>）、3s/10s 置中倒數與長按照片進入持續正式錄影（鬆手不停且立即可暫停／臨時拍照）。直拿自動拍 2D、轉橫時頂部實心 Vision Pro 圖示漸亮進入 3D 空間拍攝。</p>
+          <h3>原廠 iOS 26 相機 1:1 手感＋全實體快門（音量鍵／藍牙／雲台／AirPods）</h3>
+          <p>觀景窗左右滑動即可切換模式，直拿自動拍 2D、轉橫時實心 Vision Pro 圖示漸亮進入 3D。實體快門（音量鍵、藍牙遙控器、Camera Control、AirPods、Flow 3 Pro）支援錄影中<strong>單擊暫停／續錄、雙擊錄中拍照不中斷、長按 1 秒停止存檔</strong>與防連發誤觸保護。</p>
         </div>
         <div class="feature-item">
           <h3>三層常駐獨立預覽：.5 / 1 / 2 / 3 零卡頓變焦＋銳利鎖焦</h3>
@@ -611,17 +613,130 @@
           <p>內嵌原生 <code>CameraDuoWatch.app</code>（watchOS 10+）：透過 <code>WatchConnectivity</code> 串流節能即時 JPEG 預覽（待機 4 FPS／錄影 1.5 FPS、未連線零耗能），支援數位錶冠變焦（<code>0.5×–3.0×</code>）、3 秒倒數、暫停／續錄、錄影中拍照與 HDR／鎖焦控制。</p>
         </div>
         <div class="feature-item">
-          <h3>Vision AI 四類辨識追蹤（人臉／動物／載具／球體）× DockKit</h3>
-          <p>收於 <code>[:::] → AI</code> 面板：透過 Apple Neural Engine Vision 即時辨識並鎖定人臉、動物、載具與球體（點擊任一框即可切換目標），自動以立體防暈角速度驅動 Insta360 Flow 3 Pro（Apple DockKit NFC）平順跟隨。</p>
+          <h3>Apple 原廠電影級追蹤（<code>CNObjectTracker</code> + <code>ViTTrack</code> 3.5ms）× DockKit</h3>
+          <p>雙擊任一目標即鎖定、單擊取消對焦：主引擎直驅 Apple 原生 <code>Cinematic.CNObjectTracker</code>（原生 Z 軸遠近縮放、背景誤吸率 0%），遮擋出框瞬間 <code>0ms</code> 雲台煞車並凍結對焦（1.25s 防背景拉風箱），由不可變第一幀 <code>ViTTrack</code> 在背景無縫接回；空間 3D 下自動套用 <code>95°/s²</code> S-curve 阻尼消除雙鏡果凍錯位。</p>
         </div>
         <div class="feature-item">
           <h3>手機 AI 輕鬆接入：REST API + 18 工具 MCP + <code>cameraduo://</code></h3>
           <p>手機上的 AI App、Apple 捷徑（Shortcuts）或 Siri 可透過 <code>GET /api/v1/status</code>、<code>GET /api/v1/preview.jpg</code>、<code>GET /api/v1/tracker</code>、<code>POST /api/v1/command</code>、18 工具 MCP JSON-RPC 或 <code>cameraduo://capture?action=photo&amp;track=face,ball</code> 一鍵控制拍攝。</p>
         </div>
         <div class="feature-item">
-          <h3>FakeCamera 雙鏡模擬引擎：無須真機即可全自動 Unit + E2E 驗證</h3>
-          <p>內建確定性 <code>FakeCameraCaptureEngine</code> 合成雙眼立體視差畫面與 4 類動態目標，在 iOS Simulator 即可完整驗證 StereoPair HEIC 空間照片、<code>.mov</code> 錄影／暫停／續錄、Vision 追蹤、Watch 預覽與 REST / MCP API（60 項自動化測試全綠）。</p>
+          <h3>FakeCamera 模擬抖動＋真實 Vision / 10-bit Metal 全自動 E2E</h3>
+          <p>內建確定性 <code>FakeCameraCaptureEngine</code>，同時支援 <strong>5 階段對抗玩偶追蹤壓力測試</strong>、<strong>實拍影片重播</strong>與<strong>模擬手持走路／靜止腳架陀螺儀抖動</strong>，在 iOS Simulator 即可驗證 10-bit HLG HDR Metal 雙眼防抖像素降幅、StereoPair HEIC、暫停續錄與 83 項單元測試全綠。</p>
         </div>
+      </div>
+    </section>
+
+    <section id="dynamic-eis" aria-labelledby="eis-title">
+      <h2 id="eis-title">100Hz 陀螺儀雙眼同步動態防手震 × 手動變焦冗餘回收</h2>
+      <p>
+        空間 3D 影片對「左右眼獨立防抖飄移（Stereo Swimming）」與「雙眼畫質落差」極度敏感。Camera Duo 在空間 3D 模式下關閉系統各鏡獨立 EIS，改以 <code>CMMotionManager</code> 100Hz 陀螺儀四元數 SLERP 內插，於單一 Metal Compute Pass 對 <strong>10-bit HLG HDR（<code>r16Unorm</code> Y + <code>rg16Unorm</code> UV）與 BGRA</strong> 左右眼套用完全一致的等向防斜切 Homography，並隨支撐狀態自動調節裁切餘裕：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>自動偵測狀態（HUD 膠囊顯示）</th>
+              <th>觸發條件</th>
+              <th class="num">動態防抖裁切</th>
+              <th>自動變焦與光學策略</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td><strong>雲台解放（DockKit Pro）</strong></td>
+              <td><code>DockAccessoryManager</code> 偵測 <code>.docked</code>（如 Flow 3 Pro）</td>
+              <td class="num"><strong>3% – 5%</strong></td>
+              <td>自動 Zoom Out 保留最大 4K 畫素與最廣視角，轉動構圖 100% 交由實體無刷馬達（95°/s² S-curve 阻尼）。</td>
+            </tr>
+            <tr>
+              <td><strong>自動腳架（Auto Tripod）</strong></td>
+              <td>未接 DockKit，且 100Hz 陀螺儀連續 <code>&ge; 2.0s</code> 靜止（<code>&lt; 0.02 rad/s</code>）</td>
+              <td class="num"><strong>4%</strong></td>
+              <td>2.0 秒慢速 S-curve 放寬視角零呼吸感；一旦拿起（<code>&ge; 0.06 rad/s</code>）立刻切回手持安全模式。</td>
+            </tr>
+            <tr>
+              <td><strong>手持防抖（Handheld Safe，預設）</strong></td>
+              <td>未接 DockKit 預設啟用；從雲台拔離以 <code>150–200ms</code> 平滑過渡</td>
+              <td class="num"><strong>10% – 14%</strong></td>
+              <td>自動 Zoom In 預留電子防抖邊界（快收 <code>120ms</code> 防黑邊、慢放 <code>2.0s</code> 防 Vision Pro 3D 暈眩）。</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>借用變焦防抖（Zoom Redundancy）</strong></td>
+              <td>使用者手動 Zoom In（例如 <code>1.15× / 1.5× / 2.0×</code>）</td>
+              <td class="num"><strong>免費回收最高 18%</strong></td>
+              <td>透過 <code>hardwareSensorZoom = max(1, userZoom / eisScale)</code> 直接回收數位裁切冗餘給 Metal 防抖，<strong>額外裁切率 = 1.0×（零浪費）</strong>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="feature-split">
+        <div class="feature-item">
+          <h3>雙眼 AWB 色溫鎖定與安全距離／低光提示</h3>
+          <p>空間 3D 自動白平衡期間同步主鏡（Wide）色溫與色調至超廣角（Ultra-Wide），杜絕側光雙眼色差；超廣角 <code>ISO &gt; 1000</code> 持續 2 秒、追蹤主體過近（<code>&lt; 0.8m</code>）或劇烈晃動時，以非阻斷膠囊溫和提醒。</p>
+        </div>
+        <div class="feature-item">
+          <h3>1 秒 MV-HEVC IDR 關鍵幀＋溫控動態降碼率</h3>
+          <p>強制每秒插入獨立 MV-HEVC IDR 關鍵幀確保暫停／續錄與 Vision Pro 時間軸拖曳流暢；機身進入 <code>.serious</code>（如 MagSafe 充電＋4K HDR）自動降碼率 35%（<code>.critical</code> 降 50%），保住完整 4K 30fps HDR 解析度不斷錄。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="hands-on-scenarios" aria-labelledby="scenarios-title">
+      <h2 id="scenarios-title">實戰體驗情境與預期表現（Hands-On 驗證指南）</h2>
+      <p>
+        Camera Duo 的每一項空間光學護欄都對應真實拍攝現場的痛點。不論你正要上手實測 iPhone 15 Pro，或透過 Simulator 檢驗自動化管線，都可以依照下列 7 個實戰情境直接體驗並核對預期表現：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>實戰場景</th>
+              <th>操作方式</th>
+              <th>預期畫面與系統表現</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td><strong>1. 手持 4K 30 HDR 走動空間錄影</strong></td>
+              <td>未接雲台直接橫拿 iPhone 15 Pro，正常走動錄影並停下靜止 2–3 秒。</td>
+              <td>頂部狀態膠囊顯示 <code>手持防抖 10%</code>（劇烈晃動時平滑擴張至 <code>12%–14%</code> 並提示晃動）；無黑邊、不跳格，停下後以 2 秒慢速釋放視角無 3D 呼吸感，Vision Pro 觀看無左右眼飄移。</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>2. DockKit 雲台解放 ＆ 錄中抽離改手持</strong></td>
+              <td>將手機吸上 Insta360 Flow 3 Pro 開始錄影；錄製中途直接從磁吸底座取下改手持。</td>
+              <td>吸上底座立刻切為綠色 <code>雲台解放 3%</code>（轉動時 <code>5%</code>）並自動 Zoom Out 保留完整 4K 畫素；錄中拔離時以 <code>150–200ms</code> S-curve 平滑過渡至 <code>手持防抖 10%</code>，完全不頓挫。</td>
+            </tr>
+            <tr>
+              <td><strong>3. 普通腳架／靠牆靜止自動偵測</strong></td>
+              <td>未接 DockKit，將手機固定於桌面或一般腳架靜止超過 2 秒，隨後直接拿起移動。</td>
+              <td>預設保守維持 <code>手持防抖 10%</code>；連續靜止滿 2 秒（<code>&lt; 0.02 rad/s</code>）自動切換 <code>自動腳架 4%</code> 緩慢放寬視角；拿起瞬間（<code>&ge; 0.06 rad/s</code>）立即切回手持防抖。</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>4. 手動 2× 變焦手持拍攝（借用冗餘防抖）</strong></td>
+              <td>橫拿空間 3D 模式下手動切到 <code>2×</code>（或拉至 <code>1.5×</code>）並邊走邊錄。</td>
+              <td>狀態膠囊亮起青色 <code>借用變焦防抖 14%–18%</code>；ISP 與 Metal 自動拆分變焦，最終輸出維持精準 <code>2.0×</code>（額外裁切 <code>1.0×</code> 零浪費），重度晃動可免費回收高達 <code>18%</code> 防抖餘裕。</td>
+            </tr>
+            <tr>
+              <td><strong>5. 電影級雙擊追蹤＋遮擋／相似色背景干擾</strong></td>
+              <td>雙擊玩偶或任意目標鎖定，拉遠近、手掌完全遮住 0.5 秒再移開，或移出畫面只留黃衣／背景雜物。</td>
+              <td>Apple <code>CNObjectTracker</code>（3.5ms/幀）隨 Z 軸遠近精準縮放框線；遮擋當下雲台 <code>0ms</code> 急煞＋鎖定當下焦距（1.25s 不拉風箱）並顯示橘色虛線 <code>搜尋中</code>；移開後由第一幀 <code>ViTTrack</code> 接回，背景誤吸 <code>0%</code>。</td>
+            </tr>
+            <tr>
+              <td><strong>6. 錄中暫停降溫、臨時拍空間照與弱光護欄</strong></td>
+              <td>錄影中按暫停（或實體快門單擊暫停、雙擊拍照），靜置 4 秒後喚醒續錄；於室內暗處或近距 <code>&lt; 0.8m</code> 拍攝。</td>
+              <td>暫停 4 秒 OLED 自動漸暗降溫、模式鎖定且可零掉幀拍出 StereoPair <code>.heic</code> 空間照；續錄音畫精準同步（1 秒 IDR）；超廣角 <code>ISO &gt; 1000</code> 持續 2 秒或主體過近顯示溫和提醒，溫控 <code>.serious</code> 自動降碼率 35% 保住 4K 30 HDR。</td>
+            </tr>
+            <tr>
+              <td><strong>7. 免實機自動化驗證（FakeCamera 模擬抖動）</strong></td>
+              <td>執行 <code>swift test</code>、<code>./scripts/tracking-e2e-benchmark.sh</code> 或於 Xcode 執行 <code>CameraDuoAppIntegrationTests</code>。</td>
+              <td>83 項核心單元測試、10-bit HLG HDR Metal 雙平面測試、FakeCamera 模擬走路像素抖動降幅 <code>&ge; 45%</code> 與 5 階段對抗玩偶追蹤測試全綠通過。</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -683,6 +798,18 @@
               <td>空間模式直拿無法錄製；暫停中不支援拍照</td>
               <td><strong>直拿自動拍 2D、橫拿自動拍 3D；.5/1/2/3 多焦段零卡頓切換；暫停中仍可拍空間照片</strong></td>
               <td>30 次連切 .5/1/2/3 壓力整合測試與暫停中拍照 E2E 通過</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>動態防手震與手動變焦冗餘回收</strong></td>
+              <td>為防抖鎖死 1080p，無雲台／腳架自動放寬</td>
+              <td><strong>10-bit HDR Metal 100Hz 陀螺儀雙眼同步 EIS：雲台 3–5%／自動腳架 4%／手持 10–14%，手動 Zoom In 冗餘 100% 免費回收（最高 18%）</strong></td>
+              <td>FakeCamera 模擬抖動實測像素質心抖動降幅 ≥ 45% 通過</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>電影級任意目標追蹤與雲台阻尼</strong></td>
+              <td>空間錄影無任意物件追蹤與雲台馬達控制</td>
+              <td><strong>Apple 原廠 <code>CNObjectTracker</code> + 不可變第一幀 <code>ViTTrack</code>（3.5ms/幀），雙擊鎖定、遮擋 0ms 急煞＋1.25s 對焦凍結、95°/s² S-curve 雲台阻尼</strong></td>
+              <td>5 階段對抗玩偶追蹤 Benchmark 誤鎖 0、3.50 ms/幀通過</td>
             </tr>
             <tr>
               <td><strong>跨平台 3D 分享與 AI / 雲台整合</strong></td>
@@ -870,20 +997,21 @@ ai-proxy doctor --dir docs</code></pre>
         id: 'diagram-pipeline',
         code: [
           'flowchart LR',
-          '  subgraph Sensors["iPhone 15 Pro 雙鏡頭擷取"]',
+          '  subgraph Sensors["iPhone 15 Pro 雙鏡頭與 100Hz IMU"]',
           '    W["Wide 1x (Left Eye)\\n4K30 / 1080p60 · 10-bit HLG"]',
-          '    UW["Ultra-Wide 0.5x (Right Eye)\\n4K30 / 1080p60 · 10-bit HLG"]',
+          '    UW["Ultra-Wide 0.5x (Right Eye)\\n4K30 / 1080p60 · 10-bit HLG + AWB Sync"]',
+          '    IMU["CMMotionManager 100Hz Gyro\\nQuaternion SLERP + DockKit/腳架偵測"]',
           '    MIC["Stereo Microphone\\n48kHz AAC"]',
           '  end',
-          '  SYNC["AVCaptureDataOutputSynchronizer\\n嚴格對齊左右眼時間戳 (PTS)"]',
-          '  subgraph MetalGPU["Metal Compute (StereoRectify.metal)"]',
-          '    UNDIST["Brown-Conrady 去畸變\\n(k1, k2, p1, p2)"]',
-          '    RECT["Roll 校正 + 1.92x 裁切\\n垂直視差歸零 + 會聚位移"]',
+          '  SYNC["PTS 雙眼配對 + Zoom 冗餘拆分\\nhardwareSensorZoom = max(1, userZoom / eisScale)"]',
+          '  subgraph MetalGPU["Metal Compute (StereoRectify.metal · 10-bit Y/UV + BGRA)"]',
+          '    LEFT["stabilizeLeftEye\\n等向 16:9 Roll + 雙眼同步 EIS"]',
+          '    RECT["rectifyRightEye\\n同組 EIS + Brown-Conrady 去畸變 + 1.92x 對齊"]',
           '    PREV["composeStereoPreview\\nSBS / Anaglyph / Split"]',
           '  end',
           '  subgraph Encoder["VideoToolbox MV-HEVC 硬體編碼"]',
           '    TAG["CMTaggedBufferGroup\\nLayer 0 Left · Layer 1 Right"]',
-          '    VT["AVAssetWriterInputTaggedPixelBufferGroupAdaptor\\nITU_R_2020 + HLG + MV-HEVC Keys"]',
+          '    VT["AVAssetWriterInputTaggedPixelBufferGroupAdaptor\\n10-bit HLG + 1s IDR + 溫控動態降碼率"]',
           '    META["CoreMedia Stereo Metadata\\nBaseline 19200um · HFOV 63.4deg · Disparity"]',
           '  end',
           '  subgraph Output["播放與跨平台分享"]',
@@ -893,11 +1021,13 @@ ai-proxy doctor --dir docs</code></pre>
           '  end',
           '  W --> SYNC',
           '  UW --> SYNC',
-          '  SYNC -->|Left CVPixelBuffer| TAG',
-          '  SYNC -->|Right Raw Buffer| UNDIST',
-          '  UNDIST --> RECT',
-          '  RECT -->|Rectified Right| TAG',
-          '  SYNC --> PREV',
+          '  IMU --> LEFT',
+          '  IMU --> RECT',
+          '  SYNC -->|Left 10-bit YUV| LEFT',
+          '  SYNC -->|Right 10-bit YUV| RECT',
+          '  LEFT -->|Stabilized Left| TAG',
+          '  RECT -->|Rectified + Stabilized Right| TAG',
+          '  LEFT --> PREV',
           '  RECT --> PREV',
           '  TAG --> VT',
           '  META --> VT',
@@ -913,18 +1043,17 @@ ai-proxy doctor --dir docs</code></pre>
           'sequenceDiagram',
           '  autonumber',
           '  participant Cam as MultiCamSession (Wide + UW)',
-          '  participant Sync as OutputSynchronizer',
-          '  participant GPU as StereoRectifier (Metal)',
+          '  participant IMU as 100Hz Gyro + DockKit',
+          '  participant GPU as StereoRectifier (10-bit Metal)',
           '  participant Writer as MVHEVCSpatialWriter',
           '  participant Photos as PHPhotoLibrary / iCloud',
-          '  Cam->>Sync: 輸出 Wide 與 Ultra-Wide CMSampleBuffer',
-          '  Sync->>Sync: 檢查 sampleBufferWasDropped 並鎖定共同 PTS',
-          '  Sync->>Writer: makeReusablePixelBuffer() 取得池化目標緩衝區',
-          '  Sync->>GPU: rectifyRightEye(ultraWide, pooledRight, calibration)',
-          '  GPU-->>Sync: 完成去畸變、裁切縮放與垂直對齊',
-          '  Sync->>Writer: appendStereoFrame(left: Wide, right: pooledRight, pts)',
-          '  Note over Writer: 封裝 CMTaggedBuffer [videoLayerID(0)/leftEye, videoLayerID(1)/rightEye]',
-          '  Writer->>Writer: VideoToolbox 硬體壓縮雙視角 HEVC Main10 HLG',
+          '  Cam->>Cam: 輸出 Wide 與 Ultra-Wide 10-bit HLG 同步幀（鎖定共同 PTS）',
+          '  IMU->>GPU: SLERP 內插該幀四元數 + 計算雲台/腳架/手持與 Zoom 拆分',
+          '  Cam->>Writer: makeReusablePixelBuffer() 取得池化 Left & Right 緩衝區',
+          '  Cam->>GPU: rectifyStereoPairWithDynamicEIS(Left + Right 單一 Command Buffer)',
+          '  GPU-->>Writer: 完成左右眼等向 16:9 同步防抖、超廣角去畸變與垂直視差歸零',
+          '  Writer->>Writer: appendStereoFrame 封裝 CMTaggedBuffer [Layer 0 Left, Layer 1 Right]',
+          '  Note over Writer: VideoToolbox 硬體壓縮 HEVC Main10 HLG（1s IDR 關鍵幀 + 溫控動態降碼率）',
           '  Note over Writer: 錄影結束：markAsFinished() + finishWriting()',
           '  Writer-->>Photos: 寫入含 Baseline/HFOV/Disparity 的原生 .mov',
           '  Photos-->>Photos: 自動透過 iCloud 同步至 Apple Vision Pro'
@@ -940,12 +1069,12 @@ ai-proxy doctor --dir docs</code></pre>
           '    PROXY["ai-proxy Local Relay\\n(WebMCP Browser Bridge)"]',
           '  end',
           '  subgraph iPhone["Camera Duo iOS App (NWListener :8790)"]',
-          '    RPC["CameraDuoMCPRouter\\n13 Tools + 5 Resources"]',
+          '    RPC["CameraDuoMCPRouter\\n18 Tools + 5 Resources + REST API"]',
           '    PAGE["GET /mcp.html + /web/*.mjs\\n內建合規 WebMCP 頁面"]',
-          '    VM["@MainActor SpatialCameraViewModel\\n4K HDR / EV / 校準 / 錄影 / 3D 匯出"]',
+          '    VM["@MainActor SpatialCameraViewModel\\n4K HDR / 動態防抖 / 電影追蹤 / 錄影 / 3D 匯出"]',
           '    DOCK["DockKitGimbalController\\nApple DockKit (Flow 3 Pro NFC)"]',
           '  end',
-          '  GIMBAL["Insta360 Flow 3 Pro 雲台\\n實體快門 · 主體追蹤 · 防暈速限"]',
+          '  GIMBAL["Insta360 Flow 3 Pro 雲台\\n實體快門 · 電影追蹤 · 95°/s² 防暈阻尼"]',
           '  CHAT --> RPC',
           '  AI -->|POST /mcp| RPC',
           '  PROXY -->|GET /mcp.html| PAGE',
@@ -960,13 +1089,13 @@ ai-proxy doctor --dir docs</code></pre>
         code: [
           'stateDiagram-v2',
           '  [*] --> Idle',
-          '  Idle --> Recording2D: 直拿握持（自動 2D 4K/60 HDR，不阻擋快門）',
-          '  Idle --> RecordingSpatial3D: 橫拿握持（Vision Pro 圖示高亮，MV-HEVC 3D）',
+          '  Idle --> Recording2D: 直拿握持（自動 2D 4K/60 HDR，系統單鏡 EIS）',
+          '  Idle --> RecordingSpatial3D: 橫拿握持（3D MV-HEVC + 100Hz 雙眼同步 Metal EIS）',
           '  Recording2D --> PausedCooling: 暫停（4 秒後漸暗 OLED 降溫）',
-          '  RecordingSpatial3D --> PausedCooling: 暫停（支援暫停中拍空間照片）',
-          '  PausedCooling --> RecordingSpatial3D: 繼續錄影（PTS 精準扣除暫停空隙）',
-          '  RecordingSpatial3D --> ThermalStepDown: ThermalState == .fair（降碼率 + 關 EIS 保 4K HDR）',
-          '  ThermalStepDown --> Finishing: ThermalState == .critical 自動安全停錄',
+          '  RecordingSpatial3D --> PausedCooling: 暫停（支援暫停中零掉幀拍空間照片）',
+          '  PausedCooling --> RecordingSpatial3D: 繼續錄影（PTS 扣除暫停空隙 + 1s IDR）',
+          '  RecordingSpatial3D --> ThermalStepDown: ThermalState == .serious（降碼率 35% 保住 4K 30 HDR）',
+          '  ThermalStepDown --> Finishing: 使用者停止或 .critical 安全收尾',
           '  Recording2D --> Finishing: 使用者停止',
           '  RecordingSpatial3D --> Finishing: 使用者停止',
           '  PausedCooling --> Finishing: 暫停中直接結束',

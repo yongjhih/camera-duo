@@ -229,6 +229,8 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public private(set) var isCaptureTabActive: Bool = true
     @Published public private(set) var isCameraSuspendedForPowerSaving: Bool = false
     @Published public private(set) var isAppleWatchConnected: Bool = false
+    @Published public private(set) var activeDynamicEIS: DynamicEISFrameOutput = .neutral
+    @Published public private(set) var spatialSafetyAlerts: [SpatialSafetyAlert] = []
     @Published public private(set) var thermalStateEnteredAt: TimeInterval = Date().timeIntervalSince1970
     @Published public private(set) var thermalHistory: [ThermalTransitionSample] = []
 
@@ -287,6 +289,15 @@ public final class SpatialCameraViewModel: ObservableObject {
     private var wasPreviouslyLevel = false
     private var latestGravity: GravityVector?
     private var latestViewportIsLandscape = false
+    private let dynamicEISLock = NSLock()
+    private nonisolated(unsafe) var dynamicEISController = SpatialDynamicEISController()
+    private nonisolated(unsafe) var cachedIsDockedForMotion: Bool = false
+    private nonisolated(unsafe) var cachedDockKitSpeedDegPerSec: Double = 0.0
+    private nonisolated(unsafe) var cachedUserZoomForMotion: Double = 1.0
+    private nonisolated(unsafe) var cachedOrientationForMotion: DeviceOrientation = .portrait
+    private nonisolated(unsafe) var lastMotionHUDPushTimestamp: TimeInterval = 0
+    private var dockKitVelocityDamper = SpatialDockKitVelocityDamper()
+    private var spatialSafetyMonitor = SpatialSafetyMonitor()
 
     public init() {
         let caps = Self.probeDeviceCapabilities()
@@ -398,16 +409,27 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func syncCoolingStabilization() {
-        let shouldDisable = ThermalCoolingPolicy.shouldDisableEIS(
-            isDocked: dockKitState.isDocked,
-            isFocusLocked: viewfinderTools.isFocusLocked,
-            thermalLevel: sessionController.thermalLevel,
-            autoDisableEnabled: autoDisableEISForCooling
-        )
-        let enableEIS = !shouldDisable
-        guard lastAppliedEISEnabled != enableEIS else { return }
-        lastAppliedEISEnabled = enableEIS
-        routeBEngine.setVideoStabilizationEnabled(enableEIS)
+        // ZERO Double-EIS in Spatial 3D:
+        // In Landscape Spatial 3D (Wide + Ultra-Wide), Apple's per-connection `.standard` EIS stabilizes
+        // Left & Right independently (causing Vision Pro stereo swimming + double-crop on top of Metal EIS).
+        // Now that StereoRectifier runs 10-bit HLG HDR + BGRA stereo-locked Metal Dynamic EIS on BOTH eyes,
+        // keep hardware ISP EIS `.off` in Spatial 3D and use Apple ISP EIS ONLY for 2D single-lens Portrait!
+        let enableHardwareEIS: Bool
+        if sessionController.isCapturingSpatial3D {
+            enableHardwareEIS = false
+        } else {
+            let isStabilizedSupport = dockKitState.isDocked || activeDynamicEIS.policy == .staticTripodDetected
+            let shouldDisable = ThermalCoolingPolicy.shouldDisableEIS(
+                isDocked: isStabilizedSupport,
+                isFocusLocked: viewfinderTools.isFocusLocked,
+                thermalLevel: sessionController.thermalLevel,
+                autoDisableEnabled: autoDisableEISForCooling
+            )
+            enableHardwareEIS = !shouldDisable
+        }
+        guard lastAppliedEISEnabled != enableHardwareEIS else { return }
+        lastAppliedEISEnabled = enableHardwareEIS
+        routeBEngine.setVideoStabilizationEnabled(enableHardwareEIS)
     }
 
     public func wakeScreenFromCoolingDim() {
@@ -633,6 +655,13 @@ public final class SpatialCameraViewModel: ObservableObject {
                 previous: ambientLightLevel
             )
         }
+        refreshSpatialSafetyAlerts()
+        // Keep Ultra-Wide right-eye white balance locked to Wide's live AWB during Spatial 3D to prevent color rivalry
+        if !isFakeCameraActive,
+           sessionController.isCapturingSpatial3D,
+           !cinemaControls.isManualWhiteBalance {
+            routeBEngine.syncWideWhiteBalanceToUltraWide()
+        }
         guard isAutoQualityEnabled else { return }
         let elapsedInState = max(0, Date().timeIntervalSince1970 - thermalStateEnteredAt)
         let decision = SmartAutoCapturePolicy.resolve(
@@ -646,6 +675,21 @@ public final class SpatialCameraViewModel: ObservableObject {
         guard !sessionController.phase.isRecording else { return }
         if forceApply || decision.profile.id != activeProfile.id {
             selectProfile(decision.profile)
+        }
+    }
+
+    private func refreshSpatialSafetyAlerts() {
+        let uwISO = isFakeCameraActive ? nil : routeBEngine.currentUltraWideISO()
+        let nextAlerts = spatialSafetyMonitor.evaluate(
+            isSpatial3D: sessionController.isCapturingSpatial3D,
+            isHDR: activeProfile.hdrMode.isHDR,
+            ultraWideISO: uwISO,
+            trackedSubjectBox: subjectTracker.isEnabled ? subjectTracker.activeTarget?.boundingBox : nil,
+            eisOutput: activeDynamicEIS,
+            now: Date().timeIntervalSinceReferenceDate
+        )
+        if nextAlerts != spatialSafetyAlerts {
+            spatialSafetyAlerts = nextAlerts
         }
     }
 
@@ -733,6 +777,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         let before = viewfinderTools.zoomFactor
         viewfinderTools.setZoomFactor(clampedInput)
         guard viewfinderTools.zoomFactor != before else { return }
+        dynamicEISLock.lock()
+        cachedUserZoomForMotion = viewfinderTools.zoomFactor
+        dynamicEISLock.unlock()
         syncIdlePowerSavingState()
         // Continuous pinch/scrub uses ultra-responsive 16ms sync; discrete taps ramp smoothly via GPU zoom ramp
         syncHardwareOpticalControls(debounced: true, debounceMilliseconds: animated ? 40 : 16, animateZoom: animated)
@@ -1082,6 +1129,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         configureTask?.cancel()
         configureTask = nil
         cancelShutterCountdown()
+        if motionManager.isDeviceMotionActive {
+            motionManager.stopDeviceMotionUpdates()
+        }
         if motionManager.isAccelerometerActive {
             motionManager.stopAccelerometerUpdates()
         }
@@ -1427,11 +1477,26 @@ public final class SpatialCameraViewModel: ObservableObject {
                         }
                     }
                 case .routeBCustomMultiCam:
+                    // Thermal Dynamic Bitrate Guard: under .serious/.critical load (e.g. DockKit MagSafe + 4K HDR),
+                    // preserve full 4K 30fps HDR resolution by stepping down encoder bitrate 35%–50%!
+                    let thermalSafeBitrate = ThermalBitrateGuard.adjustedBitrateMbps(
+                        baseMbps: activeProfile.targetBitrateMbps,
+                        thermalLevel: sessionController.thermalLevel
+                    )
+                    let thermalSafeProfile = activeProfile.withBitrateMbps(thermalSafeBitrate)
                     try routeBEngine.startRecording(
                         to: outputURL,
-                        profile: activeProfile,
+                        profile: thermalSafeProfile,
                         orientation: sessionController.orientation
                     )
+                    if sessionController.isCapturingSpatial3D && !cinemaControls.isManualWhiteBalance {
+                        routeBEngine.syncWideWhiteBalanceToUltraWide()
+                    }
+                    if sessionController.isCapturingSpatial3D && viewfinderTools.zoomFactor > 1.01 {
+                        // Immediately apply ISP/Metal zoom split so pre-selected manual zoom harvests FREE EIS margin!
+                        lastAppliedOpticalTools = nil
+                        syncHardwareOpticalControls(debounced: false, animateZoom: false)
+                    }
                 }
             }
             startElapsedTimer()
@@ -1626,6 +1691,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                             self.subjectTracker.isReacquiring = true
                         }
                         self.engageTransientOcclusionFocusFreezeIfNeeded()
+                        self.resetDockKitVelocityDamper()
                         guard self.dockKitState.isDocked else { return }
                         await self.dockKitController.stopVelocityImmediately()
                     }
@@ -1714,7 +1780,36 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     // MARK: - FakeCamera Synthetic Stereo Input & Vision Subject Tracking (Face / Animal / Vehicle / Ball)
 
+    /// Injects a simulated 100Hz IMU sample (e.g. from `FakeCameraCaptureEngine` shake profiles or E2E tests)
+    /// directly through the REAL production `SpatialDynamicEISController` + HUD safety pipeline!
+    public func ingestSimulatedMotionSample(_ sample: GyroMotionSample) {
+        dynamicEISLock.lock()
+        dynamicEISController.ingest(sample)
+        let eisOutput = dynamicEISController.evaluateFrame(
+            pts: sample.timestamp,
+            isDocked: cachedIsDockedForMotion,
+            dockKitCommandedSpeedDegPerSec: cachedDockKitSpeedDegPerSec,
+            userZoomFactor: cachedUserZoomForMotion,
+            orientation: cachedOrientationForMotion
+        )
+        dynamicEISLock.unlock()
+
+        routeBEngine.updateDynamicEIS(eisOutput)
+        let policyChanged = eisOutput.policy != activeDynamicEIS.policy
+        activeDynamicEIS = eisOutput
+        if policyChanged {
+            syncCoolingStabilization()
+        }
+        refreshSpatialSafetyAlerts()
+    }
+
     private func setupFakeCameraCallbacks() {
+        fakeCameraEngine.onMotionSampleGenerated = { [weak self] sample in
+            Task { @MainActor [weak self] in
+                guard let self, self.isFakeCameraActive else { return }
+                self.ingestSimulatedMotionSample(sample)
+            }
+        }
         fakeCameraEngine.onFrameGenerated = { [weak self] image, leftBuffer, rightBuffer, detections in
             guard let self else { return }
             self.watchManager.submitPreviewPixelBufferFromCaptureQueue(leftBuffer)
@@ -2057,6 +2152,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         lastAutoZoomTimestamp = 0
         routeBEngine.cancelActiveZoomRamp()
         routeAEngine.cancelActiveZoomRamp()
+        resetDockKitVelocityDamper()
         syncIdlePowerSavingState()
         if dockKitState.isDocked {
             Task {
@@ -2120,13 +2216,19 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     private func applyAutoZoomFollowIfNeeded(targetBox: NormalizedRect) {
-        guard subjectTracker.isEnabled, subjectTracker.autoZoomEnabled else {
+        // In Spatial 3D mode, automatic zoom is owned exclusively by stabilization
+        // (wider zoom-out when docked/tripod, zoomed-in EIS margin when handheld, and harvesting manual zoom headroom) —
+        // framing Auto-Zoom is disabled in 3D so right-eye Ultra-Wide sharpness and stereo convergence stay rock-solid!
+        guard !sessionController.isCapturingSpatial3D,
+              subjectTracker.isEnabled,
+              subjectTracker.autoZoomEnabled else {
             lastAutoZoomTarget = nil
             return
         }
         let now = Date().timeIntervalSinceReferenceDate
         guard now - lastAutoZoomTimestamp >= 0.60 else { return }
         let minZoom = supportsUltraWideZoom ? ViewfinderToolsState.zoomRange.lowerBound : 1.0
+        let maxZoom: Double = 3.0
         let activeID = subjectTracker.activeTarget?.id
         let otherSubjects = subjectTracker.detectedSubjects.filter { $0.id != activeID }
         guard let nextZoom = SubjectTrackerState.computeAutoZoomTarget(
@@ -2134,9 +2236,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             subjectBox: targetBox,
             otherSubjects: otherSubjects,
             minZoom: minZoom,
-            maxZoom: 3.0
+            maxZoom: maxZoom
         ) else { return }
-        let clamped = max(minZoom, min(nextZoom, 3.0))
+        let clamped = max(minZoom, min(nextZoom, maxZoom))
         // Do not micro-interrupt an already-gliding cinema ramp unless the new framing target shifted meaningfully
         if let prevTarget = lastAutoZoomTarget, abs(clamped - prevTarget) < 0.09 {
             return
@@ -2263,6 +2365,13 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
     }
 
+    private func resetDockKitVelocityDamper() {
+        dockKitVelocityDamper.resetToZero()
+        dynamicEISLock.lock()
+        cachedDockKitSpeedDegPerSec = 0.0
+        dynamicEISLock.unlock()
+    }
+
     private func dispatchDockKitFollowIfNeeded(_ followCmd: GimbalFollowCommand?, forceImmediate: Bool = false) {
         guard subjectTracker.autoFollowDockKit,
               dockKitState.isDocked,
@@ -2277,16 +2386,33 @@ public final class SpatialCameraViewModel: ObservableObject {
 
         let mode = dockKitState.trackingMode
         let shouldDriveMotors = subjectTracker.isUserPinned || mode != .systemTracking
+        let isSpatial3D = sessionController.isCapturingSpatial3D
+        let damped: (yawDegPerSec: Double, pitchDegPerSec: Double)
+        if cmd.isCentered {
+            resetDockKitVelocityDamper()
+            damped = (0.0, 0.0)
+        } else {
+            damped = dockKitVelocityDamper.step(
+                targetYawDegPerSec: cmd.panVelocityDegPerSec,
+                targetPitchDegPerSec: cmd.tiltVelocityDegPerSec,
+                isSpatial3D: isSpatial3D,
+                timestamp: now
+            )
+            let speedMag = hypot(damped.yawDegPerSec, damped.pitchDegPerSec)
+            dynamicEISLock.lock()
+            cachedDockKitSpeedDegPerSec = speedMag
+            dynamicEISLock.unlock()
+        }
         Task {
             if shouldDriveMotors {
                 await dockKitController.ensureCustomTrackingEnabledForAIFollow()
-                // Directly drive physical DockKit brushless pan/tilt motors via `setAngularVelocity`
-                // (never silently swallowed by human-only system tracking or missing intrinsics!)
+                // Directly drive physical DockKit brushless pan/tilt motors via S-curve damped velocity
+                // to prevent Wide vs Ultra-Wide rolling-shutter stereo skew in Spatial 3D!
                 if cmd.isCentered {
                     await dockKitController.setVelocity(yaw: 0, pitch: 0)
                 } else {
-                    let yawRad = cmd.panVelocityDegPerSec * .pi / 180.0
-                    let pitchRad = cmd.tiltVelocityDegPerSec * .pi / 180.0
+                    let yawRad = damped.yawDegPerSec * .pi / 180.0
+                    let pitchRad = damped.pitchDegPerSec * .pi / 180.0
                     await dockKitController.setVelocity(yaw: yawRad, pitch: pitchRad)
                 }
             } else {
@@ -2396,7 +2522,14 @@ public final class SpatialCameraViewModel: ObservableObject {
             guard let self else { return }
             let wasDocked = self.dockKitState.isDocked
             self.dockKitState = updated
+            self.dynamicEISLock.lock()
+            self.cachedIsDockedForMotion = updated.isDocked
+            if !updated.isDocked {
+                self.cachedDockKitSpeedDegPerSec = 0.0
+            }
+            self.dynamicEISLock.unlock()
             if wasDocked && !updated.isDocked {
+                self.resetDockKitVelocityDamper()
                 self.hardwareShutterStateMachine.reset()
             }
         }
@@ -2834,8 +2967,53 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     private func startAccelerometerMonitoringIfNeeded() {
-        // Physical accelerometer runs on a dedicated background OperationQueue (zero Main Thread jitter);
-        // quantizes & distinct-filters in the background, only hopping to @MainActor on real changes.
+        // 100Hz CoreMotion DeviceMotion runs on a dedicated background OperationQueue:
+        // - Feeds exact gyro quaternions + angular rates into `SpatialDynamicEISController` at 100Hz
+        //   for stereo-locked Metal EIS with ZERO Main Thread spam.
+        // - Throttles Horizon Level + Dynamic EIS HUD telemetry updates to ~12.5Hz (0.08s).
+        if motionManager.isDeviceMotionAvailable {
+            guard !motionManager.isDeviceMotionActive else { return }
+            motionManager.deviceMotionUpdateInterval = 0.01 // 100Hz IMU for crisp SLERP interpolation
+            levelHaptic.prepare()
+            motionManager.startDeviceMotionUpdates(using: .xArbitraryZVertical, to: motionQueue) { [weak self] motion, _ in
+                guard let viewModel = self, let motion else { return }
+                let q = motion.attitude.quaternion
+                let rate = motion.rotationRate
+                let sample = GyroMotionSample(
+                    timestamp: motion.timestamp,
+                    attitude: GyroQuaternion(x: q.x, y: q.y, z: q.z, w: q.w),
+                    rotationRateX: rate.x,
+                    rotationRateY: rate.y,
+                    rotationRateZ: rate.z
+                )
+
+                viewModel.dynamicEISLock.lock()
+                viewModel.dynamicEISController.ingest(sample)
+                let eisOutput = viewModel.dynamicEISController.evaluateFrame(
+                    pts: motion.timestamp,
+                    isDocked: viewModel.cachedIsDockedForMotion,
+                    dockKitCommandedSpeedDegPerSec: viewModel.cachedDockKitSpeedDegPerSec,
+                    userZoomFactor: viewModel.cachedUserZoomForMotion,
+                    orientation: viewModel.cachedOrientationForMotion
+                )
+                let shouldPushHUD = (motion.timestamp - viewModel.lastMotionHUDPushTimestamp) >= 0.08
+                if shouldPushHUD {
+                    viewModel.lastMotionHUDPushTimestamp = motion.timestamp
+                }
+                viewModel.dynamicEISLock.unlock()
+
+                viewModel.routeBEngine.updateDynamicEIS(eisOutput)
+
+                guard shouldPushHUD else { return }
+                let g = GravityVector(x: motion.gravity.x, y: motion.gravity.y, z: motion.gravity.z)
+                Task { @MainActor in
+                    viewModel.applyMotionHUDUpdate(gravity: g, eisOutput: eisOutput)
+                }
+            }
+            return
+        }
+
+        // Fallback for environments without DeviceMotion (e.g., Simulator)
         guard motionManager.isAccelerometerAvailable, !motionManager.isAccelerometerActive else { return }
         motionManager.accelerometerUpdateInterval = 0.08
         levelHaptic.prepare()
@@ -2843,40 +3021,67 @@ public final class SpatialCameraViewModel: ObservableObject {
             guard let viewModel = self, let accel = data?.acceleration else { return }
             let g = GravityVector(x: accel.x, y: accel.y, z: accel.z)
             Task { @MainActor in
-                viewModel.latestGravity = g
-                viewModel.syncOrientation(debounced: true)
-                let raw = HorizonLevelReading.compute(
-                    gravity: g,
-                    orientation: viewModel.sessionController.orientation
-                )
-                let quantized = HorizonLevelReading(
-                    rollDegrees: (raw.rollDegrees * 2.0).rounded() / 2.0,
-                    isLevel: raw.isLevel,
-                    isTopDownFlat: raw.isTopDownFlat,
-                    topDownOffsetX: (raw.topDownOffsetX * 50.0).rounded() / 50.0,
-                    topDownOffsetY: (raw.topDownOffsetY * 50.0).rounded() / 50.0
-                )
-                if quantized.isLevel && !viewModel.wasPreviouslyLevel && viewModel.viewfinderTools.showHorizonLevel {
-                    viewModel.levelHaptic.impactOccurred()
+                viewModel.applyMotionHUDUpdate(gravity: g, eisOutput: nil)
+            }
+        }
+    }
+
+    private func applyMotionHUDUpdate(gravity g: GravityVector, eisOutput: DynamicEISFrameOutput?) {
+        if let eisOutput {
+            let quantizedEIS = DynamicEISFrameOutput(
+                policy: eisOutput.policy,
+                cropScale: (eisOutput.cropScale * 100.0).rounded() / 100.0,
+                zoomSplit: eisOutput.zoomSplit,
+                compRollRadians: eisOutput.compRollRadians,
+                compShiftX: eisOutput.compShiftX,
+                compShiftY: eisOutput.compShiftY,
+                rmsAngularSpeedRadPerSec: (eisOutput.rmsAngularSpeedRadPerSec * 20.0).rounded() / 20.0,
+                isHighShakeWarning: eisOutput.isHighShakeWarning
+            )
+            let policyChanged = quantizedEIS.policy != activeDynamicEIS.policy
+            if policyChanged
+                || quantizedEIS.marginPercent != activeDynamicEIS.marginPercent
+                || quantizedEIS.isHighShakeWarning != activeDynamicEIS.isHighShakeWarning {
+                activeDynamicEIS = quantizedEIS
+                if policyChanged {
+                    // Auto-Tripod <-> Handheld switches ISP stabilization crop automatically!
+                    syncCoolingStabilization()
                 }
-                viewModel.wasPreviouslyLevel = quantized.isLevel
-                if quantized != viewModel.horizonLevel {
-                    viewModel.horizonLevel = quantized
-                }
-                if abs(g.z) < 0.85 {
-                    let rawTilt = atan2(-g.x, -g.y) * 180.0 / .pi
-                    let clampedTilt = rawTilt.rounded()
-                    let tiltDelta = ((clampedTilt - viewModel.continuousTiltDegrees).truncatingRemainder(dividingBy: 360.0) + 540.0)
-                        .truncatingRemainder(dividingBy: 360.0) - 180.0
-                    if abs(tiltDelta) >= 1.0 {
-                        viewModel.continuousTiltDegrees += tiltDelta
-                    }
-                    let rawProximity = min(max(atan2(abs(g.x), abs(g.y)) / (.pi / 2.0), 0.0), 1.0)
-                    let quantizedProximity = (rawProximity * 50.0).rounded() / 50.0
-                    if quantizedProximity != viewModel.spatialLandscapeProximity {
-                        viewModel.spatialLandscapeProximity = quantizedProximity
-                    }
-                }
+                refreshSpatialSafetyAlerts()
+            }
+        }
+        latestGravity = g
+        syncOrientation(debounced: true)
+        let raw = HorizonLevelReading.compute(
+            gravity: g,
+            orientation: sessionController.orientation
+        )
+        let quantized = HorizonLevelReading(
+            rollDegrees: (raw.rollDegrees * 2.0).rounded() / 2.0,
+            isLevel: raw.isLevel,
+            isTopDownFlat: raw.isTopDownFlat,
+            topDownOffsetX: (raw.topDownOffsetX * 50.0).rounded() / 50.0,
+            topDownOffsetY: (raw.topDownOffsetY * 50.0).rounded() / 50.0
+        )
+        if quantized.isLevel && !wasPreviouslyLevel && viewfinderTools.showHorizonLevel {
+            levelHaptic.impactOccurred()
+        }
+        wasPreviouslyLevel = quantized.isLevel
+        if quantized != horizonLevel {
+            horizonLevel = quantized
+        }
+        if abs(g.z) < 0.85 {
+            let rawTilt = atan2(-g.x, -g.y) * 180.0 / .pi
+            let clampedTilt = rawTilt.rounded()
+            let tiltDelta = ((clampedTilt - continuousTiltDegrees).truncatingRemainder(dividingBy: 360.0) + 540.0)
+                .truncatingRemainder(dividingBy: 360.0) - 180.0
+            if abs(tiltDelta) >= 1.0 {
+                continuousTiltDegrees += tiltDelta
+            }
+            let rawProximity = min(max(atan2(abs(g.x), abs(g.y)) / (.pi / 2.0), 0.0), 1.0)
+            let quantizedProximity = (rawProximity * 50.0).rounded() / 50.0
+            if quantizedProximity != spatialLandscapeProximity {
+                spatialLandscapeProximity = quantizedProximity
             }
         }
     }
@@ -2985,6 +3190,11 @@ public final class SpatialCameraViewModel: ObservableObject {
     ) {
         if resolved != sessionController.orientation || sessionController.warnings.contains(.portraitOrientationBlocked) == resolved.isHorizontalStereoAligned {
             sessionController.updateOrientation(resolved)
+            dynamicEISLock.lock()
+            cachedOrientationForMotion = resolved
+            dynamicEISLock.unlock()
+            syncCoolingStabilization()
+            refreshSpatialSafetyAlerts()
         }
         // Preview layer stays rock-solid matching the UIWindowScene's orientation (90° on portrait-locked iPhone,
         // matching Apple Native Camera & Spatialify — ZERO rotation flash or upside-down flip).

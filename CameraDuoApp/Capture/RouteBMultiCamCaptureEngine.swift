@@ -52,6 +52,8 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     private var isVideoFrameCallbackActive: Bool = false
 
     private let rectifier = StereoRectifier()
+    private let dynamicEISLock = NSLock()
+    private var _latestDynamicEIS: DynamicEISFrameOutput = .neutral
     private var writer: MVHEVCSpatialWriter?
     private var latestWideFrame: (buffer: CVPixelBuffer, pts: CMTime)?
     private var latestUltraWideFrame: (buffer: CVPixelBuffer, pts: CMTime)?
@@ -306,6 +308,70 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             return (Double(dev.iso), seconds, Double(dev.lensAperture))
         }
         return nil
+    }
+
+    /// Thread-safe setter fed at 100Hz from `SpatialDynamicEISController` for stereo-locked Metal EIS.
+    public func updateDynamicEIS(_ output: DynamicEISFrameOutput) {
+        dynamicEISLock.lock()
+        _latestDynamicEIS = output
+        dynamicEISLock.unlock()
+    }
+
+    private func snapshotDynamicEIS() -> DynamicEISFrameOutput {
+        dynamicEISLock.lock()
+        defer { dynamicEISLock.unlock() }
+        return _latestDynamicEIS
+    }
+
+    /// Non-blocking snapshot of the Ultra-Wide (f/2.2) camera's live ISO so `SpatialSafetyMonitor`
+    /// can warn of right-eye HDR noise / binocular rivalry when Ultra-Wide ISO > 1000 for >= 2s.
+    public func currentUltraWideISO() -> Double? {
+        for input in session.inputs {
+            guard let devInput = input as? AVCaptureDeviceInput,
+                  devInput.device.deviceType == .builtInUltraWideCamera
+            else { continue }
+            let iso = Double(devInput.device.iso)
+            if iso.isFinite, iso > 0 {
+                return iso
+            }
+        }
+        return nil
+    }
+
+    /// Synchronizes Ultra-Wide's white balance temperature & tint to match the Wide (Left eye) camera's
+    /// live AWB measurement so side-lit scenes never suffer left/right color tint binocular rivalry.
+    public func syncWideWhiteBalanceToUltraWide() {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            var wideDevice: AVCaptureDevice?
+            var uwDevice: AVCaptureDevice?
+            for input in self.session.inputs {
+                guard let dev = (input as? AVCaptureDeviceInput)?.device else { continue }
+                if dev.deviceType == .builtInWideAngleCamera { wideDevice = dev }
+                else if dev.deviceType == .builtInUltraWideCamera { uwDevice = dev }
+            }
+            guard let wide = wideDevice,
+                  let uw = uwDevice,
+                  uw.isWhiteBalanceModeSupported(.locked)
+            else { return }
+            let wideGains = wide.deviceWhiteBalanceGains
+            guard wideGains.redGain >= 1.0, wideGains.greenGain >= 1.0, wideGains.blueGain >= 1.0 else { return }
+            let wideTempTint = wide.temperatureAndTintValues(for: wideGains)
+            let rawUWGains = uw.deviceWhiteBalanceGains(for: wideTempTint)
+            let maxGain = uw.maxWhiteBalanceGain
+            let safeUWGains = AVCaptureDevice.WhiteBalanceGains(
+                redGain: min(max(rawUWGains.redGain, 1.0), maxGain),
+                greenGain: min(max(rawUWGains.greenGain, 1.0), maxGain),
+                blueGain: min(max(rawUWGains.blueGain, 1.0), maxGain)
+            )
+            do {
+                try uw.lockForConfiguration()
+                uw.setWhiteBalanceModeLocked(with: safeUWGains, completionHandler: nil)
+                uw.unlockForConfiguration()
+            } catch {
+                // Best-effort stereo AWB alignment
+            }
+        }
     }
 
     /// Non-blocking snapshot of the Wide camera's live sharp autofocus `lensPosition` (`0.0...1.0`)
@@ -763,12 +829,23 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                     }
 
                     // 5. Smooth Apple Camera-grade multi-lens zoom (0.5x Ultra-Wide, 1x / 2x / 3x synchronized Wide + Ultra-Wide)
-                    // Discrete taps (.5/1/2/3) glide smoothly via hardware GPU ramp; pinch/scrub stays 1:1 immediate.
-                    // Visual lens switch cross-fades across permanent PreviewLayers (ZERO session reconfig!).
+                    // When recording Spatial 3D (10-bit HLG HDR YUV or BGRA) with manual zoom-in > 1.0x, split zoom
+                    // across ISP + Metal EIS (`hardwareSensorZoom = max(1.0, userZoom / eisScale)`) so the user's
+                    // manual zoom redundancy is harvested directly as FREE gyro-stabilization margin with zero extra crop!
                     let isUltraWide = device.deviceType == .builtInUltraWideCamera
                     let rawTarget: CGFloat
                     if zoomFactor < 1.0 {
                         rawTarget = isUltraWide ? CGFloat(zoomFactor * 2.0) : 1.0
+                    } else if let rectifier = self.rectifier,
+                              rectifier.supportsPixelFormat(self.negotiatedPixelFormat),
+                              let activeWriter = self.writer,
+                              activeWriter.isSpatial3D {
+                        let eisOut = self.snapshotDynamicEIS()
+                        let split = SpatialZoomStabilizationSplit.resolve(
+                            userZoomFactor: zoomFactor,
+                            requiredEISScale: eisOut.cropScale
+                        )
+                        rawTarget = CGFloat(split.hardwareSensorZoom)
                     } else {
                         rawTarget = CGFloat(zoomFactor)
                     }
@@ -1099,29 +1176,50 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
         let leftBuffer = left.buffer
         let rawRightBuffer = right.buffer
 
+        var stabilizedLeft = leftBuffer
         var rectifiedRight = rawRightBuffer
         if let writer,
            !writer.isPaused,
            let rectifier,
-           let pooledRight = writer.makeReusablePixelBuffer(),
-           CVPixelBufferGetPixelFormatType(rawRightBuffer) == kCVPixelFormatType_32BGRA,
-           CVPixelBufferGetPixelFormatType(pooledRight) == kCVPixelFormatType_32BGRA,
-           rectifier.rectifyRightEye(
-               ultraWideBuffer: rawRightBuffer,
-               destinationBuffer: pooledRight,
-               calibration: calibration
-           ) {
-            rectifiedRight = pooledRight
+           let pooledRight = writer.makeReusablePixelBuffer() {
+            let rightFmt = CVPixelBufferGetPixelFormatType(rawRightBuffer)
+            let pooledRightFmt = CVPixelBufferGetPixelFormatType(pooledRight)
+            if rectifier.supportsPixelFormat(rightFmt), rightFmt == pooledRightFmt {
+                let eisOutput = snapshotDynamicEIS()
+                let leftFmt = CVPixelBufferGetPixelFormatType(leftBuffer)
+                if eisOutput.cropScale > 1.005,
+                   rectifier.supportsPixelFormat(leftFmt),
+                   let pooledLeft = writer.makeReusablePixelBuffer(),
+                   leftFmt == CVPixelBufferGetPixelFormatType(pooledLeft),
+                   rectifier.rectifyStereoPairWithDynamicEIS(
+                       leftBuffer: leftBuffer,
+                       destinationLeftBuffer: pooledLeft,
+                       ultraWideBuffer: rawRightBuffer,
+                       destinationRightBuffer: pooledRight,
+                       calibration: calibration,
+                       eisOutput: eisOutput
+                   ) {
+                    stabilizedLeft = pooledLeft
+                    rectifiedRight = pooledRight
+                } else if rectifier.rectifyRightEye(
+                    ultraWideBuffer: rawRightBuffer,
+                    destinationBuffer: pooledRight,
+                    calibration: calibration,
+                    eisOutput: eisOutput
+                ) {
+                    rectifiedRight = pooledRight
+                }
+            }
         }
 
         writer?.appendStereoFrame(
-            leftPixelBuffer: leftBuffer,
+            leftPixelBuffer: stabilizedLeft,
             rightPixelBuffer: rectifiedRight,
             presentationTime: left.pts
         )
 
-        latestStereoPair = (leftBuffer, rectifiedRight)
-        onFramePairCaptured?(leftBuffer, rectifiedRight)
+        latestStereoPair = (stabilizedLeft, rectifiedRight)
+        onFramePairCaptured?(stabilizedLeft, rectifiedRight)
     }
 
     /// Lightweight PCM peak meter (`-60...0 dBFS`) for Blackmagic-style live audio monitoring.

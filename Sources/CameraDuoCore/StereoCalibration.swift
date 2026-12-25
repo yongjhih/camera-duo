@@ -202,8 +202,12 @@ public struct StereoCalibrationProfile: Equatable, Codable, Sendable {
     }
 
     /// Build GPU uniform payload matching `StereoRectifyUniforms` in `StereoRectify.metal`.
-    public func makeShaderUniforms(previewMode: StereoPreviewMode = .sideBySide) -> StereoRectifyUniforms {
+    public func makeShaderUniforms(
+        previewMode: StereoPreviewMode = .sideBySide,
+        eisOutput: DynamicEISFrameOutput = .neutral
+    ) -> StereoRectifyUniforms {
         let rad = Float(rollCorrectionDegrees * .pi / 180.0)
+        let eisRoll = Float(eisOutput.compRollRadians)
         return StereoRectifyUniforms(
             cropScale: Float(ultraWideCropScale),
             verticalOffset: Float(verticalRectificationOffset),
@@ -214,7 +218,12 @@ public struct StereoCalibrationProfile: Equatable, Codable, Sendable {
             k2: Float(ultraWideDistortion.k2),
             p1: Float(ultraWideDistortion.p1),
             p2: Float(ultraWideDistortion.p2),
-            previewMode: previewMode.rawValue
+            previewMode: previewMode.rawValue,
+            eisScale: Float(max(1.0, min(eisOutput.cropScale, SpatialDynamicEISController.maxEISCropScale))),
+            eisCosRoll: cos(eisRoll),
+            eisSinRoll: sin(eisRoll),
+            eisShiftX: Float(eisOutput.compShiftX),
+            eisShiftY: Float(eisOutput.compShiftY)
         )
     }
 
@@ -233,6 +242,12 @@ public struct StereoRectifyUniforms: Equatable, Sendable {
     public var p1: Float
     public var p2: Float
     public var previewMode: Int32
+    /// Stereo-locked dynamic EIS magnification (`1.0...1.14`) applied identically to Left & Right eyes!
+    public var eisScale: Float
+    public var eisCosRoll: Float
+    public var eisSinRoll: Float
+    public var eisShiftX: Float
+    public var eisShiftY: Float
 
     public init(
         cropScale: Float,
@@ -244,7 +259,12 @@ public struct StereoRectifyUniforms: Equatable, Sendable {
         k2: Float,
         p1: Float,
         p2: Float,
-        previewMode: Int32
+        previewMode: Int32,
+        eisScale: Float = 1.0,
+        eisCosRoll: Float = 1.0,
+        eisSinRoll: Float = 0.0,
+        eisShiftX: Float = 0.0,
+        eisShiftY: Float = 0.0
     ) {
         self.cropScale = cropScale
         self.verticalOffset = verticalOffset
@@ -256,5 +276,10 @@ public struct StereoRectifyUniforms: Equatable, Sendable {
         self.p1 = p1
         self.p2 = p2
         self.previewMode = previewMode
+        self.eisScale = eisScale
+        self.eisCosRoll = eisCosRoll
+        self.eisSinRoll = eisSinRoll
+        self.eisShiftX = eisShiftX
+        self.eisShiftY = eisShiftY
     }
 }

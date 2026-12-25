@@ -546,7 +546,7 @@ struct CameraStudioView: View {
                 if shouldShowMonitoringBadgesRow {
                     monitoringBadgesRow
                 }
-                if !viewModel.sessionController.warnings.isEmpty {
+                if !viewModel.sessionController.warnings.isEmpty || !viewModel.spatialSafetyAlerts.isEmpty {
                     warningStack
                 }
             }
@@ -579,7 +579,7 @@ struct CameraStudioView: View {
 
                 // Center 100% unobstructed optical viewfinder + precision horizon level
                 VStack {
-                    if !viewModel.sessionController.warnings.isEmpty {
+                    if !viewModel.sessionController.warnings.isEmpty || !viewModel.spatialSafetyAlerts.isEmpty {
                         warningStack
                     }
                     Spacer()
@@ -656,7 +656,7 @@ struct CameraStudioView: View {
                     thermalForecastOverlayCard
                         .frame(maxWidth: 420)
                 }
-                if !viewModel.sessionController.warnings.isEmpty {
+                if !viewModel.sessionController.warnings.isEmpty || !viewModel.spatialSafetyAlerts.isEmpty {
                     warningStack
                 }
 
@@ -729,7 +729,7 @@ struct CameraStudioView: View {
                     if shouldShowMonitoringBadgesRow {
                         monitoringBadgesRow
                     }
-                    if !viewModel.sessionController.warnings.isEmpty {
+                    if !viewModel.sessionController.warnings.isEmpty || !viewModel.spatialSafetyAlerts.isEmpty {
                         warningStack
                     }
 
@@ -2162,12 +2162,56 @@ struct CameraStudioView: View {
             || viewModel.viewfinderTools.isFocusLocked
             || viewModel.dockKitState.isDocked
             || viewModel.subjectTracker.isEnabled
+            || viewModel.sessionController.isCapturingSpatial3D
     }
 
     private var monitoringBadgesRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LiquidGlassCluster(spacing: CameraDuoTokens.Spacing.xs) {
                 HStack(spacing: CameraDuoTokens.Spacing.xs) {
+                    if viewModel.sessionController.isCapturingSpatial3D {
+                        let eis = viewModel.activeDynamicEIS
+                        let isHarvesting = eis.isUsingHarvestedUserZoomMargin
+                        let policyIcon: String = {
+                            if isHarvesting { return "plus.magnifyingglass" }
+                            switch eis.policy {
+                            case .dockedPro: return "gyroscope"
+                            case .staticTripodDetected: return "camera.metering.center.weighted"
+                            case .handheldSafe: return "hand.raised.fill"
+                            }
+                        }()
+                        let policyTitle: String = {
+                            if isHarvesting {
+                                return viewModel.language.resolved == .en
+                                    ? "Zoom EIS \(eis.marginPercent)%"
+                                    : "借用變焦防抖 \(eis.marginPercent)%"
+                            }
+                            let label = eis.policy.localizedBadge(for: viewModel.language)
+                            return "\(label) \(eis.marginPercent)%"
+                        }()
+                        let policyTint: Color = {
+                            if isHarvesting { return .cyan.opacity(0.45) }
+                            switch eis.policy {
+                            case .dockedPro: return .green.opacity(0.42)
+                            case .staticTripodDetected: return .mint.opacity(0.42)
+                            case .handheldSafe: return eis.isHighShakeWarning ? .orange.opacity(0.55) : .white.opacity(0.18)
+                            }
+                        }()
+                        HStack(spacing: 4) {
+                            Image(systemName: policyIcon)
+                                .font(.caption2.weight(.semibold))
+                            Text(policyTitle)
+                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .liquidGlassCapsule(tint: policyTint, interactive: false)
+                        .accessibilityIdentifier("spatialDynamicEISBadge")
+                    }
+
                     if viewModel.subjectTracker.isEnabled,
                        viewModel.subjectTracker.isUserPinned,
                        let pinned = viewModel.subjectTracker.activeTarget {
@@ -3238,6 +3282,17 @@ struct CameraStudioView: View {
                         .foregroundStyle(.yellow)
                         .accessibilityHidden(true)
                     Text(warning.localizedMessage(in: viewModel.language))
+                        .font(.caption)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            ForEach(viewModel.spatialSafetyAlerts, id: \.self) { alert in
+                HStack(alignment: .top, spacing: CameraDuoTokens.Spacing.xs) {
+                    Image(systemName: "visionpro")
+                        .foregroundStyle(.orange)
+                        .accessibilityHidden(true)
+                    Text(alert.localizedBanner(for: viewModel.language))
                         .font(.caption)
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)

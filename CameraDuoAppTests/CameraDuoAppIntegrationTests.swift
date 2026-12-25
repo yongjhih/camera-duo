@@ -832,4 +832,240 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
         engine.clearVideoReplay()
         XCTAssertEqual(replayedFrames, 8, "Video replay mode must stream all recorded frames as real CVPixelBuffers")
     }
+
+    // MARK: - 16. 10-bit HLG HDR BiPlanar YUV & BGRA Metal Stereo-Locked Dynamic EIS E2E
+
+    func testStereoRectifier10BitHLGHDRAndBGRADynamicEISProducesValidNonZeroPlanes() throws {
+        guard let rectifier = StereoRectifier() else {
+            throw XCTSkip("Metal GPU unavailable in this test environment")
+        }
+        XCTAssertTrue(rectifier.supportsPixelFormat(kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange))
+        XCTAssertTrue(rectifier.supportsPixelFormat(kCVPixelFormatType_420YpCbCr8BiPlanarFullRange))
+        XCTAssertTrue(rectifier.supportsPixelFormat(kCVPixelFormatType_32BGRA))
+
+        func make10BitHLGBuffer(width: Int, height: Int, fillY: UInt16, fillUV: UInt16) throws -> CVPixelBuffer {
+            var pb: CVPixelBuffer?
+            let attrs: [CFString: Any] = [
+                kCVPixelBufferMetalCompatibilityKey: true,
+                kCVPixelBufferIOSurfacePropertiesKey: [:] as [CFString: Any]
+            ]
+            let status = CVPixelBufferCreate(
+                kCFAllocatorDefault,
+                width,
+                height,
+                kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange,
+                attrs as CFDictionary,
+                &pb
+            )
+            XCTAssertEqual(status, kCVReturnSuccess)
+            let buffer = try XCTUnwrap(pb)
+            CVPixelBufferLockBaseAddress(buffer, [])
+            defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
+            if let yBase = CVPixelBufferGetBaseAddressOfPlane(buffer, 0) {
+                let yStride = CVPixelBufferGetBytesPerRowOfPlane(buffer, 0) / MemoryLayout<UInt16>.size
+                let yH = CVPixelBufferGetHeightOfPlane(buffer, 0)
+                let ptr = yBase.bindMemory(to: UInt16.self, capacity: yStride * yH)
+                for row in 0..<yH {
+                    for col in 0..<width {
+                        ptr[row * yStride + col] = fillY
+                    }
+                }
+            }
+            if let uvBase = CVPixelBufferGetBaseAddressOfPlane(buffer, 1) {
+                let uvStride = CVPixelBufferGetBytesPerRowOfPlane(buffer, 1) / MemoryLayout<UInt16>.size
+                let uvW = CVPixelBufferGetWidthOfPlane(buffer, 1) * 2
+                let uvH = CVPixelBufferGetHeightOfPlane(buffer, 1)
+                let ptr = uvBase.bindMemory(to: UInt16.self, capacity: uvStride * uvH)
+                for row in 0..<uvH {
+                    for col in 0..<uvW {
+                        ptr[row * uvStride + col] = fillUV
+                    }
+                }
+            }
+            return buffer
+        }
+
+        let srcLeft = try make10BitHLGBuffer(width: 320, height: 180, fillY: 32_768, fillUV: 40_000)
+        let srcRight = try make10BitHLGBuffer(width: 320, height: 180, fillY: 28_000, fillUV: 36_000)
+        let dstLeft = try make10BitHLGBuffer(width: 320, height: 180, fillY: 0, fillUV: 0)
+        let dstRight = try make10BitHLGBuffer(width: 320, height: 180, fillY: 0, fillUV: 0)
+
+        let eis = DynamicEISFrameOutput(
+            policy: .handheldSafe,
+            cropScale: 1.10,
+            compRollRadians: 0.02,
+            compShiftX: -0.02,
+            compShiftY: 0.015,
+            rmsAngularSpeedRadPerSec: 0.45,
+            isHighShakeWarning: false
+        )
+        let ok = rectifier.rectifyStereoPairWithDynamicEIS(
+            leftBuffer: srcLeft,
+            destinationLeftBuffer: dstLeft,
+            ultraWideBuffer: srcRight,
+            destinationRightBuffer: dstRight,
+            calibration: .iPhone15ProDefault,
+            eisOutput: eis
+        )
+        XCTAssertTrue(ok, "10-bit HLG HDR BiPlanar Metal stereo EIS + right-eye rectification must succeed!")
+
+        // Verify center pixel of Plane 0 (Y) and Plane 1 (UV) in both Left & Right outputs preserved 10-bit signal!
+        func centerYAndUV(_ pb: CVPixelBuffer) -> (UInt16, UInt16) {
+            CVPixelBufferLockBaseAddress(pb, .readOnly)
+            defer { CVPixelBufferUnlockBaseAddress(pb, .readOnly) }
+            let yPtr = CVPixelBufferGetBaseAddressOfPlane(pb, 0)!.bindMemory(to: UInt16.self, capacity: 1)
+            let yRow = CVPixelBufferGetBytesPerRowOfPlane(pb, 0) / 2
+            let yVal = yPtr[(CVPixelBufferGetHeightOfPlane(pb, 0) / 2) * yRow + (CVPixelBufferGetWidthOfPlane(pb, 0) / 2)]
+
+            let uvPtr = CVPixelBufferGetBaseAddressOfPlane(pb, 1)!.bindMemory(to: UInt16.self, capacity: 1)
+            let uvRow = CVPixelBufferGetBytesPerRowOfPlane(pb, 1) / 2
+            let uvVal = uvPtr[(CVPixelBufferGetHeightOfPlane(pb, 1) / 2) * uvRow + (CVPixelBufferGetWidthOfPlane(pb, 1))]
+            return (yVal, uvVal)
+        }
+
+        let (leftY, leftUV) = centerYAndUV(dstLeft)
+        let (rightY, rightUV) = centerYAndUV(dstRight)
+        XCTAssertGreaterThan(leftY, 20_000, "10-bit Left Y plane must carry valid non-zero stabilized luma")
+        XCTAssertGreaterThan(leftUV, 20_000, "10-bit Left UV plane must carry valid non-zero stabilized chroma")
+        XCTAssertGreaterThan(rightY, 15_000, "10-bit Right Y plane must carry valid rectified luma")
+        XCTAssertGreaterThan(rightUV, 15_000, "10-bit Right UV plane must carry valid rectified chroma")
+    }
+
+    // MARK: - 17. FakeCamera Simulated Shake -> Real Metal Dynamic EIS Pixel Stabilization & Policy E2E
+
+    func testFakeCameraSimulatedShakeDrivesDynamicEISStabilizesPixelsAndSwitchesPoliciesE2E() async throws {
+        guard let rectifier = StereoRectifier() else {
+            throw XCTSkip("Metal GPU unavailable in this test environment")
+        }
+
+        let vm = await MainActor.run { () -> SpatialCameraViewModel in
+            let m = SpatialCameraViewModel()
+            m.setFakeCameraEnabled(true)
+            m.sessionController.updateOrientation(.landscapeLeft)
+            return m
+        }
+        defer {
+            Task { @MainActor in vm.setFakeCameraEnabled(false) }
+        }
+
+        // 1) Simulate brisk handheld walk shake -> policy stays .handheldSafe, EIS attacks toward 14%, high-shake HUD fires!
+        var t = 0.0
+        for _ in 0..<45 {
+            t += 0.01
+            let s = FakeCameraCaptureEngine.simulatedShakeAndGyro(profile: .handheldWalk, phaseSeconds: t).sample
+            await MainActor.run { vm.ingestSimulatedMotionSample(s) }
+        }
+        await MainActor.run {
+            XCTAssertEqual(vm.activeDynamicEIS.policy, .handheldSafe)
+            XCTAssertGreaterThanOrEqual(vm.activeDynamicEIS.cropScale, 1.12)
+            XCTAssertLessThanOrEqual(vm.activeDynamicEIS.cropScale, 1.14 + 1e-6)
+            XCTAssertTrue(vm.spatialSafetyAlerts.contains { if case .handheldHighShake = $0 { return true }; return false })
+        }
+
+        // 2) User manually zooms in to 2.0x during handheld walk -> harvests manual zoom headroom up to 18% at ZERO extra crop!
+        await MainActor.run { vm.setZoomFactor(2.0, animated: false) }
+        for _ in 0..<45 {
+            t += 0.01
+            let s = FakeCameraCaptureEngine.simulatedShakeAndGyro(profile: .handheldWalk, phaseSeconds: t).sample
+            await MainActor.run { vm.ingestSimulatedMotionSample(s) }
+        }
+        await MainActor.run {
+            XCTAssertTrue(vm.activeDynamicEIS.isUsingHarvestedUserZoomMargin)
+            XCTAssertEqual(vm.activeDynamicEIS.zoomSplit.extraZoomAddedForEIS, 1.0, accuracy: 1e-6)
+            XCTAssertGreaterThan(vm.activeDynamicEIS.cropScale, 1.14)
+            vm.setZoomFactor(1.0, animated: false)
+        }
+
+        // 3) Put iPhone on static tripod (2.0s stillness detection + 2.8s slow 2.0s-tau anti-breathing release)
+        //    -> automatically switches to .staticTripodDetected & glides smoothly wider toward 1.04x!
+        for _ in 0..<480 {
+            t += 0.01
+            let s = FakeCameraCaptureEngine.simulatedShakeAndGyro(profile: .staticTripod, phaseSeconds: t).sample
+            await MainActor.run { vm.ingestSimulatedMotionSample(s) }
+        }
+        await MainActor.run {
+            XCTAssertEqual(vm.activeDynamicEIS.policy, .staticTripodDetected)
+            XCTAssertLessThan(vm.activeDynamicEIS.cropScale, 1.08, "Auto-tripod stillness must smoothly relax EIS crop wider")
+        }
+
+        // 4) Real Pixel-Level Stabilization Proof: measure optical target beacon centroid jitter BEFORE vs AFTER Metal EIS!
+        let shakeEngine = FakeCameraCaptureEngine(width: 320, height: 180, frameRate: 30)
+        shakeEngine.scenario = .stabilizationTarget
+        shakeEngine.shakeProfile = .handheldWalk
+
+        var eisController = SpatialDynamicEISController(initialScale: 1.14)
+        var rawJitterSum = 0.0
+        var stabilizedJitterSum = 0.0
+        var sampleCount = 0
+
+        func brightCentroid(in pb: CVPixelBuffer) -> CGPoint {
+            CVPixelBufferLockBaseAddress(pb, .readOnly)
+            defer { CVPixelBufferUnlockBaseAddress(pb, .readOnly) }
+            let w = CVPixelBufferGetWidth(pb)
+            let h = CVPixelBufferGetHeight(pb)
+            let stride = CVPixelBufferGetBytesPerRow(pb)
+            let base = CVPixelBufferGetBaseAddress(pb)!.assumingMemoryBound(to: UInt8.self)
+            var sumX = 0.0, sumY = 0.0, count = 0.0
+            for y in 0..<h {
+                let row = base + y * stride
+                for x in 0..<w {
+                    if row[x * 4 + 1] > 200 { // bright white beacon
+                        sumX += Double(x)
+                        sumY += Double(y)
+                        count += 1.0
+                    }
+                }
+            }
+            guard count > 0 else { return CGPoint(x: Double(w) * 0.5, y: Double(h) * 0.5) }
+            return CGPoint(x: sumX / count, y: sumY / count)
+        }
+
+        func makeBGRADst(w: Int, h: Int) throws -> CVPixelBuffer {
+            var pb: CVPixelBuffer?
+            let attrs: [CFString: Any] = [
+                kCVPixelBufferMetalCompatibilityKey: true,
+                kCVPixelBufferIOSurfacePropertiesKey: [:] as [CFString: Any]
+            ]
+            CVPixelBufferCreate(kCFAllocatorDefault, w, h, kCVPixelFormatType_32BGRA, attrs as CFDictionary, &pb)
+            return try XCTUnwrap(pb)
+        }
+
+        let dstL = try makeBGRADst(w: 320, h: 180)
+        let dstR = try makeBGRADst(w: 320, h: 180)
+        let center = CGPoint(x: 160.0, y: 90.0)
+
+        for idx in 0..<24 {
+            let phase = Double(idx) / 30.0
+            let sim = FakeCameraCaptureEngine.simulatedShakeAndGyro(profile: .handheldWalk, phaseSeconds: phase)
+            eisController.ingest(sim.sample)
+            let eisOut = eisController.evaluateFrame(pts: phase, isDocked: false, orientation: .landscapeLeft)
+            guard let frame = shakeEngine.stepFrameSynchronously() else { continue }
+            guard idx >= 3 else { continue } // let attitude reference settle
+
+            let ok = rectifier.rectifyStereoPairWithDynamicEIS(
+                leftBuffer: frame.left,
+                destinationLeftBuffer: dstL,
+                ultraWideBuffer: frame.right,
+                destinationRightBuffer: dstR,
+                calibration: .iPhone15ProDefault,
+                eisOutput: eisOut
+            )
+            XCTAssertTrue(ok)
+
+            let rawPt = brightCentroid(in: frame.left)
+            let stabPt = brightCentroid(in: dstL)
+            rawJitterSum += hypot(rawPt.x - center.x, rawPt.y - center.y)
+            stabilizedJitterSum += hypot(stabPt.x - center.x, stabPt.y - center.y)
+            sampleCount += 1
+        }
+
+        let meanRawJitter = rawJitterSum / Double(max(1, sampleCount))
+        let meanStabJitter = stabilizedJitterSum / Double(max(1, sampleCount))
+        XCTAssertGreaterThan(meanRawJitter, 6.0, "Simulated handheld walk must inject meaningful pixel shake (got \(meanRawJitter)px)")
+        XCTAssertLessThan(
+            meanStabJitter,
+            meanRawJitter * 0.55,
+            "Stereo-locked Metal Dynamic EIS must cut simulated camera shake jitter by >= 45% (raw=\(String(format: "%.2f", meanRawJitter))px, stabilized=\(String(format: "%.2f", meanStabJitter))px)"
+        )
+    }
 }

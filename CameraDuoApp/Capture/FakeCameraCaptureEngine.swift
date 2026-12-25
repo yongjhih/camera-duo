@@ -12,6 +12,20 @@ public enum FakeCameraScenario: String, CaseIterable, Sendable {
     /// Adversarial 5-phase plushie tracking stress test (Pan -> Z-Depth Zoom -> Occlusion Sweep ->
     /// Edge Exit + Opposite-Side Re-Entry -> Permanent Offscreen Distractors Only).
     case trackingStressPlushie
+    /// High-contrast centered optical target for exact pixel-level Dynamic EIS stabilization benchmarks.
+    case stabilizationTarget
+}
+
+/// Simulated physical camera hand-shake / mount profile for FakeCamera & E2E Dynamic EIS tests.
+public enum FakeCameraShakeProfile: String, CaseIterable, Sendable {
+    /// No artificial camera shake.
+    case none
+    /// Static tripod mount (`< 0.004 rad/s` sensor noise -> triggers `.staticTripodDetected` after 2.0s).
+    case staticTripod
+    /// Mild handheld breathing tremor (`~0.30 rad/s`, `±1.2°` yaw/pitch/roll).
+    case handheldMild
+    /// Brisk handheld walk shake (`~1.25 rad/s`, `±2.4°` yaw/pitch, `±2.0°` roll -> triggers high-shake HUD + 14% EIS).
+    case handheldWalk
 }
 
 /// Ground-truth metadata for a single frame of `.trackingStressPlushie`.
@@ -48,6 +62,7 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
     private var latestJPEGData: Data?
     private var latestDetections: [DetectedSubject] = []
     private var _scenario: FakeCameraScenario = .defaultMultiSubject
+    private var _shakeProfile: FakeCameraShakeProfile = .none
     private var replayAssetReader: AVAssetReader?
     private var replayTrackOutput: AVAssetReaderTrackOutput?
     private var replayVideoURL: URL?
@@ -64,6 +79,76 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
     private var recordedFrameCount: Int64 = 0
 
     public var onFrameGenerated: (@Sendable (UIImage, CVPixelBuffer, CVPixelBuffer, [DetectedSubject]) -> Void)?
+    /// Emits synchronized simulated 100Hz-compatible `GyroMotionSample` matching the rendered physical camera shake!
+    public var onMotionSampleGenerated: (@Sendable (GyroMotionSample) -> Void)?
+
+    public var shakeProfile: FakeCameraShakeProfile {
+        get {
+            stateLock.lock()
+            defer { stateLock.unlock() }
+            return _shakeProfile
+        }
+        set {
+            stateLock.lock()
+            _shakeProfile = newValue
+            stateLock.unlock()
+        }
+    }
+
+    /// Computes exact physical camera shake angles (`sensorYaw`, `sensorPitch`, `sensorRoll` in radians)
+    /// and the corresponding `GyroMotionSample` in iPhone `.landscapeLeft` CoreMotion device axes.
+    public static func simulatedShakeAndGyro(
+        profile: FakeCameraShakeProfile,
+        phaseSeconds t: Double
+    ) -> (sensorYaw: Double, sensorPitch: Double, sensorRoll: Double, sample: GyroMotionSample) {
+        let yaw: Double
+        let pitch: Double
+        let roll: Double
+        let dYaw: Double
+        let dPitch: Double
+        let dRoll: Double
+
+        switch profile {
+        case .none:
+            yaw = 0; pitch = 0; roll = 0
+            dYaw = 0; dPitch = 0; dRoll = 0
+        case .staticTripod:
+            yaw = 0.0002 * sin(t * 1.7)
+            pitch = 0.0002 * cos(t * 2.1)
+            roll = 0.0001 * sin(t * 1.3)
+            dYaw = 0.00034 * cos(t * 1.7)
+            dPitch = -0.00042 * sin(t * 2.1)
+            dRoll = 0.00013 * cos(t * 1.3)
+        case .handheldMild:
+            let wY = 9.0, wP = 11.5, wR = 7.5
+            yaw = 0.022 * sin(t * wY)
+            pitch = 0.018 * cos(t * wP)
+            roll = 0.016 * sin(t * wR)
+            dYaw = 0.022 * wY * cos(t * wY)
+            dPitch = -0.018 * wP * sin(t * wP)
+            dRoll = 0.016 * wR * cos(t * wR)
+        case .handheldWalk:
+            let wY = 16.0, wP = 19.0, wR = 14.0
+            yaw = 0.044 * sin(t * wY)
+            pitch = 0.038 * cos(t * wP)
+            roll = 0.032 * sin(t * wR)
+            dYaw = 0.044 * wY * cos(t * wY)
+            dPitch = -0.038 * wP * sin(t * wP)
+            dRoll = 0.032 * wR * cos(t * wR)
+        }
+
+        // Convert back-camera landscapeLeft sensor angles -> CoreMotion portrait device axes:
+        // devicePitch(X) = sensorYaw, deviceYaw(Y) = -sensorPitch, deviceRoll(Z) = sensorRoll
+        let q = GyroQuaternion.fromEuler(roll: roll, pitch: yaw, yaw: -pitch)
+        let sample = GyroMotionSample(
+            timestamp: t,
+            attitude: q,
+            rotationRateX: dYaw,
+            rotationRateY: -dPitch,
+            rotationRateZ: dRoll
+        )
+        return (sensorYaw: yaw, sensorPitch: pitch, sensorRoll: roll, sample: sample)
+    }
 
     public var isRunning: Bool {
         stateLock.lock()
@@ -339,7 +424,14 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
         // Mode B: Synthetic scenarios
         stateLock.lock()
         let activeScenario = _scenario
+        let activeShake = _shakeProfile
+        let motionCallback = onMotionSampleGenerated
         stateLock.unlock()
+
+        let shake = Self.simulatedShakeAndGyro(profile: activeShake, phaseSeconds: phase)
+        if activeShake != .none {
+            motionCallback?(shake.sample)
+        }
 
         let detections: [DetectedSubject]
         let leftPair: (CVPixelBuffer, UIImage)?
@@ -348,8 +440,8 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
         switch activeScenario {
         case .defaultMultiSubject:
             detections = Self.computeAnimatedSubjects(phaseSeconds: phase)
-            leftPair = renderEyeFrame(subjects: detections, parallaxShiftPx: 0, phase: phase)
-            rightPair = renderEyeFrame(subjects: detections, parallaxShiftPx: -10.0, phase: phase)
+            leftPair = renderEyeFrame(subjects: detections, parallaxShiftPx: 0, phase: phase, shake: shake)
+            rightPair = renderEyeFrame(subjects: detections, parallaxShiftPx: -10.0, phase: phase, shake: shake)
         case .trackingStressPlushie:
             let gt = Self.computePlushieStressGroundTruth(phaseSeconds: phase)
             if let box = gt.plushieBox, !gt.isOccluded {
@@ -368,6 +460,10 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
             }
             leftPair = renderPlushieStressFrame(groundTruth: gt, parallaxShiftPx: 0, phase: phase)
             rightPair = renderPlushieStressFrame(groundTruth: gt, parallaxShiftPx: -10.0, phase: phase)
+        case .stabilizationTarget:
+            detections = []
+            leftPair = renderStabilizationTargetFrame(parallaxShiftPx: 0, shake: shake)
+            rightPair = renderStabilizationTargetFrame(parallaxShiftPx: -8.0, shake: shake)
         }
 
         guard let (leftBuffer, leftImage) = leftPair,
@@ -706,7 +802,8 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
     private func renderEyeFrame(
         subjects: [DetectedSubject],
         parallaxShiftPx: CGFloat,
-        phase: Double
+        phase: Double,
+        shake: (sensorYaw: Double, sensorPitch: Double, sensorRoll: Double, sample: GyroMotionSample) = (0, 0, 0, GyroMotionSample(timestamp: 0, attitude: .identity, rotationRateX: 0, rotationRateY: 0, rotationRateZ: 0))
     ) -> (CVPixelBuffer, UIImage)? {
         let attrs: [CFString: Any] = [
             kCVPixelBufferCGImageCompatibilityKey: true,
@@ -751,6 +848,18 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
         let w = CGFloat(width)
         let h = CGFloat(height)
 
+        // Apply physical camera shake directly onto rendered world coordinates (exact inverse of camera motion!)
+        let fovRad = 63.4 * .pi / 180.0
+        let shakeShiftNormX = -(shake.sensorYaw / (fovRad * 0.5)) * 0.85
+        let shakeShiftNormY = -(shake.sensorPitch / (fovRad * 0.32)) * 0.85
+        let shakeDx = CGFloat(shakeShiftNormX) * (w * 0.5)
+        let shakeDy = CGFloat(shakeShiftNormY) * (h * 0.5)
+        if abs(shakeDx) > 1e-4 || abs(shakeDy) > 1e-4 || abs(shake.sensorRoll) > 1e-5 {
+            ctx.translateBy(x: w * 0.5 + shakeDx, y: h * 0.5 + shakeDy)
+            ctx.rotate(by: CGFloat(-shake.sensorRoll))
+            ctx.translateBy(x: -w * 0.5, y: -h * 0.5)
+        }
+
         // Studio twilight backdrop gradient
         let colors = [
             UIColor(red: 0.05, green: 0.08, blue: 0.14, alpha: 1.0).cgColor,
@@ -794,6 +903,72 @@ public final class FakeCameraCaptureEngine: @unchecked Sendable {
         let pulse = 0.5 + 0.5 * sin(phase * 4.0)
         ctx.setFillColor(UIColor(red: 0.22, green: 0.80, blue: 0.86, alpha: CGFloat(0.45 + 0.45 * pulse)).cgColor)
         ctx.fillEllipse(in: CGRect(x: 16, y: 16, width: 8, height: 8))
+
+        guard let cgImage = ctx.makeImage() else { return nil }
+        return (buffer, UIImage(cgImage: cgImage))
+    }
+
+    /// Renders a clean dark background with a centered bright circular beacon so E2E tests can
+    /// measure exact sub-pixel centroid jitter BEFORE vs AFTER `StereoRectifier` Dynamic EIS!
+    private func renderStabilizationTargetFrame(
+        parallaxShiftPx: CGFloat,
+        shake: (sensorYaw: Double, sensorPitch: Double, sensorRoll: Double, sample: GyroMotionSample)
+    ) -> (CVPixelBuffer, UIImage)? {
+        var pixelBuffer: CVPixelBuffer?
+        let attrs: [CFString: Any] = [
+            kCVPixelBufferCGImageCompatibilityKey: true,
+            kCVPixelBufferCGBitmapContextCompatibilityKey: true,
+            kCVPixelBufferMetalCompatibilityKey: true,
+            kCVPixelBufferIOSurfacePropertiesKey: [:] as [CFString: Any]
+        ]
+        guard CVPixelBufferCreate(
+            kCFAllocatorDefault,
+            width,
+            height,
+            kCVPixelFormatType_32BGRA,
+            attrs as CFDictionary,
+            &pixelBuffer
+        ) == kCVReturnSuccess, let buffer = pixelBuffer else {
+            return nil
+        }
+
+        CVPixelBufferLockBaseAddress(buffer, [])
+        defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
+        guard let baseAddress = CVPixelBufferGetBaseAddress(buffer) else { return nil }
+        let bytesPerRow = CVPixelBufferGetBytesPerRow(buffer)
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        let bitmapInfo = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
+        guard let ctx = CGContext(
+            data: baseAddress,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow,
+            space: colorSpace,
+            bitmapInfo: bitmapInfo
+        ) else { return nil }
+
+        let w = CGFloat(width)
+        let h = CGFloat(height)
+        ctx.translateBy(x: 0, y: h)
+        ctx.scaleBy(x: 1, y: -1)
+
+        // Deep dark slate background
+        ctx.setFillColor(UIColor(red: 0.04, green: 0.05, blue: 0.07, alpha: 1.0).cgColor)
+        ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+
+        // Apply physical camera shake (camera rotates +yaw/+pitch/+roll -> scene shifts opposite!)
+        let fovRad = 63.4 * .pi / 180.0
+        let shakeDx = CGFloat(-(shake.sensorYaw / (fovRad * 0.5)) * 0.85) * (w * 0.5)
+        let shakeDy = CGFloat(-(shake.sensorPitch / (fovRad * 0.32)) * 0.85) * (h * 0.5)
+        ctx.translateBy(x: w * 0.5 + shakeDx, y: h * 0.5 + shakeDy)
+        ctx.rotate(by: CGFloat(-shake.sensorRoll))
+        ctx.translateBy(x: -w * 0.5, y: -h * 0.5)
+
+        // Centered bright white optical target beacon (diameter 36px)
+        let r: CGFloat = 18
+        ctx.setFillColor(UIColor.white.cgColor)
+        ctx.fillEllipse(in: CGRect(x: w * 0.5 + parallaxShiftPx - r, y: h * 0.5 - r, width: r * 2, height: r * 2))
 
         guard let cgImage = ctx.makeImage() else { return nil }
         return (buffer, UIImage(cgImage: cgImage))

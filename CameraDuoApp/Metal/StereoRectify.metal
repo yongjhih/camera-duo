@@ -12,13 +12,65 @@ struct StereoRectifyUniforms {
     float p1;
     float p2;
     int previewMode;
+    float eisScale;
+    float eisCosRoll;
+    float eisSinRoll;
+    float eisShiftX;
+    float eisShiftY;
 };
 
-/// Rectifies the Ultra-Wide (0.5x) sensor frame to match the Main Wide (1x) camera:
-/// 1. Applies horizontal convergence shift & vertical disparity removal
-/// 2. Applies roll leveling rotation
-/// 3. Applies optical crop zoom (`1.0 / cropScale`)
-/// 4. Evaluates inverse Brown-Conrady radial/tangential distortion
+/// Shared stereo-locked dynamic EIS homography centered around each eye's rectified optical principal point (0, 0).
+/// Uses isotropic aspect-ratio scaling (`x * aspect` -> rotate -> `/ aspect`) so 16:9 roll compensation
+/// produces pure rigid rotation with ZERO parallelogram shear!
+inline float2 applyStereoLockedEIS(float2 centered, float aspect, constant StereoRectifyUniforms& u) {
+    float invEIS = 1.0 / max(u.eisScale, 1.0);
+    float2 zoomed = centered * invEIS;
+    float2 iso = float2(zoomed.x * aspect, zoomed.y);
+    float2 rotatedIso = float2(
+        iso.x * u.eisCosRoll - iso.y * u.eisSinRoll,
+        iso.x * u.eisSinRoll + iso.y * u.eisCosRoll
+    );
+    float2 stabilized = float2(rotatedIso.x / max(aspect, 0.1), rotatedIso.y);
+    stabilized.x += u.eisShiftX;
+    stabilized.y += u.eisShiftY;
+    return stabilized;
+}
+
+/// Applies the exact same stereo-locked dynamic EIS homography to the Left (Main Wide 1x) camera.
+/// Works seamlessly on BGRA (`bgra8Unorm`), 10-bit HLG HDR YCbCr (`r16Unorm` Y + `rg16Unorm` UV),
+/// and 8-bit YCbCr (`r8Unorm` Y + `rg8Unorm` UV) planes with zero color-space loss!
+kernel void stabilizeLeftEye(
+    texture2d<float, access::sample> wideTexture [[texture(0)]],
+    texture2d<float, access::write> stabilizedLeft [[texture(1)]],
+    constant StereoRectifyUniforms& u [[buffer(0)]],
+    uint2 gid [[thread_position_in_grid]]
+) {
+    if (gid.x >= stabilizedLeft.get_width() || gid.y >= stabilizedLeft.get_height()) {
+        return;
+    }
+
+    constexpr sampler linearClamp(
+        coord::normalized,
+        address::clamp_to_edge,
+        filter::linear
+    );
+
+    float2 size = float2(stabilizedLeft.get_width(), stabilizedLeft.get_height());
+    float aspect = size.x / max(size.y, 1.0);
+    float2 uv = (float2(gid) + 0.5) / size;
+    float2 centered = (uv - 0.5) * 2.0;
+    float2 stabilized = applyStereoLockedEIS(centered, aspect, u);
+    float2 sampleUV = stabilized * 0.5 + 0.5;
+    stabilizedLeft.write(wideTexture.sample(linearClamp, sampleUV), gid);
+}
+
+/// Rectifies the Ultra-Wide (0.5x) sensor frame to match the Main Wide (1x) camera AND applies the
+/// exact same stereo-locked dynamic EIS homography in ONE single GPU pass (zero extra bandwidth!):
+/// 1. Applies shared stereo-locked EIS principal-point zoom + gyro roll/shift compensation
+/// 2. Applies horizontal convergence shift & vertical disparity removal
+/// 3. Applies roll leveling rotation
+/// 4. Applies optical crop zoom (`1.0 / cropScale`)
+/// 5. Evaluates inverse Brown-Conrady radial/tangential distortion
 kernel void rectifyRightEye(
     texture2d<float, access::sample> ultraWideTexture [[texture(0)]],
     texture2d<float, access::write> rectifiedRight [[texture(1)]],
@@ -36,20 +88,23 @@ kernel void rectifyRightEye(
     );
 
     float2 size = float2(rectifiedRight.get_width(), rectifiedRight.get_height());
+    float aspect = size.x / max(size.y, 1.0);
     float2 uv = (float2(gid) + 0.5) / size;
 
-    // Centered normalized coordinates [-1, 1]
-    float2 centered = (uv - 0.5) * 2.0;
+    // Centered normalized coordinates [-1, 1] -> aspect-safe shared stereo-locked EIS first!
+    float2 centered = applyStereoLockedEIS((uv - 0.5) * 2.0, aspect, u);
 
     // Apply stereo convergence and vertical rectification offset
     centered.x += u.horizontalShift;
     centered.y += u.verticalOffset;
 
-    // Apply roll correction
-    float2 rotated = float2(
-        centered.x * u.cosRoll - centered.y * u.sinRoll,
-        centered.x * u.sinRoll + centered.y * u.cosRoll
+    // Apply aspect-safe static lens roll calibration
+    float2 calIso = float2(centered.x * aspect, centered.y);
+    float2 rotCalIso = float2(
+        calIso.x * u.cosRoll - calIso.y * u.sinRoll,
+        calIso.x * u.sinRoll + calIso.y * u.cosRoll
     );
+    float2 rotated = float2(rotCalIso.x / max(aspect, 0.1), rotCalIso.y);
 
     // Zoom crop from Ultra-Wide FOV to match Wide 1x FOV
     float invScale = 1.0 / max(u.cropScale, 1.0);
