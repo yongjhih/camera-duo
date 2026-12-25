@@ -303,6 +303,10 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             } else {
                 connection.preferredVideoStabilizationMode = .auto
             }
+            if connection.isVideoRotationAngleSupported(recordingRotationAngle),
+               connection.videoRotationAngle != recordingRotationAngle {
+                connection.videoRotationAngle = recordingRotationAngle
+            }
         }
 
         // Commit Pass 1 so AVFoundation resolves `connection.activeVideoStabilizationMode`
@@ -815,10 +819,12 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         to outputURL: URL,
         orientation: DeviceOrientation = .landscapeLeft,
         targetBitrateMbps: Double? = nil,
+        onLiveFrameReady: (@Sendable () -> Void)? = nil,
         completion: @escaping (Result<URL, Error>) -> Void
     ) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
+            var didReconfigureSpatial = false
             #if compiler(>=6.0)
             if #available(iOS 18.0, *), self.movieOutput.isSpatialVideoCaptureSupported {
                 let wantSpatial = orientation.isHorizontalStereoAligned
@@ -826,13 +832,15 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                     self.session.beginConfiguration()
                     self.movieOutput.isSpatialVideoCaptureEnabled = wantSpatial
                     self.session.commitConfiguration()
+                    didReconfigureSpatial = true
                 }
                 self.isSpatialCaptureEnabledNow = self.movieOutput.isSpatialVideoCaptureEnabled
             }
             #endif
             if let connection = self.movieOutput.connection(with: .video) {
                 let angle = CGFloat(orientation.backCameraVideoRotationAngle)
-                if connection.isVideoRotationAngleSupported(angle) {
+                if connection.isVideoRotationAngleSupported(angle),
+                   connection.videoRotationAngle != angle {
                     connection.videoRotationAngle = angle
                 }
                 // Preserve Apple's native MV-HEVC spatial encoder settings when spatial capture is active!
@@ -858,6 +866,18 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             }
             self.completionHandler = completion
             self.movieOutput.startRecording(to: outputURL, recordingDelegate: self)
+            // Arm frame readiness AFTER `movieOutput.startRecording()` so Apple's spatial + EIS lookahead crop
+            // settles completely behind the sharp 1080p frame (zero zoom-out -> recover visual jolt!).
+            if let onLiveFrameReady {
+                if didReconfigureSpatial && self.session.outputs.contains(self.videoOutput) && self.session.isRunning {
+                    self.videoQueue.async { [weak self] in
+                        self?.postReconfigFramesRemaining = 6
+                        self?.onPostReconfigFrameReady = onLiveFrameReady
+                    }
+                } else {
+                    onLiveFrameReady()
+                }
+            }
         }
     }
 
@@ -935,5 +955,9 @@ extension RouteASpatialCaptureEngine: AVCaptureFileOutputRecordingDelegate {
             completionHandler?(.success(outputFileURL))
         }
         completionHandler = nil
+        // Return Route A preview to unlocked dual-lens simultaneous zoom mode after Spatial recording finishes
+        if !desiredSpatialVideoEnabled {
+            setSpatialVideoEnabled(false, restoreZoomFactor: 1.0)
+        }
     }
 }

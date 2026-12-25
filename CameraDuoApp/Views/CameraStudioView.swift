@@ -100,25 +100,58 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
                 routeALayer.isHidden = (route != .routeANativeAPI)
                 routeBWideLayer.isHidden = (route != .routeBCustomMultiCam || useUltraWide)
                 routeBUltraWideLayer.isHidden = (route != .routeBCustomMultiCam || !useUltraWide)
+                routeBWideLayer.transform = CATransform3DIdentity
+                routeBUltraWideLayer.transform = CATransform3DIdentity
                 routeBWideLayer.opacity = (route == .routeBCustomMultiCam && !useUltraWide) ? 1.0 : 0.0
                 routeBUltraWideLayer.opacity = (route == .routeBCustomMultiCam && useUltraWide) ? 1.0 : 0.0
             } else if lensChanged {
-                // Smooth 0.20s optical cross-fade between Ultra-Wide (0.5x) and Wide (1x),
+                // True simultaneous dual-lens live optical scale-swap between Ultra-Wide (0.5x) and Wide (1x):
+                // both preview layers stay live while scaling seamlessly to match each other's FOV,
                 // then hide the inactive 4K preview layer immediately to cut GPU compositing power in half!
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
                 routeBWideLayer.isHidden = false
                 routeBUltraWideLayer.isHidden = false
-                CATransaction.setAnimationDuration(0.20)
+                if useUltraWide {
+                    // 1x -> 0.5x: Wide starts at 1.0 -> 0.5, live Ultra-Wide starts at 2.0 -> 1.0
+                    routeBWideLayer.transform = CATransform3DIdentity
+                    routeBUltraWideLayer.transform = CATransform3DMakeScale(2.0, 2.0, 1.0)
+                    routeBWideLayer.opacity = 1.0
+                    routeBUltraWideLayer.opacity = 0.0
+                } else {
+                    // 0.5x -> 1x: Ultra-Wide starts at 1.0 -> 2.0, live Wide starts at 0.5 -> 1.0
+                    routeBUltraWideLayer.transform = CATransform3DIdentity
+                    routeBWideLayer.transform = CATransform3DMakeScale(0.5, 0.5, 1.0)
+                    routeBUltraWideLayer.opacity = 1.0
+                    routeBWideLayer.opacity = 0.0
+                }
+                CATransaction.commit()
+
+                CATransaction.begin()
+                CATransaction.setAnimationDuration(0.22)
                 CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeInEaseOut))
                 CATransaction.setCompletionBlock { [weak self] in
                     guard let self, self.lastUseUltraWide == useUltraWide, self.lastPreviewHidden != true else { return }
                     CATransaction.begin()
                     CATransaction.setDisableActions(true)
+                    self.routeBWideLayer.transform = CATransform3DIdentity
+                    self.routeBUltraWideLayer.transform = CATransform3DIdentity
                     self.routeBWideLayer.isHidden = useUltraWide
                     self.routeBUltraWideLayer.isHidden = !useUltraWide
                     CATransaction.commit()
                 }
-                routeBWideLayer.opacity = useUltraWide ? 0.0 : 1.0
-                routeBUltraWideLayer.opacity = useUltraWide ? 1.0 : 0.0
+                if useUltraWide {
+                    routeBWideLayer.transform = CATransform3DMakeScale(0.5, 0.5, 1.0)
+                    routeBUltraWideLayer.transform = CATransform3DIdentity
+                    routeBWideLayer.opacity = 0.0
+                    routeBUltraWideLayer.opacity = 1.0
+                } else {
+                    routeBUltraWideLayer.transform = CATransform3DMakeScale(2.0, 2.0, 1.0)
+                    routeBWideLayer.transform = CATransform3DIdentity
+                    routeBUltraWideLayer.opacity = 0.0
+                    routeBWideLayer.opacity = 1.0
+                }
+                CATransaction.commit()
             }
             CATransaction.commit()
 

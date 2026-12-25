@@ -685,6 +685,45 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
         XCTAssertTrue(report.hasLeftEye && report.hasRightEye, "Missing Left/Right stereo eyes! diag=\(engine.spatialDiagnosticsNote)")
         XCTAssertGreaterThan(visionFrames, 0, "Route A should also deliver Vision tracking frames alongside Spatial Video! diag=\(engine.spatialDiagnosticsNote)")
     }
+
+    func testPhysicalDeviceRouteADeferredSpatialToggleKeepsPreviewZoomUnlockedAndRecordsValidMVHEVC() async throws {
+        let auth = AVCaptureDevice.authorizationStatus(for: .video)
+        guard auth == .authorized else {
+            throw XCTSkip("Camera permission not yet granted on physical device")
+        }
+
+        let tmpDir = FileManager.default.temporaryDirectory
+        let movURL = tmpDir.appendingPathComponent("cameraduo_routea_deferred_\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: movURL) }
+
+        let engine = RouteASpatialCaptureEngine()
+        // Configure with `enableSpatialVideo: false` (zero-glitch simultaneous dual-lens preview with 0.5x-3x zoom unlocked!)
+        try await engine.configure(profile: .routeANative1080p30, enableSpatialVideo: false)
+        await engine.startRunning()
+        try await Task.sleep(nanoseconds: 250_000_000)
+
+        XCTAssertTrue(engine.isSpatialCaptureSupportedNow)
+        XCTAssertFalse(engine.isSpatialCaptureEnabledNow, "Idle preview must keep spatial movie flag OFF so 0.5x-3x zoom stays unlocked with zero rotation blink")
+
+        // Recording in landscape must seamlessly enable native MV-HEVC right on record start
+        let recordedURL: URL = try await withCheckedThrowingContinuation { continuation in
+            engine.startRecording(to: movURL, orientation: .landscapeLeft) { result in
+                continuation.resume(with: result)
+            }
+            Task {
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                engine.stopRecording()
+            }
+        }
+        await engine.stopRunning()
+
+        let report = try await SpatialMediaVerifier.verifySpatialVideo(at: recordedURL)
+        XCTAssertTrue(
+            report.isValidSpatialMedia,
+            "Deferred Route A landscape .mov MUST still be genuine Apple MV-HEVC Spatial Video! badge=\(report.summaryBadge)"
+        )
+        XCTAssertTrue(report.hasStereoGroupOrMVHEVC && report.hasLeftEye && report.hasRightEye)
+    }
     #endif
 
     private func makeSyntheticCGImage(width: Int, height: Int, shiftX: Int) throws -> CGImage {

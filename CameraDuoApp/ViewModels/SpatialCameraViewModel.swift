@@ -1275,12 +1275,11 @@ public final class SpatialCameraViewModel: ObservableObject {
         return true
     }
 
-    /// Whether Route A's `AVCaptureMovieFileOutput.isSpatialVideoCaptureEnabled` should be ON right now.
-    /// Turning it OFF during Portrait 2D Video & Photo mode unlocks Apple's full 0.5x–3x Dual-Wide zoom range!
+    /// Keep `isSpatialVideoCaptureEnabled = false` during idle preview on Route A so BOTH Wide + Ultra-Wide
+    /// stay live simultaneously with ZERO `beginConfiguration()` black blink on Portrait <-> Landscape rotation!
+    /// `RouteASpatialCaptureEngine.startRecording()` enables native MV-HEVC right when recording begins.
     public var shouldEnableRouteASpatialVideo: Bool {
-        activeProfile.route == .routeANativeAPI
-            && sessionController.isCapturingSpatial3D
-            && viewfinderTools.mediaKind == .spatialVideo
+        false
     }
 
     /// Captures a fast ~1.5ms GPU-scaled snapshot of the live preview frame oriented to match
@@ -1341,31 +1340,14 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func syncRouteASpatialVideoEnabledState() {
-        let previousZoom = viewfinderTools.zoomFactor
+        // When entering Route A / Apple Safe Spatial 3D, smoothly ramp live hardware zoom to 1.0x
+        // via Apple's native Dual-Wide optical ramp — ZERO session reconfiguration, ZERO black blink!
         if !supportsManualZoom && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
             viewfinderTools.setZoomFactor(1.0)
             dynamicEISLock.lock()
             cachedUserZoomForMotion = 1.0
             dynamicEISLock.unlock()
-        }
-        guard activeProfile.route == .routeANativeAPI, !isFakeCameraActive else { return }
-        let wantSpatial = shouldEnableRouteASpatialVideo
-        guard lastAppliedRouteASpatialEnabled != wantSpatial else { return }
-        lastAppliedRouteASpatialEnabled = wantSpatial
-        beginPreviewTransitionSnapshot(
-            fromZoom: previousZoom,
-            toZoom: viewfinderTools.zoomFactor,
-            maxHoldSeconds: 0.65
-        )
-        routeAEngine.setSpatialVideoEnabled(
-            wantSpatial,
-            restoreZoomFactor: viewfinderTools.zoomFactor
-        ) { [weak self] in
-            Task { @MainActor [weak self] in
-                // Brief 40ms grace so the first fresh frame renders on AVCaptureVideoPreviewLayer before cross-dissolve
-                try? await Task.sleep(nanoseconds: 40_000_000)
-                self?.endPreviewTransitionSnapshot()
-            }
+            syncHardwareOpticalControls(debounced: false, animateZoom: true)
         }
     }
 
@@ -2164,10 +2146,19 @@ public final class SpatialCameraViewModel: ObservableObject {
                         baseMbps: activeProfile.targetBitrateMbps,
                         thermalLevel: sessionController.thermalLevel
                     )
+                    if sessionController.orientation.isHorizontalStereoAligned {
+                        beginPreviewTransitionSnapshot(maxHoldSeconds: 0.60)
+                    }
                     routeAEngine.startRecording(
                         to: outputURL,
                         orientation: sessionController.orientation,
-                        targetBitrateMbps: thermalSafeRouteABitrate
+                        targetBitrateMbps: thermalSafeRouteABitrate,
+                        onLiveFrameReady: { [weak self] in
+                            Task { @MainActor [weak self] in
+                                try? await Task.sleep(nanoseconds: 40_000_000)
+                                self?.endPreviewTransitionSnapshot()
+                            }
+                        }
                     ) { [weak self] result in
                         Task { @MainActor in
                             self?.handleFinishedClip(result: result)
@@ -2246,6 +2237,9 @@ public final class SpatialCameraViewModel: ObservableObject {
 
         switch activeProfile.route {
         case .routeANativeAPI:
+            if sessionController.isCapturingSpatial3D {
+                beginPreviewTransitionSnapshot(maxHoldSeconds: 0.45)
+            }
             routeAEngine.stopRecording()
         case .routeBCustomMultiCam:
             Task {
@@ -4255,8 +4249,8 @@ public final class SpatialCameraViewModel: ObservableObject {
             cachedOrientationForMotion = resolved
             dynamicEISLock.unlock()
             if !supportsManualZoom && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
-                // Rotating Portrait -> Landscape Spatial 3D when zoom is locked (Route A / Apple Safe) resets zoom to 1.0x
-                setZoomFactor(1.0, animated: false)
+                // Rotating Portrait (0.5x / 2x) -> Landscape Spatial 3D smoothly ramps live Dual-Wide optical zoom to 1.0x!
+                setZoomFactor(1.0, animated: true)
             }
             syncRouteASpatialVideoEnabledState()
             syncCoolingStabilization()
