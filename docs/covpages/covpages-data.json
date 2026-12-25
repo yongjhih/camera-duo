@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-25T05:12:36.443Z",
+  "generatedAt": "2026-12-25T05:20:18.525Z",
   "currentCommit": {
+    "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+    "shortSha": "b51dfa6",
+    "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+    "author": "yongjhih",
+    "date": "2026-12-25T05:20:18.480Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "b1c20b05ef643d4a9b3a6bc098adbf812eeeef2e",
     "shortSha": "b1c20b0",
     "message": "feat(spatial-eis): add 10-bit Metal stereo dynamic EIS, zoom redundancy harvesting, shake E2E & GitHub Pages",
@@ -13,25 +21,17 @@
     "date": "2026-12-25T05:12:36.397Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "428edbfe75dcb11a9fe2d73cc5061bd88e6a5b80",
-    "shortSha": "428edbf",
-    "message": "fix(tracking): run CNObjectTracker + ViTTrack in native landscape sensor space, add 5ms findObject fast path, 2D 5-point reacquire & searching reticle",
-    "author": "yongjhih",
-    "date": "2026-12-24T12:49:02.113Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.09,
-    "functionsPct": 0.43,
+    "linesPct": 0.05,
+    "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
-      "total": 6182,
-      "covered": 5572,
-      "skipped": 610,
-      "pct": 90.13
+      "total": 6201,
+      "covered": 5592,
+      "skipped": 609,
+      "pct": 90.18
     },
     "functions": {
       "total": 828,
@@ -51,10 +51,10 @@
       "path": "",
       "name": "root",
       "lines": {
-        "total": 6182,
-        "covered": 5572,
-        "skipped": 610,
-        "pct": 90.13
+        "total": 6201,
+        "covered": 5592,
+        "skipped": 609,
+        "pct": 90.18
       },
       "functions": {
         "total": 828,
@@ -75,10 +75,10 @@
       "path": "Sources",
       "name": "Sources",
       "lines": {
-        "total": 6182,
-        "covered": 5572,
-        "skipped": 610,
-        "pct": 90.13
+        "total": 6201,
+        "covered": 5592,
+        "skipped": 609,
+        "pct": 90.18
       },
       "functions": {
         "total": 828,
@@ -99,10 +99,10 @@
       "path": "Sources/CameraDuoCore",
       "name": "CameraDuoCore",
       "lines": {
-        "total": 6182,
-        "covered": 5572,
-        "skipped": 610,
-        "pct": 90.13
+        "total": 6201,
+        "covered": 5592,
+        "skipped": 609,
+        "pct": 90.18
       },
       "functions": {
         "total": 828,
@@ -1590,16 +1590,16 @@
           "hits": 4
         },
         "25": {
-          "hits": 438
+          "hits": 440
         },
         "26": {
-          "hits": 438
+          "hits": 440
         },
         "27": {
           "hits": 0
         },
         "28": {
-          "hits": 438
+          "hits": 440
         },
         "30": {
           "hits": 5
@@ -1781,7 +1781,7 @@
         {
           "name": "$s13CameraDuoCore0aB8LanguageO8resolvedACvg",
           "line": 25,
-          "hits": 438
+          "hits": 440
         },
         {
           "name": "$s13CameraDuoCore0aB8LanguageO7resolve18preferredLanguagesACSaySSG_tFZ",
@@ -1926,13 +1926,13 @@
           "hits": 1
         },
         "40": {
-          "hits": 96
+          "hits": 97
         },
         "41": {
-          "hits": 96
+          "hits": 97
         },
         "42": {
-          "hits": 96
+          "hits": 97
         },
         "44": {
           "hits": 2
@@ -2427,7 +2427,7 @@
         {
           "name": "$s13CameraDuoCore7HDRModeO5isHDRSbvg",
           "line": 40,
-          "hits": 96
+          "hits": 97
         },
         {
           "name": "$s13CameraDuoCore7HDRModeO8bitDepthSivg",
@@ -4975,9 +4975,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1141,
-        "covered": 1041,
-        "skipped": 100,
-        "pct": 91.24
+        "covered": 1042,
+        "skipped": 99,
+        "pct": 91.32
       },
       "functions": {
         "total": 74,
@@ -5245,55 +5245,55 @@
           "hits": 1
         },
         "132": {
-          "hits": 1713
+          "hits": 1712
         },
         "133": {
-          "hits": 1713
+          "hits": 1712
         },
         "134": {
-          "hits": 1713
+          "hits": 1712
         },
         "135": {
           "hits": 1
         },
         "136": {
-          "hits": 1713
+          "hits": 1712
         },
         "137": {
           "hits": 149
         },
         "138": {
-          "hits": 1713
+          "hits": 1712
         },
         "139": {
           "hits": 184
         },
         "140": {
-          "hits": 1713
+          "hits": 1712
         },
         "141": {
-          "hits": 726
+          "hits": 724
         },
         "142": {
-          "hits": 1713
+          "hits": 1712
         },
         "143": {
           "hits": 85
         },
         "144": {
-          "hits": 1713
+          "hits": 1712
         },
         "145": {
           "hits": 568
         },
         "146": {
-          "hits": 1713
+          "hits": 1712
         },
         "147": {
-          "hits": 1145
+          "hits": 1144
         },
         "148": {
-          "hits": 1145
+          "hits": 1144
         },
         "149": {
           "hits": 568
@@ -5332,16 +5332,16 @@
           "hits": 1944
         },
         "163": {
-          "hits": 285
+          "hits": 283
         },
         "164": {
-          "hits": 285
+          "hits": 18446744073709552000
         },
         "165": {
-          "hits": 0
+          "hits": 18446744073709552000
         },
         "166": {
-          "hits": 285
+          "hits": 283
         },
         "168": {
           "hits": 8
@@ -5380,16 +5380,16 @@
           "hits": 4
         },
         "183": {
-          "hits": 434
+          "hits": 433
         },
         "184": {
-          "hits": 434
+          "hits": 433
         },
         "185": {
           "hits": 0
         },
         "186": {
-          "hits": 434
+          "hits": 433
         },
         "205": {
           "hits": 3
@@ -8331,7 +8331,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 132,
-          "hits": 1713
+          "hits": 1712
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
@@ -8341,7 +8341,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 163,
-          "hits": 285
+          "hits": 283
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -8361,7 +8361,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 183,
-          "hits": 434
+          "hits": 433
         },
         {
           "name": "$s13CameraDuoCore14MCPClipSummaryV2id8filename9profileId0H4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -18906,10 +18906,10 @@
     "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
       "path": "Sources/CameraDuoCore/ThermalEndurancePredictor.swift",
       "lines": {
-        "total": 312,
-        "covered": 268,
+        "total": 331,
+        "covered": 287,
         "skipped": 44,
-        "pct": 85.9
+        "pct": 86.71
       },
       "functions": {
         "total": 32,
@@ -19548,116 +19548,110 @@
         "340": {
           "hits": 1
         },
-        "350": {
-          "hits": 8
-        },
         "351": {
-          "hits": 8
+          "hits": 10
         },
         "352": {
-          "hits": 8
+          "hits": 10
         },
         "353": {
-          "hits": 8
+          "hits": 10
         },
         "354": {
-          "hits": 8
+          "hits": 10
         },
         "355": {
-          "hits": 8
+          "hits": 10
         },
         "356": {
-          "hits": 8
+          "hits": 10
         },
         "357": {
-          "hits": 8
+          "hits": 10
         },
-        "366": {
-          "hits": 4
+        "358": {
+          "hits": 2
         },
-        "367": {
-          "hits": 4
+        "359": {
+          "hits": 2
         },
-        "368": {
-          "hits": 4
+        "360": {
+          "hits": 2
         },
-        "369": {
-          "hits": 4
+        "361": {
+          "hits": 2
         },
-        "370": {
-          "hits": 4
+        "362": {
+          "hits": 2
         },
-        "384": {
-          "hits": 4
+        "363": {
+          "hits": 2
         },
-        "385": {
-          "hits": 4
+        "364": {
+          "hits": 10
         },
-        "386": {
-          "hits": 4
+        "365": {
+          "hits": 10
         },
-        "387": {
-          "hits": 1
+        "374": {
+          "hits": 5
         },
-        "388": {
-          "hits": 1
+        "375": {
+          "hits": 5
         },
-        "389": {
-          "hits": 1
+        "376": {
+          "hits": 5
         },
-        "390": {
-          "hits": 1
+        "377": {
+          "hits": 5
         },
-        "391": {
-          "hits": 1
-        },
-        "392": {
-          "hits": 3
+        "378": {
+          "hits": 5
         },
         "393": {
-          "hits": 3
+          "hits": 5
         },
         "394": {
-          "hits": 3
+          "hits": 5
         },
         "395": {
-          "hits": 3
+          "hits": 5
         },
         "396": {
-          "hits": 1
+          "hits": 5
         },
         "397": {
-          "hits": 0
+          "hits": 5
         },
         "398": {
-          "hits": 0
+          "hits": 5
         },
         "399": {
-          "hits": 0
+          "hits": 1
         },
         "400": {
-          "hits": 0
+          "hits": 1
         },
         "401": {
-          "hits": 0
+          "hits": 1
         },
         "402": {
-          "hits": 0
+          "hits": 1
         },
         "403": {
-          "hits": 0
+          "hits": 1
         },
         "404": {
-          "hits": 1
+          "hits": 4
         },
         "405": {
-          "hits": 1
+          "hits": 4
         },
         "406": {
-          "hits": 1
+          "hits": 4
         },
         "407": {
-          "hits": 1
+          "hits": 4
         },
         "408": {
           "hits": 1
@@ -19672,43 +19666,43 @@
           "hits": 1
         },
         "412": {
-          "hits": 2
+          "hits": 1
         },
         "413": {
-          "hits": 2
+          "hits": 3
         },
         "414": {
-          "hits": 2
+          "hits": 3
         },
         "415": {
-          "hits": 2
+          "hits": 3
         },
         "416": {
-          "hits": 1
+          "hits": 3
         },
         "417": {
           "hits": 1
         },
         "418": {
-          "hits": 1
+          "hits": 0
         },
         "419": {
-          "hits": 1
+          "hits": 0
         },
         "420": {
-          "hits": 1
+          "hits": 0
         },
         "421": {
-          "hits": 1
+          "hits": 0
         },
         "422": {
-          "hits": 1
+          "hits": 0
         },
         "423": {
-          "hits": 1
+          "hits": 0
         },
         "424": {
-          "hits": 1
+          "hits": 0
         },
         "425": {
           "hits": 1
@@ -19726,105 +19720,168 @@
           "hits": 1
         },
         "430": {
+          "hits": 1
+        },
+        "431": {
+          "hits": 1
+        },
+        "432": {
+          "hits": 1
+        },
+        "433": {
           "hits": 2
         },
+        "434": {
+          "hits": 2
+        },
+        "435": {
+          "hits": 2
+        },
+        "436": {
+          "hits": 2
+        },
+        "437": {
+          "hits": 1
+        },
+        "438": {
+          "hits": 1
+        },
+        "439": {
+          "hits": 1
+        },
+        "440": {
+          "hits": 1
+        },
+        "441": {
+          "hits": 1
+        },
+        "442": {
+          "hits": 1
+        },
+        "443": {
+          "hits": 1
+        },
         "444": {
-          "hits": 5
+          "hits": 1
         },
         "445": {
-          "hits": 5
+          "hits": 1
         },
         "446": {
-          "hits": 4
+          "hits": 1
         },
         "447": {
-          "hits": 5
+          "hits": 1
         },
-        "453": {
-          "hits": 3
+        "448": {
+          "hits": 1
         },
-        "454": {
-          "hits": 3
+        "449": {
+          "hits": 1
         },
-        "455": {
-          "hits": 3
+        "450": {
+          "hits": 1
         },
-        "456": {
-          "hits": 3
-        },
-        "457": {
-          "hits": 3
-        },
-        "458": {
-          "hits": 3
-        },
-        "459": {
-          "hits": 3
-        },
-        "460": {
-          "hits": 3
-        },
-        "461": {
-          "hits": 3
-        },
-        "462": {
-          "hits": 3
-        },
-        "463": {
-          "hits": 3
-        },
-        "464": {
-          "hits": 3
+        "451": {
+          "hits": 2
         },
         "465": {
-          "hits": 3
+          "hits": 5
         },
         "466": {
-          "hits": 3
+          "hits": 5
         },
         "467": {
-          "hits": 3
+          "hits": 4
         },
         "468": {
+          "hits": 5
+        },
+        "474": {
           "hits": 3
         },
-        "469": {
+        "475": {
           "hits": 3
         },
-        "470": {
+        "476": {
+          "hits": 3
+        },
+        "477": {
           "hits": 3
         },
         "478": {
-          "hits": 1
+          "hits": 3
         },
         "479": {
-          "hits": 1
+          "hits": 3
         },
         "480": {
-          "hits": 1
+          "hits": 3
         },
         "481": {
-          "hits": 1
+          "hits": 3
         },
         "482": {
-          "hits": 1
+          "hits": 3
         },
         "483": {
-          "hits": 1
+          "hits": 3
         },
         "484": {
-          "hits": 1
+          "hits": 3
         },
         "485": {
-          "hits": 1
+          "hits": 3
         },
         "486": {
-          "hits": 1
+          "hits": 3
         },
         "487": {
-          "hits": 1
+          "hits": 3
         },
         "488": {
+          "hits": 3
+        },
+        "489": {
+          "hits": 3
+        },
+        "490": {
+          "hits": 3
+        },
+        "491": {
+          "hits": 3
+        },
+        "499": {
+          "hits": 1
+        },
+        "500": {
+          "hits": 1
+        },
+        "501": {
+          "hits": 1
+        },
+        "502": {
+          "hits": 1
+        },
+        "503": {
+          "hits": 1
+        },
+        "504": {
+          "hits": 1
+        },
+        "505": {
+          "hits": 1
+        },
+        "506": {
+          "hits": 1
+        },
+        "507": {
+          "hits": 1
+        },
+        "508": {
+          "hits": 1
+        },
+        "509": {
           "hits": 1
         }
       },
@@ -19946,51 +20003,51 @@
         },
         {
           "name": "$s13CameraDuoCore15SmartAutoReasonO16localizedSummary2inSSAA0aB8LanguageO_tF",
-          "line": 350,
-          "hits": 8
+          "line": 351,
+          "hits": 10
         },
         {
           "name": "$s13CameraDuoCore17SmartAutoDecisionV7profile6reason12ambientLightAcA21SpatialCaptureProfileV_AA0dE6ReasonOAA07AmbientJ5LevelOtcfC",
-          "line": 366,
-          "hits": 4
+          "line": 374,
+          "hits": 5
         },
         {
-          "name": "$s13CameraDuoCore22SmartAutoCapturePolicyO7resolve12ambientLight12thermalLevel28elapsedInCurrentStateSeconds9preferHDRAA0dE8DecisionVAA07AmbientjL0O_AA07ThermalL0OSdSbtFZ",
-          "line": 384,
-          "hits": 4
+          "name": "$s13CameraDuoCore22SmartAutoCapturePolicyO7resolve12ambientLight12thermalLevel28elapsedInCurrentStateSeconds9preferHDR8isDockedAA0dE8DecisionVAA07AmbientjL0O_AA07ThermalL0OSdS2btFZ",
+          "line": 393,
+          "hits": 5
         },
         {
           "name": "$s13CameraDuoCore20ThermalCoolingPolicyO16shouldDisableEIS8isDocked0J11FocusLocked12thermalLevel04autoH7EnabledS2b_SbAA0dO0OSbtFZ",
-          "line": 444,
+          "line": 465,
           "hits": 5
         },
         {
           "name": "$s13CameraDuoCore20ThermalCoolingPolicyO16shouldDisableEIS8isDocked0J11FocusLocked12thermalLevel04autoH7EnabledS2b_SbAA0dO0OSbtFZSbyKXEfu_",
-          "line": 446,
+          "line": 467,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore20ThermalCoolingPolicyO16shouldDisableEIS8isDocked0J11FocusLocked12thermalLevel04autoH7EnabledS2b_SbAA0dO0OSbtFZSbyKXEfu0_",
-          "line": 446,
+          "line": 467,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore20ThermalCoolingPolicyO27coolingOptimizedBitrateMbps3for12thermalLevelSdAA21SpatialCaptureProfileV_AA0dM0OtFZ",
-          "line": 453,
+          "line": 474,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore20ThermalCoolingPolicyO09effectiveE6Factor14autoDimEnabled11eisDisabled11bitrateMbps015baselineBitrateO0SdSb_SbS2dtFZ",
-          "line": 478,
+          "line": 499,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore20ThermalCoolingPolicyO09effectiveE6Factor14autoDimEnabled11eisDisabled11bitrateMbps015baselineBitrateO0SdSb_SbS2dtFZSbyKXEfu_",
-          "line": 482,
+          "line": 503,
           "hits": 1
         }
       ],
-      "sourceCode": "import Foundation\n\n/// Recorded thermal state transition sample used to dynamically calibrate remaining thermal headroom\n/// to real-world ambient temperature (e.g., sunny outdoors vs. air-conditioned studio).\npublic struct ThermalTransitionSample: Equatable, Codable, Sendable {\n    public let timestamp: TimeInterval\n    public let level: ThermalLevel\n\n    public init(timestamp: TimeInterval, level: ThermalLevel) {\n        self.timestamp = timestamp\n        self.level = level\n    }\n}\n\n/// Primary bottleneck governing remaining continuous recording duration.\npublic enum RecordingLimitFactor: String, Equatable, Codable, Sendable {\n    case thermal\n    case storage\n}\n\n/// Risk tier for approaching thermal throttling or shutdown.\npublic enum ThermalRiskLevel: String, Equatable, Codable, Sendable {\n    case comfortable\n    case approachingHot\n    case hotSoon\n    case critical\n}\n\n/// Three-tier power & thermal posture evaluated automatically from `(4K | 60fps | Standard) × (HDR | !HDR)` + Torch:\n/// - `highPower`: 高耗能 (4K HDR / 60fps HDR)\n/// - `balanced`: 均衡 (4K !HDR / 60fps !HDR / Standard HDR)\n/// - `coolConservative`: 保守低溫 (Standard !HDR / Native 1080p30)\npublic enum ThermalPowerTier: String, CaseIterable, Identifiable, Equatable, Codable, Sendable {\n    case highPower\n    case balanced\n    case coolConservative\n\n    public var id: String { rawValue }\n\n    public static func classify(thermalLoadMultiplier: Double) -> ThermalPowerTier {\n        if thermalLoadMultiplier >= 0.80 {\n            return .highPower\n        } else if thermalLoadMultiplier >= 0.55 {\n            return .balanced\n        } else {\n            return .coolConservative\n        }\n    }\n\n    public var recommendedProfile: SpatialCaptureProfile {\n        switch self {\n        case .highPower: return .routeB4K30HDR\n        case .balanced: return .routeB4K30SDR\n        case .coolConservative: return .routeANative1080p30\n        }\n    }\n\n    public func localizedLabel(in language: CameraDuoLanguage) -> String {\n        switch self {\n        case .highPower: return language.string(.powerTierHigh)\n        case .balanced: return language.string(.powerTierBalanced)\n        case .coolConservative: return language.string(.powerTierCool)\n        }\n    }\n}\n\n/// Real-time prediction of how long until the device reaches high temperature (`.serious`)\n/// and how much safe recording time remains before thermal shutdown or storage exhaustion.\npublic struct ThermalEnduranceForecast: Equatable, Codable, Sendable {\n    public let thermalLevel: ThermalLevel\n    /// Estimated seconds until device enters `.serious` (High Temp / throttling warning). `0` if already `.serious` or `.critical`.\n    public let estimatedSecondsUntilHot: TimeInterval\n    /// Estimated seconds until device reaches `.critical` (automatic thermal stop). `0` if already `.critical`.\n    public let estimatedSecondsUntilThermalStop: TimeInterval\n    /// Estimated seconds until free storage is exhausted at the active profile bitrate.\n    public let storageLimitedSeconds: TimeInterval\n    /// Effective safe remaining recording duration: `min(estimatedSecondsUntilThermalStop, storageLimitedSeconds)`.\n    public let remainingRecordableSeconds: TimeInterval\n    /// Whether heat or disk space will stop recording first.\n    public let limitingFactor: RecordingLimitFactor\n    /// High-level risk tier for HUD color & warning elevation.\n    public let riskLevel: ThermalRiskLevel\n    /// Evaluated 3-tier power/thermal workload class (`highPower`, `balanced`, `coolConservative`).\n    public let powerTier: ThermalPowerTier\n    /// Effective computational + torch thermal load multiplier (`1.0` = 4K 30fps 10-bit HDR dual-cam).\n    public let thermalLoadMultiplier: Double\n\n    public init(\n        thermalLevel: ThermalLevel,\n        estimatedSecondsUntilHot: TimeInterval,\n        estimatedSecondsUntilThermalStop: TimeInterval,\n        storageLimitedSeconds: TimeInterval,\n        remainingRecordableSeconds: TimeInterval,\n        limitingFactor: RecordingLimitFactor,\n        riskLevel: ThermalRiskLevel,\n        thermalLoadMultiplier: Double\n    ) {\n        self.thermalLevel = thermalLevel\n        self.estimatedSecondsUntilHot = estimatedSecondsUntilHot\n        self.estimatedSecondsUntilThermalStop = estimatedSecondsUntilThermalStop\n        self.storageLimitedSeconds = storageLimitedSeconds\n        self.remainingRecordableSeconds = remainingRecordableSeconds\n        self.limitingFactor = limitingFactor\n        self.riskLevel = riskLevel\n        self.powerTier = ThermalPowerTier.classify(thermalLoadMultiplier: thermalLoadMultiplier)\n        self.thermalLoadMultiplier = thermalLoadMultiplier\n    }\n\n    /// Ultra-compact `k-m` range badge for the top viewfinder pill:\n    /// - e.g. `\"9-12m\"` = ~9 min until high temp, ~12 min total safe recording left\n    /// - when already hot (`.serious`): `\"3m\"` (remaining minutes before thermal stop)\n    /// - when storage is tighter than heat: `\"18m\"`\n    /// - when critical: `\"0m\"`\n    public var compactRangeBadge: String {\n        if remainingRecordableSeconds <= 0 {\n            return \"0m\"\n        }\n        let remMin = max(1, Int((remainingRecordableSeconds / 60.0).rounded()))\n        let hotMin = max(0, Int((estimatedSecondsUntilHot / 60.0).rounded()))\n        if thermalLevel >= .serious || limitingFactor == .storage || hotMin == 0 || hotMin >= remMin {\n            return \"\\(remMin)m\"\n        }\n        return \"\\(hotMin)-\\(remMin)m\"\n    }\n\n    /// Compact remaining recording time string for the top HUD pill (e.g., `~12m`, `~12分`, `~12분`).\n    public func compactRemainingBadge(language: CameraDuoLanguage) -> String {\n        if remainingRecordableSeconds <= 0 {\n            return language.string(.thermalStopShort)\n        }\n        return \"~\\(Self.formatDuration(remainingRecordableSeconds, language: language, compact: true))\"\n    }\n\n    /// Concise single-line countdown until high temperature (e.g. `預計 9 分後高溫` / `Hot in ~9m`).\n    public func hotCountdownText(language: CameraDuoLanguage) -> String {\n        switch thermalLevel {\n        case .critical:\n            return language.string(.thermalLimitReached)\n        case .serious:\n            return language.string(.thermalCurrentlyHot)\n        case .nominal, .fair:\n            let dur = Self.formatDuration(estimatedSecondsUntilHot, language: language, compact: false)\n            return language.format(.thermalHotInFormat, dur)\n        }\n    }\n\n    /// Concise single-line remaining safe recording time text (e.g. `剩餘可拍 ~12 分` / `~12m left`).\n    public func remainingRecordingText(language: CameraDuoLanguage) -> String {\n        if remainingRecordableSeconds <= 0 {\n            return language.string(.thermalStopShort)\n        }\n        let dur = Self.formatDuration(remainingRecordableSeconds, language: language, compact: false)\n        return language.format(.thermalRemainingFormat, dur)\n    }\n\n    /// Formats seconds cleanly in zh-Hant / en / ja / ko.\n    public static func formatDuration(\n        _ seconds: TimeInterval,\n        language: CameraDuoLanguage,\n        compact: Bool\n    ) -> String {\n        let clamped = max(0, seconds)\n        if clamped < 60 {\n            let s = max(1, Int(clamped.rounded()))\n            switch language.resolved {\n            case .zhHant: return compact ? \"\\(s)秒\" : \"\\(s) 秒\"\n            case .ja: return \"\\(s)秒\"\n            case .ko: return \"\\(s)초\"\n            case .en, .system: return \"\\(s)s\"\n            }\n        }\n        let minutes = Int((clamped / 60.0).rounded())\n        if minutes >= 120 {\n            let hours = Double(minutes) / 60.0\n            let hStr = String(format: \"%.1f\", hours)\n            switch language.resolved {\n            case .zhHant: return compact ? \"\\(hStr)h\" : \"\\(hStr) 小時\"\n            case .ja: return compact ? \"\\(hStr)h\" : \"\\(hStr)時間\"\n            case .ko: return compact ? \"\\(hStr)h\" : \"\\(hStr)시간\"\n            case .en, .system: return \"\\(hStr)h\"\n            }\n        }\n        switch language.resolved {\n        case .zhHant: return compact ? \"\\(minutes)分\" : \"\\(minutes) 分\"\n        case .ja: return \"\\(minutes)分\"\n        case .ko: return \"\\(minutes)분\"\n        case .en, .system: return \"\\(minutes)m\"\n        }\n    }\n}\n\n/// Physics-inspired thermal endurance & remaining-recording predictor calibrated for iPhone 15 Pro+\n/// dual-camera MV-HEVC encoding. Dynamically adapts its thermal slope when real hardware state\n/// transitions (`.nominal -> .fair -> .serious`) are observed during a session.\npublic enum ThermalEndurancePredictor {\n    /// Baseline segment durations (seconds) at 1.0x load (4K 30fps 10-bit HLG HDR dual-cam, room temp ~24°C).\n    private static let baseNominalToFairSeconds: TimeInterval = 300   // 5.0 min\n    private static let baseFairToSeriousSeconds: TimeInterval = 240   // 4.0 min (total 9m to Hot)\n    private static let baseSeriousToCriticalSeconds: TimeInterval = 180 // 3.0 min (total 12m to Stop)\n\n    /// Relative thermal power multiplier of a capture profile + torch state.\n    public static func thermalLoadMultiplier(\n        for profile: SpatialCaptureProfile,\n        isTorchOn: Bool = false\n    ) -> Double {\n        var load: Double\n        switch profile.route {\n        case .routeANativeAPI:\n            load = 0.38\n        case .routeBCustomMultiCam:\n            if profile.dimensions.width >= 3840 {\n                load = profile.hdrMode.isHDR ? 1.00 : 0.72\n            } else if profile.frameRate >= 60 {\n                load = profile.hdrMode.isHDR ? 0.82 : 0.62\n            } else {\n                load = profile.hdrMode.isHDR ? 0.60 : 0.48\n            }\n        }\n        if isTorchOn {\n            load *= 1.18\n        }\n        return load\n    }\n\n    public static func predict(\n        profile: SpatialCaptureProfile,\n        thermalLevel: ThermalLevel,\n        availableStorageBytes: UInt64,\n        elapsedInCurrentStateSeconds: TimeInterval = 0,\n        thermalHistory: [ThermalTransitionSample] = [],\n        isTorchOn: Bool = false,\n        coolingFactor: Double = 1.0\n    ) -> ThermalEnduranceForecast {\n        let baseLoad = thermalLoadMultiplier(for: profile, isTorchOn: isTorchOn)\n        let load = baseLoad * max(0.65, min(1.0, coolingFactor))\n        let ambientFactor = calibratedAmbientFactor(from: thermalHistory, load: load)\n\n        let nomToFair = (baseNominalToFairSeconds / load) * ambientFactor\n        let fairToSerious = (baseFairToSeriousSeconds / load) * ambientFactor\n        let seriousToCritical = (baseSeriousToCriticalSeconds / load) * ambientFactor\n\n        let elapsed = max(0, elapsedInCurrentStateSeconds)\n        let untilHot: TimeInterval\n        let untilStop: TimeInterval\n\n        switch thermalLevel {\n        case .nominal:\n            let remNominal = max(30, nomToFair - elapsed)\n            untilHot = remNominal + fairToSerious\n            untilStop = untilHot + seriousToCritical\n        case .fair:\n            let remFair = max(30, fairToSerious - elapsed)\n            untilHot = remFair\n            untilStop = remFair + seriousToCritical\n        case .serious:\n            untilHot = 0\n            untilStop = max(20, seriousToCritical - elapsed)\n        case .critical:\n            untilHot = 0\n            untilStop = 0\n        }\n\n        let storageEstimate = StorageEstimator.estimate(\n            profile: profile,\n            durationSeconds: 0,\n            availableStorageBytes: availableStorageBytes\n        )\n        let storageSeconds = max(0, storageEstimate.maxMinutesForAvailableStorage * 60.0)\n        let remaining = min(untilStop, storageSeconds)\n        let limiting: RecordingLimitFactor = storageSeconds < untilStop ? .storage : .thermal\n\n        let risk: ThermalRiskLevel\n        if thermalLevel == .critical || remaining <= 30 {\n            risk = .critical\n        } else if thermalLevel == .serious || untilHot <= 180 {\n            risk = .hotSoon\n        } else if thermalLevel == .fair || untilHot <= 360 {\n            risk = .approachingHot\n        } else {\n            risk = .comfortable\n        }\n\n        return ThermalEnduranceForecast(\n            thermalLevel: thermalLevel,\n            estimatedSecondsUntilHot: untilHot,\n            estimatedSecondsUntilThermalStop: untilStop,\n            storageLimitedSeconds: storageSeconds,\n            remainingRecordableSeconds: remaining,\n            limitingFactor: limiting,\n            riskLevel: risk,\n            thermalLoadMultiplier: load\n        )\n    }\n\n    /// If we observed a real upward thermal step (e.g. `.nominal` -> `.fair` in 180s instead of 300s),\n    /// scale remaining predictions proportionally (clamped to `[0.45, 1.6]` to avoid noisy spikes).\n    private static func calibratedAmbientFactor(\n        from history: [ThermalTransitionSample],\n        load: Double\n    ) -> Double {\n        guard history.count >= 2 else { return 1.0 }\n        for idx in stride(from: history.count - 1, through: 1, by: -1) {\n            let prev = history[idx - 1]\n            let curr = history[idx]\n            let dt = curr.timestamp - prev.timestamp\n            guard dt >= 15 else { continue }\n            if prev.level == .nominal && curr.level == .fair {\n                let expected = baseNominalToFairSeconds / load\n                return min(max(dt / expected, 0.45), 1.6)\n            }\n            if prev.level == .fair && curr.level == .serious {\n                let expected = baseFairToSeriousSeconds / load\n                return min(max(dt / expected, 0.45), 1.6)\n            }\n        }\n        return 1.0\n    }\n}\n\n/// Ambient scene illumination bucket estimated from the Wide camera's live ISO & exposure duration.\npublic enum AmbientLightLevel: String, Equatable, Codable, Sendable {\n    /// Bright daylight or well-lit scene (`EV100 >= 8.5`) — Ultra-Wide f/2.2 has ample light for clean 60fps HDR.\n    case bright\n    /// Indoor, dusk, or low-light scene (`EV100 < 7.5`) — 30fps collects 2× light per frame for cleaner 4K HDR.\n    case moderateOrLow\n\n    /// Classifies live camera exposure into `.bright` vs `.moderateOrLow` with a 1.0 EV hysteresis band\n    /// (`7.5...8.5`) so pointing near a bright edge never chatters rapidly between 60fps and 4K.\n    public static func classify(\n        iso: Double,\n        exposureSeconds: Double,\n        lensAperture: Double = 1.78,\n        previous: AmbientLightLevel = .moderateOrLow\n    ) -> AmbientLightLevel {\n        guard iso > 0, exposureSeconds > 0, lensAperture > 0 else { return previous }\n        let ev100 = log2((lensAperture * lensAperture) / exposureSeconds) - log2(iso / 100.0)\n        if ev100 >= 8.5 { return .bright }\n        if ev100 <= 7.5 { return .moderateOrLow }\n        return previous\n    }\n}\n\n/// Human-readable reason explaining the active Smart Auto HDR selection.\npublic enum SmartAutoReason: String, Equatable, Codable, Sendable {\n    case brightLightHighFPS\n    case standardOrLowLight4K\n    case warmThermalStepDown\n    case hotThermal1KHDR\n\n    public func localizedSummary(in language: CameraDuoLanguage) -> String {\n        switch self {\n        case .brightLightHighFPS: return language.string(.autoReasonBright60fps)\n        case .standardOrLowLight4K: return language.string(.autoReasonLowLight4K)\n        case .warmThermalStepDown: return language.string(.autoReasonWarmStepDown)\n        case .hotThermal1KHDR: return language.string(.autoReasonHot1KHDR)\n        }\n    }\n}\n\n/// Output of `SmartAutoCapturePolicy.resolve(...)`.\npublic struct SmartAutoDecision: Equatable, Codable, Sendable {\n    public let profile: SpatialCaptureProfile\n    public let reason: SmartAutoReason\n    public let ambientLight: AmbientLightLevel\n\n    public init(profile: SpatialCaptureProfile, reason: SmartAutoReason, ambientLight: AmbientLightLevel) {\n        self.profile = profile\n        self.reason = reason\n        self.ambientLight = ambientLight\n    }\n}\n\n/// Automatic optical & thermal capture policy:\n/// - Bright light & cool -> **1080p 60fps HDR** (silky motion when photons are plentiful)\n/// - Normal / low light & cool -> **4K 30fps HDR** (2× exposure per frame + crisp 4K detail)\n/// - Getting warm -> gently step down load while **preserving 10-bit HDR**\n/// - Very hot (`.serious` / `.critical`) -> **1K (1080p) 30fps Standard HDR** (`routeB1080p30HDR`)\npublic enum SmartAutoCapturePolicy {\n    public static func resolve(\n        ambientLight: AmbientLightLevel,\n        thermalLevel: ThermalLevel,\n        elapsedInCurrentStateSeconds: TimeInterval = 0,\n        preferHDR: Bool = true\n    ) -> SmartAutoDecision {\n        // 1. Hot / critical -> always protect hardware by stepping down to 1K 30fps Standard HDR\n        if thermalLevel >= .serious {\n            return SmartAutoDecision(\n                profile: SpatialCaptureProfile.forTier(.standard, hdr: preferHDR),\n                reason: .hotThermal1KHDR,\n                ambientLight: ambientLight\n            )\n        }\n\n        // 2. Warm (`.fair`) -> preserve 4K 30fps HDR by stepping down bitrate (45 -> 35 Mbps) + EIS OFF first!\n        if thermalLevel == .fair {\n            if ambientLight == .bright {\n                let p = SpatialCaptureProfile.forTier(.smooth60fps, hdr: preferHDR)\n                let cooled = p.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p, thermalLevel: .fair))\n                return SmartAutoDecision(\n                    profile: cooled,\n                    reason: .warmThermalStepDown,\n                    ambientLight: ambientLight\n                )\n            }\n            let p4k = SpatialCaptureProfile.forTier(.uhd4K, hdr: preferHDR)\n            let cooled4k = p4k.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p4k, thermalLevel: .fair))\n            return SmartAutoDecision(\n                profile: cooled4k,\n                reason: .warmThermalStepDown,\n                ambientLight: ambientLight\n            )\n        }\n\n        // 3. Nominal -> bright light unlocks 60fps HDR; indoor/low light selects 4K 30fps HDR at cool sweet-spot bitrate\n        if ambientLight == .bright {\n            let p = SpatialCaptureProfile.forTier(.smooth60fps, hdr: preferHDR)\n            return SmartAutoDecision(\n                profile: p.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p, thermalLevel: .nominal)),\n                reason: .brightLightHighFPS,\n                ambientLight: ambientLight\n            )\n        }\n\n        let p4k = SpatialCaptureProfile.forTier(.uhd4K, hdr: preferHDR)\n        return SmartAutoDecision(\n            profile: p4k.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p4k, thermalLevel: .nominal)),\n            reason: .standardOrLowLight4K,\n            ambientLight: ambientLight\n        )\n    }\n}\n\n/// Active software thermal cooling strategy for sustained 4K 30fps HDR spatial recording on iPhone 15 Pro+:\n/// 1. Sweet-spot MV-HEVC bitrate (45 Mbps nominal -> 35 Mbps when warm) cuts encoder & NAND heat with negligible quality loss.\n/// 2. Automatically disables dual-camera EIS when docked on a gimbal (Flow 3 Pro), focus-locked on tripod, or warming up.\n/// 3. Auto-dims OLED preview after 12s of recording to cut display heat by ~20%.\npublic enum ThermalCoolingPolicy {\n    /// Returns true when dual-camera electronic image stabilization (EIS) should be disabled to cut ISP heat and sharpen edges.\n    public static func shouldDisableEIS(\n        isDocked: Bool,\n        isFocusLocked: Bool,\n        thermalLevel: ThermalLevel,\n        autoDisableEnabled: Bool = true\n    ) -> Bool {\n        guard autoDisableEnabled else { return false }\n        return isDocked || isFocusLocked || thermalLevel >= .fair\n    }\n\n    /// Thermal-optimized target bitrate (Mbps) balancing Vision Pro sharpness with lower encoder/NAND heat.\n    public static func coolingOptimizedBitrateMbps(\n        for profile: SpatialCaptureProfile,\n        thermalLevel: ThermalLevel\n    ) -> Double {\n        let is4K = profile.dimensions.width >= 3840\n        let is60 = profile.frameRate >= 60\n        let isHDR = profile.hdrMode.isHDR\n\n        switch (is4K, is60, isHDR, thermalLevel) {\n        case (true, _, true, .nominal): return 45.0\n        case (true, _, true, .fair): return 35.0\n        case (true, _, false, .nominal): return 36.0\n        case (true, _, false, .fair): return 28.0\n        case (false, true, true, .nominal): return 34.0\n        case (false, true, true, .fair): return 26.0\n        case (false, true, false, .nominal): return 26.0\n        case (false, true, false, .fair): return 20.0\n        case (false, false, true, _): return thermalLevel >= .serious ? 22.0 : 26.0\n        default: return profile.targetBitrateMbps\n        }\n    }\n\n    /// Estimated thermal load reduction factor (`<= 1.0`) when software cooling measures are active.\n    public static func effectiveCoolingFactor(\n        autoDimEnabled: Bool,\n        eisDisabled: Bool,\n        bitrateMbps: Double,\n        baselineBitrateMbps: Double\n    ) -> Double {\n        var factor = 1.0\n        if autoDimEnabled { factor *= 0.88 }\n        if eisDisabled { factor *= 0.92 }\n        if baselineBitrateMbps > 0 && bitrateMbps < baselineBitrateMbps {\n            let ratio = max(0.55, bitrateMbps / baselineBitrateMbps)\n            // Bitrate accounts for ~25% of total thermal budget\n            factor *= (0.75 + 0.25 * ratio)\n        }\n        return max(0.68, min(1.0, factor))\n    }\n}\n\n"
+      "sourceCode": "import Foundation\n\n/// Recorded thermal state transition sample used to dynamically calibrate remaining thermal headroom\n/// to real-world ambient temperature (e.g., sunny outdoors vs. air-conditioned studio).\npublic struct ThermalTransitionSample: Equatable, Codable, Sendable {\n    public let timestamp: TimeInterval\n    public let level: ThermalLevel\n\n    public init(timestamp: TimeInterval, level: ThermalLevel) {\n        self.timestamp = timestamp\n        self.level = level\n    }\n}\n\n/// Primary bottleneck governing remaining continuous recording duration.\npublic enum RecordingLimitFactor: String, Equatable, Codable, Sendable {\n    case thermal\n    case storage\n}\n\n/// Risk tier for approaching thermal throttling or shutdown.\npublic enum ThermalRiskLevel: String, Equatable, Codable, Sendable {\n    case comfortable\n    case approachingHot\n    case hotSoon\n    case critical\n}\n\n/// Three-tier power & thermal posture evaluated automatically from `(4K | 60fps | Standard) × (HDR | !HDR)` + Torch:\n/// - `highPower`: 高耗能 (4K HDR / 60fps HDR)\n/// - `balanced`: 均衡 (4K !HDR / 60fps !HDR / Standard HDR)\n/// - `coolConservative`: 保守低溫 (Standard !HDR / Native 1080p30)\npublic enum ThermalPowerTier: String, CaseIterable, Identifiable, Equatable, Codable, Sendable {\n    case highPower\n    case balanced\n    case coolConservative\n\n    public var id: String { rawValue }\n\n    public static func classify(thermalLoadMultiplier: Double) -> ThermalPowerTier {\n        if thermalLoadMultiplier >= 0.80 {\n            return .highPower\n        } else if thermalLoadMultiplier >= 0.55 {\n            return .balanced\n        } else {\n            return .coolConservative\n        }\n    }\n\n    public var recommendedProfile: SpatialCaptureProfile {\n        switch self {\n        case .highPower: return .routeB4K30HDR\n        case .balanced: return .routeB4K30SDR\n        case .coolConservative: return .routeANative1080p30\n        }\n    }\n\n    public func localizedLabel(in language: CameraDuoLanguage) -> String {\n        switch self {\n        case .highPower: return language.string(.powerTierHigh)\n        case .balanced: return language.string(.powerTierBalanced)\n        case .coolConservative: return language.string(.powerTierCool)\n        }\n    }\n}\n\n/// Real-time prediction of how long until the device reaches high temperature (`.serious`)\n/// and how much safe recording time remains before thermal shutdown or storage exhaustion.\npublic struct ThermalEnduranceForecast: Equatable, Codable, Sendable {\n    public let thermalLevel: ThermalLevel\n    /// Estimated seconds until device enters `.serious` (High Temp / throttling warning). `0` if already `.serious` or `.critical`.\n    public let estimatedSecondsUntilHot: TimeInterval\n    /// Estimated seconds until device reaches `.critical` (automatic thermal stop). `0` if already `.critical`.\n    public let estimatedSecondsUntilThermalStop: TimeInterval\n    /// Estimated seconds until free storage is exhausted at the active profile bitrate.\n    public let storageLimitedSeconds: TimeInterval\n    /// Effective safe remaining recording duration: `min(estimatedSecondsUntilThermalStop, storageLimitedSeconds)`.\n    public let remainingRecordableSeconds: TimeInterval\n    /// Whether heat or disk space will stop recording first.\n    public let limitingFactor: RecordingLimitFactor\n    /// High-level risk tier for HUD color & warning elevation.\n    public let riskLevel: ThermalRiskLevel\n    /// Evaluated 3-tier power/thermal workload class (`highPower`, `balanced`, `coolConservative`).\n    public let powerTier: ThermalPowerTier\n    /// Effective computational + torch thermal load multiplier (`1.0` = 4K 30fps 10-bit HDR dual-cam).\n    public let thermalLoadMultiplier: Double\n\n    public init(\n        thermalLevel: ThermalLevel,\n        estimatedSecondsUntilHot: TimeInterval,\n        estimatedSecondsUntilThermalStop: TimeInterval,\n        storageLimitedSeconds: TimeInterval,\n        remainingRecordableSeconds: TimeInterval,\n        limitingFactor: RecordingLimitFactor,\n        riskLevel: ThermalRiskLevel,\n        thermalLoadMultiplier: Double\n    ) {\n        self.thermalLevel = thermalLevel\n        self.estimatedSecondsUntilHot = estimatedSecondsUntilHot\n        self.estimatedSecondsUntilThermalStop = estimatedSecondsUntilThermalStop\n        self.storageLimitedSeconds = storageLimitedSeconds\n        self.remainingRecordableSeconds = remainingRecordableSeconds\n        self.limitingFactor = limitingFactor\n        self.riskLevel = riskLevel\n        self.powerTier = ThermalPowerTier.classify(thermalLoadMultiplier: thermalLoadMultiplier)\n        self.thermalLoadMultiplier = thermalLoadMultiplier\n    }\n\n    /// Ultra-compact `k-m` range badge for the top viewfinder pill:\n    /// - e.g. `\"9-12m\"` = ~9 min until high temp, ~12 min total safe recording left\n    /// - when already hot (`.serious`): `\"3m\"` (remaining minutes before thermal stop)\n    /// - when storage is tighter than heat: `\"18m\"`\n    /// - when critical: `\"0m\"`\n    public var compactRangeBadge: String {\n        if remainingRecordableSeconds <= 0 {\n            return \"0m\"\n        }\n        let remMin = max(1, Int((remainingRecordableSeconds / 60.0).rounded()))\n        let hotMin = max(0, Int((estimatedSecondsUntilHot / 60.0).rounded()))\n        if thermalLevel >= .serious || limitingFactor == .storage || hotMin == 0 || hotMin >= remMin {\n            return \"\\(remMin)m\"\n        }\n        return \"\\(hotMin)-\\(remMin)m\"\n    }\n\n    /// Compact remaining recording time string for the top HUD pill (e.g., `~12m`, `~12分`, `~12분`).\n    public func compactRemainingBadge(language: CameraDuoLanguage) -> String {\n        if remainingRecordableSeconds <= 0 {\n            return language.string(.thermalStopShort)\n        }\n        return \"~\\(Self.formatDuration(remainingRecordableSeconds, language: language, compact: true))\"\n    }\n\n    /// Concise single-line countdown until high temperature (e.g. `預計 9 分後高溫` / `Hot in ~9m`).\n    public func hotCountdownText(language: CameraDuoLanguage) -> String {\n        switch thermalLevel {\n        case .critical:\n            return language.string(.thermalLimitReached)\n        case .serious:\n            return language.string(.thermalCurrentlyHot)\n        case .nominal, .fair:\n            let dur = Self.formatDuration(estimatedSecondsUntilHot, language: language, compact: false)\n            return language.format(.thermalHotInFormat, dur)\n        }\n    }\n\n    /// Concise single-line remaining safe recording time text (e.g. `剩餘可拍 ~12 分` / `~12m left`).\n    public func remainingRecordingText(language: CameraDuoLanguage) -> String {\n        if remainingRecordableSeconds <= 0 {\n            return language.string(.thermalStopShort)\n        }\n        let dur = Self.formatDuration(remainingRecordableSeconds, language: language, compact: false)\n        return language.format(.thermalRemainingFormat, dur)\n    }\n\n    /// Formats seconds cleanly in zh-Hant / en / ja / ko.\n    public static func formatDuration(\n        _ seconds: TimeInterval,\n        language: CameraDuoLanguage,\n        compact: Bool\n    ) -> String {\n        let clamped = max(0, seconds)\n        if clamped < 60 {\n            let s = max(1, Int(clamped.rounded()))\n            switch language.resolved {\n            case .zhHant: return compact ? \"\\(s)秒\" : \"\\(s) 秒\"\n            case .ja: return \"\\(s)秒\"\n            case .ko: return \"\\(s)초\"\n            case .en, .system: return \"\\(s)s\"\n            }\n        }\n        let minutes = Int((clamped / 60.0).rounded())\n        if minutes >= 120 {\n            let hours = Double(minutes) / 60.0\n            let hStr = String(format: \"%.1f\", hours)\n            switch language.resolved {\n            case .zhHant: return compact ? \"\\(hStr)h\" : \"\\(hStr) 小時\"\n            case .ja: return compact ? \"\\(hStr)h\" : \"\\(hStr)時間\"\n            case .ko: return compact ? \"\\(hStr)h\" : \"\\(hStr)시간\"\n            case .en, .system: return \"\\(hStr)h\"\n            }\n        }\n        switch language.resolved {\n        case .zhHant: return compact ? \"\\(minutes)分\" : \"\\(minutes) 分\"\n        case .ja: return \"\\(minutes)分\"\n        case .ko: return \"\\(minutes)분\"\n        case .en, .system: return \"\\(minutes)m\"\n        }\n    }\n}\n\n/// Physics-inspired thermal endurance & remaining-recording predictor calibrated for iPhone 15 Pro+\n/// dual-camera MV-HEVC encoding. Dynamically adapts its thermal slope when real hardware state\n/// transitions (`.nominal -> .fair -> .serious`) are observed during a session.\npublic enum ThermalEndurancePredictor {\n    /// Baseline segment durations (seconds) at 1.0x load (4K 30fps 10-bit HLG HDR dual-cam, room temp ~24°C).\n    private static let baseNominalToFairSeconds: TimeInterval = 300   // 5.0 min\n    private static let baseFairToSeriousSeconds: TimeInterval = 240   // 4.0 min (total 9m to Hot)\n    private static let baseSeriousToCriticalSeconds: TimeInterval = 180 // 3.0 min (total 12m to Stop)\n\n    /// Relative thermal power multiplier of a capture profile + torch state.\n    public static func thermalLoadMultiplier(\n        for profile: SpatialCaptureProfile,\n        isTorchOn: Bool = false\n    ) -> Double {\n        var load: Double\n        switch profile.route {\n        case .routeANativeAPI:\n            load = 0.38\n        case .routeBCustomMultiCam:\n            if profile.dimensions.width >= 3840 {\n                load = profile.hdrMode.isHDR ? 1.00 : 0.72\n            } else if profile.frameRate >= 60 {\n                load = profile.hdrMode.isHDR ? 0.82 : 0.62\n            } else {\n                load = profile.hdrMode.isHDR ? 0.60 : 0.48\n            }\n        }\n        if isTorchOn {\n            load *= 1.18\n        }\n        return load\n    }\n\n    public static func predict(\n        profile: SpatialCaptureProfile,\n        thermalLevel: ThermalLevel,\n        availableStorageBytes: UInt64,\n        elapsedInCurrentStateSeconds: TimeInterval = 0,\n        thermalHistory: [ThermalTransitionSample] = [],\n        isTorchOn: Bool = false,\n        coolingFactor: Double = 1.0\n    ) -> ThermalEnduranceForecast {\n        let baseLoad = thermalLoadMultiplier(for: profile, isTorchOn: isTorchOn)\n        let load = baseLoad * max(0.65, min(1.0, coolingFactor))\n        let ambientFactor = calibratedAmbientFactor(from: thermalHistory, load: load)\n\n        let nomToFair = (baseNominalToFairSeconds / load) * ambientFactor\n        let fairToSerious = (baseFairToSeriousSeconds / load) * ambientFactor\n        let seriousToCritical = (baseSeriousToCriticalSeconds / load) * ambientFactor\n\n        let elapsed = max(0, elapsedInCurrentStateSeconds)\n        let untilHot: TimeInterval\n        let untilStop: TimeInterval\n\n        switch thermalLevel {\n        case .nominal:\n            let remNominal = max(30, nomToFair - elapsed)\n            untilHot = remNominal + fairToSerious\n            untilStop = untilHot + seriousToCritical\n        case .fair:\n            let remFair = max(30, fairToSerious - elapsed)\n            untilHot = remFair\n            untilStop = remFair + seriousToCritical\n        case .serious:\n            untilHot = 0\n            untilStop = max(20, seriousToCritical - elapsed)\n        case .critical:\n            untilHot = 0\n            untilStop = 0\n        }\n\n        let storageEstimate = StorageEstimator.estimate(\n            profile: profile,\n            durationSeconds: 0,\n            availableStorageBytes: availableStorageBytes\n        )\n        let storageSeconds = max(0, storageEstimate.maxMinutesForAvailableStorage * 60.0)\n        let remaining = min(untilStop, storageSeconds)\n        let limiting: RecordingLimitFactor = storageSeconds < untilStop ? .storage : .thermal\n\n        let risk: ThermalRiskLevel\n        if thermalLevel == .critical || remaining <= 30 {\n            risk = .critical\n        } else if thermalLevel == .serious || untilHot <= 180 {\n            risk = .hotSoon\n        } else if thermalLevel == .fair || untilHot <= 360 {\n            risk = .approachingHot\n        } else {\n            risk = .comfortable\n        }\n\n        return ThermalEnduranceForecast(\n            thermalLevel: thermalLevel,\n            estimatedSecondsUntilHot: untilHot,\n            estimatedSecondsUntilThermalStop: untilStop,\n            storageLimitedSeconds: storageSeconds,\n            remainingRecordableSeconds: remaining,\n            limitingFactor: limiting,\n            riskLevel: risk,\n            thermalLoadMultiplier: load\n        )\n    }\n\n    /// If we observed a real upward thermal step (e.g. `.nominal` -> `.fair` in 180s instead of 300s),\n    /// scale remaining predictions proportionally (clamped to `[0.45, 1.6]` to avoid noisy spikes).\n    private static func calibratedAmbientFactor(\n        from history: [ThermalTransitionSample],\n        load: Double\n    ) -> Double {\n        guard history.count >= 2 else { return 1.0 }\n        for idx in stride(from: history.count - 1, through: 1, by: -1) {\n            let prev = history[idx - 1]\n            let curr = history[idx]\n            let dt = curr.timestamp - prev.timestamp\n            guard dt >= 15 else { continue }\n            if prev.level == .nominal && curr.level == .fair {\n                let expected = baseNominalToFairSeconds / load\n                return min(max(dt / expected, 0.45), 1.6)\n            }\n            if prev.level == .fair && curr.level == .serious {\n                let expected = baseFairToSeriousSeconds / load\n                return min(max(dt / expected, 0.45), 1.6)\n            }\n        }\n        return 1.0\n    }\n}\n\n/// Ambient scene illumination bucket estimated from the Wide camera's live ISO & exposure duration.\npublic enum AmbientLightLevel: String, Equatable, Codable, Sendable {\n    /// Bright daylight or well-lit scene (`EV100 >= 8.5`) — Ultra-Wide f/2.2 has ample light for clean 60fps HDR.\n    case bright\n    /// Indoor, dusk, or low-light scene (`EV100 < 7.5`) — 30fps collects 2× light per frame for cleaner 4K HDR.\n    case moderateOrLow\n\n    /// Classifies live camera exposure into `.bright` vs `.moderateOrLow` with a 1.0 EV hysteresis band\n    /// (`7.5...8.5`) so pointing near a bright edge never chatters rapidly between 60fps and 4K.\n    public static func classify(\n        iso: Double,\n        exposureSeconds: Double,\n        lensAperture: Double = 1.78,\n        previous: AmbientLightLevel = .moderateOrLow\n    ) -> AmbientLightLevel {\n        guard iso > 0, exposureSeconds > 0, lensAperture > 0 else { return previous }\n        let ev100 = log2((lensAperture * lensAperture) / exposureSeconds) - log2(iso / 100.0)\n        if ev100 >= 8.5 { return .bright }\n        if ev100 <= 7.5 { return .moderateOrLow }\n        return previous\n    }\n}\n\n/// Human-readable reason explaining the active Smart Auto HDR selection.\npublic enum SmartAutoReason: String, Equatable, Codable, Sendable {\n    case brightLightHighFPS\n    case standardOrLowLight4K\n    case warmThermalStepDown\n    case hotThermal1KHDR\n    case nativeHandheldGuardrail\n\n    public func localizedSummary(in language: CameraDuoLanguage) -> String {\n        switch self {\n        case .brightLightHighFPS: return language.string(.autoReasonBright60fps)\n        case .standardOrLowLight4K: return language.string(.autoReasonLowLight4K)\n        case .warmThermalStepDown: return language.string(.autoReasonWarmStepDown)\n        case .hotThermal1KHDR: return language.string(.autoReasonHot1KHDR)\n        case .nativeHandheldGuardrail:\n            switch language.resolved {\n            case .en: return \"Handheld · Apple Native 1080p 30 SDR\"\n            case .ja: return \"手持ち · Apple純正 1080p 30 SDR\"\n            case .ko: return \"핸드헬드 · Apple 기본 1080p 30 SDR\"\n            default: return \"手持模式 · Apple 原廠 1080p 30 SDR 防抖\"\n            }\n        }\n    }\n}\n\n/// Output of `SmartAutoCapturePolicy.resolve(...)`.\npublic struct SmartAutoDecision: Equatable, Codable, Sendable {\n    public let profile: SpatialCaptureProfile\n    public let reason: SmartAutoReason\n    public let ambientLight: AmbientLightLevel\n\n    public init(profile: SpatialCaptureProfile, reason: SmartAutoReason, ambientLight: AmbientLightLevel) {\n        self.profile = profile\n        self.reason = reason\n        self.ambientLight = ambientLight\n    }\n}\n\n/// Automatic optical & thermal capture policy:\n/// - Bright light & cool -> **1080p 60fps HDR** (silky motion when photons are plentiful)\n/// - Normal / low light & cool -> **4K 30fps HDR** (2× exposure per frame + crisp 4K detail)\n/// - Getting warm -> gently step down load while **preserving 10-bit HDR**\n/// - Very hot (`.serious` / `.critical`) -> **1K (1080p) 30fps Standard HDR** (`routeB1080p30HDR`)\npublic enum SmartAutoCapturePolicy {\n    public static func resolve(\n        ambientLight: AmbientLightLevel,\n        thermalLevel: ThermalLevel,\n        elapsedInCurrentStateSeconds: TimeInterval = 0,\n        preferHDR: Bool = true,\n        isDocked: Bool = true\n    ) -> SmartAutoDecision {\n        // 0. Undocked handheld default -> preserve Apple Native Spatial Camera guardrails\n        //    (1080p 30fps SDR + Apple native gyro EIS, zero binocular rivalry, 30m endurance).\n        //    4K 30fps 10-bit HLG HDR automatically unlocks once DockKit gimbal stability is detected\n        //    (or whenever the user manually selects 4K).\n        if !isDocked {\n            return SmartAutoDecision(\n                profile: .routeANative1080p30,\n                reason: .nativeHandheldGuardrail,\n                ambientLight: ambientLight\n            )\n        }\n\n        // 1. Hot / critical -> always protect hardware by stepping down to 1K 30fps Standard HDR\n        if thermalLevel >= .serious {\n            return SmartAutoDecision(\n                profile: SpatialCaptureProfile.forTier(.standard, hdr: preferHDR),\n                reason: .hotThermal1KHDR,\n                ambientLight: ambientLight\n            )\n        }\n\n        // 2. Warm (`.fair`) -> preserve 4K 30fps HDR by stepping down bitrate (45 -> 35 Mbps) + EIS OFF first!\n        if thermalLevel == .fair {\n            if ambientLight == .bright {\n                let p = SpatialCaptureProfile.forTier(.smooth60fps, hdr: preferHDR)\n                let cooled = p.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p, thermalLevel: .fair))\n                return SmartAutoDecision(\n                    profile: cooled,\n                    reason: .warmThermalStepDown,\n                    ambientLight: ambientLight\n                )\n            }\n            let p4k = SpatialCaptureProfile.forTier(.uhd4K, hdr: preferHDR)\n            let cooled4k = p4k.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p4k, thermalLevel: .fair))\n            return SmartAutoDecision(\n                profile: cooled4k,\n                reason: .warmThermalStepDown,\n                ambientLight: ambientLight\n            )\n        }\n\n        // 3. Nominal -> bright light unlocks 60fps HDR; indoor/low light selects 4K 30fps HDR at cool sweet-spot bitrate\n        if ambientLight == .bright {\n            let p = SpatialCaptureProfile.forTier(.smooth60fps, hdr: preferHDR)\n            return SmartAutoDecision(\n                profile: p.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p, thermalLevel: .nominal)),\n                reason: .brightLightHighFPS,\n                ambientLight: ambientLight\n            )\n        }\n\n        let p4k = SpatialCaptureProfile.forTier(.uhd4K, hdr: preferHDR)\n        return SmartAutoDecision(\n            profile: p4k.withBitrateMbps(ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: p4k, thermalLevel: .nominal)),\n            reason: .standardOrLowLight4K,\n            ambientLight: ambientLight\n        )\n    }\n}\n\n/// Active software thermal cooling strategy for sustained 4K 30fps HDR spatial recording on iPhone 15 Pro+:\n/// 1. Sweet-spot MV-HEVC bitrate (45 Mbps nominal -> 35 Mbps when warm) cuts encoder & NAND heat with negligible quality loss.\n/// 2. Automatically disables dual-camera EIS when docked on a gimbal (Flow 3 Pro), focus-locked on tripod, or warming up.\n/// 3. Auto-dims OLED preview after 12s of recording to cut display heat by ~20%.\npublic enum ThermalCoolingPolicy {\n    /// Returns true when dual-camera electronic image stabilization (EIS) should be disabled to cut ISP heat and sharpen edges.\n    public static func shouldDisableEIS(\n        isDocked: Bool,\n        isFocusLocked: Bool,\n        thermalLevel: ThermalLevel,\n        autoDisableEnabled: Bool = true\n    ) -> Bool {\n        guard autoDisableEnabled else { return false }\n        return isDocked || isFocusLocked || thermalLevel >= .fair\n    }\n\n    /// Thermal-optimized target bitrate (Mbps) balancing Vision Pro sharpness with lower encoder/NAND heat.\n    public static func coolingOptimizedBitrateMbps(\n        for profile: SpatialCaptureProfile,\n        thermalLevel: ThermalLevel\n    ) -> Double {\n        let is4K = profile.dimensions.width >= 3840\n        let is60 = profile.frameRate >= 60\n        let isHDR = profile.hdrMode.isHDR\n\n        switch (is4K, is60, isHDR, thermalLevel) {\n        case (true, _, true, .nominal): return 45.0\n        case (true, _, true, .fair): return 35.0\n        case (true, _, false, .nominal): return 36.0\n        case (true, _, false, .fair): return 28.0\n        case (false, true, true, .nominal): return 34.0\n        case (false, true, true, .fair): return 26.0\n        case (false, true, false, .nominal): return 26.0\n        case (false, true, false, .fair): return 20.0\n        case (false, false, true, _): return thermalLevel >= .serious ? 22.0 : 26.0\n        default: return profile.targetBitrateMbps\n        }\n    }\n\n    /// Estimated thermal load reduction factor (`<= 1.0`) when software cooling measures are active.\n    public static func effectiveCoolingFactor(\n        autoDimEnabled: Bool,\n        eisDisabled: Bool,\n        bitrateMbps: Double,\n        baselineBitrateMbps: Double\n    ) -> Double {\n        var factor = 1.0\n        if autoDimEnabled { factor *= 0.88 }\n        if eisDisabled { factor *= 0.92 }\n        if baselineBitrateMbps > 0 && bitrateMbps < baselineBitrateMbps {\n            let ratio = max(0.55, bitrateMbps / baselineBitrateMbps)\n            // Bitrate accounts for ~25% of total thermal budget\n            factor *= (0.75 + 0.25 * ratio)\n        }\n        return max(0.68, min(1.0, factor))\n    }\n}\n\n"
     },
     "Sources/CameraDuoCore/ViewfinderControls.swift": {
       "path": "Sources/CameraDuoCore/ViewfinderControls.swift",
@@ -32491,11 +32548,434 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+        "shortSha": "b51dfa6",
+        "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+        "author": "yongjhih",
+        "date": "2026-12-25T05:20:18.480Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 6201,
+          "covered": 5592,
+          "skipped": 609,
+          "pct": 90.18
+        },
+        "functions": {
+          "total": 828,
+          "covered": 695,
+          "skipped": 133,
+          "pct": 83.94
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 6201,
+            "covered": 5592,
+            "skipped": 609,
+            "pct": 90.18
+          },
+          "functions": {
+            "total": 828,
+            "covered": 695,
+            "skipped": 133,
+            "pct": 83.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 6201,
+            "covered": 5592,
+            "skipped": 609,
+            "pct": 90.18
+          },
+          "functions": {
+            "total": 828,
+            "covered": 695,
+            "skipped": 133,
+            "pct": 83.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 6201,
+            "covered": 5592,
+            "skipped": 609,
+            "pct": 90.18
+          },
+          "functions": {
+            "total": 828,
+            "covered": 695,
+            "skipped": 133,
+            "pct": 83.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 394,
+            "covered": 352,
+            "skipped": 42,
+            "pct": 89.34
+          },
+          "functions": {
+            "total": 106,
+            "covered": 91,
+            "skipped": 15,
+            "pct": 85.85
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1141,
+            "covered": 1042,
+            "skipped": 99,
+            "pct": 91.32
+          },
+          "functions": {
+            "total": 74,
+            "covered": 47,
+            "skipped": 27,
+            "pct": 63.51
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 414,
+            "covered": 392,
+            "skipped": 22,
+            "pct": 94.69
+          },
+          "functions": {
+            "total": 62,
+            "covered": 59,
+            "skipped": 3,
+            "pct": 95.16
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 506,
+            "covered": 461,
+            "skipped": 45,
+            "pct": 91.11
+          },
+          "functions": {
+            "total": 52,
+            "covered": 47,
+            "skipped": 5,
+            "pct": 90.38
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/b5/1dfa623fd5603bdc574ff6dfb676beba325c69.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/b5/1dfa623fd5603bdc574ff6dfb676beba325c69.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "b1c20b05ef643d4a9b3a6bc098adbf812eeeef2e"
+      "main": "b51dfa623fd5603bdc574ff6dfb676beba325c69"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -32917,6 +33397,19 @@
         "branchesPct": 100,
         "linesCovered": 5572,
         "linesTotal": 6182
+      },
+      {
+        "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+        "shortSha": "b51dfa6",
+        "date": "2026-12-25T05:20:18.480Z",
+        "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 90.18,
+        "functionsPct": 83.94,
+        "branchesPct": 100,
+        "linesCovered": 5592,
+        "linesTotal": 6201
       }
     ],
     "folders": {
@@ -33330,6 +33823,19 @@
           "branchesPct": 100,
           "linesCovered": 5572,
           "linesTotal": 6182
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.18,
+          "functionsPct": 83.94,
+          "branchesPct": 100,
+          "linesCovered": 5592,
+          "linesTotal": 6201
         }
       ],
       "Sources": [
@@ -33742,6 +34248,19 @@
           "branchesPct": 100,
           "linesCovered": 5572,
           "linesTotal": 6182
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.18,
+          "functionsPct": 83.94,
+          "branchesPct": 100,
+          "linesCovered": 5592,
+          "linesTotal": 6201
         }
       ],
       "Sources/SpatiallyCore": [
@@ -34156,6 +34675,19 @@
           "branchesPct": 100,
           "linesCovered": 5572,
           "linesTotal": 6182
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.18,
+          "functionsPct": 83.94,
+          "branchesPct": 100,
+          "linesCovered": 5592,
+          "linesTotal": 6201
         }
       ]
     },
@@ -36727,6 +37259,19 @@
           "branchesPct": 100,
           "linesCovered": 352,
           "linesTotal": 394
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.34,
+          "functionsPct": 85.85,
+          "branchesPct": 100,
+          "linesCovered": 352,
+          "linesTotal": 394
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -36904,6 +37449,19 @@
           "shortSha": "b1c20b0",
           "date": "2026-12-25T05:12:36.397Z",
           "message": "feat(spatial-eis): add 10-bit Metal stereo dynamic EIS, zoom redundancy harvesting, shake E2E & GitHub Pages",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -37095,6 +37653,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -37272,6 +37843,19 @@
           "shortSha": "b1c20b0",
           "date": "2026-12-25T05:12:36.397Z",
           "message": "feat(spatial-eis): add 10-bit Metal stereo dynamic EIS, zoom redundancy harvesting, shake E2E & GitHub Pages",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -37463,6 +38047,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -37647,6 +38244,19 @@
           "branchesPct": 100,
           "linesCovered": 1041,
           "linesTotal": 1141
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.32,
+          "functionsPct": 63.51,
+          "branchesPct": 100,
+          "linesCovered": 1042,
+          "linesTotal": 1141
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -37824,6 +38434,19 @@
           "shortSha": "b1c20b0",
           "date": "2026-12-25T05:12:36.397Z",
           "message": "feat(spatial-eis): add 10-bit Metal stereo dynamic EIS, zoom redundancy harvesting, shake E2E & GitHub Pages",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -38015,6 +38638,19 @@
           "branchesPct": 100,
           "linesCovered": 392,
           "linesTotal": 414
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.69,
+          "functionsPct": 95.16,
+          "branchesPct": 100,
+          "linesCovered": 392,
+          "linesTotal": 414
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -38192,6 +38828,19 @@
           "shortSha": "b1c20b0",
           "date": "2026-12-25T05:12:36.397Z",
           "message": "feat(spatial-eis): add 10-bit Metal stereo dynamic EIS, zoom redundancy harvesting, shake E2E & GitHub Pages",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -38383,6 +39032,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -38560,6 +39222,19 @@
           "shortSha": "b1c20b0",
           "date": "2026-12-25T05:12:36.397Z",
           "message": "feat(spatial-eis): add 10-bit Metal stereo dynamic EIS, zoom redundancy harvesting, shake E2E & GitHub Pages",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -38751,6 +39426,19 @@
           "branchesPct": 100,
           "linesCovered": 268,
           "linesTotal": 312
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -38928,6 +39616,19 @@
           "shortSha": "b1c20b0",
           "date": "2026-12-25T05:12:36.397Z",
           "message": "feat(spatial-eis): add 10-bit Metal stereo dynamic EIS, zoom redundancy harvesting, shake E2E & GitHub Pages",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -39119,6 +39820,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -39238,6 +39952,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -39246,6 +39973,19 @@
           "shortSha": "b1c20b0",
           "date": "2026-12-25T05:12:36.397Z",
           "message": "feat(spatial-eis): add 10-bit Metal stereo dynamic EIS, zoom redundancy harvesting, shake E2E & GitHub Pages",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.11,
+          "functionsPct": 90.38,
+          "branchesPct": 100,
+          "linesCovered": 461,
+          "linesTotal": 506
+        },
+        {
+          "sha": "b51dfa623fd5603bdc574ff6dfb676beba325c69",
+          "shortSha": "b51dfa6",
+          "date": "2026-12-25T05:20:18.480Z",
+          "message": "feat(spatial-guardrail): add 1-tap Apple Native Guardrail mode (Route A Vision tracking + 1x lock) & DockKit-gated 4K30 HDR default",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 91.11,
