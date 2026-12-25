@@ -725,14 +725,11 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
     }
 
-    /// Unlocks manually locked preview brightness and returns smoothly to Automatic mode
-    /// (restoring full brightness and re-arming automatic idle/recording dimming).
+    /// Unlocks manually locked preview brightness while preserving the current brightness slider level,
+    /// simply re-enabling automatic idle/recording dimming.
     public func unlockPreviewBrightnessToAuto() {
         UISelectionFeedbackGenerator().selectionChanged()
         isPreviewBrightnessLocked = false
-        viewfinderPreviewBrightness = 1.0
-        lastAwakePreviewBrightness = 1.0
-        restoreScreenBrightnessAfterCoolingDim()
         if sessionController.phase.isRecording && autoDimScreenDuringRecording {
             scheduleCoolingScreenDim()
         } else if sessionController.phase.isPaused {

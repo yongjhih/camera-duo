@@ -1916,9 +1916,9 @@ struct CameraStudioView: View {
                         showHUDTooltip(localizedTooltip(
                             icon: "lock.fill",
                             zhTitle: "已鎖定觀景窗亮度（\(pct)%）",
-                            zhDetail: "手動滑動亮度後預設上鎖並暫停自動漸暗；輕觸此鎖頭即可解鎖回到自動模式。",
+                            zhDetail: "手動滑動亮度後鎖定在目前進度並暫停自動漸暗；輕觸鎖頭僅解除鎖定（維持目前亮度並恢復自動模式）。",
                             enTitle: "Preview Brightness Locked (\(pct)%)",
-                            enDetail: "Sliding locks manual brightness and pauses auto-dimming. Tap this lock indicator to return to Auto mode."
+                            enDetail: "Locked at the current brightness level with auto-dim paused. Tap the lock to unlock while keeping this brightness level."
                         ))
                     }
                 ) {
