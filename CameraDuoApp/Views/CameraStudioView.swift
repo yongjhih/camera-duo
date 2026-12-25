@@ -403,6 +403,9 @@ struct CameraStudioView: View {
                 }
             }
         }
+        .onChange(of: viewModel.viewfinderTools.mediaKind) { _, _ in
+            viewModel.syncRouteASpatialVideoEnabledState()
+        }
         .onChange(of: viewModel.sessionController.phase.isRecordingOrPaused) { _, isActive in
             if isActive {
                 showProToolsDrawer = false
@@ -515,7 +518,7 @@ struct CameraStudioView: View {
 
     // MARK: - Portrait Layout
 
-    private static let fixedBottomDeckHeight: CGFloat = 142
+    private static let fixedBottomDeckHeight: CGFloat = 148
 
     private var portraitStudioLayout: some View {
         VStack(spacing: CameraDuoTokens.Spacing.sm) {
@@ -593,7 +596,6 @@ struct CameraStudioView: View {
         .padding(.top, CameraDuoTokens.Spacing.sm)
         .padding(.bottom, 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ignoresSafeArea(edges: .bottom)
     }
 
     // MARK: - Landscape Layout (Spatialify-Clean Primary Spatial Video Posture)
@@ -1084,6 +1086,7 @@ struct CameraStudioView: View {
             .simultaneousGesture(
                 MagnificationGesture()
                     .onChanged { scale in
+                        guard viewModel.supportsManualZoom else { return }
                         if pinchZoomStart == nil {
                             pinchZoomStart = viewModel.viewfinderTools.zoomFactor
                             lastZoomHapticMark = viewModel.viewfinderTools.zoomFactor
@@ -2141,7 +2144,7 @@ struct CameraStudioView: View {
 
                     Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
-                    // Identical 142pt footprint to `bottomShutterDeck` (Row 1 = 76pt, Row 2 = 48pt, 0pt bottom padding)!
+                    // Identical 148pt footprint to `bottomShutterDeck` (Row 1 = 76pt, Row 2 = 48pt, respecting bottom safe area)!
                     VStack(spacing: 10) {
                         HStack(alignment: .center) {
                             if isActiveSession {
@@ -2166,14 +2169,13 @@ struct CameraStudioView: View {
                     }
                     .padding(.horizontal, CameraDuoTokens.Spacing.sm)
                     .padding(.top, 8)
-                    .padding(.bottom, 0)
+                    .padding(.bottom, 4)
                     .frame(height: Self.fixedBottomDeckHeight)
                 }
                 .padding(.horizontal, CameraDuoTokens.Spacing.md)
                 .padding(.top, CameraDuoTokens.Spacing.sm)
                 .padding(.bottom, 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .ignoresSafeArea(edges: .bottom)
             }
         }
         .accessibilityIdentifier("oledViewfinderBlackoutOverlay")
@@ -2253,7 +2255,14 @@ struct CameraStudioView: View {
     ///   while the viewfinder transitions smoothly via GPU optical ramp (`animated: true`).
     /// - Two-finger pinch interpolates smoothly across continuous `.x` zoom factors (`1.3×`, `2.4×`, etc.),
     ///   displaying the live decimal zoom inside the centered circle while gliding the stop track underneath!
+    @ViewBuilder
     private var floatingZoomSelector: some View {
+        if viewModel.supportsManualZoom {
+            floatingZoomSelectorBody
+        }
+    }
+
+    private var floatingZoomSelectorBody: some View {
         let zoom = viewModel.viewfinderTools.zoomFactor
         let showUltraWide = viewModel.supportsUltraWideZoom
         let stops: [(value: Double, idleLabel: String, id: String, a11y: String)] = showUltraWide
@@ -3489,8 +3498,7 @@ struct CameraStudioView: View {
             }
         }
         .padding(.horizontal, CameraDuoTokens.Spacing.md)
-        .padding(.top, 4)
-        .padding(.bottom, 0)
+        .padding(.vertical, 6)
         .frame(height: Self.fixedBottomDeckHeight)
         .liquidGlassPanel(tint: Color.black.opacity(0.45))
         .accessibilityElement(children: .contain)
@@ -3694,7 +3702,7 @@ struct CameraStudioView: View {
         }
         .padding(.horizontal, CameraDuoTokens.Spacing.sm)
         .padding(.top, 8)
-        .padding(.bottom, 0)
+        .padding(.bottom, 4)
         .frame(height: Self.fixedBottomDeckHeight)
         .background {
             LinearGradient(

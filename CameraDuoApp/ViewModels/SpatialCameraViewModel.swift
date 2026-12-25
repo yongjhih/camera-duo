@@ -1251,6 +1251,44 @@ public final class SpatialCameraViewModel: ObservableObject {
         viewfinderTools.mediaKind == .spatialPhoto || !sessionController.isCapturingSpatial3D
     }
 
+    /// True whenever hardware zoom-in/out is actually supported in the current capture mode:
+    /// - Non-Spatial capture (Portrait 2D Video, Photo mode): ALWAYS `true` (0.5x–3x unlocked!).
+    /// - Landscape 3D Spatial Video on Route A (Apple Native API): `false` (iOS locks `isSpatialVideoCaptureEnabled` to 1.0x).
+    /// - Landscape 3D Spatial Video in Apple Safe Guardrail mode: `false` (locked to 1.0x for Ultra-Wide sharpness).
+    /// - Landscape 3D Spatial Video on Route B (DockKit 4K HDR / 1080p60): `true` (1.0x–3.0x with stereo EIS).
+    public var supportsManualZoom: Bool {
+        let isSpatial3DVideo = sessionController.isCapturingSpatial3D && viewfinderTools.mediaKind == .spatialVideo
+        if !isSpatial3DVideo {
+            return true
+        }
+        if isAppleNativeGuardrailMode || activeProfile.route == .routeANativeAPI {
+            return false
+        }
+        return true
+    }
+
+    /// Whether Route A's `AVCaptureMovieFileOutput.isSpatialVideoCaptureEnabled` should be ON right now.
+    /// Turning it OFF during Portrait 2D Video & Photo mode unlocks Apple's full 0.5x–3x Dual-Wide zoom range!
+    public var shouldEnableRouteASpatialVideo: Bool {
+        activeProfile.route == .routeANativeAPI
+            && sessionController.isCapturingSpatial3D
+            && viewfinderTools.mediaKind == .spatialVideo
+    }
+
+    public func syncRouteASpatialVideoEnabledState() {
+        if !supportsManualZoom && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
+            viewfinderTools.setZoomFactor(1.0)
+            dynamicEISLock.lock()
+            cachedUserZoomForMotion = 1.0
+            dynamicEISLock.unlock()
+        }
+        guard activeProfile.route == .routeANativeAPI, !isFakeCameraActive else { return }
+        routeAEngine.setSpatialVideoEnabled(
+            shouldEnableRouteASpatialVideo,
+            restoreZoomFactor: viewfinderTools.zoomFactor
+        )
+    }
+
     /// Mirrors Apple Native Camera's low-power idle preview:
     /// Gates off unused `AVCaptureVideoDataOutput` DMA streams, microphone DSP, and the unused lens
     /// preview layer whenever not recording, not capturing a photo, Watch is disconnected, and AI tracking is off.
@@ -1285,8 +1323,8 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func setZoomFactor(_ zoom: Double, animated: Bool = true) {
         registerViewfinderUserInteraction()
         lastAutoZoomTarget = nil
-        if isAppleNativeGuardrailMode && sessionController.isCapturingSpatial3D {
-            // Apple Native Guardrail Mode locks Spatial 3D zoom strictly at 1.0x to preserve 1:1 Ultra-Wide sharpness
+        if !supportsManualZoom {
+            // Route A Native Spatial Video & Apple Safe Guardrail Mode lock Spatial 3D zoom strictly at 1.0x
             if abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
                 viewfinderTools.setZoomFactor(1.0)
                 dynamicEISLock.lock()
@@ -1737,7 +1775,10 @@ public final class SpatialCameraViewModel: ObservableObject {
                     // Always finish stopping Multi-Cam BEFORE acquiring Dual Wide hardware for Route A
                     await routeBEngine.stopRunning()
                     guard !Task.isCancelled else { return }
-                    try await routeAEngine.configure(profile: profile)
+                    try await routeAEngine.configure(
+                        profile: profile,
+                        enableSpatialVideo: shouldEnableRouteASpatialVideo
+                    )
                     guard !Task.isCancelled else { return }
                     await routeAEngine.startRunning()
                 case .routeBCustomMultiCam:
@@ -4113,10 +4154,11 @@ public final class SpatialCameraViewModel: ObservableObject {
             dynamicEISLock.lock()
             cachedOrientationForMotion = resolved
             dynamicEISLock.unlock()
-            if isAppleNativeGuardrailMode && resolved.isHorizontalStereoAligned && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
-                // Rotating Portrait (>1x) -> Landscape 3D in Apple Safe mode immediately clamps zoom back to 1.0x!
+            if !supportsManualZoom && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
+                // Rotating Portrait -> Landscape Spatial 3D when zoom is locked (Route A / Apple Safe) resets zoom to 1.0x
                 setZoomFactor(1.0, animated: false)
             }
+            syncRouteASpatialVideoEnabledState()
             syncCoolingStabilization()
             refreshSpatialSafetyAlerts()
         }

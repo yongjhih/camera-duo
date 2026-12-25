@@ -35,6 +35,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     private var completionHandler: ((Result<URL, Error>) -> Void)?
     private var isVisionFrameCallbackEnabled: Bool = false
     private var isBlowWakeCallbackEnabled: Bool = false
+    private var desiredSpatialVideoEnabled: Bool = true
     private var latestVideoBuffer: CVPixelBuffer?
 
     /// Opt-in PCM mono samples forwarded on `videoQueue` ONLY when blow-to-wake is enabled during blackout.
@@ -62,7 +63,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         return false
     }
 
-    public func configure(profile: SpatialCaptureProfile) async throws {
+    public func configure(profile: SpatialCaptureProfile, enableSpatialVideo: Bool = true) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             sessionQueue.async { [weak self] in
                 guard let self else {
@@ -70,7 +71,8 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                     return
                 }
                 do {
-                    try self.configureOnQueue(profile: profile)
+                    self.desiredSpatialVideoEnabled = enableSpatialVideo
+                    try self.configureOnQueue(profile: profile, enableSpatialVideo: enableSpatialVideo)
                     continuation.resume()
                 } catch {
                     continuation.resume(throwing: error)
@@ -79,7 +81,45 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
-    private func configureOnQueue(profile: SpatialCaptureProfile) throws {
+    /// Toggles `movieOutput.isSpatialVideoCaptureEnabled` dynamically when switching between
+    /// Landscape 3D Spatial Video (`true`, Apple locks FOV to 1.0x stereo pair) and
+    /// Non-Spatial capture (Portrait 2D Video / Photo -> `false`, unlocking full 0.5x–3x hardware zoom!).
+    public func setSpatialVideoEnabled(_ enabled: Bool, restoreZoomFactor: Double = 1.0) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            self.desiredSpatialVideoEnabled = enabled
+            #if compiler(>=6.0)
+            guard #available(iOS 18.0, *), !self.movieOutput.isRecording else { return }
+            let target = enabled && self.movieOutput.isSpatialVideoCaptureSupported
+            guard self.movieOutput.isSpatialVideoCaptureEnabled != target else { return }
+            self.session.beginConfiguration()
+            self.movieOutput.isSpatialVideoCaptureEnabled = target
+            self.session.commitConfiguration()
+            self.isSpatialCaptureSupportedNow = self.movieOutput.isSpatialVideoCaptureSupported
+            self.isSpatialCaptureEnabledNow = self.movieOutput.isSpatialVideoCaptureEnabled
+
+            // When unlocking from Spatial Video back to 2D / Photo, restore requested zoom smoothly
+            if !target {
+                let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
+                for device in devices {
+                    let switchOver = device.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
+                    let mappedZoom = restoreZoomFactor * switchOver
+                    let maxAllowed = min(device.maxAvailableVideoZoomFactor, device.activeFormat.videoMaxZoomFactor, CGFloat(3.0 * switchOver))
+                    let clamped = max(device.minAvailableVideoZoomFactor, min(CGFloat(mappedZoom), maxAllowed))
+                    if abs(device.videoZoomFactor - clamped) > 0.005 {
+                        do {
+                            try device.lockForConfiguration()
+                            device.videoZoomFactor = clamped
+                            device.unlockForConfiguration()
+                        } catch {}
+                    }
+                }
+            }
+            #endif
+        }
+    }
+
+    private func configureOnQueue(profile: SpatialCaptureProfile, enableSpatialVideo: Bool) throws {
         #if compiler(>=6.0)
         guard #available(iOS 18.0, *) else {
             throw RouteACaptureError.requiresIOS18
@@ -253,7 +293,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             spatialDiagnosticsNote = "removedVideoOutputToUnlockSpatial=\(spatialSupported)"
         }
         if spatialSupported {
-            movieOutput.isSpatialVideoCaptureEnabled = true
+            movieOutput.isSpatialVideoCaptureEnabled = enableSpatialVideo
         }
         if let connection = movieOutput.connection(with: .video) {
             activeVideoStabilizationModeRaw = connection.activeVideoStabilizationMode.rawValue
@@ -438,10 +478,10 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                     self.session.startRunning()
                     #if compiler(>=6.0)
                     if #available(iOS 18.0, *) {
-                        if !self.movieOutput.isSpatialVideoCaptureEnabled,
-                           self.movieOutput.isSpatialVideoCaptureSupported {
+                        let targetSpatial = self.desiredSpatialVideoEnabled && self.movieOutput.isSpatialVideoCaptureSupported
+                        if self.movieOutput.isSpatialVideoCaptureEnabled != targetSpatial {
                             self.session.beginConfiguration()
-                            self.movieOutput.isSpatialVideoCaptureEnabled = true
+                            self.movieOutput.isSpatialVideoCaptureEnabled = targetSpatial
                             self.session.commitConfiguration()
                         }
                         self.isSpatialCaptureSupportedNow = self.movieOutput.isSpatialVideoCaptureSupported
