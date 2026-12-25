@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-25T16:58:28.634Z",
+  "generatedAt": "2026-12-25T17:12:04.988Z",
   "currentCommit": {
+    "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+    "shortSha": "7d70d4e",
+    "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+    "author": "yongjhih",
+    "date": "2026-12-25T17:12:04.941Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "e3ad239f06d2571491becd8fd4c3adc1734d3d60",
     "shortSha": "e3ad239",
     "message": "fix(camera): run live optical zoom ramp before matched-1x spatial handoff to eliminate rotation freeze and zoom ghosting",
@@ -13,25 +21,17 @@
     "date": "2026-12-25T16:58:28.565Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "647a550d58ff8505bd83ea3c0a07e6c7a5b2c202",
-    "shortSha": "647a550",
-    "message": "feat(mcp,camera): static GET MCP Pages bundle, 20-tool settings & full optical telemetry, and lazy spatial unlock for silky rotation",
-    "author": "yongjhih",
-    "date": "2026-12-25T16:52:11.641Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": -0.01,
+    "linesPct": 0.01,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 7221,
-      "covered": 6438,
-      "skipped": 783,
-      "pct": 89.16
+      "covered": 6439,
+      "skipped": 782,
+      "pct": 89.17
     },
     "functions": {
       "total": 943,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 7221,
-        "covered": 6438,
-        "skipped": 783,
-        "pct": 89.16
+        "covered": 6439,
+        "skipped": 782,
+        "pct": 89.17
       },
       "functions": {
         "total": 943,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 7221,
-        "covered": 6438,
-        "skipped": 783,
-        "pct": 89.16
+        "covered": 6439,
+        "skipped": 782,
+        "pct": 89.17
       },
       "functions": {
         "total": 943,
@@ -100,9 +100,9 @@
       "name": "CameraDuoCore",
       "lines": {
         "total": 7221,
-        "covered": 6438,
-        "skipped": 783,
-        "pct": 89.16
+        "covered": 6439,
+        "skipped": 782,
+        "pct": 89.17
       },
       "functions": {
         "total": 943,
@@ -7118,9 +7118,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1494,
-        "covered": 1303,
-        "skipped": 191,
-        "pct": 87.22
+        "covered": 1304,
+        "skipped": 190,
+        "pct": 87.28
       },
       "functions": {
         "total": 104,
@@ -7136,28 +7136,28 @@
       },
       "lineDetails": {
         "19": {
-          "hits": 103
+          "hits": 104
         },
         "20": {
-          "hits": 103
+          "hits": 104
         },
         "21": {
-          "hits": 103
+          "hits": 104
         },
         "22": {
-          "hits": 103
+          "hits": 104
         },
         "23": {
-          "hits": 103
+          "hits": 104
         },
         "24": {
-          "hits": 103
+          "hits": 104
         },
         "25": {
-          "hits": 103
+          "hits": 104
         },
         "26": {
-          "hits": 103
+          "hits": 104
         },
         "29": {
           "hits": 3
@@ -7376,25 +7376,25 @@
           "hits": 94
         },
         "104": {
-          "hits": 82
+          "hits": 83
         },
         "105": {
-          "hits": 82
+          "hits": 83
         },
         "106": {
-          "hits": 12
+          "hits": 11
         },
         "107": {
           "hits": 1
         },
         "108": {
-          "hits": 11
+          "hits": 10
         },
         "109": {
-          "hits": 11
+          "hits": 10
         },
         "110": {
-          "hits": 12
+          "hits": 11
         },
         "127": {
           "hits": 125
@@ -7469,49 +7469,49 @@
           "hits": 1
         },
         "163": {
-          "hits": 1918
+          "hits": 1917
         },
         "164": {
-          "hits": 1918
+          "hits": 1917
         },
         "165": {
-          "hits": 1918
+          "hits": 1917
         },
         "166": {
           "hits": 1
         },
         "167": {
-          "hits": 1918
+          "hits": 1917
         },
         "168": {
           "hits": 163
         },
         "169": {
-          "hits": 1918
+          "hits": 1917
         },
         "170": {
           "hits": 208
         },
         "171": {
-          "hits": 1918
+          "hits": 1917
         },
         "172": {
           "hits": 810
         },
         "173": {
-          "hits": 1918
+          "hits": 1917
         },
         "174": {
           "hits": 96
         },
         "175": {
-          "hits": 1918
+          "hits": 1917
         },
         "176": {
-          "hits": 640
+          "hits": 639
         },
         "177": {
-          "hits": 1918
+          "hits": 1917
         },
         "178": {
           "hits": 1278
@@ -7520,7 +7520,7 @@
           "hits": 1278
         },
         "180": {
-          "hits": 640
+          "hits": 639
         },
         "182": {
           "hits": 3493
@@ -7553,19 +7553,19 @@
           "hits": 3493
         },
         "192": {
-          "hits": 3492
+          "hits": 3493
         },
         "194": {
-          "hits": 306
+          "hits": 305
         },
         "195": {
-          "hits": 306
+          "hits": 305
         },
         "196": {
           "hits": 0
         },
         "197": {
-          "hits": 306
+          "hits": 305
         },
         "199": {
           "hits": 10
@@ -7616,16 +7616,16 @@
           "hits": 1
         },
         "219": {
-          "hits": 533
+          "hits": 532
         },
         "220": {
-          "hits": 533
+          "hits": 18446744073709552000
         },
         "221": {
-          "hits": 0
+          "hits": 18446744073709552000
         },
         "222": {
-          "hits": 533
+          "hits": 532
         },
         "241": {
           "hits": 3
@@ -8261,19 +8261,19 @@
           "hits": 1
         },
         "671": {
-          "hits": 88
+          "hits": 87
         },
         "672": {
-          "hits": 88
+          "hits": 87
         },
         "673": {
-          "hits": 88
+          "hits": 87
         },
         "674": {
-          "hits": 88
+          "hits": 87
         },
         "675": {
-          "hits": 88
+          "hits": 87
         },
         "683": {
           "hits": 7
@@ -8297,22 +8297,22 @@
           "hits": 7
         },
         "691": {
-          "hits": 92
+          "hits": 93
         },
         "692": {
-          "hits": 92
+          "hits": 93
         },
         "693": {
-          "hits": 92
+          "hits": 93
         },
         "694": {
-          "hits": 10
+          "hits": 11
         },
         "695": {
-          "hits": 7
+          "hits": 8
         },
         "696": {
-          "hits": 10
+          "hits": 11
         },
         "698": {
           "hits": 5
@@ -9008,10 +9008,10 @@
           "hits": 101
         },
         "941": {
-          "hits": 83
+          "hits": 84
         },
         "942": {
-          "hits": 83
+          "hits": 84
         },
         "943": {
           "hits": 1
@@ -9029,10 +9029,10 @@
           "hits": 1
         },
         "948": {
-          "hits": 82
+          "hits": 83
         },
         "949": {
-          "hits": 82
+          "hits": 83
         },
         "950": {
           "hits": 101
@@ -9392,7 +9392,7 @@
           "hits": 104
         },
         "1082": {
-          "hits": 88
+          "hits": 87
         },
         "1083": {
           "hits": 1
@@ -9410,22 +9410,22 @@
           "hits": 1
         },
         "1088": {
-          "hits": 87
+          "hits": 86
         },
         "1089": {
-          "hits": 87
+          "hits": 86
         },
         "1090": {
-          "hits": 87
+          "hits": 86
         },
         "1091": {
-          "hits": 87
+          "hits": 86
         },
         "1092": {
           "hits": 22
         },
         "1093": {
-          "hits": 87
+          "hits": 86
         },
         "1094": {
           "hits": 2
@@ -9473,13 +9473,13 @@
           "hits": 1
         },
         "1109": {
-          "hits": 86
+          "hits": 85
         },
         "1110": {
-          "hits": 86
+          "hits": 85
         },
         "1111": {
-          "hits": 86
+          "hits": 85
         },
         "1112": {
           "hits": 104
@@ -11433,7 +11433,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV6method4path5query7headers4body13remoteAddressACSS_SSSDyS2SGAJ10Foundation4DataVSSSgtcfC",
           "line": 19,
-          "hits": 103
+          "hits": 104
         },
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV5parse_13remoteAddressACSg10Foundation4DataV_SSSgtFZ",
@@ -11483,7 +11483,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 163,
-          "hits": 1918
+          "hits": 1917
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
@@ -11493,7 +11493,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 194,
-          "hits": 306
+          "hits": 305
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -11518,7 +11518,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 219,
-          "hits": 533
+          "hits": 532
         },
         {
           "name": "$s13CameraDuoCore14MCPClipSummaryV2id8filename9profileId0H4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -11698,7 +11698,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC28currentInitializedClientName33_5B5962CB85BE1DF69E53F8C0180B9BC3LLSSSgyF",
           "line": 671,
-          "hits": 88
+          "hits": 87
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC7handler13requiredToken25allowBiometricWriteUnlock17webModuleProvider010staticFileN0AcA0aB16MCPActionHandler_p_SSSgSb10Foundation4DataVSgSSYbcSgAM4data_SS11contentTypetSgSSYbcSgtcfc",
@@ -11708,7 +11708,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC19hasValidBearerToken33_5B5962CB85BE1DF69E53F8C0180B9BC3LLySbAA14MCPHTTPRequestVF",
           "line": 691,
-          "hits": 92
+          "hits": 93
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC16isReadAuthorized33_5B5962CB85BE1DF69E53F8C0180B9BC3LLySbAA14MCPHTTPRequestVF",
@@ -43821,11 +43821,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+        "shortSha": "7d70d4e",
+        "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+        "author": "yongjhih",
+        "date": "2026-12-25T17:12:04.941Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7221,
+          "covered": 6439,
+          "skipped": 782,
+          "pct": 89.17
+        },
+        "functions": {
+          "total": 943,
+          "covered": 785,
+          "skipped": 158,
+          "pct": 83.24
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7221,
+            "covered": 6439,
+            "skipped": 782,
+            "pct": 89.17
+          },
+          "functions": {
+            "total": 943,
+            "covered": 785,
+            "skipped": 158,
+            "pct": 83.24
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7221,
+            "covered": 6439,
+            "skipped": 782,
+            "pct": 89.17
+          },
+          "functions": {
+            "total": 943,
+            "covered": 785,
+            "skipped": 158,
+            "pct": 83.24
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7221,
+            "covered": 6439,
+            "skipped": 782,
+            "pct": 89.17
+          },
+          "functions": {
+            "total": 943,
+            "covered": 785,
+            "skipped": 158,
+            "pct": 83.24
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 285,
+            "covered": 248,
+            "skipped": 37,
+            "pct": 87.02
+          },
+          "functions": {
+            "total": 51,
+            "covered": 48,
+            "skipped": 3,
+            "pct": 94.12
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1494,
+            "covered": 1304,
+            "skipped": 190,
+            "pct": 87.28
+          },
+          "functions": {
+            "total": 104,
+            "covered": 65,
+            "skipped": 39,
+            "pct": 62.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 414,
+            "covered": 392,
+            "skipped": 22,
+            "pct": 94.69
+          },
+          "functions": {
+            "total": 62,
+            "covered": 59,
+            "skipped": 3,
+            "pct": 95.16
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/7d/70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/7d/70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "e3ad239f06d2571491becd8fd4c3adc1734d3d60"
+      "main": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -44481,6 +44924,19 @@
         "branchesPct": 100,
         "linesCovered": 6438,
         "linesTotal": 7221
+      },
+      {
+        "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+        "shortSha": "7d70d4e",
+        "date": "2026-12-25T17:12:04.941Z",
+        "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.17,
+        "functionsPct": 83.24,
+        "branchesPct": 100,
+        "linesCovered": 6439,
+        "linesTotal": 7221
       }
     ],
     "folders": {
@@ -45128,6 +45584,19 @@
           "branchesPct": 100,
           "linesCovered": 6438,
           "linesTotal": 7221
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.17,
+          "functionsPct": 83.24,
+          "branchesPct": 100,
+          "linesCovered": 6439,
+          "linesTotal": 7221
         }
       ],
       "Sources": [
@@ -45773,6 +46242,19 @@
           "functionsPct": 83.24,
           "branchesPct": 100,
           "linesCovered": 6438,
+          "linesTotal": 7221
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.17,
+          "functionsPct": 83.24,
+          "branchesPct": 100,
+          "linesCovered": 6439,
           "linesTotal": 7221
         }
       ],
@@ -46421,6 +46903,19 @@
           "functionsPct": 83.24,
           "branchesPct": 100,
           "linesCovered": 6438,
+          "linesTotal": 7221
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.17,
+          "functionsPct": 83.24,
+          "branchesPct": 100,
+          "linesCovered": 6439,
           "linesTotal": 7221
         }
       ]
@@ -49227,6 +49722,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -49638,6 +50146,19 @@
           "shortSha": "e3ad239",
           "date": "2026-12-25T16:58:28.565Z",
           "message": "fix(camera): run live optical zoom ramp before matched-1x spatial handoff to eliminate rotation freeze and zoom ghosting",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -50063,6 +50584,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -50474,6 +51008,19 @@
           "shortSha": "e3ad239",
           "date": "2026-12-25T16:58:28.565Z",
           "message": "fix(camera): run live optical zoom ramp before matched-1x spatial handoff to eliminate rotation freeze and zoom ghosting",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -50899,6 +51446,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -51317,6 +51877,19 @@
           "branchesPct": 100,
           "linesCovered": 1303,
           "linesTotal": 1494
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.28,
+          "functionsPct": 62.5,
+          "branchesPct": 100,
+          "linesCovered": 1304,
+          "linesTotal": 1494
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -51728,6 +52301,19 @@
           "shortSha": "e3ad239",
           "date": "2026-12-25T16:58:28.565Z",
           "message": "fix(camera): run live optical zoom ramp before matched-1x spatial handoff to eliminate rotation freeze and zoom ghosting",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -52153,6 +52739,19 @@
           "branchesPct": 100,
           "linesCovered": 392,
           "linesTotal": 414
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.69,
+          "functionsPct": 95.16,
+          "branchesPct": 100,
+          "linesCovered": 392,
+          "linesTotal": 414
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -52564,6 +53163,19 @@
           "shortSha": "e3ad239",
           "date": "2026-12-25T16:58:28.565Z",
           "message": "fix(camera): run live optical zoom ramp before matched-1x spatial handoff to eliminate rotation freeze and zoom ghosting",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -52989,6 +53601,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -53400,6 +54025,19 @@
           "shortSha": "e3ad239",
           "date": "2026-12-25T16:58:28.565Z",
           "message": "fix(camera): run live optical zoom ramp before matched-1x spatial handoff to eliminate rotation freeze and zoom ghosting",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -53825,6 +54463,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -54236,6 +54887,19 @@
           "shortSha": "e3ad239",
           "date": "2026-12-25T16:58:28.565Z",
           "message": "fix(camera): run live optical zoom ramp before matched-1x spatial handoff to eliminate rotation freeze and zoom ghosting",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -54661,6 +55325,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -55014,6 +55691,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -55263,6 +55953,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -55414,6 +56117,19 @@
           "shortSha": "e3ad239",
           "date": "2026-12-25T16:58:28.565Z",
           "message": "fix(camera): run live optical zoom ramp before matched-1x spatial handoff to eliminate rotation freeze and zoom ghosting",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.02,
+          "functionsPct": 94.12,
+          "branchesPct": 100,
+          "linesCovered": 248,
+          "linesTotal": 285
+        },
+        {
+          "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
+          "shortSha": "7d70d4e",
+          "date": "2026-12-25T17:12:04.941Z",
+          "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.02,
