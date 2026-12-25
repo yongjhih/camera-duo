@@ -4,6 +4,7 @@ import CoreMotion
 import Foundation
 import ImageIO
 import LocalAuthentication
+import Security
 import CameraDuoCore
 import SwiftUI
 import UIKit
@@ -338,6 +339,10 @@ public final class SpatialCameraViewModel: ObservableObject {
     private static let mcpServerEnabledDefaultsKey = "cameraduo.mcpServerEnabled"
     private static let mcpAllowLANDefaultsKey = "cameraduo.mcpAllowLAN"
     private static let mcpSessionTokenDefaultsKey = "cameraduo.mcpSessionToken"
+    private static let aiChatModeDefaultsKey = "cameraduo.aiChat.mode"
+    private static let aiChatEndpointPrefixKey = "cameraduo.aiChat.endpoint."
+    private static let aiChatModelPrefixKey = "cameraduo.aiChat.model."
+    private static let aiKeychainService = "com.github.yongjhih.cameraduo.ai"
     private var profileBeforeNativeGuardrail: SpatialCaptureProfile = .routeB4K30HDR
     private var autoQualityBeforeNativeGuardrail: Bool = true
     private var coolingDimTask: Task<Void, Never>?
@@ -444,6 +449,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         } else {
             UserDefaults.standard.set(self.mcpSessionToken, forKey: Self.mcpSessionTokenDefaultsKey)
         }
+        loadPersistedChatConfig()
         syncBlackoutWakeDetectorState()
         if let savedCode = UserDefaults.standard.string(forKey: Self.languageDefaultsKey),
            let savedLang = CameraDuoLanguage.fromCode(savedCode) {
@@ -2299,13 +2305,114 @@ public final class SpatialCameraViewModel: ObservableObject {
             let router = CameraDuoMCPRouter(handler: bridge)
             let engine = CameraDuoAIChatEngine(router: router)
 
-            if chatConfig.mode == .openAICompatible, let url = URL(string: chatConfig.endpointURL) {
-                let remoteReply = await callRemoteOpenAIChat(url: url, prompt: prompt, engine: engine)
+            if chatConfig.mode != .onDeviceMCP {
+                let remoteReply = await callRemoteLLMChat(prompt: prompt, engine: engine)
                 chatMessages.append(remoteReply)
             } else {
                 let reply = await engine.respondOnDevice(to: prompt, timestamp: Date().timeIntervalSince1970)
                 chatMessages.append(reply)
             }
+        }
+    }
+
+    public func selectChatBackendMode(_ newMode: AIChatBackendMode) {
+        persistChatConfig()
+        var next = AIChatBackendConfig(mode: newMode)
+        next.applyProviderDefaults(for: newMode)
+        if newMode != .onDeviceMCP {
+            if let savedEndpoint = UserDefaults.standard.string(forKey: Self.aiChatEndpointPrefixKey + newMode.rawValue), !savedEndpoint.isEmpty {
+                next.endpointURL = savedEndpoint
+            }
+            if let savedModel = UserDefaults.standard.string(forKey: Self.aiChatModelPrefixKey + newMode.rawValue), !savedModel.isEmpty {
+                next.model = savedModel
+            }
+            next.apiKey = readKeychainSecret(account: newMode.rawValue) ?? ""
+        }
+        chatConfig = next
+        UserDefaults.standard.set(newMode.rawValue, forKey: Self.aiChatModeDefaultsKey)
+    }
+
+    public func persistChatConfig() {
+        let mode = chatConfig.mode
+        UserDefaults.standard.set(mode.rawValue, forKey: Self.aiChatModeDefaultsKey)
+        guard mode != .onDeviceMCP else { return }
+        UserDefaults.standard.set(chatConfig.endpointURL, forKey: Self.aiChatEndpointPrefixKey + mode.rawValue)
+        UserDefaults.standard.set(chatConfig.model, forKey: Self.aiChatModelPrefixKey + mode.rawValue)
+        writeKeychainSecret(chatConfig.apiKey, account: mode.rawValue)
+    }
+
+    private func loadPersistedChatConfig() {
+        guard let rawMode = UserDefaults.standard.string(forKey: Self.aiChatModeDefaultsKey),
+              let mode = AIChatBackendMode(rawValue: rawMode) else { return }
+        var loaded = AIChatBackendConfig(mode: mode)
+        loaded.applyProviderDefaults(for: mode)
+        if mode != .onDeviceMCP {
+            if let savedEndpoint = UserDefaults.standard.string(forKey: Self.aiChatEndpointPrefixKey + mode.rawValue), !savedEndpoint.isEmpty {
+                loaded.endpointURL = savedEndpoint
+            }
+            if let savedModel = UserDefaults.standard.string(forKey: Self.aiChatModelPrefixKey + mode.rawValue), !savedModel.isEmpty {
+                loaded.model = savedModel
+            }
+            loaded.apiKey = readKeychainSecret(account: mode.rawValue) ?? ""
+        }
+        chatConfig = loaded
+    }
+
+    private func writeKeychainSecret(_ secret: String, account: String) {
+        let baseQuery: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.aiKeychainService,
+            kSecAttrAccount as String: account
+        ]
+        SecItemDelete(baseQuery as CFDictionary)
+        let trimmed = secret.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let data = trimmed.data(using: .utf8) else { return }
+        var addQuery = baseQuery
+        addQuery[kSecValueData as String] = data
+        addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(addQuery as CFDictionary, nil)
+    }
+
+    private func readKeychainSecret(account: String) -> String? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.aiKeychainService,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        guard status == errSecSuccess, let data = result as? Data else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    /// 1-tap connection test inside AI Copilot Settings for Gemini, Claude, LiteLLM, or OpenAI endpoints.
+    public func testChatBackendConnection() async -> (ok: Bool, message: String) {
+        guard let spec = CameraDuoAIChatEngine.makeRequest(
+            config: chatConfig,
+            history: [],
+            userPrompt: "Reply with OK only."
+        ), let url = URL(string: spec.urlString) else {
+            return (false, "Invalid endpoint URL.")
+        }
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.timeoutInterval = 15
+        for (k, v) in spec.headers {
+            req.setValue(v, forHTTPHeaderField: k)
+        }
+        req.httpBody = spec.body
+        do {
+            let (data, response) = try await URLSession.shared.data(for: req)
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let parsed = CameraDuoAIChatEngine.parseProviderResponse(mode: chatConfig.mode, data: data)
+            if (200..<300).contains(code), parsed.errorMessage == nil {
+                return (true, "✓ Connected to \(chatConfig.mode.displayName) (\(chatConfig.model))")
+            }
+            return (false, "HTTP \(code): \(parsed.errorMessage ?? "Unexpected response")")
+        } catch {
+            return (false, "Network error: \(error.localizedDescription)")
         }
     }
 
@@ -3322,32 +3429,74 @@ public final class SpatialCameraViewModel: ObservableObject {
         #endif
     }
 
-    private func callRemoteOpenAIChat(url: URL, prompt: String, engine: CameraDuoAIChatEngine) async -> AIChatMessage {
+    private func callRemoteLLMChat(prompt: String, engine: CameraDuoAIChatEngine) async -> AIChatMessage {
+        guard let spec = CameraDuoAIChatEngine.makeRequest(
+            config: chatConfig,
+            history: Array(chatMessages.dropLast()),
+            userPrompt: prompt
+        ), let url = URL(string: spec.urlString) else {
+            return await engine.respondOnDevice(to: prompt, timestamp: Date().timeIntervalSince1970)
+        }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        if !chatConfig.apiKey.isEmpty {
-            req.setValue("Bearer \(chatConfig.apiKey)", forHTTPHeaderField: "Authorization")
+        req.timeoutInterval = 25
+        for (k, v) in spec.headers {
+            req.setValue(v, forHTTPHeaderField: k)
         }
-        req.httpBody = CameraDuoAIChatEngine.makeOpenAICompatiblePayload(
-            model: chatConfig.model,
-            history: chatMessages,
-            userPrompt: prompt
-        )
+        req.httpBody = spec.body
+
         do {
-            let (data, _) = try await URLSession.shared.data(for: req)
-            if let root = try? JSONDecoder().decode(MCPJSONValue.self, from: data).objectValue,
-               case .array(let choices)? = root["choices"],
-               let msg = choices.first?.objectValue?["message"]?.objectValue,
-               let content = msg["content"]?.stringValue, !content.isEmpty {
-                return AIChatMessage(role: .assistant, text: content, timestamp: Date().timeIntervalSince1970)
+            let (data, response) = try await URLSession.shared.data(for: req)
+            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let parsed = CameraDuoAIChatEngine.parseProviderResponse(mode: chatConfig.mode, data: data)
+
+            if let errMsg = parsed.errorMessage {
+                return AIChatMessage(
+                    role: .assistant,
+                    text: "⚠️ \(chatConfig.mode.displayName) 回應錯誤（HTTP \(statusCode)）：\(errMsg)",
+                    timestamp: Date().timeIntervalSince1970
+                )
             }
-            return await engine.respondOnDevice(to: prompt, timestamp: Date().timeIntervalSince1970)
+            if !(200..<300).contains(statusCode) {
+                return AIChatMessage(
+                    role: .assistant,
+                    text: "⚠️ \(chatConfig.mode.displayName) HTTP \(statusCode)，請確認 Endpoint、Model 與 API Key。",
+                    timestamp: Date().timeIntervalSince1970
+                )
+            }
+
+            // Execute any live MCP tool calls requested by Gemini / Claude / LiteLLM / OpenAI!
+            var invocations: [AIChatToolInvocation] = []
+            for call in parsed.plannedCalls {
+                let inv = await engine.executeMCPTool(call)
+                invocations.append(inv)
+            }
+
+            let replyText: String
+            if let text = parsed.text, !text.isEmpty {
+                replyText = text
+            } else if !invocations.isEmpty {
+                let lines = invocations.map { inv in
+                    inv.succeeded
+                        ? "• `\(inv.toolName)` 已執行完成"
+                        : "• `\(inv.toolName)` 無法執行：\(inv.resultPreview)"
+                }
+                replyText = (["已透過 \(chatConfig.mode.displayName) 完成 \(invocations.count) 項 MCP 操作："] + lines).joined(separator: "\n")
+            } else {
+                return await engine.respondOnDevice(to: prompt, timestamp: Date().timeIntervalSince1970)
+            }
+
+            return AIChatMessage(
+                role: .assistant,
+                text: replyText,
+                timestamp: Date().timeIntervalSince1970,
+                toolInvocations: invocations
+            )
         } catch {
             let fallback = await engine.respondOnDevice(to: prompt, timestamp: Date().timeIntervalSince1970)
             return AIChatMessage(
                 role: .assistant,
-                text: "（遠端端點無法連線，已自動切換為離線 On-Device MCP 執行）\n" + fallback.text,
+                text: "（\(chatConfig.mode.displayName) 無法連線，已自動切換離線 On-Device MCP 執行）\n" + fallback.text,
                 timestamp: Date().timeIntervalSince1970,
                 toolInvocations: fallback.toolInvocations
             )

@@ -98,4 +98,63 @@ final class AIChatEngineTests: XCTestCase {
         XCTAssertTrue(jsonText.contains("control_dockkit_gimbal"))
         XCTAssertTrue(jsonText.contains("select_capture_profile"))
     }
+
+    func testGeminiClaudeAndLiteLLMRequestBuildingAndNativeToolCallParsing() async {
+        // 1) Google Gemini native API request + functionCall parsing
+        var geminiCfg = AIChatBackendConfig()
+        geminiCfg.applyProviderDefaults(for: .gemini)
+        geminiCfg.apiKey = "AIza-test-key"
+        let geminiReq = CameraDuoAIChatEngine.makeRequest(config: geminiCfg, history: [], userPrompt: "Turn on blackout")
+        XCTAssertEqual(geminiReq?.urlString, "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent")
+        XCTAssertEqual(geminiReq?.headers["x-goog-api-key"], "AIza-test-key")
+        let geminiBodyText = String(data: geminiReq?.body ?? Data(), encoding: .utf8) ?? ""
+        XCTAssertTrue(geminiBodyText.contains("functionDeclarations"))
+        XCTAssertFalse(geminiBodyText.contains("additionalProperties"), "Gemini schema sanitizer must strip additionalProperties")
+
+        let geminiMockResp = Data(#"""
+        {"candidates":[{"content":{"parts":[{"text":"Turning on OLED blackout now."},{"functionCall":{"name":"set_viewfinder_controls","args":{"viewfinderBlackout":true}}}]}}]}
+        """#.utf8)
+        let geminiParsed = CameraDuoAIChatEngine.parseProviderResponse(mode: .gemini, data: geminiMockResp)
+        XCTAssertEqual(geminiParsed.text, "Turning on OLED blackout now.")
+        XCTAssertEqual(geminiParsed.plannedCalls.count, 1)
+        XCTAssertEqual(geminiParsed.plannedCalls.first?.toolName, "set_viewfinder_controls")
+        XCTAssertEqual(geminiParsed.plannedCalls.first?.arguments["viewfinderBlackout"]?.boolValue, true)
+
+        // 2) Anthropic Claude native Messages API request + tool_use parsing
+        var claudeCfg = AIChatBackendConfig()
+        claudeCfg.applyProviderDefaults(for: .claude)
+        claudeCfg.apiKey = "sk-ant-test-key"
+        let claudeReq = CameraDuoAIChatEngine.makeRequest(config: claudeCfg, history: [], userPrompt: "Set EV -0.5")
+        XCTAssertEqual(claudeReq?.urlString, "https://api.anthropic.com/v1/messages")
+        XCTAssertEqual(claudeReq?.headers["x-api-key"], "sk-ant-test-key")
+        XCTAssertEqual(claudeReq?.headers["anthropic-version"], "2023-06-01")
+        let claudeBodyText = String(data: claudeReq?.body ?? Data(), encoding: .utf8) ?? ""
+        XCTAssertTrue(claudeBodyText.contains("input_schema"))
+
+        let claudeMockResp = Data(#"""
+        {"content":[{"type":"text","text":"Dialing EV to -0.5."},{"type":"tool_use","id":"toolu_1","name":"set_viewfinder_controls","input":{"exposureBiasEV":-0.5}}]}
+        """#.utf8)
+        let claudeParsed = CameraDuoAIChatEngine.parseProviderResponse(mode: .claude, data: claudeMockResp)
+        XCTAssertEqual(claudeParsed.text, "Dialing EV to -0.5.")
+        XCTAssertEqual(claudeParsed.plannedCalls.count, 1)
+        XCTAssertEqual(claudeParsed.plannedCalls.first?.toolName, "set_viewfinder_controls")
+        XCTAssertEqual(claudeParsed.plannedCalls.first?.arguments["exposureBiasEV"]?.doubleValue, -0.5)
+
+        // 3) LiteLLM Proxy URL normalization + OpenAI tool_calls parsing
+        var litellmCfg = AIChatBackendConfig()
+        litellmCfg.applyProviderDefaults(for: .litellm)
+        litellmCfg.endpointURL = "http://192.168.1.50:4000"
+        litellmCfg.apiKey = "sk-litellm-key"
+        let litellmReq = CameraDuoAIChatEngine.makeRequest(config: litellmCfg, history: [], userPrompt: "Start recording")
+        XCTAssertEqual(litellmReq?.urlString, "http://192.168.1.50:4000/v1/chat/completions")
+        XCTAssertEqual(litellmReq?.headers["Authorization"], "Bearer sk-litellm-key")
+
+        let litellmMockResp = Data(#"""
+        {"choices":[{"message":{"content":"Starting 4K HDR capture.","tool_calls":[{"id":"call_1","type":"function","function":{"name":"start_recording","arguments":"{}"}}]}}]}
+        """#.utf8)
+        let litellmParsed = CameraDuoAIChatEngine.parseProviderResponse(mode: .litellm, data: litellmMockResp)
+        XCTAssertEqual(litellmParsed.text, "Starting 4K HDR capture.")
+        XCTAssertEqual(litellmParsed.plannedCalls.count, 1)
+        XCTAssertEqual(litellmParsed.plannedCalls.first?.toolName, "start_recording")
+    }
 }

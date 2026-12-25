@@ -194,29 +194,106 @@ struct AIChatView: View {
 private struct AIChatBackendSheet: View {
     @EnvironmentObject private var viewModel: SpatialCameraViewModel
     @Environment(\.dismiss) private var dismiss
+    @State private var isTestingConnection = false
+    @State private var connectionTestStatus: String?
+    @State private var connectionTestSucceeded: Bool?
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("AI Engine Mode") {
-                    Picker("Backend", selection: $viewModel.chatConfig.mode) {
+                Section {
+                    Picker("Provider", selection: Binding(
+                        get: { viewModel.chatConfig.mode },
+                        set: { newMode in
+                            viewModel.selectChatBackendMode(newMode)
+                            connectionTestStatus = nil
+                        }
+                    )) {
                         ForEach(AIChatBackendMode.allCases) { mode in
                             Text(mode.displayName).tag(mode)
                         }
                     }
                     .pickerStyle(.inline)
+                    .accessibilityIdentifier("aiProviderPicker")
+                } header: {
+                    Text("AI Provider (Gemini · Claude · LiteLLM)")
+                } footer: {
+                    Text("All remote providers receive Camera Duo's live MCP tool schemas and execute approved camera, OLED blackout, tracking, and DockKit controls on-device.")
                 }
 
-                if viewModel.chatConfig.mode == .openAICompatible {
-                    Section("OpenAI / ai-proxy Endpoint") {
+                if viewModel.chatConfig.mode != .onDeviceMCP {
+                    Section(viewModel.chatConfig.mode.displayName) {
                         TextField("Endpoint URL", text: $viewModel.chatConfig.endpointURL)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .keyboardType(.URL)
+                            .accessibilityIdentifier("aiEndpointURLField")
+
                         TextField("Model", text: $viewModel.chatConfig.model)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                        SecureField("API Key (optional for local ai-proxy)", text: $viewModel.chatConfig.apiKey)
+                            .accessibilityIdentifier("aiModelField")
+
+                        if !viewModel.chatConfig.mode.suggestedModels.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 6) {
+                                    ForEach(viewModel.chatConfig.mode.suggestedModels, id: \.self) { presetModel in
+                                        let selected = viewModel.chatConfig.model == presetModel
+                                        Button {
+                                            viewModel.chatConfig.model = presetModel
+                                            viewModel.persistChatConfig()
+                                        } label: {
+                                            Text(presetModel)
+                                                .font(.caption2.monospaced().weight(selected ? .bold : .medium))
+                                                .foregroundStyle(selected ? Color.black : Color.primary)
+                                                .padding(.horizontal, 10)
+                                                .padding(.vertical, 6)
+                                                .background(
+                                                    selected ? CameraDuoTokens.accent : CameraDuoTokens.surfaceSecondary,
+                                                    in: Capsule()
+                                                )
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                                .padding(.vertical, 2)
+                            }
+                        }
+
+                        SecureField(viewModel.chatConfig.mode.apiKeyPlaceholder, text: $viewModel.chatConfig.apiKey)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .accessibilityIdentifier("aiAPIKeyField")
+
+                        Button {
+                            viewModel.persistChatConfig()
+                            isTestingConnection = true
+                            connectionTestStatus = nil
+                            Task {
+                                let res = await viewModel.testChatBackendConnection()
+                                isTestingConnection = false
+                                connectionTestSucceeded = res.ok
+                                connectionTestStatus = res.message
+                            }
+                        } label: {
+                            HStack {
+                                if isTestingConnection {
+                                    ProgressView()
+                                        .controlSize(.small)
+                                } else {
+                                    Image(systemName: "bolt.horizontal.circle")
+                                }
+                                Text(isTestingConnection ? "Testing connection…" : "Test Connection")
+                            }
+                        }
+                        .disabled(isTestingConnection)
+                        .accessibilityIdentifier("aiTestConnectionButton")
+
+                        if let status = connectionTestStatus {
+                            Text(status)
+                                .font(.caption)
+                                .foregroundStyle(connectionTestSucceeded == true ? Color.green : Color.orange)
+                        }
                     }
                 }
 
@@ -229,10 +306,16 @@ private struct AIChatBackendSheet: View {
             }
             .navigationTitle("AI Copilot Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .onDisappear {
+                viewModel.persistChatConfig()
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .minimumTouchTarget()
+                    Button("Done") {
+                        viewModel.persistChatConfig()
+                        dismiss()
+                    }
+                    .minimumTouchTarget()
                 }
             }
         }
