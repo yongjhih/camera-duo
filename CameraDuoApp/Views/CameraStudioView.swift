@@ -2197,6 +2197,9 @@ struct CameraStudioView: View {
         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
         .allowsHitTesting(false)
 
+        let isSidewaysWindow = abs(Int(viewModel.hudControlRotationDegrees.rounded()) % 180) == 90
+        let lockSlotOffsetY: CGFloat = isSidewaysWindow ? -62 : 0
+
         let aodLockPillButton = Button {
             viewModel.lockActiveBlackoutScreen()
         } label: {
@@ -2207,16 +2210,17 @@ struct CameraStudioView: View {
                     .font(.caption2.weight(.medium))
             }
             .foregroundStyle(Color.white.opacity(0.46))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
             .overlay(
                 Capsule()
-                    .stroke(Color.white.opacity(0.22), lineWidth: 1)
+                    .stroke(Color.white.opacity(0.24), lineWidth: 1)
             )
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .rotationEffect(hudRotation)
+        .offset(y: lockSlotOffsetY)
         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
         .accessibilityIdentifier("blackoutEngageLockButton")
 
@@ -2230,6 +2234,7 @@ struct CameraStudioView: View {
             }
         )
         .rotationEffect(hudRotation)
+        .offset(y: lockSlotOffsetY)
         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
 
         let aodPauseButton = Button {
@@ -2352,39 +2357,56 @@ struct CameraStudioView: View {
 
             if isLocked {
                 // Locked Dark-Screen Mode (both Portrait & Landscape):
-                // Zero Stop/Pause/Photo tap targets -> physically impossible to accidentally stop or wake!
-                VStack(spacing: CameraDuoTokens.Spacing.md) {
-                    Spacer(minLength: CameraDuoTokens.Spacing.md)
+                // Uses the EXACT same top spacer, center hero, and bottom deck footprint as unlocked AOD
+                // so locking & unlocking morph IN-PLACE at the exact same bottom thumb position (0pt jump)!
+                VStack(spacing: CameraDuoTokens.Spacing.sm) {
+                    Color.clear
+                        .frame(height: CameraDuoTokens.minTouchTarget)
+                        .allowsHitTesting(false)
+
+                    Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
                     aodTimerHero
 
-                    Spacer(minLength: CameraDuoTokens.Spacing.md)
+                    Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
                     VStack(spacing: 10) {
-                        aodSlideToUnlock
                         Text(viewModel.t(hintKey))
                             .font(.caption2.weight(.light))
                             .foregroundStyle(Color.white.opacity(lockedTapPromptBoost ? 0.62 : 0.24))
                             .lineLimit(1)
                             .truncationMode(.tail)
+                            .rotationEffect(hudRotation)
+                            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                            .frame(height: 76)
                             .allowsHitTesting(false)
+
+                        aodSlideToUnlock
+                            .frame(height: 48)
                     }
-                    .padding(.bottom, CameraDuoTokens.Spacing.md)
+                    .padding(.horizontal, CameraDuoTokens.Spacing.sm)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+                    .frame(height: Self.fixedBottomDeckHeight)
                 }
                 .padding(.horizontal, CameraDuoTokens.Spacing.md)
-                .padding(.vertical, CameraDuoTokens.Spacing.sm)
+                .padding(.top, CameraDuoTokens.Spacing.sm)
+                .padding(.bottom, 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if formFactor == .phoneLandscape {
                 // Mirror `landscapeStudioLayout` 1:1 (right rail: Still Photo / Wake top, Stop/Start middle, Pause bottom)
                 HStack(spacing: CameraDuoTokens.Spacing.md) {
                     Spacer()
                     VStack(spacing: 14) {
+                        Spacer()
                         aodTimerHero
-                        aodLockPillButton
                         Text(viewModel.t(hintKey))
                             .font(.caption2.weight(.light))
                             .foregroundStyle(Color.white.opacity(0.26))
                             .allowsHitTesting(false)
+                        Spacer()
+                        aodLockPillButton
+                            .frame(height: 48)
                     }
                     Spacer()
                     VStack(spacing: CameraDuoTokens.Spacing.sm) {
@@ -2405,17 +2427,25 @@ struct CameraStudioView: View {
                 .padding(.vertical, CameraDuoTokens.Spacing.sm)
             } else {
                 // Mirror `portraitStudioLayout` + `bottomShutterDeck` 1:1 (ZERO button shift when entering/leaving AOD!)
+                // Lock button sits in Row 2 (exact same bottom coordinate as Slide-to-Unlock when locked!).
                 VStack(spacing: CameraDuoTokens.Spacing.sm) {
-                    HStack {
-                        Spacer()
-                        aodLockPillButton
-                        Spacer()
-                    }
-                    .frame(height: CameraDuoTokens.minTouchTarget)
+                    Color.clear
+                        .frame(height: CameraDuoTokens.minTouchTarget)
+                        .allowsHitTesting(false)
 
                     Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
-                    aodTimerHero
+                    VStack(spacing: 12) {
+                        aodTimerHero
+                        Text(viewModel.t(hintKey))
+                            .font(.caption2.weight(.light))
+                            .foregroundStyle(Color.white.opacity(0.26))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .rotationEffect(hudRotation)
+                            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                            .allowsHitTesting(false)
+                    }
 
                     Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
@@ -2434,13 +2464,8 @@ struct CameraStudioView: View {
                         }
                         .frame(height: 76)
 
-                        Text(viewModel.t(hintKey))
-                            .font(.caption2.weight(.light))
-                            .foregroundStyle(Color.white.opacity(0.28))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
+                        aodLockPillButton
                             .frame(height: 48)
-                            .allowsHitTesting(false)
                     }
                     .padding(.horizontal, CameraDuoTokens.Spacing.sm)
                     .padding(.top, 8)
@@ -5003,9 +5028,9 @@ private struct DarkScreenSlideToUnlockTrack: View {
     let boostOpacity: Bool
     let onUnlock: () -> Void
 
-    private let trackWidth: CGFloat = 256
-    private let trackHeight: CGFloat = 54
-    private let thumbSize: CGFloat = 46
+    private let trackWidth: CGFloat = 224
+    private let trackHeight: CGFloat = 50
+    private let thumbSize: CGFloat = 42
     private let inset: CGFloat = 4
 
     @State private var dragOffsetX: CGFloat = 0
