@@ -1606,6 +1606,9 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func syncRouteASpatialVideoEnabledState() {
         if !supportsManualZoom && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
             viewfinderTools.setZoomFactor(1.0)
+            // Invalidate optical dedupe cache! Otherwise rotating Portrait(3x) -> Landscape(1x) -> Portrait
+            // and tapping 3x again sees `lastAppliedOpticalTools.zoomFactor == 3.0` and drops the tap!
+            lastAppliedOpticalTools = nil
             dynamicEISLock.lock()
             cachedUserZoomForMotion = 1.0
             dynamicEISLock.unlock()
@@ -2532,6 +2535,7 @@ public final class SpatialCameraViewModel: ObservableObject {
 
         switch activeProfile.route {
         case .routeANativeAPI:
+            lastAppliedOpticalTools = nil
             routeAEngine.stopRecording()
         case .routeBCustomMultiCam:
             Task {

@@ -887,24 +887,44 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         sessionQueue.async { [weak self] in
             guard let self else { return }
             var didReconfigureSpatial = false
+            let connection = self.movieOutput.connection(with: .video)
+            let desiredAngle = CGFloat(orientation.backCameraVideoRotationAngle)
+            let needsAngleChange: Bool = {
+                guard let connection else { return false }
+                return connection.isVideoRotationAngleSupported(desiredAngle)
+                    && connection.videoRotationAngle != desiredAngle
+            }()
+            var needsSpatialChange = false
+            var wantSpatial = false
             #if compiler(>=6.0)
             if #available(iOS 18.0, *), self.movieOutput.isSpatialVideoCaptureSupported {
-                let wantSpatial = orientation.isHorizontalStereoAligned
-                if self.movieOutput.isSpatialVideoCaptureEnabled != wantSpatial {
-                    self.session.beginConfiguration()
+                wantSpatial = orientation.isHorizontalStereoAligned
+                needsSpatialChange = (self.movieOutput.isSpatialVideoCaptureEnabled != wantSpatial)
+            }
+            #endif
+
+            // Batch spatial toggle + rotation angle into ONE atomic session configuration pass
+            // (avoiding back-to-back mediaserverd pipeline rebuilds right when tapping Record!).
+            if needsSpatialChange || needsAngleChange {
+                self.session.beginConfiguration()
+                #if compiler(>=6.0)
+                if #available(iOS 18.0, *), needsSpatialChange {
                     self.movieOutput.isSpatialVideoCaptureEnabled = wantSpatial
-                    self.session.commitConfiguration()
                     didReconfigureSpatial = true
                 }
+                #endif
+                if let connection, needsAngleChange {
+                    connection.videoRotationAngle = desiredAngle
+                }
+                self.session.commitConfiguration()
+            }
+            #if compiler(>=6.0)
+            if #available(iOS 18.0, *) {
                 self.isSpatialCaptureEnabledNow = self.movieOutput.isSpatialVideoCaptureEnabled
             }
             #endif
-            if let connection = self.movieOutput.connection(with: .video) {
-                let angle = CGFloat(orientation.backCameraVideoRotationAngle)
-                if connection.isVideoRotationAngleSupported(angle),
-                   connection.videoRotationAngle != angle {
-                    connection.videoRotationAngle = angle
-                }
+
+            if let connection {
                 // Preserve Apple's native MV-HEVC spatial encoder settings when spatial capture is active!
                 let isSpatialRecording: Bool
                 #if compiler(>=6.0)

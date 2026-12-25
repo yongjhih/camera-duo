@@ -2559,7 +2559,7 @@ struct CameraStudioView: View {
         let isScrubbingPill = (zoomIndicatorDragIndex != nil)
         let visualIndex = zoomIndicatorDragIndex ?? stopIndex
         let buttonPitch: CGFloat = 44 // Apple HIG 44×44 hit target with zero overlap
-        let pillWidth: CGFloat = showUltraWide ? 228 : 188
+        let pillWidth: CGFloat = showUltraWide ? 244 : 196
         let indicatorSize: CGFloat = (isPinching || isScrubbingPill) ? 40 : 38
         // Center `visualIndex` dead-center (x = 0) inside the capsule!
         let centerIndex = CGFloat(stops.count - 1) / 2.0
