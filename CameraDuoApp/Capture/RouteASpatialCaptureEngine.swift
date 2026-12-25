@@ -37,10 +37,11 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     private var completionHandler: ((Result<URL, Error>) -> Void)?
     private var isVisionFrameCallbackEnabled: Bool = false
     private var isBlowWakeCallbackEnabled: Bool = false
-    private var desiredSpatialVideoEnabled: Bool = true
+    private var desiredSpatialVideoEnabled: Bool = false
     private var latestVideoBuffer: CVPixelBuffer?
     private var postReconfigFramesRemaining: Int = 0
     private var onPostReconfigFrameReady: (() -> Void)?
+    public var onPostSpatialResetReady: (@Sendable () -> Void)?
 
     /// Opt-in PCM mono samples forwarded on `videoQueue` ONLY when blow-to-wake is enabled during blackout.
     public var onAudioSamplesForBlowWake: (([Float], Double) -> Void)?
@@ -1018,7 +1019,8 @@ extension RouteASpatialCaptureEngine: AVCaptureFileOutputRecordingDelegate {
         completionHandler = nil
         // Return Route A preview to unlocked dual-lens simultaneous zoom mode after Spatial recording finishes
         if !desiredSpatialVideoEnabled {
-            setSpatialVideoEnabled(false, restoreZoomFactor: 1.0)
+            let resetCb = onPostSpatialResetReady
+            setSpatialVideoEnabled(false, restoreZoomFactor: 1.0, onLiveFrameReady: resetCb)
         }
     }
 }
