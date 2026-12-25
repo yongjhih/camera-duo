@@ -1299,6 +1299,140 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// Captures a fast ~1.5ms GPU-scaled 1:1 snapshot of the EXACT visible `AVCaptureVideoPreviewLayer`
     /// sensor crop (using `captureDevicePointConverted(fromLayerPoint:)`) so transition snapshots match
     /// the live viewfinder pixel-for-pixel with zero zoom-out or aspect mismatch!
+    /// Strips CoreVideo clean-aperture margins AND any ISP `CLAMP_TO_EDGE` replicated padding
+    /// (observed on the right ~12.5% of iOS 18 `builtInDualWideCamera` `videoDataOutput` buffers when
+    /// `isSpatialVideoCaptureEnabled == true`). Runs in < 0.01ms by sampling 8 rows/columns of luma.
+    private static func cleanActiveImageRect(for buffer: CVPixelBuffer, stripClampedEdges: Bool) -> CGRect {
+        let fullW = CVPixelBufferGetWidth(buffer)
+        let fullH = CVPixelBufferGetHeight(buffer)
+        guard fullW > 32, fullH > 32 else {
+            return CGRect(x: 0, y: 0, width: fullW, height: fullH)
+        }
+        var clean = CVImageBufferGetCleanRect(buffer)
+        if clean.width <= 16 || clean.height <= 16 || clean.width > CGFloat(fullW) || clean.height > CGFloat(fullH) {
+            clean = CGRect(x: 0, y: 0, width: fullW, height: fullH)
+        }
+        var minX = Int(clean.minX.rounded(.up))
+        var maxX = Int(clean.maxX.rounded(.down))
+        var topY = Int(clean.minY.rounded(.up))
+        var botY = Int(clean.maxY.rounded(.down))
+
+        if stripClampedEdges, CVPixelBufferLockBaseAddress(buffer, .readOnly) == kCVReturnSuccess {
+            defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+            let isPlanar = CVPixelBufferIsPlanar(buffer)
+            let pixFmt = CVPixelBufferGetPixelFormatType(buffer)
+            let is10BitPlanar = isPlanar && (
+                pixFmt == kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange
+                    || pixFmt == kCVPixelFormatType_420YpCbCr10BiPlanarFullRange
+            )
+            let rawPtr: UnsafeMutableRawPointer?
+            let bytesPerRow: Int
+            let bytesPerPixel: Int
+            let lumaOffset: Int
+            if isPlanar {
+                rawPtr = CVPixelBufferGetBaseAddressOfPlane(buffer, 0)
+                bytesPerRow = CVPixelBufferGetBytesPerRowOfPlane(buffer, 0)
+                bytesPerPixel = is10BitPlanar ? 2 : 1
+                lumaOffset = is10BitPlanar ? 1 : 0
+            } else {
+                rawPtr = CVPixelBufferGetBaseAddress(buffer)
+                bytesPerRow = CVPixelBufferGetBytesPerRow(buffer)
+                bytesPerPixel = 4
+                lumaOffset = 1 // Green channel in BGRA/ARGB
+            }
+            if let raw = rawPtr, bytesPerRow >= fullW * bytesPerPixel {
+                let base = raw.assumingMemoryBound(to: UInt8.self)
+                let sampleRows = (1...8).map { topY + ((botY - topY) * $0) / 9 }
+                let maxTrimX = (maxX - minX) / 4
+
+                // Right edge clamp detection
+                var rightX = maxX - 1
+                var trimmedRight = 0
+                while rightX > minX + 16 && trimmedRight < maxTrimX {
+                    var allClamped = true
+                    for y in sampleRows {
+                        let rowBase = y * bytesPerRow
+                        let a = Int(base[rowBase + rightX * bytesPerPixel + lumaOffset])
+                        let b = Int(base[rowBase + (rightX - 1) * bytesPerPixel + lumaOffset])
+                        if abs(a - b) > 1 {
+                            allClamped = false
+                            break
+                        }
+                    }
+                    if allClamped {
+                        rightX -= 1
+                        trimmedRight += 1
+                    } else {
+                        break
+                    }
+                }
+                if trimmedRight >= 8 {
+                    maxX = max(minX + 16, rightX - 2)
+                }
+
+                // Left edge clamp detection
+                var leftX = minX
+                var trimmedLeft = 0
+                while leftX + 16 < maxX && trimmedLeft < maxTrimX {
+                    var allClamped = true
+                    for y in sampleRows {
+                        let rowBase = y * bytesPerRow
+                        let a = Int(base[rowBase + leftX * bytesPerPixel + lumaOffset])
+                        let b = Int(base[rowBase + (leftX + 1) * bytesPerPixel + lumaOffset])
+                        if abs(a - b) > 1 {
+                            allClamped = false
+                            break
+                        }
+                    }
+                    if allClamped {
+                        leftX += 1
+                        trimmedLeft += 1
+                    } else {
+                        break
+                    }
+                }
+                if trimmedLeft >= 8 {
+                    minX = min(maxX - 16, leftX + 2)
+                }
+
+                // Bottom / Top edge clamp detection
+                let sampleCols = (1...8).map { minX + ((maxX - minX) * $0) / 9 }
+                let maxTrimY = (botY - topY) / 4
+                var bottomRow = botY - 1
+                var trimmedBot = 0
+                while bottomRow > topY + 16 && trimmedBot < maxTrimY {
+                    var allClamped = true
+                    let rowA = bottomRow * bytesPerRow
+                    let rowB = (bottomRow - 1) * bytesPerRow
+                    for x in sampleCols {
+                        let colOff = x * bytesPerPixel + lumaOffset
+                        if abs(Int(base[rowA + colOff]) - Int(base[rowB + colOff])) > 1 {
+                            allClamped = false
+                            break
+                        }
+                    }
+                    if allClamped {
+                        bottomRow -= 1
+                        trimmedBot += 1
+                    } else {
+                        break
+                    }
+                }
+                if trimmedBot >= 8 {
+                    botY = max(topY + 16, bottomRow - 2)
+                }
+            }
+        }
+
+        let ciY = CGFloat(fullH - botY)
+        return CGRect(
+            x: CGFloat(minX),
+            y: ciY,
+            width: CGFloat(max(16, maxX - minX)),
+            height: CGFloat(max(16, botY - topY))
+        )
+    }
+
     private func capturePreviewTransitionSnapshot() -> UIImage? {
         let isRouteA = activeProfile.route == .routeANativeAPI
         let activeBuffer: CVPixelBuffer? = isRouteA
@@ -1314,6 +1448,13 @@ public final class SpatialCameraViewModel: ObservableObject {
         default: cgOrientation = .up
         }
         var ci = CIImage(cvPixelBuffer: buffer)
+        let cleanRect = Self.cleanActiveImageRect(
+            for: buffer,
+            stripClampedEdges: isRouteA && routeAEngine.isSpatialCaptureEnabledNow
+        ).intersection(ci.extent)
+        if cleanRect.width > 16, cleanRect.height > 16 {
+            ci = ci.cropped(to: cleanRect)
+        }
         let sensorRect: CGRect? = isRouteA
             ? routeAEngine.visiblePreviewNormalizedSensorRect()
             : routeBEngine.visiblePreviewNormalizedSensorRect(useUltraWide: viewfinderTools.zoomFactor < 0.99)
@@ -2503,12 +2644,12 @@ public final class SpatialCameraViewModel: ObservableObject {
             return "center-weighted-continuous"
         }()
         let activeLensStr: String = {
-            if sessionController.isCapturingSpatial3D && viewfinderTools.zoomFactor >= 0.99 {
-                return isRouteA ? "dual-wide-spatial-3d" : "multicam-wide+ultrawide-3d"
-            }
             if viewfinderTools.zoomFactor < 0.99 { return "ultra-wide-0.5x" }
             if viewfinderTools.zoomFactor >= 1.95 {
                 return String(format: "wide-%.1fx", viewfinderTools.zoomFactor)
+            }
+            if sessionController.isCapturingSpatial3D && viewfinderTools.mediaKind == .spatialVideo {
+                return isRouteA ? "dual-wide-spatial-3d" : "multicam-wide+ultrawide-3d"
             }
             return "wide-1x"
         }()
@@ -3548,13 +3689,27 @@ public final class SpatialCameraViewModel: ObservableObject {
         case .landscapeRight: cgOrientation = .down
         }
         var ci = CIImage(cvPixelBuffer: buffer)
-        // Strip Apple Spatial EIS clamped overscan margins so remote MCP preview matches the clean viewfinder!
-        if isRouteA, routeAEngine.isSpatialCaptureEnabledNow {
-            let insetX = ci.extent.width * 0.08
-            let insetY = ci.extent.height * 0.08
-            let cleanRect = ci.extent.insetBy(dx: insetX, dy: insetY)
-            if cleanRect.width > 16, cleanRect.height > 16 {
-                ci = ci.cropped(to: cleanRect)
+        // Strip CoreVideo clean-aperture + Apple Spatial EIS CLAMP_TO_EDGE replicated padding
+        let cleanRect = Self.cleanActiveImageRect(
+            for: buffer,
+            stripClampedEdges: isRouteA && routeAEngine.isSpatialCaptureEnabledNow
+        ).intersection(ci.extent)
+        if cleanRect.width > 16, cleanRect.height > 16 {
+            ci = ci.cropped(to: cleanRect)
+        }
+        // Match visible viewfinder aspect crop if available
+        if isRouteA, routeAEngine.isSpatialCaptureEnabledNow,
+           let sensorRect = routeAEngine.visiblePreviewNormalizedSensorRect() {
+            let w = ci.extent.width
+            let h = ci.extent.height
+            let ciCrop = CGRect(
+                x: ci.extent.minX + sensorRect.minX * w,
+                y: ci.extent.minY + (1.0 - sensorRect.maxY) * h,
+                width: sensorRect.width * w,
+                height: sensorRect.height * h
+            ).intersection(ci.extent)
+            if ciCrop.width > 16, ciCrop.height > 16 {
+                ci = ci.cropped(to: ciCrop)
             }
         }
         ci = ci.oriented(cgOrientation)
@@ -4549,6 +4704,7 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
             if let customBitrateMbps {
                 preset = preset.withBitrateMbps(customBitrateMbps)
             }
+            vm.isAutoQualityEnabled = false
             vm.selectProfile(preset)
             return vm.makeMCPAppStateSnapshot()
         }

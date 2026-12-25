@@ -843,13 +843,16 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                        let targetSeconds = cinema.shutterAngle.exposureDurationSeconds(forFrameRate: frameRate),
                        device.isExposureModeSupported(.custom) {
                         let minSec = CMTimeGetSeconds(device.activeFormat.minExposureDuration)
-                        let maxSec = CMTimeGetSeconds(device.activeFormat.maxExposureDuration)
-                        let clampedSec = min(max(targetSeconds, minSec), maxSec)
-                        let duration = CMTimeMakeWithSeconds(clampedSec, preferredTimescale: 1_000_000_000)
+                        let frameCapSec = 1.0 / Double(max(frameRate, 24))
+                        let maxSec = min(CMTimeGetSeconds(device.activeFormat.maxExposureDuration), frameCapSec)
                         let minISO = device.activeFormat.minISO
                         let maxISO = device.activeFormat.maxISO
-                        let clampedISO = min(max(Float(cinema.manualISO), minISO), maxISO)
-                        device.setExposureModeCustom(duration: duration, iso: clampedISO, completionHandler: nil)
+                        if minSec.isFinite, maxSec.isFinite, maxSec >= minSec, minISO > 0, maxISO >= minISO {
+                            let clampedSec = min(max(targetSeconds, minSec), maxSec)
+                            let duration = CMTimeMakeWithSeconds(clampedSec, preferredTimescale: 1_000_000_000)
+                            let clampedISO = min(max(Float(cinema.manualISO), minISO), maxISO)
+                            device.setExposureModeCustom(duration: duration, iso: clampedISO, completionHandler: nil)
+                        }
                     } else {
                         if lockExposure {
                             if device.isExposureModeSupported(.locked) {
@@ -871,19 +874,24 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
 
                     // 3. Blackmagic Cinema White Balance (locked identically across both eyes when manual).
                     // In auto-WB Spatial 3D, keep Ultra-Wide synced to Wide rather than clobbering stereo AWB lock!
-                    if cinema.isManualWhiteBalance, device.isWhiteBalanceModeSupported(.locked) {
-                        let tt = AVCaptureDevice.WhiteBalanceTemperatureAndTintValues(
-                            temperature: Float(cinema.whiteBalanceKelvin),
-                            tint: Float(cinema.whiteBalanceTint)
-                        )
-                        let rawGains = device.deviceWhiteBalanceGains(for: tt)
-                        let maxGain = device.maxWhiteBalanceGain
-                        let safeGains = AVCaptureDevice.WhiteBalanceGains(
-                            redGain: min(max(rawGains.redGain, 1.0), maxGain),
-                            greenGain: min(max(rawGains.greenGain, 1.0), maxGain),
-                            blueGain: min(max(rawGains.blueGain, 1.0), maxGain)
-                        )
-                        device.setWhiteBalanceModeLocked(with: safeGains, completionHandler: nil)
+                    if cinema.isManualWhiteBalance {
+                        if device.isLockingWhiteBalanceWithCustomDeviceGainsSupported,
+                           device.isWhiteBalanceModeSupported(.locked) {
+                            let tt = AVCaptureDevice.WhiteBalanceTemperatureAndTintValues(
+                                temperature: Float(cinema.whiteBalanceKelvin),
+                                tint: Float(cinema.whiteBalanceTint)
+                            )
+                            let rawGains = device.deviceWhiteBalanceGains(for: tt)
+                            let maxGain = device.maxWhiteBalanceGain
+                            let safeGains = AVCaptureDevice.WhiteBalanceGains(
+                                redGain: min(max(rawGains.redGain, 1.0), maxGain),
+                                greenGain: min(max(rawGains.greenGain, 1.0), maxGain),
+                                blueGain: min(max(rawGains.blueGain, 1.0), maxGain)
+                            )
+                            device.setWhiteBalanceModeLocked(with: safeGains, completionHandler: nil)
+                        } else if device.isWhiteBalanceModeSupported(.locked) {
+                            device.whiteBalanceMode = .locked
+                        }
                     } else if device.deviceType == .builtInWideAngleCamera,
                               device.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance),
                               device.whiteBalanceMode != .continuousAutoWhiteBalance {
