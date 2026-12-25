@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-25T06:07:59.340Z",
+  "generatedAt": "2026-12-25T06:18:44.564Z",
   "currentCommit": {
+    "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+    "shortSha": "3fd8bbc",
+    "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+    "author": "yongjhih",
+    "date": "2026-12-25T06:18:44.507Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "8c97da535cb5a41f4778985056ff910de8f2a63f",
     "shortSha": "8c97da5",
     "message": "fix(eis): eliminate handheld crop twitch with 2nd-order smooth spring, soft-knee tanh & single-fire focus reset",
@@ -13,25 +21,17 @@
     "date": "2026-12-25T06:07:59.277Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "0305a95d4dc1eb1f701288e0fa2b92a66d55f1a7",
-    "shortSha": "0305a95",
-    "message": "fix(spatial): resolve code-review P0/P1/P2, metering, 10-bit Metal color/cache & add SPECS.md",
-    "author": "yongjhih",
-    "date": "2026-12-25T05:59:23.577Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.07,
-    "functionsPct": 0.14,
+    "linesPct": 0.08,
+    "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
-      "total": 6258,
-      "covered": 5647,
-      "skipped": 611,
-      "pct": 90.24
+      "total": 6249,
+      "covered": 5644,
+      "skipped": 605,
+      "pct": 90.32
     },
     "functions": {
       "total": 834,
@@ -51,10 +51,10 @@
       "path": "",
       "name": "root",
       "lines": {
-        "total": 6258,
-        "covered": 5647,
-        "skipped": 611,
-        "pct": 90.24
+        "total": 6249,
+        "covered": 5644,
+        "skipped": 605,
+        "pct": 90.32
       },
       "functions": {
         "total": 834,
@@ -75,10 +75,10 @@
       "path": "Sources",
       "name": "Sources",
       "lines": {
-        "total": 6258,
-        "covered": 5647,
-        "skipped": 611,
-        "pct": 90.24
+        "total": 6249,
+        "covered": 5644,
+        "skipped": 605,
+        "pct": 90.32
       },
       "functions": {
         "total": 834,
@@ -99,10 +99,10 @@
       "path": "Sources/CameraDuoCore",
       "name": "CameraDuoCore",
       "lines": {
-        "total": 6258,
-        "covered": 5647,
-        "skipped": 611,
-        "pct": 90.24
+        "total": 6249,
+        "covered": 5644,
+        "skipped": 605,
+        "pct": 90.32
       },
       "functions": {
         "total": 834,
@@ -5245,103 +5245,103 @@
           "hits": 1
         },
         "132": {
-          "hits": 1713
+          "hits": 1712
         },
         "133": {
-          "hits": 1713
+          "hits": 1712
         },
         "134": {
-          "hits": 1713
+          "hits": 1712
         },
         "135": {
           "hits": 1
         },
         "136": {
-          "hits": 1713
+          "hits": 1712
         },
         "137": {
           "hits": 149
         },
         "138": {
-          "hits": 1713
+          "hits": 1712
         },
         "139": {
           "hits": 184
         },
         "140": {
-          "hits": 1713
+          "hits": 1712
         },
         "141": {
           "hits": 726
         },
         "142": {
-          "hits": 1713
+          "hits": 1712
         },
         "143": {
           "hits": 85
         },
         "144": {
-          "hits": 1713
+          "hits": 1712
         },
         "145": {
           "hits": 568
         },
         "146": {
-          "hits": 1713
+          "hits": 1712
         },
         "147": {
-          "hits": 1145
+          "hits": 1144
         },
         "148": {
-          "hits": 1145
+          "hits": 1144
         },
         "149": {
           "hits": 568
         },
         "151": {
-          "hits": 1941
+          "hits": 1944
         },
         "152": {
-          "hits": 1941
+          "hits": 1944
         },
         "153": {
-          "hits": 1941
+          "hits": 1944
         },
         "154": {
-          "hits": 1941
+          "hits": 1944
         },
         "155": {
-          "hits": 1941
+          "hits": 1944
         },
         "156": {
-          "hits": 1941
+          "hits": 1944
         },
         "157": {
-          "hits": 1941
+          "hits": 1944
         },
         "158": {
-          "hits": 1941
+          "hits": 1944
         },
         "159": {
-          "hits": 1941
+          "hits": 1944
         },
         "160": {
-          "hits": 1943
+          "hits": 1944
         },
         "161": {
-          "hits": 1943
+          "hits": 1944
         },
         "163": {
-          "hits": 284
+          "hits": 285
         },
         "164": {
-          "hits": 284
+          "hits": 285
         },
         "165": {
-          "hits": 1
+          "hits": 0
         },
         "166": {
-          "hits": 284
+          "hits": 285
         },
         "168": {
           "hits": 8
@@ -5380,16 +5380,16 @@
           "hits": 4
         },
         "183": {
-          "hits": 434
+          "hits": 433
         },
         "184": {
-          "hits": 434
+          "hits": 18446744073709552000
         },
         "185": {
-          "hits": 0
+          "hits": 18446744073709552000
         },
         "186": {
-          "hits": 434
+          "hits": 433
         },
         "205": {
           "hits": 3
@@ -6553,7 +6553,7 @@
           "hits": 99
         },
         "730": {
-          "hits": 84
+          "hits": 83
         },
         "731": {
           "hits": 1
@@ -6571,16 +6571,16 @@
           "hits": 1
         },
         "736": {
-          "hits": 83
+          "hits": 82
         },
         "737": {
-          "hits": 83
+          "hits": 82
         },
         "738": {
-          "hits": 83
+          "hits": 82
         },
         "739": {
-          "hits": 83
+          "hits": 82
         },
         "740": {
           "hits": 99
@@ -8331,17 +8331,17 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 132,
-          "hits": 1713
+          "hits": 1712
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 151,
-          "hits": 1941
+          "hits": 1944
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 163,
-          "hits": 284
+          "hits": 285
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -8361,7 +8361,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 183,
-          "hits": 434
+          "hits": 433
         },
         {
           "name": "$s13CameraDuoCore14MCPClipSummaryV2id8filename9profileId0H4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -10529,10 +10529,10 @@
     "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
       "path": "Sources/CameraDuoCore/SpatialDynamicEIS.swift",
       "lines": {
-        "total": 563,
-        "covered": 516,
-        "skipped": 47,
-        "pct": 91.65
+        "total": 554,
+        "covered": 513,
+        "skipped": 41,
+        "pct": 92.6
       },
       "functions": {
         "total": 58,
@@ -10548,22 +10548,22 @@
       },
       "lineDetails": {
         "12": {
-          "hits": 10707
+          "hits": 9357
         },
         "13": {
-          "hits": 10707
+          "hits": 9357
         },
         "14": {
-          "hits": 10707
+          "hits": 9357
         },
         "15": {
-          "hits": 10707
+          "hits": 9357
         },
         "16": {
-          "hits": 10707
+          "hits": 9357
         },
         "17": {
-          "hits": 10707
+          "hits": 9357
         },
         "21": {
           "hits": 244
@@ -10599,67 +10599,67 @@
           "hits": 244
         },
         "33": {
-          "hits": 5353
+          "hits": 4678
         },
         "34": {
-          "hits": 5353
+          "hits": 4678
         },
         "35": {
-          "hits": 5353
+          "hits": 4678
         },
         "36": {
-          "hits": 5353
+          "hits": 4678
         },
         "37": {
-          "hits": 5353
+          "hits": 4678
         },
         "39": {
-          "hits": 1704
+          "hits": 1479
         },
         "40": {
-          "hits": 1704
+          "hits": 1479
         },
         "41": {
-          "hits": 1704
+          "hits": 1479
         },
         "43": {
-          "hits": 1704
+          "hits": 1479
         },
         "44": {
-          "hits": 1704
+          "hits": 1479
         },
         "45": {
-          "hits": 1704
+          "hits": 1479
         },
         "46": {
-          "hits": 1704
+          "hits": 1479
         },
         "47": {
-          "hits": 1704
+          "hits": 1479
         },
         "48": {
-          "hits": 1704
+          "hits": 1479
         },
         "49": {
-          "hits": 1704
+          "hits": 1479
         },
         "50": {
-          "hits": 1704
+          "hits": 1479
         },
         "53": {
-          "hits": 1699
+          "hits": 1474
         },
         "54": {
-          "hits": 1699
+          "hits": 1474
         },
         "55": {
-          "hits": 1699
+          "hits": 1474
         },
         "56": {
-          "hits": 1699
+          "hits": 1474
         },
         "57": {
-          "hits": 1699
+          "hits": 1474
         },
         "58": {
           "hits": 1
@@ -10668,31 +10668,31 @@
           "hits": 1
         },
         "60": {
-          "hits": 1699
+          "hits": 1474
         },
         "61": {
-          "hits": 1699
+          "hits": 1474
         },
         "62": {
-          "hits": 1680
+          "hits": 1455
         },
         "63": {
-          "hits": 1680
+          "hits": 1455
         },
         "64": {
-          "hits": 1680
+          "hits": 1455
         },
         "65": {
-          "hits": 1680
+          "hits": 1455
         },
         "66": {
-          "hits": 1680
+          "hits": 1455
         },
         "67": {
-          "hits": 1680
+          "hits": 1455
         },
         "68": {
-          "hits": 1680
+          "hits": 1455
         },
         "69": {
           "hits": 19
@@ -10731,82 +10731,91 @@
           "hits": 19
         },
         "83": {
-          "hits": 1706
+          "hits": 1481
         },
         "84": {
-          "hits": 1706
+          "hits": 1481
         },
         "85": {
-          "hits": 1706
+          "hits": 1481
         },
         "86": {
-          "hits": 1706
+          "hits": 1481
         },
         "87": {
-          "hits": 1706
+          "hits": 1481
         },
         "88": {
-          "hits": 1706
+          "hits": 1481
         },
         "89": {
-          "hits": 1706
+          "hits": 1481
         },
         "90": {
-          "hits": 1706
+          "hits": 1481
         },
         "91": {
-          "hits": 1706
+          "hits": 1481
         },
         "92": {
-          "hits": 1706
+          "hits": 1481
         },
         "93": {
-          "hits": 1706
+          "hits": 1481
         },
         "94": {
-          "hits": 1706
+          "hits": 1481
         },
         "95": {
-          "hits": 1706
+          "hits": 1481
         },
         "106": {
-          "hits": 1705
+          "hits": 1480
         },
         "107": {
-          "hits": 1705
+          "hits": 1480
         },
         "108": {
-          "hits": 1705
+          "hits": 1480
         },
         "116": {
-          "hits": 1706
+          "hits": 1481
         },
         "117": {
-          "hits": 1706
+          "hits": 1481
         },
         "118": {
-          "hits": 1706
+          "hits": 1481
         },
         "119": {
-          "hits": 1706
+          "hits": 1481
         },
         "120": {
-          "hits": 1706
+          "hits": 1481
         },
         "121": {
-          "hits": 1706
+          "hits": 1481
         },
         "122": {
-          "hits": 1706
+          "hits": 1481
         },
-        "136": {
-          "hits": 8
+        "133": {
+          "hits": 6
+        },
+        "134": {
+          "hits": 6
+        },
+        "135": {
+          "hits": 6
         },
         "137": {
-          "hits": 8
+          "hits": 0
         },
         "138": {
-          "hits": 8
+          "hits": 0
+        },
+        "139": {
+          "hits": 0
         },
         "140": {
           "hits": 0
@@ -10838,160 +10847,142 @@
         "149": {
           "hits": 0
         },
-        "150": {
-          "hits": 0
+        "179": {
+          "hits": 1488
         },
-        "151": {
-          "hits": 0
+        "180": {
+          "hits": 1488
         },
-        "152": {
-          "hits": 0
+        "181": {
+          "hits": 1488
         },
-        "153": {
-          "hits": 0
+        "182": {
+          "hits": 1488
         },
-        "154": {
-          "hits": 0
+        "183": {
+          "hits": 1488
         },
-        "155": {
-          "hits": 0
+        "184": {
+          "hits": 1488
         },
-        "156": {
-          "hits": 0
+        "185": {
+          "hits": 1488
         },
-        "157": {
-          "hits": 0
+        "186": {
+          "hits": 1488
         },
         "187": {
-          "hits": 1713
+          "hits": 1488
         },
         "188": {
-          "hits": 1713
+          "hits": 1488
         },
         "189": {
-          "hits": 1713
+          "hits": 1488
         },
         "190": {
-          "hits": 1713
+          "hits": 1488
         },
         "191": {
-          "hits": 1713
+          "hits": 1488
         },
         "192": {
-          "hits": 1713
+          "hits": 1488
         },
         "193": {
-          "hits": 1713
+          "hits": 1488
         },
         "194": {
-          "hits": 1713
+          "hits": 1488
         },
         "195": {
-          "hits": 1713
+          "hits": 1488
         },
         "196": {
-          "hits": 1713
+          "hits": 1488
         },
         "197": {
-          "hits": 1713
+          "hits": 1488
         },
         "198": {
-          "hits": 1713
+          "hits": 1488
         },
-        "199": {
-          "hits": 1713
+        "245": {
+          "hits": 1486
         },
-        "200": {
-          "hits": 1713
+        "246": {
+          "hits": 1486
         },
-        "201": {
-          "hits": 1713
-        },
-        "202": {
-          "hits": 1713
-        },
-        "203": {
-          "hits": 1713
-        },
-        "204": {
-          "hits": 1713
-        },
-        "205": {
-          "hits": 1713
-        },
-        "206": {
-          "hits": 1713
+        "247": {
+          "hits": 1486
         },
         "248": {
-          "hits": 1711
+          "hits": 1486
         },
         "249": {
-          "hits": 1711
+          "hits": 1486
         },
         "250": {
-          "hits": 1711
+          "hits": 1486
         },
         "251": {
-          "hits": 1711
+          "hits": 1486
         },
         "252": {
-          "hits": 1711
+          "hits": 1486
         },
         "253": {
-          "hits": 1711
+          "hits": 1486
         },
         "254": {
-          "hits": 1711
+          "hits": 1486
         },
         "255": {
-          "hits": 1711
+          "hits": 1486
         },
-        "256": {
-          "hits": 1711
+        "258": {
+          "hits": 1
         },
-        "257": {
-          "hits": 1711
+        "259": {
+          "hits": 1
         },
         "260": {
           "hits": 1
         },
-        "261": {
-          "hits": 1
+        "266": {
+          "hits": 6
         },
-        "262": {
-          "hits": 1
+        "267": {
+          "hits": 6
         },
         "268": {
-          "hits": 8
+          "hits": 4
         },
         "269": {
-          "hits": 8
+          "hits": 4
         },
         "270": {
-          "hits": 5
+          "hits": 4
         },
         "271": {
-          "hits": 5
+          "hits": 6
         },
-        "272": {
-          "hits": 5
+        "274": {
+          "hits": 1
         },
-        "273": {
-          "hits": 8
+        "275": {
+          "hits": 1
         },
         "276": {
           "hits": 1
         },
-        "277": {
-          "hits": 1
-        },
-        "278": {
-          "hits": 1
+        "307": {
+          "hits": 8
         },
         "308": {
           "hits": 8
         },
-        "309": {
+        "310": {
           "hits": 8
         },
         "311": {
@@ -11000,7 +10991,7 @@
         "312": {
           "hits": 8
         },
-        "313": {
+        "315": {
           "hits": 8
         },
         "316": {
@@ -11045,65 +11036,65 @@
         "331": {
           "hits": 1
         },
-        "334": {
-          "hits": 1705
+        "332": {
+          "hits": 1
         },
         "335": {
-          "hits": 1705
+          "hits": 1480
         },
         "336": {
-          "hits": 0
+          "hits": 1480
         },
         "337": {
-          "hits": 1705
+          "hits": 0
         },
         "338": {
-          "hits": 1705
+          "hits": 1480
         },
         "339": {
-          "hits": 1705
+          "hits": 1480
         },
         "340": {
-          "hits": 1090
+          "hits": 1480
         },
         "341": {
-          "hits": 1705
+          "hits": 865
         },
         "342": {
-          "hits": 1705
+          "hits": 1480
         },
         "343": {
-          "hits": 1705
+          "hits": 1480
         },
         "344": {
-          "hits": 1705
+          "hits": 1480
         },
-        "347": {
-          "hits": 1705
+        "345": {
+          "hits": 1480
         },
         "348": {
-          "hits": 1705
+          "hits": 1480
         },
         "349": {
-          "hits": 1705
+          "hits": 1480
         },
         "350": {
-          "hits": 8
+          "hits": 1480
         },
         "351": {
-          "hits": 1697
+          "hits": 8
         },
         "352": {
-          "hits": 1697
+          "hits": 1472
         },
         "353": {
-          "hits": 1696
+          "hits": 1472
         },
         "354": {
-          "hits": 1696
+          "hits": 1471
         },
         "355": {
-          "hits": 1
+          "hits": 1471
         },
         "356": {
           "hits": 1
@@ -11115,7 +11106,7 @@
           "hits": 1
         },
         "359": {
-          "hits": 0
+          "hits": 1
         },
         "360": {
           "hits": 0
@@ -11133,7 +11124,7 @@
           "hits": 0
         },
         "365": {
-          "hits": 1
+          "hits": 0
         },
         "366": {
           "hits": 1
@@ -11174,221 +11165,221 @@
         "378": {
           "hits": 1
         },
-        "385": {
-          "hits": 1706
+        "379": {
+          "hits": 1
         },
         "386": {
-          "hits": 1706
+          "hits": 1481
         },
         "387": {
-          "hits": 1706
+          "hits": 1481
         },
         "388": {
-          "hits": 1705
+          "hits": 1481
         },
         "389": {
-          "hits": 1705
+          "hits": 1480
         },
         "390": {
-          "hits": 1705
+          "hits": 1480
         },
         "391": {
-          "hits": 1706
+          "hits": 1480
         },
         "392": {
-          "hits": 1
+          "hits": 1481
         },
         "393": {
           "hits": 1
         },
         "394": {
-          "hits": 1706
+          "hits": 1
         },
         "395": {
-          "hits": 0
+          "hits": 1481
         },
         "396": {
-          "hits": 1706
+          "hits": 0
         },
         "397": {
-          "hits": 0
+          "hits": 1481
         },
         "398": {
-          "hits": 1706
+          "hits": 0
         },
         "399": {
-          "hits": 1706
+          "hits": 1481
         },
-        "410": {
-          "hits": 1704
+        "400": {
+          "hits": 1481
         },
         "411": {
-          "hits": 1704
+          "hits": 1479
         },
         "412": {
-          "hits": 1704
+          "hits": 1479
         },
         "413": {
-          "hits": 1696
+          "hits": 1479
         },
         "414": {
-          "hits": 1696
+          "hits": 1471
         },
         "415": {
-          "hits": 8
+          "hits": 1471
         },
         "416": {
-          "hits": 1704
+          "hits": 8
         },
         "417": {
-          "hits": 1704
+          "hits": 1479
         },
         "418": {
-          "hits": 1704
+          "hits": 1479
         },
         "419": {
-          "hits": 1704
+          "hits": 1479
         },
         "420": {
-          "hits": 1704
+          "hits": 1479
         },
         "421": {
-          "hits": 1704
+          "hits": 1479
         },
         "422": {
-          "hits": 1704
+          "hits": 1479
         },
         "423": {
-          "hits": 1704
+          "hits": 1479
         },
         "424": {
-          "hits": 1704
+          "hits": 1479
         },
         "425": {
-          "hits": 1704
+          "hits": 1479
         },
         "426": {
-          "hits": 1704
+          "hits": 1479
         },
         "427": {
-          "hits": 651
+          "hits": 1479
         },
         "428": {
-          "hits": 651
+          "hits": 1479
         },
         "429": {
-          "hits": 1704
+          "hits": 1479
         },
         "430": {
-          "hits": 651
+          "hits": 1479
         },
         "431": {
-          "hits": 649
+          "hits": 1479
         },
         "432": {
-          "hits": 649
+          "hits": 651
         },
         "433": {
-          "hits": 649
+          "hits": 651
         },
         "434": {
-          "hits": 651
+          "hits": 1479
         },
         "435": {
-          "hits": 2
+          "hits": 451
         },
         "436": {
-          "hits": 2
+          "hits": 449
         },
         "437": {
-          "hits": 651
+          "hits": 49
         },
         "438": {
-          "hits": 1704
+          "hits": 449
         },
         "439": {
-          "hits": 0
+          "hits": 451
         },
         "440": {
-          "hits": 0
+          "hits": 2
         },
         "441": {
-          "hits": 1704
+          "hits": 451
         },
         "442": {
-          "hits": 1704
+          "hits": 1479
         },
         "443": {
-          "hits": 1704
+          "hits": 0
         },
         "444": {
-          "hits": 1704
+          "hits": 1479
         },
         "445": {
-          "hits": 1704
+          "hits": 1479
         },
         "446": {
-          "hits": 1704
+          "hits": 1479
         },
         "447": {
-          "hits": 1704
+          "hits": 1479
         },
         "448": {
-          "hits": 1704
+          "hits": 1479
         },
         "449": {
-          "hits": 1704
+          "hits": 1479
         },
         "450": {
-          "hits": 1704
+          "hits": 1479
         },
         "451": {
-          "hits": 651
+          "hits": 1479
         },
         "452": {
-          "hits": 651
+          "hits": 1479
         },
         "453": {
           "hits": 651
         },
         "454": {
-          "hits": 1704
+          "hits": 651
         },
         "455": {
-          "hits": 450
+          "hits": 651
         },
         "456": {
-          "hits": 1704
+          "hits": 1479
         },
         "457": {
-          "hits": 603
+          "hits": 828
         },
         "458": {
-          "hits": 1704
+          "hits": 1479
         },
         "459": {
-          "hits": 1704
+          "hits": 1479
         },
         "460": {
-          "hits": 1704
+          "hits": 1479
         },
         "461": {
-          "hits": 1704
+          "hits": 1479
         },
         "462": {
-          "hits": 1704
+          "hits": 1479
         },
         "463": {
-          "hits": 1704
+          "hits": 1479
         },
         "464": {
-          "hits": 1704
+          "hits": 1479
         },
         "465": {
-          "hits": 1704
+          "hits": 1479
         },
         "466": {
-          "hits": 1704
+          "hits": 1479
         },
         "467": {
           "hits": 651
@@ -11400,241 +11391,241 @@
           "hits": 651
         },
         "470": {
-          "hits": 1704
+          "hits": 1479
         },
         "471": {
-          "hits": 450
+          "hits": 828
         },
         "472": {
-          "hits": 1704
+          "hits": 828
         },
         "473": {
-          "hits": 603
+          "hits": 828
         },
         "474": {
-          "hits": 603
+          "hits": 828
         },
         "475": {
-          "hits": 603
+          "hits": 1479
         },
         "476": {
-          "hits": 603
+          "hits": 1479
         },
         "477": {
-          "hits": 1704
+          "hits": 1479
         },
         "478": {
-          "hits": 1704
+          "hits": 1479
         },
         "479": {
-          "hits": 1704
+          "hits": 1479
         },
         "480": {
-          "hits": 1704
+          "hits": 1479
         },
         "481": {
-          "hits": 1704
+          "hits": 1479
         },
         "482": {
-          "hits": 1704
+          "hits": 1479
         },
         "483": {
-          "hits": 1704
+          "hits": 1479
         },
         "484": {
-          "hits": 1704
+          "hits": 1479
         },
         "485": {
-          "hits": 1704
+          "hits": 1479
         },
         "486": {
-          "hits": 1704
+          "hits": 1479
         },
         "487": {
-          "hits": 1704
+          "hits": 1479
         },
         "488": {
-          "hits": 1704
+          "hits": 1479
         },
         "489": {
-          "hits": 1704
+          "hits": 1479
         },
         "490": {
-          "hits": 1704
+          "hits": 1479
         },
         "491": {
-          "hits": 1704
+          "hits": 1479
         },
         "492": {
-          "hits": 1704
+          "hits": 1479
         },
         "493": {
-          "hits": 1704
+          "hits": 1479
         },
         "494": {
-          "hits": 1704
+          "hits": 1479
         },
         "495": {
-          "hits": 1704
+          "hits": 1479
         },
         "496": {
-          "hits": 1704
+          "hits": 1479
         },
         "497": {
-          "hits": 1704
+          "hits": 1479
         },
         "498": {
-          "hits": 1704
+          "hits": 1479
         },
         "499": {
-          "hits": 1704
+          "hits": 1479
         },
         "500": {
-          "hits": 1704
+          "hits": 1479
         },
         "501": {
-          "hits": 1704
+          "hits": 1479
         },
         "502": {
-          "hits": 1704
+          "hits": 1479
         },
         "503": {
-          "hits": 1704
+          "hits": 1479
         },
         "504": {
-          "hits": 1704
+          "hits": 1479
         },
         "505": {
-          "hits": 1704
+          "hits": 1479
         },
         "506": {
-          "hits": 1704
+          "hits": 1471
         },
         "507": {
-          "hits": 1704
+          "hits": 1479
         },
         "508": {
-          "hits": 1696
-        },
-        "509": {
-          "hits": 1704
-        },
-        "510": {
           "hits": 8
         },
+        "509": {
+          "hits": 1479
+        },
+        "510": {
+          "hits": 1479
+        },
         "511": {
-          "hits": 1704
+          "hits": 1479
         },
         "512": {
-          "hits": 1704
+          "hits": 1479
         },
         "513": {
-          "hits": 1704
+          "hits": 1479
         },
         "514": {
-          "hits": 1704
+          "hits": 1479
         },
         "515": {
-          "hits": 1704
+          "hits": 1479
         },
         "516": {
-          "hits": 1704
+          "hits": 1479
         },
         "517": {
-          "hits": 1704
+          "hits": 1479
         },
         "518": {
-          "hits": 1704
+          "hits": 1479
         },
         "519": {
-          "hits": 1704
+          "hits": 1479
         },
         "520": {
-          "hits": 1704
+          "hits": 1479
         },
         "521": {
-          "hits": 1704
+          "hits": 1479
         },
         "522": {
-          "hits": 1704
+          "hits": 1479
         },
         "523": {
-          "hits": 1704
+          "hits": 1479
         },
         "524": {
-          "hits": 1704
+          "hits": 1479
         },
         "525": {
-          "hits": 1704
+          "hits": 1479
         },
         "526": {
-          "hits": 1704
+          "hits": 4437
         },
         "527": {
-          "hits": 1704
+          "hits": 4437
         },
         "528": {
-          "hits": 5112
+          "hits": 4437
         },
         "529": {
-          "hits": 5112
+          "hits": 4437
         },
         "530": {
-          "hits": 5112
+          "hits": 1479
         },
         "531": {
-          "hits": 5112
+          "hits": 1479
         },
         "532": {
-          "hits": 1704
+          "hits": 1479
         },
         "533": {
-          "hits": 1704
+          "hits": 1479
         },
         "534": {
-          "hits": 1704
+          "hits": 1479
         },
         "535": {
-          "hits": 1704
+          "hits": 1479
         },
         "536": {
-          "hits": 1704
+          "hits": 1479
         },
         "537": {
-          "hits": 1704
+          "hits": 1479
         },
         "538": {
-          "hits": 1704
+          "hits": 1479
         },
         "539": {
-          "hits": 1704
+          "hits": 1479
         },
         "540": {
-          "hits": 1704
+          "hits": 1479
         },
         "541": {
-          "hits": 1704
+          "hits": 1479
         },
         "542": {
-          "hits": 1704
+          "hits": 1479
         },
         "543": {
-          "hits": 1704
+          "hits": 1479
         },
         "544": {
-          "hits": 1704
+          "hits": 1479
         },
         "545": {
-          "hits": 1704
+          "hits": 1479
         },
         "546": {
-          "hits": 1704
+          "hits": 1479
         },
         "547": {
-          "hits": 1704
+          "hits": 1479
         },
-        "548": {
-          "hits": 1704
+        "554": {
+          "hits": 1
         },
         "555": {
           "hits": 1
@@ -11645,10 +11636,10 @@
         "557": {
           "hits": 1
         },
-        "558": {
+        "560": {
           "hits": 1
         },
-        "561": {
+        "562": {
           "hits": 1
         },
         "563": {
@@ -11669,8 +11660,8 @@
         "568": {
           "hits": 1
         },
-        "569": {
-          "hits": 1
+        "575": {
+          "hits": 4
         },
         "576": {
           "hits": 4
@@ -11679,7 +11670,7 @@
           "hits": 4
         },
         "578": {
-          "hits": 4
+          "hits": 2
         },
         "579": {
           "hits": 2
@@ -11688,7 +11679,7 @@
           "hits": 2
         },
         "581": {
-          "hits": 2
+          "hits": 4
         },
         "582": {
           "hits": 4
@@ -11715,7 +11706,7 @@
           "hits": 4
         },
         "590": {
-          "hits": 4
+          "hits": 8
         },
         "591": {
           "hits": 8
@@ -11736,10 +11727,10 @@
           "hits": 8
         },
         "597": {
-          "hits": 8
+          "hits": 0
         },
         "598": {
-          "hits": 0
+          "hits": 8
         },
         "599": {
           "hits": 8
@@ -11754,13 +11745,13 @@
           "hits": 8
         },
         "603": {
-          "hits": 8
+          "hits": 0
         },
         "604": {
           "hits": 0
         },
         "605": {
-          "hits": 0
+          "hits": 8
         },
         "606": {
           "hits": 8
@@ -11769,7 +11760,7 @@
           "hits": 8
         },
         "608": {
-          "hits": 8
+          "hits": 4
         },
         "609": {
           "hits": 4
@@ -11783,8 +11774,8 @@
         "612": {
           "hits": 4
         },
-        "613": {
-          "hits": 4
+        "624": {
+          "hits": 2
         },
         "625": {
           "hits": 2
@@ -11793,91 +11784,91 @@
           "hits": 2
         },
         "627": {
-          "hits": 2
+          "hits": 1
         },
         "628": {
-          "hits": 1
+          "hits": 2
         },
         "629": {
-          "hits": 2
+          "hits": 0
         },
         "630": {
-          "hits": 0
+          "hits": 2
         },
         "631": {
-          "hits": 2
-        },
-        "632": {
           "hits": 0
         },
-        "633": {
+        "632": {
           "hits": 2
         },
-        "634": {
+        "633": {
           "hits": 1
+        },
+        "634": {
+          "hits": 2
         },
         "635": {
           "hits": 2
         },
         "636": {
-          "hits": 2
+          "hits": 0
         },
         "637": {
-          "hits": 0
+          "hits": 2
         },
         "638": {
-          "hits": 2
+          "hits": 0
         },
         "639": {
-          "hits": 0
+          "hits": 2
         },
         "640": {
-          "hits": 2
+          "hits": 0
         },
         "641": {
-          "hits": 0
-        },
-        "642": {
           "hits": 2
         },
-        "643": {
+        "642": {
           "hits": 0
+        },
+        "643": {
+          "hits": 2
         },
         "644": {
           "hits": 2
         },
         "645": {
-          "hits": 2
+          "hits": 0
         },
         "646": {
-          "hits": 0
+          "hits": 2
         },
         "647": {
-          "hits": 2
+          "hits": 0
         },
         "648": {
-          "hits": 0
+          "hits": 2
         },
         "649": {
-          "hits": 2
+          "hits": 0
         },
         "650": {
-          "hits": 0
-        },
-        "651": {
           "hits": 2
         },
-        "652": {
+        "651": {
           "hits": 0
+        },
+        "652": {
+          "hits": 2
         },
         "653": {
           "hits": 2
         },
-        "654": {
-          "hits": 2
-        },
-        "664": {
+        "663": {
           "hits": 1
+        },
+        "665": {
+          "hits": 0
         },
         "666": {
           "hits": 0
@@ -11885,20 +11876,20 @@
         "667": {
           "hits": 0
         },
-        "668": {
-          "hits": 0
+        "676": {
+          "hits": 5
         },
         "677": {
           "hits": 5
         },
         "678": {
-          "hits": 5
+          "hits": 1
         },
         "679": {
           "hits": 1
         },
         "680": {
-          "hits": 1
+          "hits": 4
         },
         "681": {
           "hits": 4
@@ -11916,34 +11907,34 @@
           "hits": 4
         },
         "686": {
-          "hits": 4
+          "hits": 3
         },
         "687": {
-          "hits": 3
+          "hits": 2
         },
         "688": {
-          "hits": 2
+          "hits": 1
         },
         "689": {
-          "hits": 1
-        },
-        "690": {
           "hits": 2
         },
-        "691": {
+        "690": {
           "hits": 3
+        },
+        "691": {
+          "hits": 1
         },
         "692": {
-          "hits": 1
-        },
-        "693": {
           "hits": 3
         },
-        "694": {
+        "693": {
           "hits": 4
         },
-        "695": {
+        "694": {
           "hits": 1
+        },
+        "695": {
+          "hits": 4
         },
         "696": {
           "hits": 4
@@ -11958,10 +11949,10 @@
           "hits": 4
         },
         "700": {
-          "hits": 4
+          "hits": 1
         },
         "701": {
-          "hits": 1
+          "hits": 4
         },
         "702": {
           "hits": 4
@@ -11973,10 +11964,10 @@
           "hits": 4
         },
         "705": {
-          "hits": 4
+          "hits": 1
         },
         "706": {
-          "hits": 1
+          "hits": 4
         },
         "707": {
           "hits": 4
@@ -11987,8 +11978,8 @@
         "709": {
           "hits": 4
         },
-        "710": {
-          "hits": 4
+        "715": {
+          "hits": 5
         },
         "716": {
           "hits": 5
@@ -12013,16 +12004,13 @@
         },
         "723": {
           "hits": 5
-        },
-        "724": {
-          "hits": 5
         }
       },
       "functionDetails": [
         {
           "name": "$s13CameraDuoCore14GyroQuaternionV1x1y1z1wACSd_S3dtcfC",
           "line": 12,
-          "hits": 10707
+          "hits": 9357
         },
         {
           "name": "$s13CameraDuoCore14GyroQuaternionV9fromEuler4roll5pitch3yawACSd_S2dtFZ",
@@ -12032,111 +12020,111 @@
         {
           "name": "$s13CameraDuoCore14GyroQuaternionV10normalizedACyF",
           "line": 33,
-          "hits": 5353
+          "hits": 4678
         },
         {
           "name": "$s13CameraDuoCore14GyroQuaternionV9conjugateACyF",
           "line": 39,
-          "hits": 1704
+          "hits": 1479
         },
         {
           "name": "$s13CameraDuoCore14GyroQuaternionV10multiplied2byA2C_tF",
           "line": 43,
-          "hits": 1704
+          "hits": 1479
         },
         {
           "name": "$s13CameraDuoCore14GyroQuaternionV5slerp2to1tA2C_SdtF",
           "line": 53,
-          "hits": 1699
+          "hits": 1474
         },
         {
           "name": "$s13CameraDuoCore14GyroQuaternionV19toEulerRollPitchYawSd4roll_Sd5pitchSd3yawtyF",
           "line": 83,
-          "hits": 1706
+          "hits": 1481
         },
         {
           "name": "$s13CameraDuoCore16GyroMotionSampleV21angularSpeedRadPerSecSdvg",
           "line": 106,
-          "hits": 1705
+          "hits": 1480
         },
         {
           "name": "$s13CameraDuoCore16GyroMotionSampleV9timestamp8attitude13rotationRateX0iJ1Y0iJ1ZACSd_AA0D10QuaternionVS3dtcfC",
           "line": 116,
-          "hits": 1706
+          "hits": 1481
         },
         {
           "name": "$s13CameraDuoCore26SpatialStabilizationPolicyO19isStabilizedSupportSbvg",
-          "line": 136,
-          "hits": 8
-        },
-        {
-          "name": "$s13CameraDuoCore26SpatialStabilizationPolicyO19isStabilizedSupportSbvgSbyKXEfu_",
-          "line": 137,
-          "hits": 4
+          "line": 133,
+          "hits": 6
         },
         {
           "name": "$s13CameraDuoCore26SpatialStabilizationPolicyO14localizedBadge3forSSAA0aB8LanguageO_tF",
-          "line": 140,
+          "line": 137,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore29SpatialZoomStabilizationSplitV7resolve04userE6Factor16requiredEISScaleACSd_SdtFZ",
-          "line": 187,
-          "hits": 1713
+          "line": 179,
+          "hits": 1488
         },
         {
-          "name": "$s13CameraDuoCore21DynamicEISFrameOutputV6policy9cropScale9zoomSplit15compRollRadians0L6ShiftX0lO1Y24rmsAngularSpeedRadPerSec18isHighShakeWarningAcA26SpatialStabilizationPolicyO_SdAA0z17ZoomStabilizationK0VSgS4dSbtcfC",
+          "name": "$s13CameraDuoCore21DynamicEISFrameOutputV6policy9cropScale9zoomSplit15compRollRadians0L6ShiftX0lO1Y24rmsAngularSpeedRadPerSec18isHighShakeWarning22suggestsRouteB4KPromptAcA26SpatialStabilizationPolicyO_SdAA024SpatialZoomStabilizationK0VSgS4dS2btcfC",
+          "line": 245,
+          "hits": 1486
+        },
+        {
+          "name": "$s13CameraDuoCore21DynamicEISFrameOutputV6policy9cropScale9zoomSplit15compRollRadians0L6ShiftX0lO1Y24rmsAngularSpeedRadPerSec18isHighShakeWarning22suggestsRouteB4KPromptAcA26SpatialStabilizationPolicyO_SdAA024SpatialZoomStabilizationK0VSgS4dS2btcfcAPyKXEfu_",
           "line": 248,
-          "hits": 1711
-        },
-        {
-          "name": "$s13CameraDuoCore21DynamicEISFrameOutputV6policy9cropScale9zoomSplit15compRollRadians0L6ShiftX0lO1Y24rmsAngularSpeedRadPerSec18isHighShakeWarningAcA26SpatialStabilizationPolicyO_SdAA0z17ZoomStabilizationK0VSgS4dSbtcfcAOyKXEfu_",
-          "line": 251,
           "hits": 6
         },
         {
           "name": "$s13CameraDuoCore21DynamicEISFrameOutputV30isUsingHarvestedUserZoomMarginSbvg",
-          "line": 260,
+          "line": 258,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore21DynamicEISFrameOutputV30isUsingHarvestedUserZoomMarginSbvgSbyKXEfu_",
-          "line": 261,
+          "line": 259,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore21DynamicEISFrameOutputV27remainingSpatialAutoZoomCap8is4KModeSdSb_tF",
-          "line": 268,
-          "hits": 8
+          "line": 266,
+          "hits": 6
         },
         {
           "name": "$s13CameraDuoCore21DynamicEISFrameOutputV13marginPercentSivg",
-          "line": 276,
+          "line": 274,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV10ringBuffer33_38877E929595EAA4CCB18610EFEE67A5LLSayAA16GyroMotionSampleVGvpfi",
-          "line": 308,
+          "line": 307,
           "hits": 8
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV10maxSamples33_38877E929595EAA4CCB18610EFEE67A5LLSivpfi",
-          "line": 309,
+          "line": 308,
           "hits": 8
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV16currentCropScale33_38877E929595EAA4CCB18610EFEE67A5LLSdvpfi",
-          "line": 311,
+          "line": 310,
           "hits": 8
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV19currentCropVelocity33_38877E929595EAA4CCB18610EFEE67A5LLSdvpfi",
-          "line": 312,
+          "line": 311,
           "hits": 8
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV20smoothedRMSRadPerSec33_38877E929595EAA4CCB18610EFEE67A5LLSdvpfi",
-          "line": 313,
+          "line": 312,
+          "hits": 8
+        },
+        {
+          "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV20isSteadyPromptActive33_38877E929595EAA4CCB18610EFEE67A5LLSbvpfi",
+          "line": 315,
           "hits": 8
         },
         {
@@ -12156,161 +12144,161 @@
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV6ingestyyAA16GyroMotionSampleVF",
-          "line": 334,
-          "hits": 1705
+          "line": 335,
+          "hits": 1480
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV18interpolatedSample5atPTSAA010GyroMotionH0VSgSd_tF",
-          "line": 347,
-          "hits": 1705
+          "line": 348,
+          "hits": 1480
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV18interpolatedSample5atPTSAA010GyroMotionH0VSgSd_tFSbyKXEfu_",
-          "line": 349,
-          "hits": 1697
+          "line": 350,
+          "hits": 1472
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV29mapDeviceResidualToSensorAxes5euler11orientationSd9sensorYaw_Sd0O5PitchSd0O4RolltSd4roll_Sd5pitchSd3yawt_AA0H11OrientationOtFZ",
-          "line": 385,
-          "hits": 1706
+          "line": 386,
+          "hits": 1481
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV13evaluateFrame3pts8isDocked30dockKitCommandedSpeedDegPerSec14userZoomFactor11orientation20horizontalFOVDegreesAA0E14EISFrameOutputVSd_SbS2dAA17DeviceOrientationOSdtF",
-          "line": 410,
-          "hits": 1704
+          "line": 411,
+          "hits": 1479
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV13evaluateFrame3pts8isDocked30dockKitCommandedSpeedDegPerSec14userZoomFactor11orientation20horizontalFOVDegreesAA0E14EISFrameOutputVSd_SbS2dAA17DeviceOrientationOSdtFSdyXEfU_",
-          "line": 411,
-          "hits": 1704
+          "line": 412,
+          "hits": 1479
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV13evaluateFrame3pts8isDocked30dockKitCommandedSpeedDegPerSec14userZoomFactor11orientation20horizontalFOVDegreesAA0E14EISFrameOutputVSd_SbS2dAA17DeviceOrientationOSdtFSbyKXEfu_",
-          "line": 429,
-          "hits": 1053
+          "line": 434,
+          "hits": 828
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV13evaluateFrame3pts8isDocked30dockKitCommandedSpeedDegPerSec14userZoomFactor11orientation20horizontalFOVDegreesAA0E14EISFrameOutputVSd_SbS2dAA17DeviceOrientationOSdtFSbyKXEfu0_",
-          "line": 438,
+          "line": 442,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV13evaluateFrame3pts8isDocked30dockKitCommandedSpeedDegPerSec14userZoomFactor11orientation20horizontalFOVDegreesAA0E14EISFrameOutputVSd_SbS2dAA17DeviceOrientationOSdtFSdyXEfU0_",
-          "line": 448,
-          "hits": 1704
+          "line": 450,
+          "hits": 1479
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV13evaluateFrame3pts8isDocked30dockKitCommandedSpeedDegPerSec14userZoomFactor11orientation20horizontalFOVDegreesAA0E14EISFrameOutputVSd_SbS2dAA17DeviceOrientationOSdtFSdyXEfU1_",
           "line": 464,
-          "hits": 1704
+          "hits": 1479
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV13evaluateFrame3pts8isDocked30dockKitCommandedSpeedDegPerSec14userZoomFactor11orientation20horizontalFOVDegreesAA0E14EISFrameOutputVSd_SbS2dAA17DeviceOrientationOSdtF9softLimitL__5limitS2d_SdtF",
-          "line": 528,
-          "hits": 5112
+          "line": 526,
+          "hits": 4437
         },
         {
           "name": "$s13CameraDuoCore27SpatialDynamicEISControllerV13evaluateFrame3pts8isDocked30dockKitCommandedSpeedDegPerSec14userZoomFactor11orientation20horizontalFOVDegreesAA0E14EISFrameOutputVSd_SbS2dAA17DeviceOrientationOSdtFSbyKXEfu1_",
-          "line": 546,
-          "hits": 603
+          "line": 544,
+          "hits": 828
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV19currentYawDegPerSecSdvpfi",
-          "line": 555,
+          "line": 554,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV21currentPitchDegPerSecSdvpfi",
-          "line": 556,
+          "line": 555,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV25currentYawAccelDegPerSec233_38877E929595EAA4CCB18610EFEE67A5LLSdvpfi",
-          "line": 557,
+          "line": 556,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV27currentPitchAccelDegPerSec233_38877E929595EAA4CCB18610EFEE67A5LLSdvpfi",
-          "line": 558,
+          "line": 557,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperVACycfC",
-          "line": 561,
+          "line": 560,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV11resetToZeroyyF",
-          "line": 563,
+          "line": 562,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV4step18targetYawDegPerSec0j5PitchlmN011isSpatial3D9timestampSd03yawlmN0_Sd05pitchlmN0tSd_SdSbSdtF",
-          "line": 576,
+          "line": 575,
           "hits": 4
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV4step18targetYawDegPerSec0j5PitchlmN011isSpatial3D9timestampSd03yawlmN0_Sd05pitchlmN0tSd_SdSbSdtFSdyXEfU_",
-          "line": 577,
+          "line": 576,
           "hits": 4
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV4step18targetYawDegPerSec0j5PitchlmN011isSpatial3D9timestampSd03yawlmN0_Sd05pitchlmN0tSd_SdSbSdtF10sCurveStepL__5accel6towardS2d_SdzSdtF",
-          "line": 591,
+          "line": 590,
           "hits": 8
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV4step18targetYawDegPerSec0j5PitchlmN011isSpatial3D9timestampSd03yawlmN0_Sd05pitchlmN0tSd_SdSbSdtF10sCurveStepL__5accel6towardS2d_SdzSdtFSbyKXEfu_",
-          "line": 603,
+          "line": 602,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV4step18targetYawDegPerSec0j5PitchlmN011isSpatial3D9timestampSd03yawlmN0_Sd05pitchlmN0tSd_SdSbSdtF10sCurveStepL__5accel6towardS2d_SdzSdtFSbyKXEfu0_",
-          "line": 603,
+          "line": 602,
           "hits": 8
         },
         {
           "name": "$s13CameraDuoCore28SpatialDockKitVelocityDamperV4step18targetYawDegPerSec0j5PitchlmN011isSpatial3D9timestampSd03yawlmN0_Sd05pitchlmN0tSd_SdSbSdtF10sCurveStepL__5accel6towardS2d_SdzSdtFSbyKXEfu0_SbyKXEfu1_",
-          "line": 603,
+          "line": 602,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore18SpatialSafetyAlertO15localizedBanner3forSSAA0aB8LanguageO_tF",
-          "line": 625,
+          "line": 624,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore20SpatialSafetyMonitorVACycfC",
-          "line": 664,
+          "line": 663,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore20SpatialSafetyMonitorV5resetyyF",
-          "line": 666,
+          "line": 665,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore20SpatialSafetyMonitorV8evaluate11isSpatial3D0H3HDR12ultraWideISO17trackedSubjectBox9eisOutput3nowSayAA0dE5AlertOGSb_SbSdSgAA14NormalizedRectVSgAA015DynamicEISFrameR0VSdtF",
-          "line": 677,
+          "line": 676,
           "hits": 5
         },
         {
           "name": "$s13CameraDuoCore20SpatialSafetyMonitorV8evaluate11isSpatial3D0H3HDR12ultraWideISO17trackedSubjectBox9eisOutput3nowSayAA0dE5AlertOGSb_SbSdSgAA14NormalizedRectVSgAA015DynamicEISFrameR0VSdtFSbyKXEfu_",
-          "line": 700,
+          "line": 699,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore20SpatialSafetyMonitorV8evaluate11isSpatial3D0H3HDR12ultraWideISO17trackedSubjectBox9eisOutput3nowSayAA0dE5AlertOGSb_SbSdSgAA14NormalizedRectVSgAA015DynamicEISFrameR0VSdtFSbyKXEfu0_",
-          "line": 700,
+          "line": 699,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore19ThermalBitrateGuardO08adjustedE4Mbps04baseH012thermalLevelS2d_AA0dK0OtFZ",
-          "line": 716,
+          "line": 715,
           "hits": 5
         }
       ],
-      "sourceCode": "import Foundation\n\n/// Unit quaternion representing 3D device attitude (`CMQuaternion`-compatible layout).\npublic struct GyroQuaternion: Equatable, Codable, Sendable {\n    public var x: Double\n    public var y: Double\n    public var z: Double\n    public var w: Double\n\n    public static let identity = GyroQuaternion(x: 0, y: 0, z: 0, w: 1)\n\n    public init(x: Double, y: Double, z: Double, w: Double) {\n        self.x = x\n        self.y = y\n        self.z = z\n        self.w = w\n    }\n\n    /// Builds a unit quaternion from Euler angles in radians using camera-aligned axes:\n    /// X = pitch, Y = yaw, Z = roll (optical axis), composed as `R_z(roll) * R_y(yaw) * R_x(pitch)`.\n    public static func fromEuler(roll: Double, pitch: Double, yaw: Double) -> GyroQuaternion {\n        let cx = cos(pitch * 0.5), sx = sin(pitch * 0.5)\n        let cy = cos(yaw * 0.5), sy = sin(yaw * 0.5)\n        let cz = cos(roll * 0.5), sz = sin(roll * 0.5)\n        return GyroQuaternion(\n            x: sx * cy * cz - cx * sy * sz,\n            y: cx * sy * cz + sx * cy * sz,\n            z: cx * cy * sz - sx * sy * cz,\n            w: cx * cy * cz + sx * sy * sz\n        ).normalized()\n    }\n\n    public func normalized() -> GyroQuaternion {\n        let mag = sqrt(x * x + y * y + z * z + w * w)\n        guard mag > 1e-9 else { return .identity }\n        return GyroQuaternion(x: x / mag, y: y / mag, z: z / mag, w: w / mag)\n    }\n\n    public func conjugate() -> GyroQuaternion {\n        GyroQuaternion(x: -x, y: -y, z: -z, w: w)\n    }\n\n    public func multiplied(by rhs: GyroQuaternion) -> GyroQuaternion {\n        GyroQuaternion(\n            x: w * rhs.x + x * rhs.w + y * rhs.z - z * rhs.y,\n            y: w * rhs.y - x * rhs.z + y * rhs.w + z * rhs.x,\n            z: w * rhs.z + x * rhs.y - y * rhs.x + z * rhs.w,\n            w: w * rhs.w - x * rhs.x - y * rhs.y - z * rhs.z\n        ).normalized()\n    }\n\n    /// Spherical linear interpolation (SLERP) with shortest-arc hemisphere alignment.\n    public func slerp(to other: GyroQuaternion, t rawT: Double) -> GyroQuaternion {\n        let t = min(max(rawT, 0.0), 1.0)\n        var dot = x * other.x + y * other.y + z * other.z + w * other.w\n        var target = other\n        if dot < 0 {\n            dot = -dot\n            target = GyroQuaternion(x: -other.x, y: -other.y, z: -other.z, w: -other.w)\n        }\n        if dot > 0.9995 {\n            return GyroQuaternion(\n                x: x + (target.x - x) * t,\n                y: y + (target.y - y) * t,\n                z: z + (target.z - z) * t,\n                w: w + (target.w - w) * t\n            ).normalized()\n        }\n        let theta0 = acos(min(max(dot, -1.0), 1.0))\n        let sinTheta0 = sin(theta0)\n        guard sinTheta0 > 1e-6 else { return normalized() }\n        let s0 = sin((1.0 - t) * theta0) / sinTheta0\n        let s1 = sin(t * theta0) / sinTheta0\n        return GyroQuaternion(\n            x: s0 * x + s1 * target.x,\n            y: s0 * y + s1 * target.y,\n            z: s0 * z + s1 * target.z,\n            w: s0 * w + s1 * target.w\n        ).normalized()\n    }\n\n    /// Extracts roll (Z), pitch (X), yaw (Y) residual angles in radians for small-angle stereo homography.\n    public func toEulerRollPitchYaw() -> (roll: Double, pitch: Double, yaw: Double) {\n        let sinrCosp = 2.0 * (w * x + y * z)\n        let cosrCosp = 1.0 - 2.0 * (x * x + y * y)\n        let pitch = atan2(sinrCosp, cosrCosp)\n\n        let sinp = min(max(2.0 * (w * y - z * x), -1.0), 1.0)\n        let yaw = asin(sinp)\n\n        let sinyCosp = 2.0 * (w * z + x * y)\n        let cosyCosp = 1.0 - 2.0 * (y * y + z * z)\n        let roll = atan2(sinyCosp, cosyCosp)\n        return (roll: roll, pitch: pitch, yaw: yaw)\n    }\n}\n\n/// A single 100Hz IMU sample pushed from `CMMotionManager.startDeviceMotionUpdates`.\npublic struct GyroMotionSample: Equatable, Sendable {\n    public let timestamp: TimeInterval\n    public let attitude: GyroQuaternion\n    public let rotationRateX: Double\n    public let rotationRateY: Double\n    public let rotationRateZ: Double\n\n    public var angularSpeedRadPerSec: Double {\n        sqrt(rotationRateX * rotationRateX + rotationRateY * rotationRateY + rotationRateZ * rotationRateZ)\n    }\n\n    public init(\n        timestamp: TimeInterval,\n        attitude: GyroQuaternion,\n        rotationRateX: Double,\n        rotationRateY: Double,\n        rotationRateZ: Double\n    ) {\n        self.timestamp = timestamp\n        self.attitude = attitude.normalized()\n        self.rotationRateX = rotationRateX\n        self.rotationRateY = rotationRateY\n        self.rotationRateZ = rotationRateZ\n    }\n}\n\n/// Active Spatial 3D stabilization policy driven automatically by DockKit connection state\n/// (`DockAccessoryManager.shared.accessoryStateChanges`) and 100Hz gyro stillness detection.\n/// Defaults conservatively to `.handheldSafe` when undocked until 2.0s of stillness proves a static tripod.\npublic enum SpatialStabilizationPolicy: String, Equatable, Codable, Sendable {\n    /// DockKit gimbal connected (`.docked`): low 3–5% EIS margin, max 4K pixel retention, gentle Auto-Zoom headroom (<= 1.05x in 4K / <= 1.10x in 1080p).\n    case dockedPro = \"docked-pro\"\n    /// Undocked but 100Hz gyro RMS < 0.02 rad/s sustained >= 2.0s: smoothly relaxes EIS margin toward 4% (3–5%).\n    case staticTripodDetected = \"static-tripod\"\n    /// Default undocked handheld mode: conservative Apple-like 10–12% EIS margin (up to 14% cap) & Auto-Zoom locked to 1.0x.\n    case handheldSafe = \"handheld-safe\"\n\n    public var isStabilizedSupport: Bool {\n        self == .dockedPro || self == .staticTripodDetected\n    }\n\n    public func localizedBadge(for language: CameraDuoLanguage) -> String {\n        switch (self, language.resolved) {\n        case (.dockedPro, .en): return \"DockKit Pro\"\n        case (.dockedPro, .ja): return \"DockKit Pro\"\n        case (.dockedPro, .ko): return \"DockKit Pro\"\n        case (.dockedPro, _): return \"雲台解放\"\n\n        case (.staticTripodDetected, .en): return \"Auto Tripod\"\n        case (.staticTripodDetected, .ja): return \"三脚検出\"\n        case (.staticTripodDetected, .ko): return \"삼각대 감지\"\n        case (.staticTripodDetected, _): return \"自動腳架\"\n\n        case (.handheldSafe, .en): return \"Handheld Safe\"\n        case (.handheldSafe, .ja): return \"手持ち安定\"\n        case (.handheldSafe, .ko): return \"핸드헬드 안전\"\n        case (.handheldSafe, _): return \"手持防抖\"\n        }\n    }\n}\n\n/// Computes how user manual zoom (`>= 1.0x`) and required EIS margin share the exact same crop budget\n/// so manual digital zoom headroom is harvested for FREE stabilization with zero double-cropping:\n/// - **Stabilized (`.dockedPro` / `.staticTripodDetected`)** at `1.0x`: zooms OUT wider (`1.03x–1.05x`).\n/// - **Handheld (`.handheldSafe`)** at `1.0x`: automatically zooms IN (`1.10x–1.14x`) to carve out EIS margin.\n/// - **User manually zoomed in (e.g. `1.2x` or `2.0x`)**: existing zoom redundancy is harvested directly\n///   for EIS (`extraZoomAddedForEIS == 1.0`), avoiding stacked crop penalty!\npublic struct SpatialZoomStabilizationSplit: Equatable, Sendable {\n    public let userZoomFactor: Double\n    public let requiredEISScale: Double\n    /// Effective framing magnification in the final video (`max(userZoomFactor, requiredEISScale)`).\n    public let effectiveOutputZoom: Double\n    /// Pre-EIS hardware sensor zoom (`max(1.0, effectiveOutputZoom / requiredEISScale)`), leaving optical margin pixels for Metal EIS.\n    public let hardwareSensorZoom: Double\n    /// Extra zoom-in forced solely by EIS beyond user's requested zoom (`1.0` when user zoom covers all EIS margin).\n    public let extraZoomAddedForEIS: Double\n    /// Fraction (`0.0...1.0`) of required EIS margin harvested for FREE from user's manual zoom-in.\n    public let harvestedZoomMarginRatio: Double\n\n    public static let neutral = SpatialZoomStabilizationSplit(\n        userZoomFactor: 1.0,\n        requiredEISScale: 1.0,\n        effectiveOutputZoom: 1.0,\n        hardwareSensorZoom: 1.0,\n        extraZoomAddedForEIS: 1.0,\n        harvestedZoomMarginRatio: 0.0\n    )\n\n    public static func resolve(userZoomFactor rawUserZoom: Double, requiredEISScale rawEIS: Double) -> SpatialZoomStabilizationSplit {\n        let userZoom = max(1.0, rawUserZoom)\n        let eis = max(1.0, rawEIS)\n        let effective = max(userZoom, eis)\n        let hwZoom = max(1.0, effective / eis)\n        let extra = effective / userZoom\n        let neededMargin = max(0.0, eis - 1.0)\n        let userMargin = max(0.0, userZoom - 1.0)\n        let harvestedRatio: Double = neededMargin > 1e-6\n            ? min(1.0, userMargin / neededMargin)\n            : 1.0\n        return SpatialZoomStabilizationSplit(\n            userZoomFactor: userZoom,\n            requiredEISScale: eis,\n            effectiveOutputZoom: effective,\n            hardwareSensorZoom: hwZoom,\n            extraZoomAddedForEIS: extra,\n            harvestedZoomMarginRatio: harvestedRatio\n        )\n    }\n}\n\n/// Stereo-locked dynamic EIS output applied identically to BOTH Left (Wide) and Right (Ultra-Wide)\n/// cameras inside `StereoRectify.metal` so zero inter-eye roll/pitch disparity can ever occur.\npublic struct DynamicEISFrameOutput: Equatable, Sendable {\n    /// Active stabilization policy (`.dockedPro`, `.staticTripodDetected`, or `.handheldSafe`).\n    public let policy: SpatialStabilizationPolicy\n    /// Total active EIS crop magnification (`1.03...1.18`, capped at `1.14` when at `1.0x`, or harvesting manual zoom up to `1.18`!).\n    public let cropScale: Double\n    /// How user manual zoom and EIS margin split between hardware sensor zoom and Metal stabilization crop.\n    public let zoomSplit: SpatialZoomStabilizationSplit\n    /// Shared stereo-locked roll compensation angle in radians.\n    public let compRollRadians: Double\n    /// Shared stereo-locked horizontal/vertical translation in `[-1, 1]` centered NDC coordinates.\n    public let compShiftX: Double\n    public let compShiftY: Double\n    /// Smoothed RMS angular velocity (`rad/s`) from 100Hz gyro stream.\n    public let rmsAngularSpeedRadPerSec: Double\n    /// True when handheld shake is high enough to warrant a subtle HUD notice.\n    public let isHighShakeWarning: Bool\n\n    public static let neutral = DynamicEISFrameOutput(\n        policy: .handheldSafe,\n        cropScale: 1.0,\n        zoomSplit: .neutral,\n        compRollRadians: 0,\n        compShiftX: 0,\n        compShiftY: 0,\n        rmsAngularSpeedRadPerSec: 0,\n        isHighShakeWarning: false\n    )\n\n    public init(\n        policy: SpatialStabilizationPolicy = .handheldSafe,\n        cropScale: Double,\n        zoomSplit: SpatialZoomStabilizationSplit? = nil,\n        compRollRadians: Double,\n        compShiftX: Double,\n        compShiftY: Double,\n        rmsAngularSpeedRadPerSec: Double,\n        isHighShakeWarning: Bool\n    ) {\n        self.policy = policy\n        self.cropScale = cropScale\n        self.zoomSplit = zoomSplit ?? SpatialZoomStabilizationSplit.resolve(userZoomFactor: 1.0, requiredEISScale: cropScale)\n        self.compRollRadians = compRollRadians\n        self.compShiftX = compShiftX\n        self.compShiftY = compShiftY\n        self.rmsAngularSpeedRadPerSec = rmsAngularSpeedRadPerSec\n        self.isHighShakeWarning = isHighShakeWarning\n    }\n\n    /// True when the user's manual zoom-in already supplies 100% of the stabilization margin for free.\n    public var isUsingHarvestedUserZoomMargin: Bool {\n        zoomSplit.harvestedZoomMarginRatio >= 0.99 && zoomSplit.userZoomFactor > 1.01\n    }\n\n    /// Shared `1.15×` Spatial 3D Crop Budget Pool:\n    /// - **Handheld (`.handheldSafe`)**: Auto-Zoom is hard-locked to **`1.0×`**, reserving 100% of crop headroom for stabilization!\n    /// - **Docked / Auto-Tripod (`.dockedPro` / `.staticTripodDetected`)**: Dynamic EIS claims 3–5% first;\n    ///   Auto-Zoom receives remaining budget capped at **`1.05×`** in 4K 30fps or **`1.10×`** in 1080p.\n    public func remainingSpatialAutoZoomCap(is4KMode: Bool) -> Double {\n        guard policy.isStabilizedSupport else { return 1.0 }\n        let totalBudget = SpatialDynamicEISController.sharedSpatialCropBudget\n        let remaining = max(1.0, totalBudget / max(1.0, cropScale))\n        return is4KMode ? min(1.05, remaining) : min(1.10, remaining)\n    }\n\n    /// Active EIS margin percentage (`3%...18%`) for HUD telemetry.\n    public var marginPercent: Int {\n        Int(((cropScale - 1.0) * 100.0).rounded())\n    }\n}\n\n/// Pure-Swift 100Hz Gyro Quaternion Interpolator + Asymmetric-Damping Dynamic EIS Controller\n/// designed specifically for iPhone 15 Pro Spatial 3D (`Wide + Ultra-Wide`) capture:\n/// - **DockKit-aware + Auto-Tripod policy**:\n///   - `.dockedPro`: `3%` (`1.03×`) steady -> `5%` (`1.05×`) active gimbal pan.\n///   - `.handheldSafe` (default undocked): conservative Apple-like `10%` (`1.10×`) base -> up to `14%` (`1.14×`) hard ceiling; Auto-Zoom locked `1.0×`.\n///   - `.staticTripodDetected`: if undocked AND 100Hz gyro RMS `< 0.02 rad/s` continuously for `>= 2.0s`, smoothly relaxes toward `4%` (`1.04×`);\n///     any pickup motion (`>= 0.06 rad/s`) immediately restores `.handheldSafe` with smooth `~150–180ms` S-curve ramp (zero Vision Pro jump!).\n/// - **Asymmetric \"Fast Attack / Slow S-Curve Release\"**: `~120ms` tau (`~180ms` settle) protects edges against black borders\n///   and smooths mid-recording undocking, while `~2.0s` slow release eliminates Vision Pro 3D zoom-breathing nausea.\n/// - **PTS-Synced Quaternion SLERP**: interpolates exact frame exposure attitude from a 120-sample 100Hz IMU ring buffer.\npublic struct SpatialDynamicEISController: Sendable {\n    public static let dockedSteadyBaseScale: Double = 1.03\n    public static let dockedPanBaseScale: Double = 1.05\n    public static let staticTripodBaseScale: Double = 1.04\n    public static let handheldSteadyBaseScale: Double = 1.10\n    public static let maxEISCropScale: Double = 1.14\n    /// When the user has already manually zoomed in (`>= 1.15x`), we can safely harvest up to `18%`\n    /// of their existing software crop redundancy for stronger handheld stabilization at zero extra zoom cost!\n    public static let maxHarvestedManualZoomEISScale: Double = 1.18\n    public static let sharedSpatialCropBudget: Double = 1.15\n    public static let attackTimeConstantSeconds: Double = 0.22\n    public static let releaseTimeConstantSeconds: Double = 2.4\n    public static let highShakeWarningThresholdRadPerSec: Double = 0.85\n    public static let tripodStillnessThresholdRadPerSec: Double = 0.02\n    public static let tripodPickupThresholdRadPerSec: Double = 0.06\n    public static let tripodStillnessSustainSeconds: TimeInterval = 2.0\n\n    private var ringBuffer: [GyroMotionSample] = []\n    private let maxSamples: Int = 120\n    private var smoothedAttitude: GyroQuaternion?\n    private var currentCropScale: Double = 1.10\n    private var currentCropVelocity: Double = 0.0\n    private var smoothedRMSRadPerSec: Double = 0.0\n    private var lastEvaluatedPTS: TimeInterval?\n    private var stillnessStartedAt: TimeInterval?\n    public private(set) var activePolicy: SpatialStabilizationPolicy = .handheldSafe\n\n    public init(initialScale: Double = SpatialDynamicEISController.handheldSteadyBaseScale) {\n        self.currentCropScale = min(max(initialScale, 1.0), Self.maxEISCropScale)\n    }\n\n    public mutating func reset(isDocked: Bool = false) {\n        ringBuffer.removeAll(keepingCapacity: true)\n        smoothedAttitude = nil\n        activePolicy = isDocked ? .dockedPro : .handheldSafe\n        currentCropScale = isDocked ? Self.dockedSteadyBaseScale : Self.handheldSteadyBaseScale\n        currentCropVelocity = 0.0\n        smoothedRMSRadPerSec = 0.0\n        lastEvaluatedPTS = nil\n        stillnessStartedAt = nil\n    }\n\n    /// Appends a new 100Hz IMU sample to the ring buffer.\n    public mutating func ingest(_ sample: GyroMotionSample) {\n        if let last = ringBuffer.last, sample.timestamp < last.timestamp {\n            return\n        }\n        ringBuffer.append(sample)\n        if ringBuffer.count > maxSamples {\n            ringBuffer.removeFirst(ringBuffer.count - maxSamples)\n        }\n        let speed = sample.angularSpeedRadPerSec\n        smoothedRMSRadPerSec = smoothedRMSRadPerSec * 0.82 + speed * 0.18\n    }\n\n    /// Interpolates exact attitude quaternion & angular rate at `pts` using SLERP on the 100Hz ring buffer.\n    public func interpolatedSample(atPTS pts: TimeInterval) -> GyroMotionSample? {\n        guard !ringBuffer.isEmpty else { return nil }\n        if ringBuffer.count == 1 || pts <= ringBuffer[0].timestamp {\n            return ringBuffer[0]\n        }\n        if let last = ringBuffer.last, pts >= last.timestamp {\n            return last\n        }\n        // Binary search for bracketing samples\n        var lo = 0\n        var hi = ringBuffer.count - 1\n        while lo + 1 < hi {\n            let mid = (lo + hi) / 2\n            if ringBuffer[mid].timestamp <= pts {\n                lo = mid\n            } else {\n                hi = mid\n            }\n        }\n        let a = ringBuffer[lo]\n        let b = ringBuffer[hi]\n        let span = b.timestamp - a.timestamp\n        guard span > 1e-6 else { return b }\n        let t = min(max((pts - a.timestamp) / span, 0.0), 1.0)\n        return GyroMotionSample(\n            timestamp: pts,\n            attitude: a.attitude.slerp(to: b.attitude, t: t),\n            rotationRateX: a.rotationRateX + (b.rotationRateX - a.rotationRateX) * t,\n            rotationRateY: a.rotationRateY + (b.rotationRateY - a.rotationRateY) * t,\n            rotationRateZ: a.rotationRateZ + (b.rotationRateZ - a.rotationRateZ) * t\n        )\n    }\n\n    /// Maps CoreMotion device-frame residual Euler angles (defined in Portrait: X=right, Y=up, Z=out-of-screen)\n    /// into back-camera sensor image axes (`sensorYaw` -> horizontal X shift, `sensorPitch` -> vertical Y shift, `sensorRoll` -> optical Z roll).\n    public static func mapDeviceResidualToSensorAxes(\n        euler: (roll: Double, pitch: Double, yaw: Double),\n        orientation: DeviceOrientation\n    ) -> (sensorYaw: Double, sensorPitch: Double, sensorRoll: Double) {\n        switch orientation {\n        case .landscapeLeft:\n            // Native back-camera landscape (USB-C right): device X is vertical -> pan around X shifts image horizontally;\n            // device Y is horizontal -> tilt around Y shifts image vertically.\n            return (sensorYaw: euler.pitch, sensorPitch: -euler.yaw, sensorRoll: euler.roll)\n        case .landscapeRight:\n            // Upside-down landscape (180° in-plane): X/Y flip sign while Z roll stays identical.\n            return (sensorYaw: -euler.pitch, sensorPitch: euler.yaw, sensorRoll: euler.roll)\n        case .portrait:\n            return (sensorYaw: euler.yaw, sensorPitch: euler.pitch, sensorRoll: euler.roll)\n        case .portraitUpsideDown:\n            return (sensorYaw: -euler.yaw, sensorPitch: -euler.pitch, sensorRoll: euler.roll)\n        }\n    }\n\n    /// Evaluates stereo-locked Dynamic EIS scale & shared homography compensation for a synchronized stereo frame.\n    /// Automatically harvests any manual zoom-in redundancy (`userZoomFactor > 1.0`) for stabilization first!\n    public mutating func evaluateFrame(\n        pts: TimeInterval,\n        isDocked: Bool,\n        dockKitCommandedSpeedDegPerSec: Double = 0.0,\n        userZoomFactor: Double = 1.0,\n        orientation: DeviceOrientation = .landscapeLeft,\n        horizontalFOVDegrees: Double = 63.4\n    ) -> DynamicEISFrameOutput {\n        let dt: Double = {\n            if let prev = lastEvaluatedPTS {\n                return min(max(pts - prev, 1.0 / 120.0), 0.25)\n            }\n            return 1.0 / 30.0\n        }()\n        lastEvaluatedPTS = pts\n\n        let sample = interpolatedSample(atPTS: pts)\n        // Use strictly low-pass smoothed gyro RMS (never raw single-sample spikes!) so gentle handheld\n        // micro-tremors never cause sudden momentary zoom/crop twitches!\n        let rms = smoothedRMSRadPerSec\n\n        // 1. Resolve Stabilization Policy: DockKit (.dockedPro) > Auto-Tripod (< 0.02 rad/s for >= 2s) > Default Handheld (.handheldSafe)\n        let policy: SpatialStabilizationPolicy\n        if isDocked {\n            stillnessStartedAt = nil\n            policy = .dockedPro\n        } else if sample != nil && rms < Self.tripodStillnessThresholdRadPerSec {\n            if let started = stillnessStartedAt {\n                policy = (pts - started) >= Self.tripodStillnessSustainSeconds\n                    ? .staticTripodDetected\n                    : activePolicy == .staticTripodDetected ? .staticTripodDetected : .handheldSafe\n            } else {\n                stillnessStartedAt = pts\n                policy = .handheldSafe\n            }\n        } else if activePolicy == .staticTripodDetected && rms < Self.tripodPickupThresholdRadPerSec {\n            // Small hysteresis band (0.02..0.06 rad/s) prevents flicker from gentle taps on tripod\n            policy = .staticTripodDetected\n        } else {\n            stillnessStartedAt = nil\n            policy = .handheldSafe\n        }\n        activePolicy = policy\n\n        // 2. Target crop scale driven by active policy + gyro RMS angular velocity (capped strictly at 1.14x!)\n        let baseScale: Double = {\n            switch policy {\n            case .dockedPro:\n                return abs(dockKitCommandedSpeedDegPerSec) >= 18.0\n                    ? Self.dockedPanBaseScale\n                    : Self.dockedSteadyBaseScale\n            case .staticTripodDetected:\n                return Self.staticTripodBaseScale\n            case .handheldSafe:\n                return Self.handheldSteadyBaseScale\n            }\n        }()\n        // When user manually zoomed in past 1.14x, allow harvesting up to 18% of their existing crop redundancy\n        // for stronger handheld shake cancellation without adding ANY extra zoom-in!\n        let clampedUserZoom = max(1.0, userZoomFactor)\n        let dynamicCeiling = min(Self.maxHarvestedManualZoomEISScale, max(Self.maxEISCropScale, clampedUserZoom))\n        let shakeContribution: Double = {\n            switch policy {\n            case .dockedPro:\n                // DockKit gimbal keeps EIS strictly within 3–5% (`1.03...1.05`) to maximize 4K pixels!\n                let excess = max(0.0, rms - 0.18)\n                return min(max(0.0, Self.dockedPanBaseScale - baseScale), excess * 0.045)\n            case .staticTripodDetected:\n                return 0.0\n            case .handheldSafe:\n                // Gentle deadband (`0.28 rad/s`) keeps mild handheld sway at a rock-steady 10% crop with ZERO pumping!\n                let excess = max(0.0, rms - 0.28)\n                let maxExtra = max(0.04, dynamicCeiling - Self.handheldSteadyBaseScale)\n                return min(maxExtra, excess * 0.055)\n            }\n        }()\n        let policyCeiling = policy == .dockedPro ? Self.dockedPanBaseScale : dynamicCeiling\n        let targetScale = min(policyCeiling, max(baseScale, baseScale + shakeContribution))\n\n        // 3. Critically-damped 2nd-order smooth S-curve spring (C1 continuous velocity — ZERO momentary twitch!):\n        //    Silky attack (`tau = 0.22s`) protects edges smoothly; slow release (`tau = 2.4s`) prevents 3D zoom-breathing.\n        let tau = targetScale > currentCropScale\n            ? Self.attackTimeConstantSeconds\n            : Self.releaseTimeConstantSeconds\n        let omega = 2.0 / max(0.05, tau)\n        let displacement = currentCropScale - targetScale\n        let expFactor = exp(-omega * dt)\n        let nextDisplacement = (displacement + (currentCropVelocity + omega * displacement) * dt) * expFactor\n        currentCropVelocity = (currentCropVelocity - omega * (currentCropVelocity + omega * displacement) * dt) * expFactor\n        currentCropScale = min(dynamicCeiling, max(1.0, targetScale + nextDisplacement))\n\n        let zoomSplit = SpatialZoomStabilizationSplit.resolve(\n            userZoomFactor: clampedUserZoom,\n            requiredEISScale: currentCropScale\n        )\n\n        // 4. High-pass attitude stabilizer: smooth reference follows intentional pan, residual cancels hand tremor\n        var compRoll = 0.0\n        var compShiftX = 0.0\n        var compShiftY = 0.0\n\n        if let currentQ = sample?.attitude {\n            let smoothAlpha = 1.0 - exp(-dt / 0.35)\n            let refQ: GyroQuaternion\n            if let prevSmooth = smoothedAttitude {\n                refQ = prevSmooth.slerp(to: currentQ, t: smoothAlpha)\n            } else {\n                refQ = currentQ\n            }\n            smoothedAttitude = refQ\n\n            // Residual rotation needed to align current frame back to smooth trajectory\n            let residual = refQ.multiplied(by: currentQ.conjugate())\n            let deviceEuler = residual.toEulerRollPitchYaw()\n            let mapped = Self.mapDeviceResidualToSensorAxes(euler: deviceEuler, orientation: orientation)\n\n            // Maximum safe translation & roll strictly bounded inside active crop margin via C∞ soft-knee `tanh`\n            // (zero sudden wall bump / twitch when gentle handheld pan approaches edge of EIS window!)\n            let maxNormMargin = max(0.0, 1.0 - (1.0 / currentCropScale))\n            let maxShift = maxNormMargin * 0.72\n            let maxRoll = min(0.06, maxNormMargin * 0.55)\n            let fovRad = max(0.3, horizontalFOVDegrees * .pi / 180.0)\n            let rawShiftX = (mapped.sensorYaw / (fovRad * 0.5)) * 0.85\n            let rawShiftY = (mapped.sensorPitch / (fovRad * 0.32)) * 0.85\n\n            func softLimit(_ value: Double, limit: Double) -> Double {\n                guard limit > 1e-6 else { return 0.0 }\n                return limit * tanh(value / limit)\n            }\n\n            compRoll = softLimit(mapped.sensorRoll, limit: maxRoll)\n            compShiftX = softLimit(rawShiftX, limit: maxShift)\n            compShiftY = softLimit(rawShiftY, limit: maxShift)\n        }\n\n        return DynamicEISFrameOutput(\n            policy: policy,\n            cropScale: currentCropScale,\n            zoomSplit: zoomSplit,\n            compRollRadians: compRoll,\n            compShiftX: compShiftX,\n            compShiftY: compShiftY,\n            rmsAngularSpeedRadPerSec: rms,\n            isHighShakeWarning: policy == .handheldSafe && rms >= Self.highShakeWarningThresholdRadPerSec\n        )\n    }\n}\n\n/// Smooth S-curve / acceleration-limited velocity damper for DockKit motors in Spatial 3D mode.\n/// Prevents Wide vs Ultra-Wide rolling-shutter stereo skew during sudden target reversals,\n/// while preserving instant 0ms hard-braking on occlusion/drop!\npublic struct SpatialDockKitVelocityDamper: Sendable {\n    public private(set) var currentYawDegPerSec: Double = 0.0\n    public private(set) var currentPitchDegPerSec: Double = 0.0\n    private var currentYawAccelDegPerSec2: Double = 0.0\n    private var currentPitchAccelDegPerSec2: Double = 0.0\n    private var lastUpdateTimestamp: TimeInterval?\n\n    public init() {}\n\n    public mutating func resetToZero() {\n        currentYawDegPerSec = 0.0\n        currentPitchDegPerSec = 0.0\n        currentYawAccelDegPerSec2 = 0.0\n        currentPitchAccelDegPerSec2 = 0.0\n        lastUpdateTimestamp = nil\n    }\n\n    public mutating func step(\n        targetYawDegPerSec: Double,\n        targetPitchDegPerSec: Double,\n        isSpatial3D: Bool,\n        timestamp: TimeInterval\n    ) -> (yawDegPerSec: Double, pitchDegPerSec: Double) {\n        let dt: Double = {\n            if let prev = lastUpdateTimestamp {\n                return min(max(timestamp - prev, 1.0 / 60.0), 0.25)\n            }\n            return 0.08\n        }()\n        lastUpdateTimestamp = timestamp\n\n        // Jerk-limited S-curve acceleration shaping in Spatial 3D eliminates Wide/UltraWide rolling-shutter skew\n        // during sudden reversals while still reaching maxAccel smoothly within ~0.1s.\n        let maxAccel: Double = isSpatial3D ? 95.0 : 240.0\n        let maxJerk: Double = maxAccel * 10.0\n        let maxAccelDelta = maxJerk * dt\n\n        func sCurveStep(_ vel: Double, accel: inout Double, toward target: Double) -> Double {\n            let diff = target - vel\n            let desiredAccel = min(max(diff / dt, -maxAccel), maxAccel)\n            let accelDiff = desiredAccel - accel\n            if abs(accelDiff) <= maxAccelDelta {\n                accel = desiredAccel\n            } else {\n                accel += (accelDiff > 0 ? maxAccelDelta : -maxAccelDelta)\n            }\n            accel = min(max(accel, -maxAccel), maxAccel)\n            let nextVel = vel + accel * dt\n            // Never overshoot target when closing in\n            if (diff > 0 && nextVel > target) || (diff < 0 && nextVel < target) {\n                accel = 0.0\n                return target\n            }\n            return nextVel\n        }\n\n        currentYawDegPerSec = sCurveStep(currentYawDegPerSec, accel: &currentYawAccelDegPerSec2, toward: targetYawDegPerSec)\n        currentPitchDegPerSec = sCurveStep(currentPitchDegPerSec, accel: &currentPitchAccelDegPerSec2, toward: targetPitchDegPerSec)\n        return (currentYawDegPerSec, currentPitchDegPerSec)\n    }\n}\n\n/// Active Spatial 3D optical safety alerts shown gently in the HUD (never blocking recording!).\npublic enum SpatialSafetyAlert: Equatable, Hashable, Sendable {\n    /// Ultra-Wide f/2.2 ISO > 1000 sustained >= 2.0s in Spatial 3D HDR (risk of right-eye noise binocular rivalry).\n    case lowLightBinocularRivalry(ultraWideISO: Int)\n    /// Tracked subject fills too much of frame (< 0.8m) in Spatial 3D (vergence-accommodation discomfort).\n    case subjectTooClose\n    /// Handheld gyro shake exceeds comfortable 3D threshold (Dynamic EIS expanded toward 12–14%).\n    case handheldHighShake(eisPercent: Int)\n\n    public func localizedBanner(for language: CameraDuoLanguage) -> String {\n        switch (self, language.resolved) {\n        case (.lowLightBinocularRivalry(let iso), .en):\n            return \"Low Light (UW ISO \\(iso)) · Add light or switch SDR\"\n        case (.lowLightBinocularRivalry(let iso), .ja):\n            return \"低照度 (超広角 ISO \\(iso)) · 照明追加またはSDR推奨\"\n        case (.lowLightBinocularRivalry(let iso), .ko):\n            return \"저조도 (초광각 ISO \\(iso)) · 조명 보강 또는 SDR 권장\"\n        case (.lowLightBinocularRivalry(let iso), _):\n            return \"低光提醒 (超廣角 ISO \\(iso)) · 建議補光或切換 SDR\"\n\n        case (.subjectTooClose, .en):\n            return \"Subject Too Close (< 0.8m) · Step back for 3D comfort\"\n        case (.subjectTooClose, .ja):\n            return \"被写体が近すぎます (< 0.8m) · 少し離れてください\"\n        case (.subjectTooClose, .ko):\n            return \"피사체가 너무 가까움 (< 0.8m) · 약간 물러서세요\"\n        case (.subjectTooClose, _):\n            return \"主體過近 (< 0.8m) · 建議稍退避免立體重影\"\n\n        case (.handheldHighShake(let pct), .en):\n            return \"High Shake · Dynamic EIS \\(pct)%\"\n        case (.handheldHighShake(let pct), .ja):\n            return \"手ブレ大 · 動的EIS \\(pct)%\"\n        case (.handheldHighShake(let pct), .ko):\n            return \"흔들림 큼 · 동적 EIS \\(pct)%\"\n        case (.handheldHighShake(let pct), _):\n            return \"晃動較劇 · 動態防抖已擴張 \\(pct)%\"\n        }\n    }\n}\n\n/// Pure-Swift stateful evaluator for Spatial 3D safety guardrails (Ultra-Wide ISO rivalry, close-subject vergence, high shake).\npublic struct SpatialSafetyMonitor: Sendable {\n    public static let ultraWideISOThreshold: Double = 1000.0\n    public static let ultraWideISOSustainSeconds: TimeInterval = 2.0\n\n    private var highISOStartedAt: TimeInterval?\n\n    public init() {}\n\n    public mutating func reset() {\n        highISOStartedAt = nil\n    }\n\n    public mutating func evaluate(\n        isSpatial3D: Bool,\n        isHDR: Bool,\n        ultraWideISO: Double?,\n        trackedSubjectBox: NormalizedRect?,\n        eisOutput: DynamicEISFrameOutput,\n        now: TimeInterval\n    ) -> [SpatialSafetyAlert] {\n        guard isSpatial3D else {\n            highISOStartedAt = nil\n            return []\n        }\n\n        var alerts: [SpatialSafetyAlert] = []\n\n        // 1. Ultra-Wide Low-Light Binocular Rivalry (ISO > 1000 sustained >= 2.0s in HDR)\n        if isHDR, let iso = ultraWideISO, iso > Self.ultraWideISOThreshold {\n            if let started = highISOStartedAt {\n                if (now - started) >= Self.ultraWideISOSustainSeconds {\n                    alerts.append(.lowLightBinocularRivalry(ultraWideISO: Int(iso.rounded())))\n                }\n            } else {\n                highISOStartedAt = now\n            }\n        } else {\n            highISOStartedAt = nil\n        }\n\n        // 2. Close-Subject Vergence-Accommodation Warning (< ~0.8m on 24mm Wide)\n        if let box = trackedSubjectBox,\n           (box.width >= 0.56 || box.height >= 0.72 || box.area >= 0.34) {\n            alerts.append(.subjectTooClose)\n        }\n\n        // 3. Handheld Heavy Shake Notice\n        if eisOutput.isHighShakeWarning {\n            alerts.append(.handheldHighShake(eisPercent: eisOutput.marginPercent))\n        }\n\n        return alerts\n    }\n}\n\n/// Thermal dynamic bitrate scaling so 4K 30fps HDR keeps full resolution under `.serious` thermal load\n/// (e.g. DockKit MagSafe charging + 4K HDR) by cutting encoder pressure 35% instead of aborting!\npublic enum ThermalBitrateGuard {\n    public static func adjustedBitrateMbps(baseMbps: Double, thermalLevel: ThermalLevel) -> Double {\n        let factor: Double\n        switch thermalLevel {\n        case .nominal, .fair: factor = 1.0\n        case .serious:        factor = 0.65\n        case .critical:       factor = 0.50\n        }\n        return max(12.0, (baseMbps * factor).rounded())\n    }\n}\n"
+      "sourceCode": "import Foundation\n\n/// Unit quaternion representing 3D device attitude (`CMQuaternion`-compatible layout).\npublic struct GyroQuaternion: Equatable, Codable, Sendable {\n    public var x: Double\n    public var y: Double\n    public var z: Double\n    public var w: Double\n\n    public static let identity = GyroQuaternion(x: 0, y: 0, z: 0, w: 1)\n\n    public init(x: Double, y: Double, z: Double, w: Double) {\n        self.x = x\n        self.y = y\n        self.z = z\n        self.w = w\n    }\n\n    /// Builds a unit quaternion from Euler angles in radians using camera-aligned axes:\n    /// X = pitch, Y = yaw, Z = roll (optical axis), composed as `R_z(roll) * R_y(yaw) * R_x(pitch)`.\n    public static func fromEuler(roll: Double, pitch: Double, yaw: Double) -> GyroQuaternion {\n        let cx = cos(pitch * 0.5), sx = sin(pitch * 0.5)\n        let cy = cos(yaw * 0.5), sy = sin(yaw * 0.5)\n        let cz = cos(roll * 0.5), sz = sin(roll * 0.5)\n        return GyroQuaternion(\n            x: sx * cy * cz - cx * sy * sz,\n            y: cx * sy * cz + sx * cy * sz,\n            z: cx * cy * sz - sx * sy * cz,\n            w: cx * cy * cz + sx * sy * sz\n        ).normalized()\n    }\n\n    public func normalized() -> GyroQuaternion {\n        let mag = sqrt(x * x + y * y + z * z + w * w)\n        guard mag > 1e-9 else { return .identity }\n        return GyroQuaternion(x: x / mag, y: y / mag, z: z / mag, w: w / mag)\n    }\n\n    public func conjugate() -> GyroQuaternion {\n        GyroQuaternion(x: -x, y: -y, z: -z, w: w)\n    }\n\n    public func multiplied(by rhs: GyroQuaternion) -> GyroQuaternion {\n        GyroQuaternion(\n            x: w * rhs.x + x * rhs.w + y * rhs.z - z * rhs.y,\n            y: w * rhs.y - x * rhs.z + y * rhs.w + z * rhs.x,\n            z: w * rhs.z + x * rhs.y - y * rhs.x + z * rhs.w,\n            w: w * rhs.w - x * rhs.x - y * rhs.y - z * rhs.z\n        ).normalized()\n    }\n\n    /// Spherical linear interpolation (SLERP) with shortest-arc hemisphere alignment.\n    public func slerp(to other: GyroQuaternion, t rawT: Double) -> GyroQuaternion {\n        let t = min(max(rawT, 0.0), 1.0)\n        var dot = x * other.x + y * other.y + z * other.z + w * other.w\n        var target = other\n        if dot < 0 {\n            dot = -dot\n            target = GyroQuaternion(x: -other.x, y: -other.y, z: -other.z, w: -other.w)\n        }\n        if dot > 0.9995 {\n            return GyroQuaternion(\n                x: x + (target.x - x) * t,\n                y: y + (target.y - y) * t,\n                z: z + (target.z - z) * t,\n                w: w + (target.w - w) * t\n            ).normalized()\n        }\n        let theta0 = acos(min(max(dot, -1.0), 1.0))\n        let sinTheta0 = sin(theta0)\n        guard sinTheta0 > 1e-6 else { return normalized() }\n        let s0 = sin((1.0 - t) * theta0) / sinTheta0\n        let s1 = sin(t * theta0) / sinTheta0\n        return GyroQuaternion(\n            x: s0 * x + s1 * target.x,\n            y: s0 * y + s1 * target.y,\n            z: s0 * z + s1 * target.z,\n            w: s0 * w + s1 * target.w\n        ).normalized()\n    }\n\n    /// Extracts roll (Z), pitch (X), yaw (Y) residual angles in radians for small-angle stereo homography.\n    public func toEulerRollPitchYaw() -> (roll: Double, pitch: Double, yaw: Double) {\n        let sinrCosp = 2.0 * (w * x + y * z)\n        let cosrCosp = 1.0 - 2.0 * (x * x + y * y)\n        let pitch = atan2(sinrCosp, cosrCosp)\n\n        let sinp = min(max(2.0 * (w * y - z * x), -1.0), 1.0)\n        let yaw = asin(sinp)\n\n        let sinyCosp = 2.0 * (w * z + x * y)\n        let cosyCosp = 1.0 - 2.0 * (y * y + z * z)\n        let roll = atan2(sinyCosp, cosyCosp)\n        return (roll: roll, pitch: pitch, yaw: yaw)\n    }\n}\n\n/// A single 100Hz IMU sample pushed from `CMMotionManager.startDeviceMotionUpdates`.\npublic struct GyroMotionSample: Equatable, Sendable {\n    public let timestamp: TimeInterval\n    public let attitude: GyroQuaternion\n    public let rotationRateX: Double\n    public let rotationRateY: Double\n    public let rotationRateZ: Double\n\n    public var angularSpeedRadPerSec: Double {\n        sqrt(rotationRateX * rotationRateX + rotationRateY * rotationRateY + rotationRateZ * rotationRateZ)\n    }\n\n    public init(\n        timestamp: TimeInterval,\n        attitude: GyroQuaternion,\n        rotationRateX: Double,\n        rotationRateY: Double,\n        rotationRateZ: Double\n    ) {\n        self.timestamp = timestamp\n        self.attitude = attitude.normalized()\n        self.rotationRateX = rotationRateX\n        self.rotationRateY = rotationRateY\n        self.rotationRateZ = rotationRateZ\n    }\n}\n\n/// Active Spatial 3D stabilization policy driven strictly by DockKit gimbal connection state\n/// (`DockAccessoryManager.shared.accessoryStateChanges`). Never auto-switches from gyro stillness!\npublic enum SpatialStabilizationPolicy: String, Equatable, Codable, Sendable {\n    /// DockKit gimbal connected (`.docked`): low 3–5% EIS margin, max 4K pixel retention, auto-unlocks Route B 4K 30fps HDR.\n    case dockedPro = \"docked-pro\"\n    /// Undocked handheld mode: conservative 10–14% EIS margin (up to 18% when harvesting manual zoom-in redundancy).\n    case handheldSafe = \"handheld-safe\"\n\n    public var isStabilizedSupport: Bool {\n        self == .dockedPro\n    }\n\n    public func localizedBadge(for language: CameraDuoLanguage) -> String {\n        switch (self, language.resolved) {\n        case (.dockedPro, .en): return \"DockKit Pro\"\n        case (.dockedPro, .ja): return \"DockKit Pro\"\n        case (.dockedPro, .ko): return \"DockKit Pro\"\n        case (.dockedPro, _): return \"雲台解放\"\n\n        case (.handheldSafe, .en): return \"Handheld Safe\"\n        case (.handheldSafe, .ja): return \"手持ち安定\"\n        case (.handheldSafe, .ko): return \"핸드헬드 안전\"\n        case (.handheldSafe, _): return \"手持防抖\"\n        }\n    }\n}\n\n/// Computes how user manual zoom (`>= 1.0x`) and required EIS margin share the exact same crop budget\n/// so manual digital zoom headroom is harvested for FREE stabilization with zero double-cropping:\n/// - **Stabilized (`.dockedPro` / `.staticTripodDetected`)** at `1.0x`: zooms OUT wider (`1.03x–1.05x`).\n/// - **Handheld (`.handheldSafe`)** at `1.0x`: automatically zooms IN (`1.10x–1.14x`) to carve out EIS margin.\n/// - **User manually zoomed in (e.g. `1.2x` or `2.0x`)**: existing zoom redundancy is harvested directly\n///   for EIS (`extraZoomAddedForEIS == 1.0`), avoiding stacked crop penalty!\npublic struct SpatialZoomStabilizationSplit: Equatable, Sendable {\n    public let userZoomFactor: Double\n    public let requiredEISScale: Double\n    /// Effective framing magnification in the final video (`max(userZoomFactor, requiredEISScale)`).\n    public let effectiveOutputZoom: Double\n    /// Pre-EIS hardware sensor zoom (`max(1.0, effectiveOutputZoom / requiredEISScale)`), leaving optical margin pixels for Metal EIS.\n    public let hardwareSensorZoom: Double\n    /// Extra zoom-in forced solely by EIS beyond user's requested zoom (`1.0` when user zoom covers all EIS margin).\n    public let extraZoomAddedForEIS: Double\n    /// Fraction (`0.0...1.0`) of required EIS margin harvested for FREE from user's manual zoom-in.\n    public let harvestedZoomMarginRatio: Double\n\n    public static let neutral = SpatialZoomStabilizationSplit(\n        userZoomFactor: 1.0,\n        requiredEISScale: 1.0,\n        effectiveOutputZoom: 1.0,\n        hardwareSensorZoom: 1.0,\n        extraZoomAddedForEIS: 1.0,\n        harvestedZoomMarginRatio: 0.0\n    )\n\n    public static func resolve(userZoomFactor rawUserZoom: Double, requiredEISScale rawEIS: Double) -> SpatialZoomStabilizationSplit {\n        let userZoom = max(1.0, rawUserZoom)\n        let eis = max(1.0, rawEIS)\n        let effective = max(userZoom, eis)\n        let hwZoom = max(1.0, effective / eis)\n        let extra = effective / userZoom\n        let neededMargin = max(0.0, eis - 1.0)\n        let userMargin = max(0.0, userZoom - 1.0)\n        let harvestedRatio: Double = neededMargin > 1e-6\n            ? min(1.0, userMargin / neededMargin)\n            : 1.0\n        return SpatialZoomStabilizationSplit(\n            userZoomFactor: userZoom,\n            requiredEISScale: eis,\n            effectiveOutputZoom: effective,\n            hardwareSensorZoom: hwZoom,\n            extraZoomAddedForEIS: extra,\n            harvestedZoomMarginRatio: harvestedRatio\n        )\n    }\n}\n\n/// Stereo-locked dynamic EIS output applied identically to BOTH Left (Wide) and Right (Ultra-Wide)\n/// cameras inside `StereoRectify.metal` so zero inter-eye roll/pitch disparity can ever occur.\npublic struct DynamicEISFrameOutput: Equatable, Sendable {\n    /// Active stabilization policy (`.dockedPro` or `.handheldSafe`).\n    public let policy: SpatialStabilizationPolicy\n    /// Total active EIS crop magnification (`1.03...1.18`, capped at `1.14` when at `1.0x`, or harvesting manual zoom up to `1.18`!).\n    public let cropScale: Double\n    /// How user manual zoom and EIS margin split between hardware sensor zoom and Metal stabilization crop.\n    public let zoomSplit: SpatialZoomStabilizationSplit\n    /// Shared stereo-locked roll compensation angle in radians.\n    public let compRollRadians: Double\n    /// Shared stereo-locked horizontal/vertical translation in `[-1, 1]` centered NDC coordinates.\n    public let compShiftX: Double\n    public let compShiftY: Double\n    /// Smoothed RMS angular velocity (`rad/s`) from 100Hz gyro stream.\n    public let rmsAngularSpeedRadPerSec: Double\n    /// True when handheld shake is high enough to warrant a subtle HUD notice.\n    public let isHighShakeWarning: Bool\n    /// Read-only suggestion flag: true when undocked & held/mounted steadily (`< 0.025 rad/s` for `>= 4.0s`)\n    /// so the HUD can offer a gentle 1-tap prompt to switch to Route B 4K 30fps HDR (never auto-switching!).\n    public let suggestsRouteB4KPrompt: Bool\n\n    public static let neutral = DynamicEISFrameOutput(\n        policy: .handheldSafe,\n        cropScale: 1.0,\n        zoomSplit: .neutral,\n        compRollRadians: 0,\n        compShiftX: 0,\n        compShiftY: 0,\n        rmsAngularSpeedRadPerSec: 0,\n        isHighShakeWarning: false,\n        suggestsRouteB4KPrompt: false\n    )\n\n    public init(\n        policy: SpatialStabilizationPolicy = .handheldSafe,\n        cropScale: Double,\n        zoomSplit: SpatialZoomStabilizationSplit? = nil,\n        compRollRadians: Double,\n        compShiftX: Double,\n        compShiftY: Double,\n        rmsAngularSpeedRadPerSec: Double,\n        isHighShakeWarning: Bool,\n        suggestsRouteB4KPrompt: Bool = false\n    ) {\n        self.policy = policy\n        self.cropScale = cropScale\n        self.zoomSplit = zoomSplit ?? SpatialZoomStabilizationSplit.resolve(userZoomFactor: 1.0, requiredEISScale: cropScale)\n        self.compRollRadians = compRollRadians\n        self.compShiftX = compShiftX\n        self.compShiftY = compShiftY\n        self.rmsAngularSpeedRadPerSec = rmsAngularSpeedRadPerSec\n        self.isHighShakeWarning = isHighShakeWarning\n        self.suggestsRouteB4KPrompt = suggestsRouteB4KPrompt\n    }\n\n    /// True when the user's manual zoom-in already supplies 100% of the stabilization margin for free.\n    public var isUsingHarvestedUserZoomMargin: Bool {\n        zoomSplit.harvestedZoomMarginRatio >= 0.99 && zoomSplit.userZoomFactor > 1.01\n    }\n\n    /// Shared `1.15×` Spatial 3D Crop Budget Pool:\n    /// - **Handheld (`.handheldSafe`)**: Auto-Zoom is hard-locked to **`1.0×`**, reserving 100% of crop headroom for stabilization!\n    /// - **Docked / Auto-Tripod (`.dockedPro` / `.staticTripodDetected`)**: Dynamic EIS claims 3–5% first;\n    ///   Auto-Zoom receives remaining budget capped at **`1.05×`** in 4K 30fps or **`1.10×`** in 1080p.\n    public func remainingSpatialAutoZoomCap(is4KMode: Bool) -> Double {\n        guard policy.isStabilizedSupport else { return 1.0 }\n        let totalBudget = SpatialDynamicEISController.sharedSpatialCropBudget\n        let remaining = max(1.0, totalBudget / max(1.0, cropScale))\n        return is4KMode ? min(1.05, remaining) : min(1.10, remaining)\n    }\n\n    /// Active EIS margin percentage (`3%...18%`) for HUD telemetry.\n    public var marginPercent: Int {\n        Int(((cropScale - 1.0) * 100.0).rounded())\n    }\n}\n\n/// Pure-Swift 100Hz Gyro Quaternion Interpolator + Asymmetric-Damping Dynamic EIS Controller\n/// designed specifically for iPhone 15 Pro Spatial 3D (`Wide + Ultra-Wide`) capture:\n/// - **DockKit-aware + Auto-Tripod policy**:\n///   - `.dockedPro`: `3%` (`1.03×`) steady -> `5%` (`1.05×`) active gimbal pan.\n///   - `.handheldSafe` (default undocked): conservative Apple-like `10%` (`1.10×`) base -> up to `14%` (`1.14×`) hard ceiling; Auto-Zoom locked `1.0×`.\n///   - `.staticTripodDetected`: if undocked AND 100Hz gyro RMS `< 0.02 rad/s` continuously for `>= 2.0s`, smoothly relaxes toward `4%` (`1.04×`);\n///     any pickup motion (`>= 0.06 rad/s`) immediately restores `.handheldSafe` with smooth `~150–180ms` S-curve ramp (zero Vision Pro jump!).\n/// - **Asymmetric \"Fast Attack / Slow S-Curve Release\"**: `~120ms` tau (`~180ms` settle) protects edges against black borders\n///   and smooths mid-recording undocking, while `~2.0s` slow release eliminates Vision Pro 3D zoom-breathing nausea.\n/// - **PTS-Synced Quaternion SLERP**: interpolates exact frame exposure attitude from a 120-sample 100Hz IMU ring buffer.\npublic struct SpatialDynamicEISController: Sendable {\n    public static let dockedSteadyBaseScale: Double = 1.03\n    public static let dockedPanBaseScale: Double = 1.05\n    public static let handheldSteadyBaseScale: Double = 1.10\n    public static let maxEISCropScale: Double = 1.14\n    /// When the user has already manually zoomed in (`>= 1.15x`), we can safely harvest up to `18%`\n    /// of their existing software crop redundancy for stronger handheld stabilization at zero extra zoom cost!\n    public static let maxHarvestedManualZoomEISScale: Double = 1.18\n    public static let sharedSpatialCropBudget: Double = 1.15\n    public static let attackTimeConstantSeconds: Double = 0.22\n    public static let releaseTimeConstantSeconds: Double = 2.4\n    public static let highShakeWarningThresholdRadPerSec: Double = 0.85\n    /// Stillness threshold & sustain duration (`4.0s`) for the non-intrusive \"Stable · Switch to 4K HDR\" HUD suggestion\n    /// (purely a 1-tap user prompt — NEVER auto-switches Route B or EIS crop!).\n    public static let steadyPromptThresholdRadPerSec: Double = 0.025\n    public static let steadyPromptCancelThresholdRadPerSec: Double = 0.06\n    public static let steadyPromptSustainSeconds: TimeInterval = 4.0\n\n    private var ringBuffer: [GyroMotionSample] = []\n    private let maxSamples: Int = 120\n    private var smoothedAttitude: GyroQuaternion?\n    private var currentCropScale: Double = 1.10\n    private var currentCropVelocity: Double = 0.0\n    private var smoothedRMSRadPerSec: Double = 0.0\n    private var lastEvaluatedPTS: TimeInterval?\n    private var stillnessStartedAt: TimeInterval?\n    private var isSteadyPromptActive: Bool = false\n    public private(set) var activePolicy: SpatialStabilizationPolicy = .handheldSafe\n\n    public init(initialScale: Double = SpatialDynamicEISController.handheldSteadyBaseScale) {\n        self.currentCropScale = min(max(initialScale, 1.0), Self.maxEISCropScale)\n    }\n\n    public mutating func reset(isDocked: Bool = false) {\n        ringBuffer.removeAll(keepingCapacity: true)\n        smoothedAttitude = nil\n        activePolicy = isDocked ? .dockedPro : .handheldSafe\n        currentCropScale = isDocked ? Self.dockedSteadyBaseScale : Self.handheldSteadyBaseScale\n        currentCropVelocity = 0.0\n        smoothedRMSRadPerSec = 0.0\n        lastEvaluatedPTS = nil\n        stillnessStartedAt = nil\n        isSteadyPromptActive = false\n    }\n\n    /// Appends a new 100Hz IMU sample to the ring buffer.\n    public mutating func ingest(_ sample: GyroMotionSample) {\n        if let last = ringBuffer.last, sample.timestamp < last.timestamp {\n            return\n        }\n        ringBuffer.append(sample)\n        if ringBuffer.count > maxSamples {\n            ringBuffer.removeFirst(ringBuffer.count - maxSamples)\n        }\n        let speed = sample.angularSpeedRadPerSec\n        smoothedRMSRadPerSec = smoothedRMSRadPerSec * 0.82 + speed * 0.18\n    }\n\n    /// Interpolates exact attitude quaternion & angular rate at `pts` using SLERP on the 100Hz ring buffer.\n    public func interpolatedSample(atPTS pts: TimeInterval) -> GyroMotionSample? {\n        guard !ringBuffer.isEmpty else { return nil }\n        if ringBuffer.count == 1 || pts <= ringBuffer[0].timestamp {\n            return ringBuffer[0]\n        }\n        if let last = ringBuffer.last, pts >= last.timestamp {\n            return last\n        }\n        // Binary search for bracketing samples\n        var lo = 0\n        var hi = ringBuffer.count - 1\n        while lo + 1 < hi {\n            let mid = (lo + hi) / 2\n            if ringBuffer[mid].timestamp <= pts {\n                lo = mid\n            } else {\n                hi = mid\n            }\n        }\n        let a = ringBuffer[lo]\n        let b = ringBuffer[hi]\n        let span = b.timestamp - a.timestamp\n        guard span > 1e-6 else { return b }\n        let t = min(max((pts - a.timestamp) / span, 0.0), 1.0)\n        return GyroMotionSample(\n            timestamp: pts,\n            attitude: a.attitude.slerp(to: b.attitude, t: t),\n            rotationRateX: a.rotationRateX + (b.rotationRateX - a.rotationRateX) * t,\n            rotationRateY: a.rotationRateY + (b.rotationRateY - a.rotationRateY) * t,\n            rotationRateZ: a.rotationRateZ + (b.rotationRateZ - a.rotationRateZ) * t\n        )\n    }\n\n    /// Maps CoreMotion device-frame residual Euler angles (defined in Portrait: X=right, Y=up, Z=out-of-screen)\n    /// into back-camera sensor image axes (`sensorYaw` -> horizontal X shift, `sensorPitch` -> vertical Y shift, `sensorRoll` -> optical Z roll).\n    public static func mapDeviceResidualToSensorAxes(\n        euler: (roll: Double, pitch: Double, yaw: Double),\n        orientation: DeviceOrientation\n    ) -> (sensorYaw: Double, sensorPitch: Double, sensorRoll: Double) {\n        switch orientation {\n        case .landscapeLeft:\n            // Native back-camera landscape (USB-C right): device X is vertical -> pan around X shifts image horizontally;\n            // device Y is horizontal -> tilt around Y shifts image vertically.\n            return (sensorYaw: euler.pitch, sensorPitch: -euler.yaw, sensorRoll: euler.roll)\n        case .landscapeRight:\n            // Upside-down landscape (180° in-plane): X/Y flip sign while Z roll stays identical.\n            return (sensorYaw: -euler.pitch, sensorPitch: euler.yaw, sensorRoll: euler.roll)\n        case .portrait:\n            return (sensorYaw: euler.yaw, sensorPitch: euler.pitch, sensorRoll: euler.roll)\n        case .portraitUpsideDown:\n            return (sensorYaw: -euler.yaw, sensorPitch: -euler.pitch, sensorRoll: euler.roll)\n        }\n    }\n\n    /// Evaluates stereo-locked Dynamic EIS scale & shared homography compensation for a synchronized stereo frame.\n    /// Automatically harvests any manual zoom-in redundancy (`userZoomFactor > 1.0`) for stabilization first!\n    public mutating func evaluateFrame(\n        pts: TimeInterval,\n        isDocked: Bool,\n        dockKitCommandedSpeedDegPerSec: Double = 0.0,\n        userZoomFactor: Double = 1.0,\n        orientation: DeviceOrientation = .landscapeLeft,\n        horizontalFOVDegrees: Double = 63.4\n    ) -> DynamicEISFrameOutput {\n        let dt: Double = {\n            if let prev = lastEvaluatedPTS {\n                return min(max(pts - prev, 1.0 / 120.0), 0.25)\n            }\n            return 1.0 / 30.0\n        }()\n        lastEvaluatedPTS = pts\n\n        let sample = interpolatedSample(atPTS: pts)\n        // Use strictly low-pass smoothed gyro RMS (never raw single-sample spikes!) so gentle handheld\n        // micro-tremors never cause sudden momentary zoom/crop twitches!\n        let rms = smoothedRMSRadPerSec\n\n        // 1. Policy is driven STRICTLY by DockKit connection (`.dockedPro` vs `.handheldSafe`) —\n        //    gyro stillness NEVER auto-switches Route B or EIS crop; instead, >= 4.0s of stillness sets a\n        //    gentle read-only suggestion flag so the user can 1-tap into Route B 4K HDR if desired!\n        let policy: SpatialStabilizationPolicy = isDocked ? .dockedPro : .handheldSafe\n        activePolicy = policy\n\n        if isDocked {\n            stillnessStartedAt = nil\n            isSteadyPromptActive = false\n        } else if sample != nil && rms < Self.steadyPromptThresholdRadPerSec {\n            if let started = stillnessStartedAt {\n                if (pts - started) >= Self.steadyPromptSustainSeconds {\n                    isSteadyPromptActive = true\n                }\n            } else {\n                stillnessStartedAt = pts\n            }\n        } else if isSteadyPromptActive && rms < Self.steadyPromptCancelThresholdRadPerSec {\n            // Small hysteresis prevents UI pill flicker on gentle taps\n        } else {\n            stillnessStartedAt = nil\n            isSteadyPromptActive = false\n        }\n\n        // 2. Target crop scale driven strictly by DockKit state + gyro RMS (never altered by stillness!)\n        let baseScale: Double = {\n            switch policy {\n            case .dockedPro:\n                return abs(dockKitCommandedSpeedDegPerSec) >= 18.0\n                    ? Self.dockedPanBaseScale\n                    : Self.dockedSteadyBaseScale\n            case .handheldSafe:\n                return Self.handheldSteadyBaseScale\n            }\n        }()\n        // When user manually zoomed in past 1.14x, allow harvesting up to 18% of their existing crop redundancy\n        // for stronger handheld shake cancellation without adding ANY extra zoom-in!\n        let clampedUserZoom = max(1.0, userZoomFactor)\n        let dynamicCeiling = min(Self.maxHarvestedManualZoomEISScale, max(Self.maxEISCropScale, clampedUserZoom))\n        let shakeContribution: Double = {\n            switch policy {\n            case .dockedPro:\n                // DockKit gimbal keeps EIS strictly within 3–5% (`1.03...1.05`) to maximize 4K pixels!\n                let excess = max(0.0, rms - 0.18)\n                return min(max(0.0, Self.dockedPanBaseScale - baseScale), excess * 0.045)\n            case .handheldSafe:\n                // Gentle deadband (`0.28 rad/s`) keeps mild handheld sway at a rock-steady 10% crop with ZERO pumping!\n                let excess = max(0.0, rms - 0.28)\n                let maxExtra = max(0.04, dynamicCeiling - Self.handheldSteadyBaseScale)\n                return min(maxExtra, excess * 0.055)\n            }\n        }()\n        let policyCeiling = policy == .dockedPro ? Self.dockedPanBaseScale : dynamicCeiling\n        let targetScale = min(policyCeiling, max(baseScale, baseScale + shakeContribution))\n\n        // 3. Critically-damped 2nd-order smooth S-curve spring (C1 continuous velocity — ZERO momentary twitch!):\n        //    Silky attack (`tau = 0.22s`) protects edges smoothly; slow release (`tau = 2.4s`) prevents 3D zoom-breathing.\n        let tau = targetScale > currentCropScale\n            ? Self.attackTimeConstantSeconds\n            : Self.releaseTimeConstantSeconds\n        let omega = 2.0 / max(0.05, tau)\n        let displacement = currentCropScale - targetScale\n        let expFactor = exp(-omega * dt)\n        let nextDisplacement = (displacement + (currentCropVelocity + omega * displacement) * dt) * expFactor\n        currentCropVelocity = (currentCropVelocity - omega * (currentCropVelocity + omega * displacement) * dt) * expFactor\n        currentCropScale = min(dynamicCeiling, max(1.0, targetScale + nextDisplacement))\n\n        let zoomSplit = SpatialZoomStabilizationSplit.resolve(\n            userZoomFactor: clampedUserZoom,\n            requiredEISScale: currentCropScale\n        )\n\n        // 4. High-pass attitude stabilizer: smooth reference follows intentional pan, residual cancels hand tremor\n        var compRoll = 0.0\n        var compShiftX = 0.0\n        var compShiftY = 0.0\n\n        if let currentQ = sample?.attitude {\n            let smoothAlpha = 1.0 - exp(-dt / 0.35)\n            let refQ: GyroQuaternion\n            if let prevSmooth = smoothedAttitude {\n                refQ = prevSmooth.slerp(to: currentQ, t: smoothAlpha)\n            } else {\n                refQ = currentQ\n            }\n            smoothedAttitude = refQ\n\n            // Residual rotation needed to align current frame back to smooth trajectory\n            let residual = refQ.multiplied(by: currentQ.conjugate())\n            let deviceEuler = residual.toEulerRollPitchYaw()\n            let mapped = Self.mapDeviceResidualToSensorAxes(euler: deviceEuler, orientation: orientation)\n\n            // Maximum safe translation & roll strictly bounded inside active crop margin via C∞ soft-knee `tanh`\n            // (zero sudden wall bump / twitch when gentle handheld pan approaches edge of EIS window!)\n            let maxNormMargin = max(0.0, 1.0 - (1.0 / currentCropScale))\n            let maxShift = maxNormMargin * 0.72\n            let maxRoll = min(0.06, maxNormMargin * 0.55)\n            let fovRad = max(0.3, horizontalFOVDegrees * .pi / 180.0)\n            let rawShiftX = (mapped.sensorYaw / (fovRad * 0.5)) * 0.85\n            let rawShiftY = (mapped.sensorPitch / (fovRad * 0.32)) * 0.85\n\n            func softLimit(_ value: Double, limit: Double) -> Double {\n                guard limit > 1e-6 else { return 0.0 }\n                return limit * tanh(value / limit)\n            }\n\n            compRoll = softLimit(mapped.sensorRoll, limit: maxRoll)\n            compShiftX = softLimit(rawShiftX, limit: maxShift)\n            compShiftY = softLimit(rawShiftY, limit: maxShift)\n        }\n\n        return DynamicEISFrameOutput(\n            policy: policy,\n            cropScale: currentCropScale,\n            zoomSplit: zoomSplit,\n            compRollRadians: compRoll,\n            compShiftX: compShiftX,\n            compShiftY: compShiftY,\n            rmsAngularSpeedRadPerSec: rms,\n            isHighShakeWarning: policy == .handheldSafe && rms >= Self.highShakeWarningThresholdRadPerSec,\n            suggestsRouteB4KPrompt: isSteadyPromptActive\n        )\n    }\n}\n\n/// Smooth S-curve / acceleration-limited velocity damper for DockKit motors in Spatial 3D mode.\n/// Prevents Wide vs Ultra-Wide rolling-shutter stereo skew during sudden target reversals,\n/// while preserving instant 0ms hard-braking on occlusion/drop!\npublic struct SpatialDockKitVelocityDamper: Sendable {\n    public private(set) var currentYawDegPerSec: Double = 0.0\n    public private(set) var currentPitchDegPerSec: Double = 0.0\n    private var currentYawAccelDegPerSec2: Double = 0.0\n    private var currentPitchAccelDegPerSec2: Double = 0.0\n    private var lastUpdateTimestamp: TimeInterval?\n\n    public init() {}\n\n    public mutating func resetToZero() {\n        currentYawDegPerSec = 0.0\n        currentPitchDegPerSec = 0.0\n        currentYawAccelDegPerSec2 = 0.0\n        currentPitchAccelDegPerSec2 = 0.0\n        lastUpdateTimestamp = nil\n    }\n\n    public mutating func step(\n        targetYawDegPerSec: Double,\n        targetPitchDegPerSec: Double,\n        isSpatial3D: Bool,\n        timestamp: TimeInterval\n    ) -> (yawDegPerSec: Double, pitchDegPerSec: Double) {\n        let dt: Double = {\n            if let prev = lastUpdateTimestamp {\n                return min(max(timestamp - prev, 1.0 / 60.0), 0.25)\n            }\n            return 0.08\n        }()\n        lastUpdateTimestamp = timestamp\n\n        // Jerk-limited S-curve acceleration shaping in Spatial 3D eliminates Wide/UltraWide rolling-shutter skew\n        // during sudden reversals while still reaching maxAccel smoothly within ~0.1s.\n        let maxAccel: Double = isSpatial3D ? 95.0 : 240.0\n        let maxJerk: Double = maxAccel * 10.0\n        let maxAccelDelta = maxJerk * dt\n\n        func sCurveStep(_ vel: Double, accel: inout Double, toward target: Double) -> Double {\n            let diff = target - vel\n            let desiredAccel = min(max(diff / dt, -maxAccel), maxAccel)\n            let accelDiff = desiredAccel - accel\n            if abs(accelDiff) <= maxAccelDelta {\n                accel = desiredAccel\n            } else {\n                accel += (accelDiff > 0 ? maxAccelDelta : -maxAccelDelta)\n            }\n            accel = min(max(accel, -maxAccel), maxAccel)\n            let nextVel = vel + accel * dt\n            // Never overshoot target when closing in\n            if (diff > 0 && nextVel > target) || (diff < 0 && nextVel < target) {\n                accel = 0.0\n                return target\n            }\n            return nextVel\n        }\n\n        currentYawDegPerSec = sCurveStep(currentYawDegPerSec, accel: &currentYawAccelDegPerSec2, toward: targetYawDegPerSec)\n        currentPitchDegPerSec = sCurveStep(currentPitchDegPerSec, accel: &currentPitchAccelDegPerSec2, toward: targetPitchDegPerSec)\n        return (currentYawDegPerSec, currentPitchDegPerSec)\n    }\n}\n\n/// Active Spatial 3D optical safety alerts shown gently in the HUD (never blocking recording!).\npublic enum SpatialSafetyAlert: Equatable, Hashable, Sendable {\n    /// Ultra-Wide f/2.2 ISO > 1000 sustained >= 2.0s in Spatial 3D HDR (risk of right-eye noise binocular rivalry).\n    case lowLightBinocularRivalry(ultraWideISO: Int)\n    /// Tracked subject fills too much of frame (< 0.8m) in Spatial 3D (vergence-accommodation discomfort).\n    case subjectTooClose\n    /// Handheld gyro shake exceeds comfortable 3D threshold (Dynamic EIS expanded toward 12–14%).\n    case handheldHighShake(eisPercent: Int)\n\n    public func localizedBanner(for language: CameraDuoLanguage) -> String {\n        switch (self, language.resolved) {\n        case (.lowLightBinocularRivalry(let iso), .en):\n            return \"Low Light (UW ISO \\(iso)) · Add light or switch SDR\"\n        case (.lowLightBinocularRivalry(let iso), .ja):\n            return \"低照度 (超広角 ISO \\(iso)) · 照明追加またはSDR推奨\"\n        case (.lowLightBinocularRivalry(let iso), .ko):\n            return \"저조도 (초광각 ISO \\(iso)) · 조명 보강 또는 SDR 권장\"\n        case (.lowLightBinocularRivalry(let iso), _):\n            return \"低光提醒 (超廣角 ISO \\(iso)) · 建議補光或切換 SDR\"\n\n        case (.subjectTooClose, .en):\n            return \"Subject Too Close (< 0.8m) · Step back for 3D comfort\"\n        case (.subjectTooClose, .ja):\n            return \"被写体が近すぎます (< 0.8m) · 少し離れてください\"\n        case (.subjectTooClose, .ko):\n            return \"피사체가 너무 가까움 (< 0.8m) · 약간 물러서세요\"\n        case (.subjectTooClose, _):\n            return \"主體過近 (< 0.8m) · 建議稍退避免立體重影\"\n\n        case (.handheldHighShake(let pct), .en):\n            return \"High Shake · Dynamic EIS \\(pct)%\"\n        case (.handheldHighShake(let pct), .ja):\n            return \"手ブレ大 · 動的EIS \\(pct)%\"\n        case (.handheldHighShake(let pct), .ko):\n            return \"흔들림 큼 · 동적 EIS \\(pct)%\"\n        case (.handheldHighShake(let pct), _):\n            return \"晃動較劇 · 動態防抖已擴張 \\(pct)%\"\n        }\n    }\n}\n\n/// Pure-Swift stateful evaluator for Spatial 3D safety guardrails (Ultra-Wide ISO rivalry, close-subject vergence, high shake).\npublic struct SpatialSafetyMonitor: Sendable {\n    public static let ultraWideISOThreshold: Double = 1000.0\n    public static let ultraWideISOSustainSeconds: TimeInterval = 2.0\n\n    private var highISOStartedAt: TimeInterval?\n\n    public init() {}\n\n    public mutating func reset() {\n        highISOStartedAt = nil\n    }\n\n    public mutating func evaluate(\n        isSpatial3D: Bool,\n        isHDR: Bool,\n        ultraWideISO: Double?,\n        trackedSubjectBox: NormalizedRect?,\n        eisOutput: DynamicEISFrameOutput,\n        now: TimeInterval\n    ) -> [SpatialSafetyAlert] {\n        guard isSpatial3D else {\n            highISOStartedAt = nil\n            return []\n        }\n\n        var alerts: [SpatialSafetyAlert] = []\n\n        // 1. Ultra-Wide Low-Light Binocular Rivalry (ISO > 1000 sustained >= 2.0s in HDR)\n        if isHDR, let iso = ultraWideISO, iso > Self.ultraWideISOThreshold {\n            if let started = highISOStartedAt {\n                if (now - started) >= Self.ultraWideISOSustainSeconds {\n                    alerts.append(.lowLightBinocularRivalry(ultraWideISO: Int(iso.rounded())))\n                }\n            } else {\n                highISOStartedAt = now\n            }\n        } else {\n            highISOStartedAt = nil\n        }\n\n        // 2. Close-Subject Vergence-Accommodation Warning (< ~0.8m on 24mm Wide)\n        if let box = trackedSubjectBox,\n           (box.width >= 0.56 || box.height >= 0.72 || box.area >= 0.34) {\n            alerts.append(.subjectTooClose)\n        }\n\n        // 3. Handheld Heavy Shake Notice\n        if eisOutput.isHighShakeWarning {\n            alerts.append(.handheldHighShake(eisPercent: eisOutput.marginPercent))\n        }\n\n        return alerts\n    }\n}\n\n/// Thermal dynamic bitrate scaling so 4K 30fps HDR keeps full resolution under `.serious` thermal load\n/// (e.g. DockKit MagSafe charging + 4K HDR) by cutting encoder pressure 35% instead of aborting!\npublic enum ThermalBitrateGuard {\n    public static func adjustedBitrateMbps(baseMbps: Double, thermalLevel: ThermalLevel) -> Double {\n        let factor: Double\n        switch thermalLevel {\n        case .nominal, .fair: factor = 1.0\n        case .serious:        factor = 0.65\n        case .critical:       factor = 0.50\n        }\n        return max(12.0, (baseMbps * factor).rounded())\n    }\n}\n"
     },
     "Sources/CameraDuoCore/StereoCalibration.swift": {
       "path": "Sources/CameraDuoCore/StereoCalibration.swift",
@@ -33955,11 +33943,434 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+        "shortSha": "3fd8bbc",
+        "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+        "author": "yongjhih",
+        "date": "2026-12-25T06:18:44.507Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 6249,
+          "covered": 5644,
+          "skipped": 605,
+          "pct": 90.32
+        },
+        "functions": {
+          "total": 834,
+          "covered": 702,
+          "skipped": 132,
+          "pct": 84.17
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 6249,
+            "covered": 5644,
+            "skipped": 605,
+            "pct": 90.32
+          },
+          "functions": {
+            "total": 834,
+            "covered": 702,
+            "skipped": 132,
+            "pct": 84.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 6249,
+            "covered": 5644,
+            "skipped": 605,
+            "pct": 90.32
+          },
+          "functions": {
+            "total": 834,
+            "covered": 702,
+            "skipped": 132,
+            "pct": 84.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 6249,
+            "covered": 5644,
+            "skipped": 605,
+            "pct": 90.32
+          },
+          "functions": {
+            "total": 834,
+            "covered": 702,
+            "skipped": 132,
+            "pct": 84.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 394,
+            "covered": 352,
+            "skipped": 42,
+            "pct": 89.34
+          },
+          "functions": {
+            "total": 106,
+            "covered": 91,
+            "skipped": 15,
+            "pct": 85.85
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1141,
+            "covered": 1042,
+            "skipped": 99,
+            "pct": 91.32
+          },
+          "functions": {
+            "total": 74,
+            "covered": 47,
+            "skipped": 27,
+            "pct": 63.51
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 414,
+            "covered": 392,
+            "skipped": 22,
+            "pct": 94.69
+          },
+          "functions": {
+            "total": 62,
+            "covered": 59,
+            "skipped": 3,
+            "pct": 95.16
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/3f/d8bbc1f0cf2191a274ff53850fd423e401cf65.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/3f/d8bbc1f0cf2191a274ff53850fd423e401cf65.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "8c97da535cb5a41f4778985056ff910de8f2a63f"
+      "main": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -34420,6 +34831,19 @@
         "branchesPct": 100,
         "linesCovered": 5647,
         "linesTotal": 6258
+      },
+      {
+        "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+        "shortSha": "3fd8bbc",
+        "date": "2026-12-25T06:18:44.507Z",
+        "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 90.32,
+        "functionsPct": 84.17,
+        "branchesPct": 100,
+        "linesCovered": 5644,
+        "linesTotal": 6249
       }
     ],
     "folders": {
@@ -34872,6 +35296,19 @@
           "branchesPct": 100,
           "linesCovered": 5647,
           "linesTotal": 6258
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.32,
+          "functionsPct": 84.17,
+          "branchesPct": 100,
+          "linesCovered": 5644,
+          "linesTotal": 6249
         }
       ],
       "Sources": [
@@ -35323,6 +35760,19 @@
           "branchesPct": 100,
           "linesCovered": 5647,
           "linesTotal": 6258
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.32,
+          "functionsPct": 84.17,
+          "branchesPct": 100,
+          "linesCovered": 5644,
+          "linesTotal": 6249
         }
       ],
       "Sources/SpatiallyCore": [
@@ -35776,6 +36226,19 @@
           "branchesPct": 100,
           "linesCovered": 5647,
           "linesTotal": 6258
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.32,
+          "functionsPct": 84.17,
+          "branchesPct": 100,
+          "linesCovered": 5644,
+          "linesTotal": 6249
         }
       ]
     },
@@ -38386,6 +38849,19 @@
           "branchesPct": 100,
           "linesCovered": 352,
           "linesTotal": 394
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.34,
+          "functionsPct": 85.85,
+          "branchesPct": 100,
+          "linesCovered": 352,
+          "linesTotal": 394
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -38602,6 +39078,19 @@
           "shortSha": "8c97da5",
           "date": "2026-12-25T06:07:59.277Z",
           "message": "fix(eis): eliminate handheld crop twitch with 2nd-order smooth spring, soft-knee tanh & single-fire focus reset",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -38832,6 +39321,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -39048,6 +39550,19 @@
           "shortSha": "8c97da5",
           "date": "2026-12-25T06:07:59.277Z",
           "message": "fix(eis): eliminate handheld crop twitch with 2nd-order smooth spring, soft-knee tanh & single-fire focus reset",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -39278,6 +39793,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -39494,6 +40022,19 @@
           "shortSha": "8c97da5",
           "date": "2026-12-25T06:07:59.277Z",
           "message": "fix(eis): eliminate handheld crop twitch with 2nd-order smooth spring, soft-knee tanh & single-fire focus reset",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.32,
+          "functionsPct": 63.51,
+          "branchesPct": 100,
+          "linesCovered": 1042,
+          "linesTotal": 1141
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 91.32,
@@ -39724,6 +40265,19 @@
           "branchesPct": 100,
           "linesCovered": 93,
           "linesTotal": 93
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
         }
       ],
       "Sources/CameraDuoCore/RecordingSessionState.swift": [
@@ -39940,6 +40494,19 @@
           "shortSha": "8c97da5",
           "date": "2026-12-25T06:07:59.277Z",
           "message": "fix(eis): eliminate handheld crop twitch with 2nd-order smooth spring, soft-knee tanh & single-fire focus reset",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.69,
+          "functionsPct": 95.16,
+          "branchesPct": 100,
+          "linesCovered": 392,
+          "linesTotal": 414
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 94.69,
@@ -40170,6 +40737,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 124
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
         }
       ],
       "Sources/CameraDuoCore/StereoExportConfig.swift": [
@@ -40386,6 +40966,19 @@
           "shortSha": "8c97da5",
           "date": "2026-12-25T06:07:59.277Z",
           "message": "fix(eis): eliminate handheld crop twitch with 2nd-order smooth spring, soft-knee tanh & single-fire focus reset",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -40616,6 +41209,19 @@
           "branchesPct": 100,
           "linesCovered": 1598,
           "linesTotal": 1837
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
         }
       ],
       "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": [
@@ -40832,6 +41438,19 @@
           "shortSha": "8c97da5",
           "date": "2026-12-25T06:07:59.277Z",
           "message": "fix(eis): eliminate handheld crop twitch with 2nd-order smooth spring, soft-knee tanh & single-fire focus reset",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.71,
@@ -41062,6 +41681,19 @@
           "branchesPct": 100,
           "linesCovered": 261,
           "linesTotal": 263
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
         }
       ],
       "Sources/CameraDuoCore/WatchRemoteProtocol.swift": [
@@ -41285,6 +41917,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -41443,6 +42088,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -41497,6 +42155,19 @@
           "branchesPct": 100,
           "linesCovered": 516,
           "linesTotal": 563
+        },
+        {
+          "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
+          "shortSha": "3fd8bbc",
+          "date": "2026-12-25T06:18:44.507Z",
+          "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ]
     }
