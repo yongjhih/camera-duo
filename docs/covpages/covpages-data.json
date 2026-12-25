@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-25T16:16:43.409Z",
+  "generatedAt": "2026-12-25T16:20:51.382Z",
   "currentCommit": {
+    "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+    "shortSha": "789b48f",
+    "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+    "author": "yongjhih",
+    "date": "2026-12-25T16:20:51.309Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "bb1ca03d5c81b5b264ef1bc9a7fd3fdc1a69b2cd",
     "shortSha": "bb1ca03",
     "message": "fix(zoom,ux): unlock Route A 0.5x-3x zoom in non-spatial modes, hide locked spatial zoom wheel, keep safe area with full-bleed bottom scrim",
@@ -13,16 +21,8 @@
     "date": "2026-12-25T16:16:43.356Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "f27c1fb2de2fd60ea3ecff0916a351978c535bb1",
-    "shortSha": "f27c1fb",
-    "message": "style(ux): remove bottom margin and safe-area padding from camera shutter dock and AOD overlay",
-    "author": "yongjhih",
-    "date": "2026-12-25T16:12:25.259Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.03,
+    "linesPct": 0,
     "functionsPct": 0,
     "branchesPct": 0
   },
@@ -4069,13 +4069,13 @@
           "hits": 1
         },
         "40": {
-          "hits": 99
+          "hits": 100
         },
         "41": {
-          "hits": 99
+          "hits": 100
         },
         "42": {
-          "hits": 99
+          "hits": 100
         },
         "44": {
           "hits": 2
@@ -4570,7 +4570,7 @@
         {
           "name": "$s13CameraDuoCore7HDRModeO5isHDRSbvg",
           "line": 40,
-          "hits": 99
+          "hits": 100
         },
         {
           "name": "$s13CameraDuoCore7HDRModeO8bitDepthSivg",
@@ -7469,85 +7469,85 @@
           "hits": 1
         },
         "163": {
-          "hits": 1828
+          "hits": 1829
         },
         "164": {
-          "hits": 1828
+          "hits": 1829
         },
         "165": {
-          "hits": 1828
+          "hits": 1829
         },
         "166": {
           "hits": 1
         },
         "167": {
-          "hits": 1828
+          "hits": 1829
         },
         "168": {
           "hits": 155
         },
         "169": {
-          "hits": 1828
+          "hits": 1829
         },
         "170": {
           "hits": 198
         },
         "171": {
-          "hits": 1828
+          "hits": 1829
         },
         "172": {
-          "hits": 770
+          "hits": 769
         },
         "173": {
-          "hits": 1828
+          "hits": 1829
         },
         "174": {
           "hits": 91
         },
         "175": {
-          "hits": 1828
+          "hits": 1829
         },
         "176": {
-          "hits": 614
+          "hits": 613
         },
         "177": {
-          "hits": 1828
+          "hits": 1829
         },
         "178": {
-          "hits": 1214
+          "hits": 1216
         },
         "179": {
-          "hits": 1214
+          "hits": 1216
         },
         "180": {
-          "hits": 614
+          "hits": 613
         },
         "182": {
-          "hits": 3154
+          "hits": 3155
         },
         "183": {
-          "hits": 3154
+          "hits": 3155
         },
         "184": {
-          "hits": 3154
+          "hits": 3155
         },
         "185": {
-          "hits": 3154
+          "hits": 3155
         },
         "186": {
-          "hits": 3154
+          "hits": 3155
         },
         "187": {
-          "hits": 3154
+          "hits": 3155
         },
         "188": {
-          "hits": 3154
+          "hits": 3155
         },
         "189": {
-          "hits": 3154
+          "hits": 3155
         },
         "190": {
-          "hits": 3154
+          "hits": 3155
         },
         "191": {
           "hits": 3155
@@ -7556,16 +7556,16 @@
           "hits": 3155
         },
         "194": {
-          "hits": 303
+          "hits": 302
         },
         "195": {
-          "hits": 303
+          "hits": 302
         },
         "196": {
-          "hits": 1
+          "hits": 3
         },
         "197": {
-          "hits": 303
+          "hits": 302
         },
         "199": {
           "hits": 10
@@ -7604,16 +7604,16 @@
           "hits": 5
         },
         "214": {
-          "hits": 521
+          "hits": 520
         },
         "215": {
-          "hits": 18446744073709552000
+          "hits": 520
         },
         "216": {
-          "hits": 18446744073709552000
+          "hits": 2
         },
         "217": {
-          "hits": 521
+          "hits": 520
         },
         "236": {
           "hits": 3
@@ -8081,19 +8081,19 @@
           "hits": 1
         },
         "543": {
-          "hits": 87
+          "hits": 86
         },
         "544": {
-          "hits": 87
+          "hits": 86
         },
         "545": {
-          "hits": 87
+          "hits": 86
         },
         "546": {
-          "hits": 87
+          "hits": 86
         },
         "547": {
-          "hits": 87
+          "hits": 86
         },
         "554": {
           "hits": 7
@@ -8936,16 +8936,16 @@
           "hits": 0
         },
         "861": {
-          "hits": 104
+          "hits": 103
         },
         "862": {
-          "hits": 104
+          "hits": 103
         },
         "863": {
-          "hits": 104
+          "hits": 103
         },
         "864": {
-          "hits": 104
+          "hits": 103
         },
         "865": {
           "hits": 1
@@ -8954,43 +8954,43 @@
           "hits": 1
         },
         "867": {
-          "hits": 103
+          "hits": 102
         },
         "868": {
-          "hits": 103
+          "hits": 102
         },
         "869": {
-          "hits": 103
+          "hits": 102
         },
         "870": {
-          "hits": 103
+          "hits": 102
         },
         "871": {
-          "hits": 103
+          "hits": 102
         },
         "872": {
-          "hits": 103
+          "hits": 102
         },
         "873": {
-          "hits": 103
+          "hits": 102
         },
         "874": {
           "hits": 1
         },
         "875": {
-          "hits": 103
+          "hits": 102
         },
         "876": {
-          "hits": 103
+          "hits": 102
         },
         "877": {
           "hits": 1
         },
         "878": {
-          "hits": 103
+          "hits": 102
         },
         "879": {
-          "hits": 103
+          "hits": 102
         },
         "880": {
           "hits": 2
@@ -9038,10 +9038,10 @@
           "hits": 2
         },
         "895": {
-          "hits": 103
+          "hits": 102
         },
         "896": {
-          "hits": 103
+          "hits": 102
         },
         "897": {
           "hits": 1
@@ -9056,13 +9056,13 @@
           "hits": 1
         },
         "901": {
-          "hits": 103
+          "hits": 102
         },
         "902": {
-          "hits": 103
+          "hits": 102
         },
         "903": {
-          "hits": 87
+          "hits": 86
         },
         "904": {
           "hits": 1
@@ -9080,22 +9080,22 @@
           "hits": 1
         },
         "909": {
-          "hits": 86
+          "hits": 85
         },
         "910": {
-          "hits": 86
+          "hits": 85
         },
         "911": {
-          "hits": 86
+          "hits": 85
         },
         "912": {
-          "hits": 86
+          "hits": 85
         },
         "913": {
           "hits": 22
         },
         "914": {
-          "hits": 86
+          "hits": 85
         },
         "915": {
           "hits": 2
@@ -9143,19 +9143,19 @@
           "hits": 1
         },
         "930": {
-          "hits": 85
+          "hits": 84
         },
         "931": {
-          "hits": 85
+          "hits": 84
         },
         "932": {
-          "hits": 85
+          "hits": 84
         },
         "933": {
-          "hits": 103
+          "hits": 102
         },
         "934": {
-          "hits": 103
+          "hits": 102
         },
         "935": {
           "hits": 1
@@ -9278,10 +9278,10 @@
           "hits": 1
         },
         "975": {
-          "hits": 103
+          "hits": 102
         },
         "976": {
-          "hits": 103
+          "hits": 102
         },
         "977": {
           "hits": 9
@@ -9308,10 +9308,10 @@
           "hits": 8
         },
         "985": {
-          "hits": 103
+          "hits": 102
         },
         "986": {
-          "hits": 103
+          "hits": 102
         },
         "987": {
           "hits": 1
@@ -9329,10 +9329,10 @@
           "hits": 1
         },
         "992": {
-          "hits": 103
+          "hits": 102
         },
         "993": {
-          "hits": 103
+          "hits": 102
         },
         "995": {
           "hits": 8
@@ -11060,17 +11060,17 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 163,
-          "hits": 1828
+          "hits": 1829
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 182,
-          "hits": 3154
+          "hits": 3155
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 194,
-          "hits": 303
+          "hits": 302
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -11090,7 +11090,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 214,
-          "hits": 521
+          "hits": 520
         },
         {
           "name": "$s13CameraDuoCore14MCPClipSummaryV2id8filename9profileId0H4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -11245,7 +11245,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC28currentInitializedClientName33_5B5962CB85BE1DF69E53F8C0180B9BC3LLSSSgyF",
           "line": 543,
-          "hits": 87
+          "hits": 86
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC7handler13requiredToken25allowBiometricWriteUnlock17webModuleProviderAcA0aB16MCPActionHandler_p_SSSgSb10Foundation4DataVSgSSYbcSgtcfc",
@@ -11355,7 +11355,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC13handleJSONRPC4body19hasValidBearerToken7requestAA15MCPHTTPResponseV10Foundation4DataV_SbAA14MCPHTTPRequestVSgtYaF",
           "line": 861,
-          "hits": 104
+          "hits": 103
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC13handleJSONRPC4body19hasValidBearerToken7requestAA15MCPHTTPResponseV10Foundation4DataV_SbAA14MCPHTTPRequestVSgtYaFAA12MCPJSONValueOyKXEfu_",
@@ -12524,13 +12524,13 @@
           "hits": 78
         },
         "388": {
-          "hits": 14
+          "hits": 13
         },
         "389": {
           "hits": 78
         },
         "390": {
-          "hits": 64
+          "hits": 65
         },
         "391": {
           "hits": 78
@@ -13240,12 +13240,12 @@
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu3_",
           "line": 388,
-          "hits": 14
+          "hits": 13
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu4_",
           "line": 390,
-          "hits": 63
+          "hits": 64
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV05startD02atSbSd_tF",
@@ -21912,19 +21912,19 @@
           "hits": 56
         },
         "44": {
-          "hits": 16
+          "hits": 17
         },
         "45": {
-          "hits": 16
+          "hits": 17
         },
         "46": {
-          "hits": 15
+          "hits": 14
         },
         "47": {
-          "hits": 15
+          "hits": 14
         },
         "48": {
-          "hits": 15
+          "hits": 14
         },
         "50": {
           "hits": 0
@@ -22206,28 +22206,28 @@
           "hits": 87
         },
         "209": {
-          "hits": 15
+          "hits": 14
         },
         "210": {
           "hits": 87
         },
         "211": {
-          "hits": 72
+          "hits": 73
         },
         "212": {
-          "hits": 43
+          "hits": 44
         },
         "213": {
-          "hits": 72
+          "hits": 73
         },
         "214": {
           "hits": 28
         },
         "215": {
-          "hits": 72
+          "hits": 73
         },
         "216": {
-          "hits": 44
+          "hits": 45
         },
         "217": {
           "hits": 87
@@ -40705,11 +40705,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+        "shortSha": "789b48f",
+        "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+        "author": "yongjhih",
+        "date": "2026-12-25T16:20:51.309Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7075,
+          "covered": 6341,
+          "skipped": 734,
+          "pct": 89.63
+        },
+        "functions": {
+          "total": 936,
+          "covered": 780,
+          "skipped": 156,
+          "pct": 83.33
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7075,
+            "covered": 6341,
+            "skipped": 734,
+            "pct": 89.63
+          },
+          "functions": {
+            "total": 936,
+            "covered": 780,
+            "skipped": 156,
+            "pct": 83.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7075,
+            "covered": 6341,
+            "skipped": 734,
+            "pct": 89.63
+          },
+          "functions": {
+            "total": 936,
+            "covered": 780,
+            "skipped": 156,
+            "pct": 83.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7075,
+            "covered": 6341,
+            "skipped": 734,
+            "pct": 89.63
+          },
+          "functions": {
+            "total": 936,
+            "covered": 780,
+            "skipped": 156,
+            "pct": 83.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 285,
+            "covered": 248,
+            "skipped": 37,
+            "pct": 87.02
+          },
+          "functions": {
+            "total": 51,
+            "covered": 48,
+            "skipped": 3,
+            "pct": 94.12
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1348,
+            "covered": 1206,
+            "skipped": 142,
+            "pct": 89.47
+          },
+          "functions": {
+            "total": 97,
+            "covered": 60,
+            "skipped": 37,
+            "pct": 61.86
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 414,
+            "covered": 392,
+            "skipped": 22,
+            "pct": 94.69
+          },
+          "functions": {
+            "total": 62,
+            "covered": 59,
+            "skipped": 3,
+            "pct": 95.16
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/78/9b48f9dd470277eac7fd3cdbf90b977380fd45.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/78/9b48f9dd470277eac7fd3cdbf90b977380fd45.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "bb1ca03d5c81b5b264ef1bc9a7fd3fdc1a69b2cd"
+      "main": "789b48f9dd470277eac7fd3cdbf90b977380fd45"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -41287,6 +41730,19 @@
         "branchesPct": 100,
         "linesCovered": 6341,
         "linesTotal": 7075
+      },
+      {
+        "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+        "shortSha": "789b48f",
+        "date": "2026-12-25T16:20:51.309Z",
+        "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.63,
+        "functionsPct": 83.33,
+        "branchesPct": 100,
+        "linesCovered": 6341,
+        "linesTotal": 7075
       }
     ],
     "folders": {
@@ -41849,6 +42305,19 @@
           "shortSha": "bb1ca03",
           "date": "2026-12-25T16:16:43.356Z",
           "message": "fix(zoom,ux): unlock Route A 0.5x-3x zoom in non-spatial modes, hide locked spatial zoom wheel, keep safe area with full-bleed bottom scrim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.63,
+          "functionsPct": 83.33,
+          "branchesPct": 100,
+          "linesCovered": 6341,
+          "linesTotal": 7075
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 89.63,
@@ -42424,6 +42893,19 @@
           "branchesPct": 100,
           "linesCovered": 6341,
           "linesTotal": 7075
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.63,
+          "functionsPct": 83.33,
+          "branchesPct": 100,
+          "linesCovered": 6341,
+          "linesTotal": 7075
         }
       ],
       "Sources/SpatiallyCore": [
@@ -42987,6 +43469,19 @@
           "shortSha": "bb1ca03",
           "date": "2026-12-25T16:16:43.356Z",
           "message": "fix(zoom,ux): unlock Route A 0.5x-3x zoom in non-spatial modes, hide locked spatial zoom wheel, keep safe area with full-bleed bottom scrim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.63,
+          "functionsPct": 83.33,
+          "branchesPct": 100,
+          "linesCovered": 6341,
+          "linesTotal": 7075
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 89.63,
@@ -45721,6 +46216,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -46054,6 +46562,19 @@
           "shortSha": "bb1ca03",
           "date": "2026-12-25T16:16:43.356Z",
           "message": "fix(zoom,ux): unlock Route A 0.5x-3x zoom in non-spatial modes, hide locked spatial zoom wheel, keep safe area with full-bleed bottom scrim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -46401,6 +46922,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -46734,6 +47268,19 @@
           "shortSha": "bb1ca03",
           "date": "2026-12-25T16:16:43.356Z",
           "message": "fix(zoom,ux): unlock Route A 0.5x-3x zoom in non-spatial modes, hide locked spatial zoom wheel, keep safe area with full-bleed bottom scrim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -47081,6 +47628,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -47414,6 +47974,19 @@
           "shortSha": "bb1ca03",
           "date": "2026-12-25T16:16:43.356Z",
           "message": "fix(zoom,ux): unlock Route A 0.5x-3x zoom in non-spatial modes, hide locked spatial zoom wheel, keep safe area with full-bleed bottom scrim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.47,
+          "functionsPct": 61.86,
+          "branchesPct": 100,
+          "linesCovered": 1206,
+          "linesTotal": 1348
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 89.47,
@@ -47761,6 +48334,19 @@
           "branchesPct": 100,
           "linesCovered": 93,
           "linesTotal": 93
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
         }
       ],
       "Sources/CameraDuoCore/RecordingSessionState.swift": [
@@ -48094,6 +48680,19 @@
           "shortSha": "bb1ca03",
           "date": "2026-12-25T16:16:43.356Z",
           "message": "fix(zoom,ux): unlock Route A 0.5x-3x zoom in non-spatial modes, hide locked spatial zoom wheel, keep safe area with full-bleed bottom scrim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.69,
+          "functionsPct": 95.16,
+          "branchesPct": 100,
+          "linesCovered": 392,
+          "linesTotal": 414
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 94.69,
@@ -48441,6 +49040,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 124
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
         }
       ],
       "Sources/CameraDuoCore/StereoExportConfig.swift": [
@@ -48774,6 +49386,19 @@
           "shortSha": "bb1ca03",
           "date": "2026-12-25T16:16:43.356Z",
           "message": "fix(zoom,ux): unlock Route A 0.5x-3x zoom in non-spatial modes, hide locked spatial zoom wheel, keep safe area with full-bleed bottom scrim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -49121,6 +49746,19 @@
           "branchesPct": 100,
           "linesCovered": 1598,
           "linesTotal": 1837
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
         }
       ],
       "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": [
@@ -49454,6 +50092,19 @@
           "shortSha": "bb1ca03",
           "date": "2026-12-25T16:16:43.356Z",
           "message": "fix(zoom,ux): unlock Route A 0.5x-3x zoom in non-spatial modes, hide locked spatial zoom wheel, keep safe area with full-bleed bottom scrim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.71,
@@ -49801,6 +50452,19 @@
           "branchesPct": 100,
           "linesCovered": 261,
           "linesTotal": 263
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
         }
       ],
       "Sources/CameraDuoCore/WatchRemoteProtocol.swift": [
@@ -50141,6 +50805,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -50416,6 +51093,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -50587,6 +51277,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -50660,6 +51363,19 @@
           "shortSha": "bb1ca03",
           "date": "2026-12-25T16:16:43.356Z",
           "message": "fix(zoom,ux): unlock Route A 0.5x-3x zoom in non-spatial modes, hide locked spatial zoom wheel, keep safe area with full-bleed bottom scrim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.02,
+          "functionsPct": 94.12,
+          "branchesPct": 100,
+          "linesCovered": 248,
+          "linesTotal": 285
+        },
+        {
+          "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
+          "shortSha": "789b48f",
+          "date": "2026-12-25T16:20:51.309Z",
+          "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.02,
