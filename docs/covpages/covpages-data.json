@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-25T16:23:27.564Z",
+  "generatedAt": "2026-12-25T16:33:04.518Z",
   "currentCommit": {
+    "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+    "shortSha": "a43f97d",
+    "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+    "author": "yongjhih",
+    "date": "2026-12-25T16:33:04.425Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "00521e3d30385cfc809fa961bc840ba9daec7240",
     "shortSha": "00521e3",
     "message": "style(ux): use sharp 1080p focal-length scale transition without blur during orientation and route switches",
@@ -13,25 +21,17 @@
     "date": "2026-12-25T16:23:27.492Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "789b48f9dd470277eac7fd3cdbf90b977380fd45",
-    "shortSha": "789b48f",
-    "message": "feat(ux): add optical scale and frosted live-frame cross-dissolve transition during orientation and route switches",
-    "author": "yongjhih",
-    "date": "2026-12-25T16:20:51.309Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": -0.02,
+    "linesPct": -0.01,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 7075,
-      "covered": 6340,
-      "skipped": 735,
-      "pct": 89.61
+      "covered": 6339,
+      "skipped": 736,
+      "pct": 89.6
     },
     "functions": {
       "total": 936,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 7075,
-        "covered": 6340,
-        "skipped": 735,
-        "pct": 89.61
+        "covered": 6339,
+        "skipped": 736,
+        "pct": 89.6
       },
       "functions": {
         "total": 936,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 7075,
-        "covered": 6340,
-        "skipped": 735,
-        "pct": 89.61
+        "covered": 6339,
+        "skipped": 736,
+        "pct": 89.6
       },
       "functions": {
         "total": 936,
@@ -100,9 +100,9 @@
       "name": "CameraDuoCore",
       "lines": {
         "total": 7075,
-        "covered": 6340,
-        "skipped": 735,
-        "pct": 89.61
+        "covered": 6339,
+        "skipped": 736,
+        "pct": 89.6
       },
       "functions": {
         "total": 936,
@@ -7118,9 +7118,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1348,
-        "covered": 1205,
-        "skipped": 143,
-        "pct": 89.39
+        "covered": 1204,
+        "skipped": 144,
+        "pct": 89.32
       },
       "functions": {
         "total": 97,
@@ -7370,10 +7370,10 @@
           "hits": 65
         },
         "102": {
-          "hits": 93
+          "hits": 94
         },
         "103": {
-          "hits": 93
+          "hits": 94
         },
         "104": {
           "hits": 82
@@ -7382,19 +7382,19 @@
           "hits": 82
         },
         "106": {
-          "hits": 11
+          "hits": 12
         },
         "107": {
           "hits": 1
         },
         "108": {
-          "hits": 10
+          "hits": 11
         },
         "109": {
-          "hits": 10
+          "hits": 11
         },
         "110": {
-          "hits": 11
+          "hits": 12
         },
         "127": {
           "hits": 124
@@ -7469,55 +7469,55 @@
           "hits": 1
         },
         "163": {
-          "hits": 1828
+          "hits": 1829
         },
         "164": {
-          "hits": 1828
+          "hits": 1829
         },
         "165": {
-          "hits": 1828
+          "hits": 1829
         },
         "166": {
           "hits": 1
         },
         "167": {
-          "hits": 1828
+          "hits": 1829
         },
         "168": {
           "hits": 155
         },
         "169": {
-          "hits": 1828
+          "hits": 1829
         },
         "170": {
           "hits": 198
         },
         "171": {
-          "hits": 1828
+          "hits": 1829
         },
         "172": {
           "hits": 770
         },
         "173": {
-          "hits": 1828
+          "hits": 1829
         },
         "174": {
           "hits": 91
         },
         "175": {
-          "hits": 1828
+          "hits": 1829
         },
         "176": {
           "hits": 614
         },
         "177": {
-          "hits": 1828
+          "hits": 1829
         },
         "178": {
-          "hits": 1214
+          "hits": 1215
         },
         "179": {
-          "hits": 1214
+          "hits": 1215
         },
         "180": {
           "hits": 614
@@ -7553,19 +7553,19 @@
           "hits": 3155
         },
         "192": {
-          "hits": 3154
+          "hits": 3155
         },
         "194": {
-          "hits": 302
+          "hits": 303
         },
         "195": {
-          "hits": 302
+          "hits": 303
         },
         "196": {
-          "hits": 1
+          "hits": 0
         },
         "197": {
-          "hits": 302
+          "hits": 303
         },
         "199": {
           "hits": 10
@@ -11040,7 +11040,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV11bearerTokenSSSgvg",
           "line": 102,
-          "hits": 93
+          "hits": 94
         },
         {
           "name": "$s13CameraDuoCore15MCPHTTPResponseV10statusCode12reasonPhrase11contentType4body12extraHeadersACSi_S2S10Foundation4DataVSDyS2SGtcfC",
@@ -11060,7 +11060,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 163,
-          "hits": 1828
+          "hits": 1829
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
@@ -11070,7 +11070,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 194,
-          "hits": 302
+          "hits": 303
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -41591,11 +41591,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+        "shortSha": "a43f97d",
+        "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+        "author": "yongjhih",
+        "date": "2026-12-25T16:33:04.425Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7075,
+          "covered": 6339,
+          "skipped": 736,
+          "pct": 89.6
+        },
+        "functions": {
+          "total": 936,
+          "covered": 780,
+          "skipped": 156,
+          "pct": 83.33
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7075,
+            "covered": 6339,
+            "skipped": 736,
+            "pct": 89.6
+          },
+          "functions": {
+            "total": 936,
+            "covered": 780,
+            "skipped": 156,
+            "pct": 83.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7075,
+            "covered": 6339,
+            "skipped": 736,
+            "pct": 89.6
+          },
+          "functions": {
+            "total": 936,
+            "covered": 780,
+            "skipped": 156,
+            "pct": 83.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7075,
+            "covered": 6339,
+            "skipped": 736,
+            "pct": 89.6
+          },
+          "functions": {
+            "total": 936,
+            "covered": 780,
+            "skipped": 156,
+            "pct": 83.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 285,
+            "covered": 248,
+            "skipped": 37,
+            "pct": 87.02
+          },
+          "functions": {
+            "total": 51,
+            "covered": 48,
+            "skipped": 3,
+            "pct": 94.12
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1348,
+            "covered": 1204,
+            "skipped": 144,
+            "pct": 89.32
+          },
+          "functions": {
+            "total": 97,
+            "covered": 60,
+            "skipped": 37,
+            "pct": 61.86
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 414,
+            "covered": 392,
+            "skipped": 22,
+            "pct": 94.69
+          },
+          "functions": {
+            "total": 62,
+            "covered": 59,
+            "skipped": 3,
+            "pct": 95.16
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/a4/3f97dfc5969ebe4c08bff2aef7192fd99ac87d.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/a4/3f97dfc5969ebe4c08bff2aef7192fd99ac87d.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "00521e3d30385cfc809fa961bc840ba9daec7240"
+      "main": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -42199,6 +42642,19 @@
         "branchesPct": 100,
         "linesCovered": 6340,
         "linesTotal": 7075
+      },
+      {
+        "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+        "shortSha": "a43f97d",
+        "date": "2026-12-25T16:33:04.425Z",
+        "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.6,
+        "functionsPct": 83.33,
+        "branchesPct": 100,
+        "linesCovered": 6339,
+        "linesTotal": 7075
       }
     ],
     "folders": {
@@ -42794,6 +43250,19 @@
           "branchesPct": 100,
           "linesCovered": 6340,
           "linesTotal": 7075
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.6,
+          "functionsPct": 83.33,
+          "branchesPct": 100,
+          "linesCovered": 6339,
+          "linesTotal": 7075
         }
       ],
       "Sources": [
@@ -43387,6 +43856,19 @@
           "functionsPct": 83.33,
           "branchesPct": 100,
           "linesCovered": 6340,
+          "linesTotal": 7075
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.6,
+          "functionsPct": 83.33,
+          "branchesPct": 100,
+          "linesCovered": 6339,
           "linesTotal": 7075
         }
       ],
@@ -43983,6 +44465,19 @@
           "functionsPct": 83.33,
           "branchesPct": 100,
           "linesCovered": 6340,
+          "linesTotal": 7075
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.6,
+          "functionsPct": 83.33,
+          "branchesPct": 100,
+          "linesCovered": 6339,
           "linesTotal": 7075
         }
       ]
@@ -46737,6 +47232,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -47096,6 +47604,19 @@
           "shortSha": "00521e3",
           "date": "2026-12-25T16:23:27.492Z",
           "message": "style(ux): use sharp 1080p focal-length scale transition without blur during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -47469,6 +47990,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -47828,6 +48362,19 @@
           "shortSha": "00521e3",
           "date": "2026-12-25T16:23:27.492Z",
           "message": "style(ux): use sharp 1080p focal-length scale transition without blur during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -48201,6 +48748,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -48567,6 +49127,19 @@
           "branchesPct": 100,
           "linesCovered": 1205,
           "linesTotal": 1348
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.32,
+          "functionsPct": 61.86,
+          "branchesPct": 100,
+          "linesCovered": 1204,
+          "linesTotal": 1348
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -48926,6 +49499,19 @@
           "shortSha": "00521e3",
           "date": "2026-12-25T16:23:27.492Z",
           "message": "style(ux): use sharp 1080p focal-length scale transition without blur during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -49299,6 +49885,19 @@
           "branchesPct": 100,
           "linesCovered": 392,
           "linesTotal": 414
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.69,
+          "functionsPct": 95.16,
+          "branchesPct": 100,
+          "linesCovered": 392,
+          "linesTotal": 414
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -49658,6 +50257,19 @@
           "shortSha": "00521e3",
           "date": "2026-12-25T16:23:27.492Z",
           "message": "style(ux): use sharp 1080p focal-length scale transition without blur during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -50031,6 +50643,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -50390,6 +51015,19 @@
           "shortSha": "00521e3",
           "date": "2026-12-25T16:23:27.492Z",
           "message": "style(ux): use sharp 1080p focal-length scale transition without blur during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -50763,6 +51401,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -51122,6 +51773,19 @@
           "shortSha": "00521e3",
           "date": "2026-12-25T16:23:27.492Z",
           "message": "style(ux): use sharp 1080p focal-length scale transition without blur during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -51495,6 +52159,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -51796,6 +52473,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -51993,6 +52683,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -52092,6 +52795,19 @@
           "shortSha": "00521e3",
           "date": "2026-12-25T16:23:27.492Z",
           "message": "style(ux): use sharp 1080p focal-length scale transition without blur during orientation and route switches",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.02,
+          "functionsPct": 94.12,
+          "branchesPct": 100,
+          "linesCovered": 248,
+          "linesTotal": 285
+        },
+        {
+          "sha": "a43f97dfc5969ebe4c08bff2aef7192fd99ac87d",
+          "shortSha": "a43f97d",
+          "date": "2026-12-25T16:33:04.425Z",
+          "message": "fix(camera): on-demand lens scale swap without rotation reconfig and eliminate spatial record-start EIS zoom jolt",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.02,
