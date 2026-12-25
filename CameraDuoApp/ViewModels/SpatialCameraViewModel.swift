@@ -1347,20 +1347,20 @@ public final class SpatialCameraViewModel: ObservableObject {
         syncHardwareOpticalControls()
     }
 
-    /// True when 0.5x Ultra-Wide is allowed (always in Photo mode, and in Portrait 2D Video).
-    /// Landscape 3D Spatial Video starts at 1.0x so stereo Wide+UltraWide baseline stays matched.
+    /// True when the `0.5×` Ultra-Wide single-lens zoom stop is available:
+    /// - Portrait 2D (Video & Photo): `true` (0.5x–3x unlocked).
+    /// - Landscape Spatial 3D (BOTH Spatial Video & Spatial Photo): `false` (Wide 24mm cannot see 0.5x!).
     public var supportsUltraWideZoom: Bool {
-        viewfinderTools.mediaKind == .spatialPhoto || !sessionController.isCapturingSpatial3D
+        !sessionController.isCapturingSpatial3D
     }
 
     /// True whenever hardware zoom-in/out is actually supported in the current capture mode:
-    /// - Non-Spatial capture (Portrait 2D Video, Photo mode): ALWAYS `true` (0.5x–3x unlocked!).
-    /// - Landscape 3D Spatial Video on Route A (Apple Native API): `false` (iOS locks `isSpatialVideoCaptureEnabled` to 1.0x).
-    /// - Landscape 3D Spatial Video in Apple Safe Guardrail mode: `false` (locked to 1.0x for Ultra-Wide sharpness).
-    /// - Landscape 3D Spatial Video on Route B (DockKit 4K HDR / 1080p60): `true` (1.0x–3.0x with stereo EIS).
+    /// - Portrait 2D (Video & Photo): ALWAYS `true` (0.5x–3x unlocked!).
+    /// - Landscape Spatial 3D on Route A (Apple Native) or Apple Safe Guardrail (BOTH Video & Photo):
+    ///   `false` (locked strictly to 1.0x so Wide + Ultra-Wide produce full-quality genuine 3D Spatial Video & Spatial Photos!).
+    /// - Landscape Spatial 3D on Route B (DockKit 4K HDR / 1080p60): `true` (1.0x–3.0x stereo zoom; 0.5x hidden).
     public var supportsManualZoom: Bool {
-        let isSpatial3DVideo = sessionController.isCapturingSpatial3D && viewfinderTools.mediaKind == .spatialVideo
-        if !isSpatial3DVideo {
+        if !sessionController.isCapturingSpatial3D {
             return true
         }
         if isAppleNativeGuardrailMode || activeProfile.route == .routeANativeAPI {
@@ -2220,7 +2220,39 @@ public final class SpatialCameraViewModel: ObservableObject {
                 syncIdlePowerSavingState()
             }
             let captureRouteB3DStereo = isSpatial3D && (isFakeCameraActive || activeProfile.route == .routeBCustomMultiCam)
-            if captureRouteB3DStereo {
+            let captureRouteA3DStereo = isSpatial3D && !isFakeCameraActive && activeProfile.route == .routeANativeAPI && routeAEngine.isSpatialPhotoSupportedNow
+            if captureRouteA3DStereo,
+               let constituentPair = await routeAEngine.captureStereoPhotoPair(orientation: activeOrientation) {
+                // Landscape (1×) on Route A Native Dual-Wide: genuine Apple StereoPair 3D Spatial Photo (.heic)!
+                do {
+                    _ = try spatialPhotoWriter.writeRectifiedSpatialPhoto(
+                        wideImage: constituentPair.wide,
+                        ultraWideImage: constituentPair.ultraWide,
+                        orientation: activeOrientation,
+                        calibration: activeCal,
+                        to: outURL
+                    )
+                    let report = try SpatialMediaVerifier.verifySpatialPhoto(at: outURL)
+                    let thumb = Self.makeImageThumbnail(from: outURL)
+                    if latestCapturedMedia == nil || (latestCapturedMedia?.createdAt ?? .distantPast) <= photoTimestamp {
+                        latestCapturedMedia = LatestCapturedMedia(
+                            url: outURL,
+                            isVideo: false,
+                            createdAt: photoTimestamp,
+                            thumbnail: thumb,
+                            verificationBadge: report.summaryBadge
+                        )
+                    }
+                    if shouldSaveToPhotos {
+                        try await spatialPhotoWriter.saveSpatialPhotoToPhotosLibrary(fileURL: outURL)
+                    }
+                    if !(statusMessage?.hasPrefix("⚠️") ?? false) && !sessionController.phase.isPaused {
+                        statusMessage = nil
+                    }
+                } catch {
+                    statusMessage = "⚠️ 空間照片儲存失敗：\(error.localizedDescription)"
+                }
+            } else if captureRouteB3DStereo {
                 // Landscape (>= 1x) on Route B Multi-Cam: capture genuine Apple StereoPair 3D Spatial Photo (.heic)
                 var pair: (CVPixelBuffer, CVPixelBuffer)?
                 if isFakeCameraActive {

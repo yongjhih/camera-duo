@@ -2197,8 +2197,9 @@ struct CameraStudioView: View {
         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
         .allowsHitTesting(false)
 
-        let isSidewaysWindow = abs(Int(viewModel.hudControlRotationDegrees.rounded()) % 180) == 90
-        let lockSlotOffsetY: CGFloat = isSidewaysWindow ? -62 : 0
+        let normalizedMod = ((Int(viewModel.hudControlRotationDegrees.rounded()) % 360) + 360) % 360
+        let isSidewaysWindow = (normalizedMod == 90 || normalizedMod == 270)
+        let isLandscapeLeftSideways = (normalizedMod == 90)
 
         let aodLockPillButton = Button {
             viewModel.lockActiveBlackoutScreen()
@@ -2208,6 +2209,8 @@ struct CameraStudioView: View {
                     .font(.system(size: 12, weight: .regular))
                 Text(viewModel.t(.lockDarkScreenButtonLabel))
                     .font(.caption2.weight(.medium))
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .foregroundStyle(Color.white.opacity(0.46))
             .padding(.horizontal, 16)
@@ -2220,7 +2223,6 @@ struct CameraStudioView: View {
         }
         .buttonStyle(.plain)
         .rotationEffect(hudRotation)
-        .offset(y: lockSlotOffsetY)
         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
         .accessibilityIdentifier("blackoutEngageLockButton")
 
@@ -2234,8 +2236,15 @@ struct CameraStudioView: View {
             }
         )
         .rotationEffect(hudRotation)
-        .offset(y: lockSlotOffsetY)
         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+
+        let sharedLockOrUnlockControl = Group {
+            if isLocked {
+                aodSlideToUnlock
+            } else {
+                aodLockPillButton
+            }
+        }
 
         let aodPauseButton = Button {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -2355,46 +2364,8 @@ struct CameraStudioView: View {
                     }
                 }
 
-            if isLocked {
-                // Locked Dark-Screen Mode (both Portrait & Landscape):
-                // Uses the EXACT same top spacer, center hero, and bottom deck footprint as unlocked AOD
-                // so locking & unlocking morph IN-PLACE at the exact same bottom thumb position (0pt jump)!
-                VStack(spacing: CameraDuoTokens.Spacing.sm) {
-                    Color.clear
-                        .frame(height: CameraDuoTokens.minTouchTarget)
-                        .allowsHitTesting(false)
-
-                    Spacer(minLength: CameraDuoTokens.Spacing.sm)
-
-                    aodTimerHero
-
-                    Spacer(minLength: CameraDuoTokens.Spacing.sm)
-
-                    VStack(spacing: 10) {
-                        Text(viewModel.t(hintKey))
-                            .font(.caption2.weight(.light))
-                            .foregroundStyle(Color.white.opacity(lockedTapPromptBoost ? 0.62 : 0.24))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .rotationEffect(hudRotation)
-                            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
-                            .frame(height: 76)
-                            .allowsHitTesting(false)
-
-                        aodSlideToUnlock
-                            .frame(height: 48)
-                    }
-                    .padding(.horizontal, CameraDuoTokens.Spacing.sm)
-                    .padding(.top, 8)
-                    .padding(.bottom, 4)
-                    .frame(height: Self.fixedBottomDeckHeight)
-                }
-                .padding(.horizontal, CameraDuoTokens.Spacing.md)
-                .padding(.top, CameraDuoTokens.Spacing.sm)
-                .padding(.bottom, 0)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if formFactor == .phoneLandscape {
-                // Mirror `landscapeStudioLayout` 1:1 (right rail: Still Photo / Wake top, Stop/Start middle, Pause bottom)
+            if formFactor == .phoneLandscape {
+                // Native landscape window (e.g. iPad): shared bottom-center slot for both Lock & Slide-to-Unlock!
                 HStack(spacing: CameraDuoTokens.Spacing.md) {
                     Spacer()
                     VStack(spacing: 14) {
@@ -2402,22 +2373,26 @@ struct CameraStudioView: View {
                         aodTimerHero
                         Text(viewModel.t(hintKey))
                             .font(.caption2.weight(.light))
-                            .foregroundStyle(Color.white.opacity(0.26))
+                            .foregroundStyle(Color.white.opacity(isLocked && lockedTapPromptBoost ? 0.62 : 0.26))
                             .allowsHitTesting(false)
                         Spacer()
-                        aodLockPillButton
-                            .frame(height: 48)
+                        sharedLockOrUnlockControl
+                            .frame(height: 52)
                     }
                     Spacer()
                     VStack(spacing: CameraDuoTokens.Spacing.sm) {
-                        aodRightButton
-                        Spacer()
-                        aodPrimaryShutter
-                        Spacer()
-                        if isActiveSession {
-                            aodPauseButton
+                        if !isLocked {
+                            aodRightButton
+                            Spacer()
+                            aodPrimaryShutter
+                            Spacer()
+                            if isActiveSession {
+                                aodPauseButton
+                            } else {
+                                Color.clear.frame(width: 50, height: 50)
+                            }
                         } else {
-                            Color.clear.frame(width: 50, height: 50)
+                            Color.clear.frame(width: 76)
                         }
                     }
                     .padding(.horizontal, CameraDuoTokens.Spacing.sm)
@@ -2426,56 +2401,88 @@ struct CameraStudioView: View {
                 .padding(.horizontal, CameraDuoTokens.Spacing.md)
                 .padding(.vertical, CameraDuoTokens.Spacing.sm)
             } else {
-                // Mirror `portraitStudioLayout` + `bottomShutterDeck` 1:1 (ZERO button shift when entering/leaving AOD!)
-                // Lock button sits in Row 2 (exact same bottom coordinate as Slide-to-Unlock when locked!).
-                VStack(spacing: CameraDuoTokens.Spacing.sm) {
-                    Color.clear
-                        .frame(height: CameraDuoTokens.minTouchTarget)
-                        .allowsHitTesting(false)
-
-                    Spacer(minLength: CameraDuoTokens.Spacing.sm)
-
-                    VStack(spacing: 12) {
-                        aodTimerHero
-                        Text(viewModel.t(hintKey))
-                            .font(.caption2.weight(.light))
-                            .foregroundStyle(Color.white.opacity(0.26))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .rotationEffect(hudRotation)
-                            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                // Portrait-locked iPhone window (supports both 0° Portrait and ±90° Landscape postures):
+                // - Unlocked shutter row keeps 1:1 coordinates with `bottomShutterDeck` (0pt jump).
+                // - Portrait (0°): Lock & Slide-to-Unlock share bottom Row 2 (10pt clear gap below shutter row).
+                // - Sideways (±90°): Lock & Slide-to-Unlock share the landscape bottom-center rail (>190pt clear of shutter row, >60pt clear of timer hero!).
+                ZStack {
+                    VStack(spacing: CameraDuoTokens.Spacing.sm) {
+                        Color.clear
+                            .frame(height: CameraDuoTokens.minTouchTarget)
                             .allowsHitTesting(false)
-                    }
 
-                    Spacer(minLength: CameraDuoTokens.Spacing.sm)
+                        Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
-                    // Identical 148pt footprint to `bottomShutterDeck` (Row 1 = 76pt, Row 2 = 48pt, respecting bottom safe area)!
-                    VStack(spacing: 10) {
-                        HStack(alignment: .center) {
-                            if isActiveSession {
-                                aodPauseButton
-                            } else {
-                                Color.clear.frame(width: 48, height: 48)
-                            }
-                            Spacer()
-                            aodPrimaryShutter
-                            Spacer()
-                            aodRightButton
+                        VStack(spacing: 12) {
+                            aodTimerHero
+                            Text(viewModel.t(hintKey))
+                                .font(.caption2.weight(.light))
+                                .foregroundStyle(Color.white.opacity(isLocked && lockedTapPromptBoost ? 0.62 : 0.26))
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                                .rotationEffect(hudRotation)
+                                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                                .allowsHitTesting(false)
                         }
-                        .frame(height: 76)
+                        .offset(x: isSidewaysWindow ? (isLandscapeLeftSideways ? 22 : -22) : 0)
 
-                        aodLockPillButton
-                            .frame(height: 48)
+                        Spacer(minLength: CameraDuoTokens.Spacing.sm)
+
+                        // Identical 148pt footprint to `bottomShutterDeck` (Row 1 = 76pt, Row 2 = 50pt)!
+                        VStack(spacing: 10) {
+                            HStack(alignment: .center) {
+                                if !isLocked {
+                                    if isActiveSession {
+                                        aodPauseButton
+                                    } else {
+                                        Color.clear.frame(width: 48, height: 48)
+                                    }
+                                    Spacer()
+                                    aodPrimaryShutter
+                                    Spacer()
+                                    aodRightButton
+                                } else {
+                                    Color.clear
+                                }
+                            }
+                            .frame(height: 76)
+
+                            if !isSidewaysWindow {
+                                sharedLockOrUnlockControl
+                                    .frame(height: 50)
+                            } else {
+                                Color.clear
+                                    .frame(height: 50)
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                        .padding(.horizontal, CameraDuoTokens.Spacing.sm)
+                        .padding(.top, 8)
+                        .padding(.bottom, 4)
+                        .frame(height: Self.fixedBottomDeckHeight)
                     }
-                    .padding(.horizontal, CameraDuoTokens.Spacing.sm)
-                    .padding(.top, 8)
-                    .padding(.bottom, 4)
-                    .frame(height: Self.fixedBottomDeckHeight)
+                    .padding(.horizontal, CameraDuoTokens.Spacing.md)
+                    .padding(.top, CameraDuoTokens.Spacing.sm)
+                    .padding(.bottom, 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                    if isSidewaysWindow {
+                        // Physical bottom-center of Landscape view (completely clear of shutter deck & timer hero!)
+                        HStack {
+                            if !isLandscapeLeftSideways {
+                                Spacer()
+                            }
+                            sharedLockOrUnlockControl
+                                .frame(width: 54, height: 224)
+                                .padding(isLandscapeLeftSideways ? .leading : .trailing, 14)
+                                .offset(y: -60)
+                            if isLandscapeLeftSideways {
+                                Spacer()
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                 }
-                .padding(.horizontal, CameraDuoTokens.Spacing.md)
-                .padding(.top, CameraDuoTokens.Spacing.sm)
-                .padding(.bottom, 0)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .accessibilityIdentifier("oledViewfinderBlackoutOverlay")

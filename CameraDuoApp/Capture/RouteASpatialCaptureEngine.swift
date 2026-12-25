@@ -28,7 +28,9 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     private let videoQueue = DispatchQueue(label: "dev.cameraduo.routea.video", qos: .userInitiated)
     private let movieOutput = AVCaptureMovieFileOutput()
     private let videoOutput = AVCaptureVideoDataOutput()
+    private let photoOutput = AVCapturePhotoOutput()
     private let audioDataOutput = AVCaptureAudioDataOutput()
+    private var activeStereoPhotoDelegate: StereoConstituentPhotoDelegate?
     private weak var mainPreviewLayer: AVCaptureVideoPreviewLayer?
     private var previewRotationAngle: CGFloat = 90
     /// Default to Landscape (`0°` = `1920×1080`) so Apple's native Spatial Video pipeline is pre-aligned
@@ -50,6 +52,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     /// actually activated on the current Dual-Wide session (used by hardware tests & diagnostics).
     public private(set) var isSpatialCaptureSupportedNow: Bool = false
     public private(set) var isSpatialCaptureEnabledNow: Bool = false
+    public private(set) var isSpatialPhotoSupportedNow: Bool = false
     public private(set) var activeVideoStabilizationModeRaw: Int = 0
     public private(set) var spatialDiagnosticsNote: String = ""
 
@@ -221,6 +224,10 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             session.addOutput(movieOutput)
         }
 
+        if session.canAddOutput(photoOutput) {
+            session.addOutput(photoOutput)
+        }
+
         // Attach native-format YUV video data output (nil videoSettings = zero forced BGRA tone-map conversion!)
         // so Apple Cinematic tracking (`CNObjectTracker + ViTTrack`) & tracked AF/AE work cleanly on Route A.
         videoOutput.alwaysDiscardsLateVideoFrames = true
@@ -343,6 +350,13 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         // Pass 2: Activate Apple native Spatial Video (MV-HEVC) capture once cinematic stabilization is active!
         session.beginConfiguration()
         var spatialSupported = movieOutput.isSpatialVideoCaptureSupported
+        if !spatialSupported, session.outputs.contains(photoOutput) {
+            // Never sacrifice native Spatial Video if photoOutput competes with spatial stabilization negotiation
+            session.removeOutput(photoOutput)
+            session.commitConfiguration()
+            session.beginConfiguration()
+            spatialSupported = movieOutput.isSpatialVideoCaptureSupported
+        }
         if !spatialSupported, session.outputs.contains(videoOutput) {
             // Diagnostic fallback: if AVCaptureVideoDataOutput prevented spatial stabilization negotiation,
             // verify whether removing it unlocks spatial capture (never silently record 2D!).
@@ -351,6 +365,14 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             session.beginConfiguration()
             spatialSupported = movieOutput.isSpatialVideoCaptureSupported
             spatialDiagnosticsNote = "removedVideoOutputToUnlockSpatial=\(spatialSupported)"
+        }
+        if session.outputs.contains(photoOutput) {
+            if photoOutput.isVirtualDeviceConstituentPhotoDeliverySupported {
+                photoOutput.isVirtualDeviceConstituentPhotoDeliveryEnabled = true
+            }
+            isSpatialPhotoSupportedNow = photoOutput.isVirtualDeviceConstituentPhotoDeliveryEnabled
+        } else {
+            isSpatialPhotoSupportedNow = false
         }
         if spatialSupported {
             movieOutput.isSpatialVideoCaptureEnabled = enableSpatialVideo
@@ -990,6 +1012,130 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             guard let self, self.movieOutput.isRecording else { return }
             self.movieOutput.stopRecording()
         }
+    }
+
+    /// Captures a simultaneous Wide (1×) + Ultra-Wide (0.5×) constituent stereo photo pair from
+    /// `builtInDualWideCamera` via `AVCapturePhotoOutput` so Route A produces genuine Apple 3D Spatial Photos!
+    public func captureStereoPhotoPair(orientation: DeviceOrientation) async -> (wide: CGImage, ultraWide: CGImage)? {
+        await withCheckedContinuation { (continuation: CheckedContinuation<(wide: CGImage, ultraWide: CGImage)?, Never>) in
+            sessionQueue.async { [weak self] in
+                guard let self,
+                      self.session.isRunning,
+                      self.session.outputs.contains(self.photoOutput),
+                      self.photoOutput.isVirtualDeviceConstituentPhotoDeliveryEnabled,
+                      let dualWide = self.session.inputs
+                          .compactMap({ ($0 as? AVCaptureDeviceInput)?.device })
+                          .first(where: { $0.deviceType == .builtInDualWideCamera }),
+                      dualWide.constituentDevices.count >= 2
+                else {
+                    continuation.resume(returning: nil)
+                    return
+                }
+
+                let settings = AVCapturePhotoSettings()
+                settings.virtualDeviceConstituentPhotoDeliveryEnabledDevices = dualWide.constituentDevices
+                if let conn = self.photoOutput.connection(with: .video) {
+                    let angle = CGFloat(orientation.backCameraVideoRotationAngle)
+                    if conn.isVideoRotationAngleSupported(angle) {
+                        conn.videoRotationAngle = angle
+                    }
+                }
+
+                let delegate = StereoConstituentPhotoDelegate { [weak self] pair in
+                    self?.sessionQueue.async {
+                        self?.activeStereoPhotoDelegate = nil
+                    }
+                    continuation.resume(returning: pair)
+                }
+                self.activeStereoPhotoDelegate = delegate
+                self.photoOutput.capturePhoto(with: settings, delegate: delegate)
+
+                // Safety timeout (3s) so callers can never hang if AVFoundation drops a constituent callback
+                self.sessionQueue.asyncAfter(deadline: .now() + 3.0) { [weak self, weak delegate] in
+                    guard let delegate else { return }
+                    delegate.finishWithTimeoutIfNeeded()
+                    if self?.activeStereoPhotoDelegate === delegate {
+                        self?.activeStereoPhotoDelegate = nil
+                    }
+                }
+            }
+        }
+    }
+}
+
+private final class StereoConstituentPhotoDelegate: NSObject, AVCapturePhotoCaptureDelegate {
+    private let lock = NSLock()
+    private var wideImage: CGImage?
+    private var ultraWideImage: CGImage?
+    private var didComplete = false
+    private var completion: (((wide: CGImage, ultraWide: CGImage)?) -> Void)?
+
+    init(completion: @escaping ((wide: CGImage, ultraWide: CGImage)?) -> Void) {
+        self.completion = completion
+    }
+
+    func finishWithTimeoutIfNeeded() {
+        complete(with: nil)
+    }
+
+    private func complete(with pair: (wide: CGImage, ultraWide: CGImage)?) {
+        lock.lock()
+        guard !didComplete else {
+            lock.unlock()
+            return
+        }
+        didComplete = true
+        let cb = completion
+        completion = nil
+        lock.unlock()
+        cb?(pair)
+    }
+
+    func photoOutput(
+        _ output: AVCapturePhotoOutput,
+        didFinishProcessingPhoto photo: AVCapturePhoto,
+        error: Error?
+    ) {
+        guard error == nil, let cg = photo.cgImageRepresentation() else { return }
+        lock.lock()
+        switch photo.sourceDeviceType {
+        case .builtInWideAngleCamera:
+            wideImage = cg
+        case .builtInUltraWideCamera:
+            ultraWideImage = cg
+        default:
+            if wideImage == nil {
+                wideImage = cg
+            } else if ultraWideImage == nil {
+                ultraWideImage = cg
+            }
+        }
+        let pair: (wide: CGImage, ultraWide: CGImage)? = {
+            if let w = wideImage, let uw = ultraWideImage {
+                return (w, uw)
+            }
+            return nil
+        }()
+        lock.unlock()
+        if let pair {
+            complete(with: pair)
+        }
+    }
+
+    func photoOutput(
+        _ output: AVCapturePhotoOutput,
+        didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings,
+        error: Error?
+    ) {
+        lock.lock()
+        let pair: (wide: CGImage, ultraWide: CGImage)? = {
+            if let w = wideImage, let uw = ultraWideImage {
+                return (w, uw)
+            }
+            return nil
+        }()
+        lock.unlock()
+        complete(with: pair)
     }
 }
 

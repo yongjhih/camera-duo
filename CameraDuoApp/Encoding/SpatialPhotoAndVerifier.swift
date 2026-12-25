@@ -170,6 +170,66 @@ public final class SpatialPhotoWriter {
         return try writeSpatialPhoto(leftImage: leftCG, rightImage: rightCG, calibration: calibration, to: destinationURL)
     }
 
+    /// Rectifies a simultaneous `builtInDualWideCamera` Wide (1×) + Ultra-Wide (0.5×) constituent photo pair
+    /// onto a matched optical plane (applying crop scale, vertical rectification, roll & convergence)
+    /// and writes a genuine Apple Vision Pro **3D Spatial Photo (`.heic` StereoPair)**.
+    public func writeRectifiedSpatialPhoto(
+        wideImage: CGImage,
+        ultraWideImage: CGImage,
+        orientation: DeviceOrientation,
+        calibration: StereoCalibrationProfile = .iPhone15ProDefault,
+        to destinationURL: URL
+    ) throws -> URL {
+        let cgOrientation: CGImagePropertyOrientation = (orientation == .landscapeRight) ? .down : .up
+        var wideCI = CIImage(cgImage: wideImage).oriented(cgOrientation)
+        wideCI = wideCI.transformed(by: CGAffineTransform(translationX: -wideCI.extent.minX, y: -wideCI.extent.minY))
+        let targetRect = wideCI.extent
+
+        var uwCI = CIImage(cgImage: ultraWideImage).oriented(cgOrientation)
+        uwCI = uwCI.transformed(by: CGAffineTransform(translationX: -uwCI.extent.minX, y: -uwCI.extent.minY))
+
+        // Crop & scale Ultra-Wide onto the Wide optical plane matching `StereoCalibrationProfile`
+        let cropScale = max(1.0, CGFloat(calibration.ultraWideCropScale))
+        let baseScaleX = targetRect.width / max(1.0, uwCI.extent.width)
+        let baseScaleY = targetRect.height / max(1.0, uwCI.extent.height)
+        let uniformScale = max(baseScaleX, baseScaleY) * cropScale
+        let rollRad = CGFloat(calibration.rollCorrectionDegrees) * .pi / 180.0
+        let dx = CGFloat(calibration.convergenceShiftNormalized) * targetRect.width
+        let dy = CGFloat(calibration.verticalRectificationOffset) * targetRect.height
+
+        let uwCenterX = uwCI.extent.midX
+        let uwCenterY = uwCI.extent.midY
+        let targetCenterX = targetRect.midX
+        let targetCenterY = targetRect.midY
+
+        var transform = CGAffineTransform.identity
+        transform = transform.translatedBy(x: targetCenterX + dx, y: targetCenterY + dy)
+        if abs(rollRad) > 0.0001 {
+            transform = transform.rotated(by: rollRad)
+        }
+        transform = transform.scaledBy(x: uniformScale, y: uniformScale)
+        transform = transform.translatedBy(x: -uwCenterX, y: -uwCenterY)
+        let rectifiedUW = uwCI.transformed(by: transform).cropped(to: targetRect)
+
+        guard let wideCG = ciContext.createCGImage(wideCI, from: targetRect),
+              let uwCG = ciContext.createCGImage(rectifiedUW, from: targetRect)
+        else {
+            throw SpatialMediaError.imageCreationFailed
+        }
+
+        // Physical horizontal baseline on iPhone 15 Pro:
+        // - Landscape Left (USB-C right): Wide is left eye, Ultra-Wide is right eye.
+        // - Landscape Right (USB-C left, rotated 180°): physical eye positions swap!
+        let leftEye = (orientation == .landscapeRight) ? uwCG : wideCG
+        let rightEye = (orientation == .landscapeRight) ? wideCG : uwCG
+        return try writeSpatialPhoto(
+            leftImage: leftEye,
+            rightImage: rightEye,
+            calibration: calibration,
+            to: destinationURL
+        )
+    }
+
     /// Writes a standard upright 2D `.heic` photo (used automatically when holding iPhone vertically in Portrait).
     public func writeStandard2DPhoto(
         buffer: CVPixelBuffer,
