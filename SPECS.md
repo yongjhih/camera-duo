@@ -39,7 +39,7 @@ Independent per-lens iOS EIS (`.standard` on both Wide and Ultra-Wide in `AVCapt
   - `SpatialZoomStabilizationSplit` splits manual zoom (`userZoom > 1.0`) as `hardwareSensorZoom = max(1.0, effectiveOutputZoom / requiredEISScale)`.
   - When `userZoom >= requiredEISScale` (e.g. `1.5×`, `2.0×`), `extraZoomAddedForEIS == 1.0` (**100% FREE stabilization**, zero stacked crop), allowing up to **`18%`** (`1.18×`) under heavy handheld shake.
   - `StereoCalibrationProfile.makeShaderUniforms` MUST allow `eisScale` up to `maxHarvestedManualZoomEISScale` (`1.18`), matching the ISP split 1:1. Stopping Route B recording restores `videoZoomFactor` back to full user zoom.
-- **SPEC-2.7 (Framing Auto-Zoom Default OFF & Disabled in 3D)**: `SubjectTrackerState.autoZoomEnabled` defaults to `false`; automatic zoom in Spatial 3D is dedicated solely to stabilization (wider when stabilized, zoomed-in margin when handheld), not framing.
+- **SPEC-2.7 (DockKit Physical Follow Without Auto-Zoom)**: `SubjectTrackerState.autoZoomEnabled` defaults strictly to `false` and framing Auto-Zoom is disabled in Spatial 3D. When mounted on a DockKit gimbal (`.docked`), locking onto a target automatically drives physical Pan/Tilt gimbal follow (`autoFollowDockKit = true`) to keep the target framed purely via motor motion without relying on digital Auto-Zoom; handheld (undocked) performs Cinematic focus + exposure metering with zero auto-framing crop.
 
 ---
 
@@ -64,6 +64,7 @@ Apple's native `Cinematic.CNObjectTracker` runs in 3.5–5.4 ms/frame on Metal+A
 
 ### Invariants
 - **SPEC-4.1 (Route A SDR Color Space & Active Preview Layer Metering)**:
+  - Route A restricts `.builtInDualWideCamera` constituent switching on BOTH preview (`dualWide.setPrimaryConstituentDeviceSwitchingBehavior(.restricted, restrictedSwitchingBehaviorConditions: [])`) and recording (`movieOutput.setPrimaryConstituentDeviceSwitchingBehaviorForRecording(.restricted, restrictedSwitchingBehaviorConditions: [])`) so close targets entering/exiting or tracked AF/AE updates NEVER trigger Auto-Macro Wide↔Ultra-Wide lens jumps (19.2 mm horizontal shift & angle change!).
   - Route A selects an 8-bit `420v/420f` spatial format when `!preferHDR` with explicit `.P3_D65`/`.sRGB` color space, native YUV `videoOutput.videoSettings = nil` (never forced `32BGRA`), and clean center-weighted continuous AE/AWB on configure.
   - Route A converts tap/tracking points via the LIVE `routeALayer` (`layer.connection?.isActive == true`), never a disconnected Route B layer.
   - Route A separates `previewRotationAngle` (`90°` for portrait-locked window) from `recordingRotationAngle` (`movieOutput`).

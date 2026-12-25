@@ -146,6 +146,20 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             dualWide.videoZoomFactor = initZoom
         }
 
+        // Prevent Auto-Macro / close-subject Wide <-> Ultra-Wide constituent lens jumps!
+        // Wide and Ultra-Wide are 19.2 mm apart horizontally; automatic focus-distance or exposure
+        // fallback lens switching causes an instant horizontal shift & perspective angle jump
+        // whenever a close target enters or exits the frame.
+        // Using `.restricted` with `[]` (`.none`) disallows all fallback switching (including on
+        // tracked AF/AE updates) while still allowing explicit zoom-factor changes.
+        let supportsConstituentSwitching = dualWide.primaryConstituentDeviceSwitchingBehavior != .unsupported
+        if supportsConstituentSwitching {
+            dualWide.setPrimaryConstituentDeviceSwitchingBehavior(
+                .restricted,
+                restrictedSwitchingBehaviorConditions: []
+            )
+        }
+
         let targetFPS = Float64(profile.frameRate)
         if let range = dualWide.activeFormat.videoSupportedFrameRateRanges.first(where: { $0.minFrameRate <= targetFPS && targetFPS <= $0.maxFrameRate }) {
             let duration = abs(targetFPS - range.maxFrameRate) < 0.01
@@ -176,6 +190,13 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
 
         if movieOutput.isSpatialVideoCaptureSupported {
             movieOutput.isSpatialVideoCaptureEnabled = true
+        }
+        if supportsConstituentSwitching,
+           movieOutput.isPrimaryConstituentDeviceSwitchingBehaviorForRecordingEnabled {
+            movieOutput.setPrimaryConstituentDeviceSwitchingBehaviorForRecording(
+                .restricted,
+                restrictedSwitchingBehaviorConditions: []
+            )
         }
 
         if let connection = movieOutput.connection(with: .video) {

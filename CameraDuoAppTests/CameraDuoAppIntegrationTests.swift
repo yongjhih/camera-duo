@@ -1097,11 +1097,16 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertEqual(vm.activeProfile.dimensions, VideoDimensions(width: 1920, height: 1080), "Undocked handheld default must match Apple 1080p 30fps SDR safety")
             XCTAssertFalse(vm.activeProfile.hdrMode.isHDR)
 
-            // Connecting DockKit gimbal (Flow 3 Pro) automatically unlocks 4K 30fps 10-bit HLG HDR!
+            // Connecting DockKit gimbal (Flow 3 Pro) automatically unlocks 4K 30fps 10-bit HLG HDR,
+            // and double-tapping a target automatically drives physical DockKit gimbal follow WITHOUT Auto-Zoom!
             vm.dockKitController.simulateFlow3ProDocked()
             XCTAssertTrue(vm.dockKitState.isDocked)
             XCTAssertEqual(vm.activeProfile.dimensions, VideoDimensions(width: 3840, height: 2160), "DockKit gimbal connection must auto-unlock 4K 30fps HDR!")
             XCTAssertTrue(vm.activeProfile.hdrMode.isHDR)
+            _ = vm.quickDoubleTapPinTarget(at: NormalizedPoint(x: 0.5, y: 0.5))
+            XCTAssertTrue(vm.subjectTracker.autoFollowDockKit, "Docked gimbal must automatically follow pinned target via Pan/Tilt motors")
+            XCTAssertFalse(vm.subjectTracker.autoZoomEnabled, "Docked gimbal follow must NOT rely on digital Auto-Zoom")
+            vm.clearPinnedTrackingTarget()
 
             vm.setZoomFactor(2.0, animated: false)
             XCTAssertEqual(vm.viewfinderTools.zoomFactor, 2.0, accuracy: 0.01)
