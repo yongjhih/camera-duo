@@ -346,6 +346,7 @@ public enum SmartAutoReason: String, Equatable, Codable, Sendable {
     case standardOrLowLight4K
     case warmThermalStepDown
     case hotThermal1KHDR
+    case nativeHandheldGuardrail
 
     public func localizedSummary(in language: CameraDuoLanguage) -> String {
         switch self {
@@ -353,6 +354,13 @@ public enum SmartAutoReason: String, Equatable, Codable, Sendable {
         case .standardOrLowLight4K: return language.string(.autoReasonLowLight4K)
         case .warmThermalStepDown: return language.string(.autoReasonWarmStepDown)
         case .hotThermal1KHDR: return language.string(.autoReasonHot1KHDR)
+        case .nativeHandheldGuardrail:
+            switch language.resolved {
+            case .en: return "Handheld · Apple Native 1080p 30 SDR"
+            case .ja: return "手持ち · Apple純正 1080p 30 SDR"
+            case .ko: return "핸드헬드 · Apple 기본 1080p 30 SDR"
+            default: return "手持模式 · Apple 原廠 1080p 30 SDR 防抖"
+            }
         }
     }
 }
@@ -380,8 +388,21 @@ public enum SmartAutoCapturePolicy {
         ambientLight: AmbientLightLevel,
         thermalLevel: ThermalLevel,
         elapsedInCurrentStateSeconds: TimeInterval = 0,
-        preferHDR: Bool = true
+        preferHDR: Bool = true,
+        isDocked: Bool = true
     ) -> SmartAutoDecision {
+        // 0. Undocked handheld default -> preserve Apple Native Spatial Camera guardrails
+        //    (1080p 30fps SDR + Apple native gyro EIS, zero binocular rivalry, 30m endurance).
+        //    4K 30fps 10-bit HLG HDR automatically unlocks once DockKit gimbal stability is detected
+        //    (or whenever the user manually selects 4K).
+        if !isDocked {
+            return SmartAutoDecision(
+                profile: .routeANative1080p30,
+                reason: .nativeHandheldGuardrail,
+                ambientLight: ambientLight
+            )
+        }
+
         // 1. Hot / critical -> always protect hardware by stepping down to 1K 30fps Standard HDR
         if thermalLevel >= .serious {
             return SmartAutoDecision(

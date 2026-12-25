@@ -2029,6 +2029,26 @@ struct CameraStudioView: View {
                     .lineLimit(1)
                 Spacer(minLength: 4)
                 Button {
+                    viewModel.toggleAppleNativeGuardrailMode()
+                } label: {
+                    let nativeLabel = viewModel.language.resolved == .en ? "Apple Safe" : "原廠標準"
+                    Text(nativeLabel)
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(viewModel.isAppleNativeGuardrailMode ? Color.black : Color.secondary)
+                        .padding(.horizontal, 8)
+                        .frame(height: 24)
+                        .background(
+                            viewModel.isAppleNativeGuardrailMode ? Color.green : Color.white.opacity(0.1),
+                            in: Capsule()
+                        )
+                }
+                .buttonStyle(.plain)
+                .disabled(viewModel.sessionController.phase.isRecordingOrPaused)
+                .accessibilityIdentifier("appleNativeGuardrailToggleButton")
+                .accessibilityLabel("Apple Native Spatial Guardrail Mode")
+                .accessibilityValue(viewModel.isAppleNativeGuardrailMode ? "On" : "Off")
+
+                Button {
                     if viewModel.isAutoQualityEnabled {
                         viewModel.setQualityLadderIndex(viewModel.qualityLadderIndex)
                     } else {
@@ -2060,6 +2080,16 @@ struct CameraStudioView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close thermal forecast")
+            }
+
+            if viewModel.isAppleNativeGuardrailMode {
+                let note = viewModel.language.resolved == .en
+                    ? "Apple Native 1080p 30 SDR + EIS · 1× lock · Cinematic track & metering only"
+                    : "Apple 原廠 1080p 30 SDR 防抖 · 1× 鎖定 · 僅保留電影級跟隨測光"
+                Text(note)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.green)
+                    .lineLimit(1)
             }
 
             // Single intuitive Quality ↔ Low-Heat Seekbar with Cool (-) and High Quality (+) step buttons
@@ -2170,46 +2200,65 @@ struct CameraStudioView: View {
             LiquidGlassCluster(spacing: CameraDuoTokens.Spacing.xs) {
                 HStack(spacing: CameraDuoTokens.Spacing.xs) {
                     if viewModel.sessionController.isCapturingSpatial3D {
-                        let eis = viewModel.activeDynamicEIS
-                        let isHarvesting = eis.isUsingHarvestedUserZoomMargin
-                        let policyIcon: String = {
-                            if isHarvesting { return "plus.magnifyingglass" }
-                            switch eis.policy {
-                            case .dockedPro: return "gyroscope"
-                            case .staticTripodDetected: return "camera.metering.center.weighted"
-                            case .handheldSafe: return "hand.raised.fill"
+                        if viewModel.isAppleNativeGuardrailMode {
+                            let nativeBadge = viewModel.language.resolved == .en
+                                ? "Apple EIS · Track AF"
+                                : "原廠防抖 · 電影追焦"
+                            HStack(spacing: 4) {
+                                Image(systemName: "checkmark.shield.fill")
+                                    .font(.caption2.weight(.semibold))
+                                Text(nativeBadge)
+                                    .font(.caption2.weight(.semibold))
+                                    .lineLimit(1)
+                                    .fixedSize(horizontal: true, vertical: false)
                             }
-                        }()
-                        let policyTitle: String = {
-                            if isHarvesting {
-                                return viewModel.language.resolved == .en
-                                    ? "Zoom EIS \(eis.marginPercent)%"
-                                    : "借用變焦防抖 \(eis.marginPercent)%"
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .liquidGlassCapsule(tint: .green.opacity(0.45), interactive: false)
+                            .accessibilityIdentifier("appleNativeGuardrailBadge")
+                        } else {
+                            let eis = viewModel.activeDynamicEIS
+                            let isHarvesting = eis.isUsingHarvestedUserZoomMargin
+                            let policyIcon: String = {
+                                if isHarvesting { return "plus.magnifyingglass" }
+                                switch eis.policy {
+                                case .dockedPro: return "gyroscope"
+                                case .staticTripodDetected: return "camera.metering.center.weighted"
+                                case .handheldSafe: return "hand.raised.fill"
+                                }
+                            }()
+                            let policyTitle: String = {
+                                if isHarvesting {
+                                    return viewModel.language.resolved == .en
+                                        ? "Zoom EIS \(eis.marginPercent)%"
+                                        : "借用變焦防抖 \(eis.marginPercent)%"
+                                }
+                                let label = eis.policy.localizedBadge(for: viewModel.language)
+                                return "\(label) \(eis.marginPercent)%"
+                            }()
+                            let policyTint: Color = {
+                                if isHarvesting { return .cyan.opacity(0.45) }
+                                switch eis.policy {
+                                case .dockedPro: return .green.opacity(0.42)
+                                case .staticTripodDetected: return .mint.opacity(0.42)
+                                case .handheldSafe: return eis.isHighShakeWarning ? .orange.opacity(0.55) : .white.opacity(0.18)
+                                }
+                            }()
+                            HStack(spacing: 4) {
+                                Image(systemName: policyIcon)
+                                    .font(.caption2.weight(.semibold))
+                                Text(policyTitle)
+                                    .font(.caption2.weight(.semibold).monospacedDigit())
+                                    .lineLimit(1)
+                                    .fixedSize(horizontal: true, vertical: false)
                             }
-                            let label = eis.policy.localizedBadge(for: viewModel.language)
-                            return "\(label) \(eis.marginPercent)%"
-                        }()
-                        let policyTint: Color = {
-                            if isHarvesting { return .cyan.opacity(0.45) }
-                            switch eis.policy {
-                            case .dockedPro: return .green.opacity(0.42)
-                            case .staticTripodDetected: return .mint.opacity(0.42)
-                            case .handheldSafe: return eis.isHighShakeWarning ? .orange.opacity(0.55) : .white.opacity(0.18)
-                            }
-                        }()
-                        HStack(spacing: 4) {
-                            Image(systemName: policyIcon)
-                                .font(.caption2.weight(.semibold))
-                            Text(policyTitle)
-                                .font(.caption2.weight(.semibold).monospacedDigit())
-                                .lineLimit(1)
-                                .fixedSize(horizontal: true, vertical: false)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .liquidGlassCapsule(tint: policyTint, interactive: false)
+                            .accessibilityIdentifier("spatialDynamicEISBadge")
                         }
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .liquidGlassCapsule(tint: policyTint, interactive: false)
-                        .accessibilityIdentifier("spatialDynamicEISBadge")
                     }
 
                     if viewModel.subjectTracker.isEnabled,

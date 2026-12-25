@@ -151,8 +151,16 @@ final class ThermalAndL10nTests: XCTestCase {
         let dim = AmbientLightLevel.classify(iso: 640, exposureSeconds: 1.0 / 30.0, previous: .bright)
         XCTAssertEqual(dim, .moderateOrLow)
 
-        // Nominal + bright light -> 1080p 60fps HDR (cool sweet-spot 34 Mbps)
-        let dBright = SmartAutoCapturePolicy.resolve(ambientLight: .bright, thermalLevel: .nominal)
+        // Undocked handheld default -> Apple Native 1080p 30fps SDR guardrail (zero binocular rivalry, 30m endurance)
+        let dHandheld = SmartAutoCapturePolicy.resolve(ambientLight: .moderateOrLow, thermalLevel: .nominal, isDocked: false)
+        XCTAssertEqual(dHandheld.profile.id, SpatialCaptureProfile.routeANative1080p30.id)
+        XCTAssertFalse(dHandheld.profile.hdrMode.isHDR)
+        XCTAssertEqual(dHandheld.reason, .nativeHandheldGuardrail)
+        XCTAssertFalse(dHandheld.reason.localizedSummary(in: .zhHant).isEmpty)
+        XCTAssertFalse(dHandheld.reason.localizedSummary(in: .en).isEmpty)
+
+        // Docked + bright light -> 1080p 60fps HDR (cool sweet-spot 34 Mbps)
+        let dBright = SmartAutoCapturePolicy.resolve(ambientLight: .bright, thermalLevel: .nominal, isDocked: true)
         XCTAssertEqual(dBright.profile.id, SpatialCaptureProfile.routeB1080p60HDR.id)
         XCTAssertEqual(dBright.profile.targetBitrateMbps, 34.0, accuracy: 0.1)
         XCTAssertEqual(dBright.reason, .brightLightHighFPS)

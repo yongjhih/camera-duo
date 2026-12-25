@@ -192,11 +192,17 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public var captureFlashToken: Int = 0
     @Published public var latestCapturedMedia: LatestCapturedMedia?
     @Published public var isAutoQualityEnabled: Bool = true
+    /// One-tap Apple Native Spatial Guardrail Mode:
+    /// Matches Apple Camera's exact optical & thermal limits (1080p 30fps SDR Route A native EIS,
+    /// zoom locked at 1.0x, framing Auto-Zoom OFF), differing ONLY by keeping our Apple Cinematic
+    /// subject tracking (`CNObjectTracker + ViTTrack`) + tracked focus/AE metering + DockKit follow!
+    @Published public private(set) var isAppleNativeGuardrailMode: Bool = false
     @Published public private(set) var ambientLightLevel: AmbientLightLevel = .moderateOrLow
     @Published public private(set) var smartAutoDecision: SmartAutoDecision = SmartAutoCapturePolicy.resolve(
         ambientLight: .moderateOrLow,
         thermalLevel: .nominal,
-        preferHDR: true
+        preferHDR: true,
+        isDocked: false
     )
     @Published public var language: CameraDuoLanguage = .system {
         didSet {
@@ -237,6 +243,9 @@ public final class SpatialCameraViewModel: ObservableObject {
     private static let languageDefaultsKey = "cameraduo.preferredLanguage"
     private static let autoDimDefaultsKey = "cameraduo.autoDimScreenDuringRecording"
     private static let autoEISDefaultsKey = "cameraduo.autoDisableEISForCooling"
+    private static let nativeGuardrailDefaultsKey = "cameraduo.appleNativeGuardrailMode"
+    private var profileBeforeNativeGuardrail: SpatialCaptureProfile = .routeB4K30HDR
+    private var autoQualityBeforeNativeGuardrail: Bool = true
     private var coolingDimTask: Task<Void, Never>?
     private var pausedViewfinderSleepTask: Task<Void, Never>?
     private var countdownTask: Task<Void, Never>?
@@ -301,9 +310,12 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public init() {
         let caps = Self.probeDeviceCapabilities()
-        let initialProfile = SpatialCaptureProfile.routeB4K30HDR.withBitrateMbps(
-            ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: .routeB4K30HDR, thermalLevel: .nominal)
-        )
+        // Default undocked handheld starts conservatively on Apple Native 1080p 30fps SDR
+        // (preserving Apple's anti-nausea EIS & 30m endurance). Connecting a DockKit gimbal
+        // automatically unlocks 4K 30fps 10-bit HLG HDR!
+        let initialProfile: SpatialCaptureProfile = caps.supportsNativeSpatialAPI
+            ? .routeANative1080p30
+            : SpatialCaptureProfile.forTier(.standard, hdr: false)
         self.sessionController = RecordingSessionController(
             profile: initialProfile,
             calibration: .iPhone15ProDefault,
@@ -319,6 +331,15 @@ public final class SpatialCameraViewModel: ObservableObject {
         if let savedCode = UserDefaults.standard.string(forKey: Self.languageDefaultsKey),
            let savedLang = CameraDuoLanguage.fromCode(savedCode) {
             self.language = savedLang
+        }
+        if UserDefaults.standard.bool(forKey: Self.nativeGuardrailDefaultsKey) {
+            self.isAppleNativeGuardrailMode = true
+            self.isAutoQualityEnabled = false
+            let nativeProfile: SpatialCaptureProfile = caps.supportsNativeSpatialAPI
+                ? .routeANative1080p30
+                : .routeB1080p30HDR.withBitrateMbps(22.0)
+            self.sessionController.selectProfile(nativeProfile)
+            self.bitrateMbps = nativeProfile.targetBitrateMbps
         }
         #if targetEnvironment(simulator)
         let args = ProcessInfo.processInfo.arguments
@@ -552,9 +573,57 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func selectProfile(_ preset: SpatialCaptureProfile) {
         // Distinct guard: ignore no-op profile transitions
         guard preset != sessionController.activeProfile else { return }
+        if isAppleNativeGuardrailMode && preset.id != SpatialCaptureProfile.routeANative1080p30.id {
+            isAppleNativeGuardrailMode = false
+            UserDefaults.standard.set(false, forKey: Self.nativeGuardrailDefaultsKey)
+        }
         sessionController.selectProfile(preset)
         bitrateMbps = sessionController.activeProfile.targetBitrateMbps
         configureActiveEngine(debounced: true)
+    }
+
+    /// One-tap toggle matching Apple Native Camera's exact Spatial Video guardrails
+    /// (`1080p 30fps SDR` native Apple EIS, `1.0x` zoom lock, framing Auto-Zoom OFF),
+    /// keeping ONLY our Apple Cinematic subject tracking + tracked AF/AE metering + DockKit follow!
+    public func toggleAppleNativeGuardrailMode() {
+        setAppleNativeGuardrailMode(!isAppleNativeGuardrailMode)
+    }
+
+    public func setAppleNativeGuardrailMode(_ enabled: Bool) {
+        guard !sessionController.phase.isRecordingOrPaused else { return }
+        guard enabled != isAppleNativeGuardrailMode else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+        if enabled {
+            profileBeforeNativeGuardrail = activeProfile
+            autoQualityBeforeNativeGuardrail = isAutoQualityEnabled
+            isAppleNativeGuardrailMode = true
+            isAutoQualityEnabled = false
+            UserDefaults.standard.set(true, forKey: Self.nativeGuardrailDefaultsKey)
+            // Enforce Apple native constraints: framing Auto-Zoom OFF + 1.0x zoom in 3D + 1080p 30fps SDR native EIS
+            subjectTracker.autoZoomEnabled = false
+            if sessionController.isCapturingSpatial3D && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
+                viewfinderTools.setZoomFactor(1.0)
+                dynamicEISLock.lock()
+                cachedUserZoomForMotion = 1.0
+                dynamicEISLock.unlock()
+                syncHardwareOpticalControls(debounced: false, animateZoom: true)
+            }
+            let targetProfile: SpatialCaptureProfile = sessionController.capabilities.supportsNativeSpatialAPI
+                ? .routeANative1080p30
+                : SpatialCaptureProfile.forTier(.standard, hdr: false)
+            sessionController.selectProfile(targetProfile)
+            bitrateMbps = targetProfile.targetBitrateMbps
+            configureActiveEngine(debounced: false)
+        } else {
+            isAppleNativeGuardrailMode = false
+            UserDefaults.standard.set(false, forKey: Self.nativeGuardrailDefaultsKey)
+            isAutoQualityEnabled = autoQualityBeforeNativeGuardrail
+            if isAutoQualityEnabled {
+                evaluateSmartAutoPolicy(forceApply: true)
+            } else {
+                selectProfile(profileBeforeNativeGuardrail)
+            }
+        }
     }
 
     public func cycleQuickResolution() {
@@ -590,16 +659,18 @@ public final class SpatialCameraViewModel: ObservableObject {
         guard !sessionController.phase.isRecordingOrPaused else { return }
         UISelectionFeedbackGenerator().selectionChanged()
         let nextHDR = !activeProfile.hdrMode.isHDR
-        if isAutoQualityEnabled {
+        if isAutoQualityEnabled && dockKitState.isDocked {
             let decision = SmartAutoCapturePolicy.resolve(
                 ambientLight: ambientLightLevel,
                 thermalLevel: sessionController.thermalLevel,
                 elapsedInCurrentStateSeconds: max(0, Date().timeIntervalSince1970 - thermalStateEnteredAt),
-                preferHDR: nextHDR
+                preferHDR: nextHDR,
+                isDocked: true
             )
             smartAutoDecision = decision
             selectProfile(decision.profile)
         } else {
+            isAutoQualityEnabled = false
             let next = SpatialCaptureProfile.forTier(
                 activeProfile.qualityTier,
                 hdr: nextHDR
@@ -662,17 +733,27 @@ public final class SpatialCameraViewModel: ObservableObject {
            !cinemaControls.isManualWhiteBalance {
             routeBEngine.syncWideWhiteBalanceToUltraWide()
         }
-        guard isAutoQualityEnabled else { return }
+        guard isAutoQualityEnabled && !isAppleNativeGuardrailMode else { return }
         let elapsedInState = max(0, Date().timeIntervalSince1970 - thermalStateEnteredAt)
-        let decision = SmartAutoCapturePolicy.resolve(
+        let isDocked = dockKitState.isDocked
+        let rawDecision = SmartAutoCapturePolicy.resolve(
             ambientLight: ambientLightLevel,
             thermalLevel: sessionController.thermalLevel,
             elapsedInCurrentStateSeconds: elapsedInState,
-            preferHDR: activeProfile.hdrMode.isHDR
+            preferHDR: isDocked ? true : activeProfile.hdrMode.isHDR,
+            isDocked: isDocked
+        )
+        let resolvedProfile: SpatialCaptureProfile = (!isDocked && !sessionController.capabilities.supportsNativeSpatialAPI)
+            ? SpatialCaptureProfile.forTier(.standard, hdr: false)
+            : rawDecision.profile
+        let decision = SmartAutoDecision(
+            profile: resolvedProfile,
+            reason: rawDecision.reason,
+            ambientLight: rawDecision.ambientLight
         )
         smartAutoDecision = decision
         // Never interrupt an active recording mid-file; apply cleanly whenever idle
-        guard !sessionController.phase.isRecording else { return }
+        guard !sessionController.phase.isRecordingOrPaused else { return }
         if forceApply || decision.profile.id != activeProfile.id {
             selectProfile(decision.profile)
         }
@@ -768,10 +849,22 @@ public final class SpatialCameraViewModel: ObservableObject {
             needsAudio: needsAudio,
             previewingUltraWide: previewingUW
         )
+        routeAEngine.setVisionFrameCallbackEnabled(subjectTracker.isEnabled)
     }
 
     public func setZoomFactor(_ zoom: Double, animated: Bool = true) {
         lastAutoZoomTarget = nil
+        if isAppleNativeGuardrailMode && sessionController.isCapturingSpatial3D {
+            // Apple Native Guardrail Mode locks Spatial 3D zoom strictly at 1.0x to preserve 1:1 Ultra-Wide sharpness
+            if abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
+                viewfinderTools.setZoomFactor(1.0)
+                dynamicEISLock.lock()
+                cachedUserZoomForMotion = 1.0
+                dynamicEISLock.unlock()
+                syncHardwareOpticalControls(debounced: false, animateZoom: animated)
+            }
+            return
+        }
         let minAllowed = supportsUltraWideZoom ? ViewfinderToolsState.zoomRange.lowerBound : 1.0
         let clampedInput = max(zoom, minAllowed)
         let before = viewfinderTools.zoomFactor
@@ -1664,6 +1757,49 @@ public final class SpatialCameraViewModel: ObservableObject {
         routeBEngine.onPreviewBufferForWatch = { [weak self] pixelBuffer in
             self?.watchManager.submitPreviewPixelBufferFromCaptureQueue(pixelBuffer)
         }
+        routeAEngine.onPreviewBufferForVision = { [weak self] buffer in
+            guard let self else { return }
+            let cfg = self.snapshotVisionDispatchConfig()
+            guard cfg.isTrackingEnabled, !cfg.isFakeCameraActive else { return }
+            self.visionDetector.processFrame(
+                pixelBuffer: buffer,
+                rightEyePixelBuffer: nil,
+                rightEyeCropScale: 1.0,
+                enabledCategories: cfg.enabledCategories,
+                previewRotationAngle: cfg.previewRotationAngle,
+                viewportSize: cfg.viewportSize,
+                skipBackgroundDiscoveryWhenPinned: cfg.skipBackgroundDiscoveryWhenPinned,
+                isThermallyThrottled: cfg.isThermallyThrottled,
+                onTrackedObjectUpdate: { [weak self] vfRect, confidence in
+                    Task { @MainActor [weak self] in
+                        self?.handleTrackedObjectBoxUpdate(vfRect, confidence: confidence)
+                    }
+                },
+                onTrackedObjectReacquiring: { [weak self] in
+                    Task { @MainActor [weak self] in
+                        guard let self else { return }
+                        self.trackingBrakeEventCount += 1
+                        if self.subjectTracker.isUserPinned {
+                            self.subjectTracker.isReacquiring = true
+                        }
+                        self.engageTransientOcclusionFocusFreezeIfNeeded()
+                        self.resetDockKitVelocityDamper()
+                        guard self.dockKitState.isDocked else { return }
+                        await self.dockKitController.stopVelocityImmediately()
+                    }
+                },
+                onTrackedObjectLost: { [weak self] in
+                    Task { @MainActor [weak self] in
+                        self?.clearPinnedTrackingTarget()
+                    }
+                },
+                onDetections: { [weak self] detections in
+                    Task { @MainActor [weak self] in
+                        self?.ingestSubjectDetections(detections)
+                    }
+                }
+            )
+        }
         routeBEngine.onPreviewStereoPairForVision = { [weak self] leftBuffer, rightBuffer in
             guard let self else { return }
             // Read atomic config directly on videoQueue — ZERO 30Hz MainActor hops!
@@ -1972,6 +2108,11 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public func toggleSubjectAutoZoom() {
         UISelectionFeedbackGenerator().selectionChanged()
+        if isAppleNativeGuardrailMode {
+            // Framing Auto-Zoom stays OFF in Apple Native Guardrail Mode (matches native camera limits)
+            subjectTracker.autoZoomEnabled = false
+            return
+        }
         subjectTracker.autoZoomEnabled.toggle()
         lastAutoZoomTimestamp = 0
     }
@@ -2023,6 +2164,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         let useRealVision = !isFakeCameraActive || fakeCameraUseRealVisionPipeline
         let latestBuf: CVPixelBuffer? = {
             if !isFakeCameraActive {
+                if activeProfile.route == .routeANativeAPI {
+                    return routeAEngine.latestCapturedBuffer()
+                }
                 return routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0
             }
             if fakeCameraUseRealVisionPipeline {
@@ -2528,9 +2672,16 @@ public final class SpatialCameraViewModel: ObservableObject {
                 self.cachedDockKitSpeedDegPerSec = 0.0
             }
             self.dynamicEISLock.unlock()
-            if wasDocked && !updated.isDocked {
-                self.resetDockKitVelocityDamper()
-                self.hardwareShutterStateMachine.reset()
+            if wasDocked != updated.isDocked {
+                if !updated.isDocked {
+                    self.resetDockKitVelocityDamper()
+                    self.hardwareShutterStateMachine.reset()
+                }
+                // DockKit connected -> automatically unlocks 4K 30fps 10-bit HLG HDR (when Smart Auto is on & idle)!
+                // DockKit disconnected -> returns conservatively to Apple Native 1080p 30fps SDR when idle.
+                if self.isAutoQualityEnabled && !self.isAppleNativeGuardrailMode && !self.sessionController.phase.isRecordingOrPaused {
+                    self.evaluateSmartAutoPolicy(forceApply: true)
+                }
             }
         }
         dockKitController.onManualFollowInterrupted = { [weak self] _ in

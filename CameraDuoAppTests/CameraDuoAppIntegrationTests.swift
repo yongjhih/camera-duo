@@ -1068,4 +1068,73 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             "Stereo-locked Metal Dynamic EIS must cut simulated camera shake jitter by >= 45% (raw=\(String(format: "%.2f", meanRawJitter))px, stabilized=\(String(format: "%.2f", meanStabJitter))px)"
         )
     }
+
+    // MARK: - 18. One-Tap Apple Native Spatial Guardrail Mode (Native 1080p30 SDR + EIS + 1x Lock + Cinematic Track/AF Only)
+
+    func testAppleNativeGuardrailModeOneTapEnforcesNativeLimitsAndPreservesCinematicTracking() async throws {
+        UserDefaults.standard.removeObject(forKey: "cameraduo.appleNativeGuardrailMode")
+        defer { UserDefaults.standard.removeObject(forKey: "cameraduo.appleNativeGuardrailMode") }
+
+        let vm = await MainActor.run { () -> SpatialCameraViewModel in
+            let m = SpatialCameraViewModel()
+            m.setFakeCameraEnabled(true)
+            m.sessionController.updateOrientation(.landscapeLeft)
+            return m
+        }
+        defer {
+            Task { @MainActor in vm.setFakeCameraEnabled(false) }
+        }
+
+        // 1) Framing Auto-Zoom must default to OFF & undocked default starts safely on Apple Native 1080p 30fps SDR!
+        await MainActor.run {
+            XCTAssertFalse(vm.subjectTracker.autoZoomEnabled, "Framing Auto-Zoom must default to OFF")
+            XCTAssertFalse(vm.isAppleNativeGuardrailMode)
+            XCTAssertEqual(vm.activeProfile.dimensions, VideoDimensions(width: 1920, height: 1080), "Undocked handheld default must match Apple 1080p 30fps SDR safety")
+            XCTAssertFalse(vm.activeProfile.hdrMode.isHDR)
+
+            // Connecting DockKit gimbal (Flow 3 Pro) automatically unlocks 4K 30fps 10-bit HLG HDR!
+            vm.dockKitController.simulateFlow3ProDocked()
+            XCTAssertTrue(vm.dockKitState.isDocked)
+            XCTAssertEqual(vm.activeProfile.dimensions, VideoDimensions(width: 3840, height: 2160), "DockKit gimbal connection must auto-unlock 4K 30fps HDR!")
+            XCTAssertTrue(vm.activeProfile.hdrMode.isHDR)
+
+            vm.setZoomFactor(2.0, animated: false)
+            XCTAssertEqual(vm.viewfinderTools.zoomFactor, 2.0, accuracy: 0.01)
+        }
+
+        // 2) Enable One-Tap Apple Native Guardrail Mode (locks native 1080p 30fps SDR + 1.0x even while docked!)
+        await MainActor.run {
+            vm.setAppleNativeGuardrailMode(true)
+            XCTAssertTrue(vm.isAppleNativeGuardrailMode)
+            XCTAssertFalse(vm.isAutoQualityEnabled)
+            XCTAssertEqual(vm.activeProfile.id, SpatialCaptureProfile.routeANative1080p30.id)
+            XCTAssertEqual(vm.activeProfile.dimensions, VideoDimensions(width: 1920, height: 1080))
+            XCTAssertEqual(vm.activeProfile.frameRate, 30)
+            XCTAssertFalse(vm.activeProfile.hdrMode.isHDR)
+
+            // Zoom is strictly locked to 1.0x in Spatial 3D & framing Auto-Zoom stays OFF!
+            XCTAssertEqual(vm.viewfinderTools.zoomFactor, 1.0, accuracy: 0.01)
+            vm.setZoomFactor(2.0, animated: false)
+            XCTAssertEqual(vm.viewfinderTools.zoomFactor, 1.0, accuracy: 0.01, "Apple Native Guardrail Mode must keep Spatial 3D zoom locked at 1.0x")
+
+            vm.toggleSubjectAutoZoom()
+            XCTAssertFalse(vm.subjectTracker.autoZoomEnabled, "Apple Native Guardrail Mode must keep framing Auto-Zoom OFF")
+
+            // Cinematic subject tracking & tracked focus/metering remain 100% available!
+            vm.subjectTracker.isEnabled = true
+            let pinned = vm.pinTrackingTarget(at: NormalizedPoint(x: 0.5, y: 0.5))
+            XCTAssertNotNil(pinned, "Cinematic tracking & focus/metering must remain active in Apple Native Guardrail Mode")
+            XCTAssertTrue(vm.subjectTracker.isUserPinned)
+        }
+
+        // 3) Disable Guardrail Mode while docked -> cleanly restores Pro 4K 30fps HDR & zoom freedom
+        await MainActor.run {
+            vm.setAppleNativeGuardrailMode(false)
+            XCTAssertFalse(vm.isAppleNativeGuardrailMode)
+            XCTAssertEqual(vm.activeProfile.dimensions, VideoDimensions(width: 3840, height: 2160))
+            XCTAssertTrue(vm.activeProfile.hdrMode.isHDR)
+            vm.setZoomFactor(2.0, animated: false)
+            XCTAssertEqual(vm.viewfinderTools.zoomFactor, 2.0, accuracy: 0.01)
+        }
+    }
 }

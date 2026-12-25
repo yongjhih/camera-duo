@@ -648,7 +648,7 @@
               <td><strong>雲台解放（DockKit Pro）</strong></td>
               <td><code>DockAccessoryManager</code> 偵測 <code>.docked</code>（如 Flow 3 Pro）</td>
               <td class="num"><strong>3% – 5%</strong></td>
-              <td>自動 Zoom Out 保留最大 4K 畫素與最廣視角，轉動構圖 100% 交由實體無刷馬達（95°/s² S-curve 阻尼）。</td>
+              <td><strong>自動解鎖預設 4K 30fps 10-bit HLG HDR</strong>、Zoom Out 保留完整 4K 畫素，轉動構圖 100% 交由實體無刷馬達（95°/s² S-curve 阻尼）。</td>
             </tr>
             <tr>
               <td><strong>自動腳架（Auto Tripod）</strong></td>
@@ -660,13 +660,19 @@
               <td><strong>手持防抖（Handheld Safe，預設）</strong></td>
               <td>未接 DockKit 預設啟用；從雲台拔離以 <code>150–200ms</code> 平滑過渡</td>
               <td class="num"><strong>10% – 14%</strong></td>
-              <td>自動 Zoom In 預留電子防抖邊界（快收 <code>120ms</code> 防黑邊、慢放 <code>2.0s</code> 防 Vision Pro 3D 暈眩）。</td>
+              <td>未接穩定器時 Smart Auto 預設採 <strong>Apple 原廠 1080p 30fps SDR</strong> 保底防暈與 30 分鐘長錄（手動切 4K 時啟動 10%–14% 10-bit Metal 動態防抖，快收 <code>120ms</code>、慢放 <code>2.0s</code>）。</td>
             </tr>
             <tr class="highlight-row">
               <td><strong>借用變焦防抖（Zoom Redundancy）</strong></td>
               <td>使用者手動 Zoom In（例如 <code>1.15× / 1.5× / 2.0×</code>）</td>
               <td class="num"><strong>免費回收最高 18%</strong></td>
               <td>透過 <code>hardwareSensorZoom = max(1, userZoom / eisScale)</code> 直接回收數位裁切冗餘給 Metal 防抖，<strong>額外裁切率 = 1.0×（零浪費）</strong>。</td>
+            </tr>
+            <tr>
+              <td><strong>一鍵原廠標準（Apple Safe 模式）</strong></td>
+              <td>點開溫控／畫質卡片一鍵切換 <code>原廠標準</code>（Route A 原生管線）</td>
+              <td class="num"><strong>Apple 原廠防抖</strong></td>
+              <td>100% 維持 Apple 原廠空間初衷：<code>1080p 30fps SDR</code>、原廠雙鏡陀螺儀防抖、<code>1×</code> 鎖定、預設關閉構圖 Auto-Zoom，<strong>只額外保留電影級跟隨對焦測光與 DockKit 雲台追蹤</strong>。</td>
             </tr>
           </tbody>
         </table>
@@ -706,9 +712,9 @@
               <td>頂部狀態膠囊顯示 <code>手持防抖 10%</code>（劇烈晃動時平滑擴張至 <code>12%–14%</code> 並提示晃動）；無黑邊、不跳格，停下後以 2 秒慢速釋放視角無 3D 呼吸感，Vision Pro 觀看無左右眼飄移。</td>
             </tr>
             <tr class="highlight-row">
-              <td><strong>2. DockKit 雲台解放 ＆ 錄中抽離改手持</strong></td>
-              <td>將手機吸上 Insta360 Flow 3 Pro 開始錄影；錄製中途直接從磁吸底座取下改手持。</td>
-              <td>吸上底座立刻切為綠色 <code>雲台解放 3%</code>（轉動時 <code>5%</code>）並自動 Zoom Out 保留完整 4K 畫素；錄中拔離時以 <code>150–200ms</code> S-curve 平滑過渡至 <code>手持防抖 10%</code>，完全不頓挫。</td>
+              <td><strong>2. DockKit 雲台自動解鎖 4K 30 HDR ＆ 錄中拔離</strong></td>
+              <td>未接雲台啟動 App，再將手機吸上 Insta360 Flow 3 Pro 開始錄影；錄製中途直接取下改手持。</td>
+              <td>未接底座時預設停在 <code>Apple 原廠 1080p 30 SDR</code> 防暈長錄；<strong>吸上 Flow 3 Pro 瞬間自動解鎖 <code>4K 30fps 10-bit HLG HDR</code> 與綠色 <code>雲台解放 3%</code></strong>；錄中拔離以 <code>150–200ms</code> S-curve 平滑過渡至 <code>手持防抖 10%</code> 不頓挫。</td>
             </tr>
             <tr>
               <td><strong>3. 普通腳架／靠牆靜止自動偵測</strong></td>
@@ -734,6 +740,11 @@
               <td><strong>7. 免實機自動化驗證（FakeCamera 模擬抖動）</strong></td>
               <td>執行 <code>swift test</code>、<code>./scripts/tracking-e2e-benchmark.sh</code> 或於 Xcode 執行 <code>CameraDuoAppIntegrationTests</code>。</td>
               <td>83 項核心單元測試、10-bit HLG HDR Metal 雙平面測試、FakeCamera 模擬走路像素抖動降幅 <code>&ge; 45%</code> 與 5 階段對抗玩偶追蹤測試全綠通過。</td>
+            </tr>
+            <tr>
+              <td><strong>8. 一鍵「原廠標準（Apple Safe）」長錄防暈模式</strong></td>
+              <td>點開頂部溫控／畫質卡片按一下 <code>原廠標準</code>，再雙擊畫面物體鎖定追蹤。</td>
+              <td>立刻切至 Apple 原生 Route A <code>1080p 30fps SDR</code> 與原廠雙鏡防抖，鎖定 <code>1×</code> 且關閉構圖 Auto-Zoom，頂部顯示綠色 <code>原廠防抖 · 電影追焦</code>，<strong>與原廠限制完全一致、只多出電影級跟隨對焦測光</strong>；再按一次即無縫回復 4K 30 HDR。</td>
             </tr>
           </tbody>
         </table>

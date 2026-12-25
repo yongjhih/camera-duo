@@ -25,8 +25,16 @@ public enum RouteACaptureError: Error, LocalizedError {
 public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     public let session = AVCaptureSession()
     private let sessionQueue = DispatchQueue(label: "dev.cameraduo.routea.session")
+    private let videoQueue = DispatchQueue(label: "dev.cameraduo.routea.video", qos: .userInitiated)
     private let movieOutput = AVCaptureMovieFileOutput()
+    private let videoOutput = AVCaptureVideoDataOutput()
     private var completionHandler: ((Result<URL, Error>) -> Void)?
+    private var isVisionFrameCallbackEnabled: Bool = false
+    private var latestVideoBuffer: CVPixelBuffer?
+
+    /// Live preview pixel buffer delivered on `videoQueue` when Cinematic subject tracking is enabled
+    /// in Route A Apple Native Spatial mode (zero idle cost when tracking is OFF).
+    public var onPreviewBufferForVision: ((CVPixelBuffer) -> Void)?
 
     public static var isRuntimeSupported: Bool {
         #if compiler(>=6.0)
@@ -108,23 +116,50 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             session.addOutput(movieOutput)
         }
 
+        // Attach lightweight video data output alongside AVCaptureMovieFileOutput so Apple Cinematic
+        // subject tracking (`CNObjectTracker + ViTTrack`) & tracked focus/metering work identically
+        // inside Apple Native Spatial 1080p 30fps SDR Guardrail Mode!
+        videoOutput.alwaysDiscardsLateVideoFrames = true
+        videoOutput.videoSettings = [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
+        ]
+        if session.canAddOutput(videoOutput) {
+            session.addOutput(videoOutput)
+            videoOutput.setSampleBufferDelegate(self, queue: videoQueue)
+        }
+
         if movieOutput.isSpatialVideoCaptureSupported {
             movieOutput.isSpatialVideoCaptureEnabled = true
         }
 
-        if let connection = movieOutput.connection(with: .video),
-           movieOutput.availableVideoCodecTypes.contains(.hevc) {
-            let customSettings: [String: Any] = [
-                AVVideoCodecKey: AVVideoCodecType.hevc,
-                AVVideoCompressionPropertiesKey: [
-                    AVVideoAverageBitRateKey: Int(profile.targetBitrateMbps * 1_000_000.0)
+        if let connection = movieOutput.connection(with: .video) {
+            if connection.isVideoStabilizationSupported {
+                // Preserve Apple's full native spatial gyroscope stabilization in Route A!
+                connection.preferredVideoStabilizationMode = .standard
+            }
+            if movieOutput.availableVideoCodecTypes.contains(.hevc) {
+                let customSettings: [String: Any] = [
+                    AVVideoCodecKey: AVVideoCodecType.hevc,
+                    AVVideoCompressionPropertiesKey: [
+                        AVVideoAverageBitRateKey: Int(profile.targetBitrateMbps * 1_000_000.0)
+                    ]
                 ]
-            ]
-            movieOutput.setOutputSettings(customSettings, for: connection)
+                movieOutput.setOutputSettings(customSettings, for: connection)
+            }
         }
         #else
         throw RouteACaptureError.requiresIOS18
         #endif
+    }
+
+    public func setVisionFrameCallbackEnabled(_ enabled: Bool) {
+        videoQueue.async { [weak self] in
+            self?.isVisionFrameCallbackEnabled = enabled
+        }
+    }
+
+    public func latestCapturedBuffer() -> CVPixelBuffer? {
+        videoQueue.sync { latestVideoBuffer }
     }
 
     public func startRunning() async {
@@ -433,6 +468,22 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         sessionQueue.async { [weak self] in
             guard let self, self.movieOutput.isRecording else { return }
             self.movieOutput.stopRecording()
+        }
+    }
+}
+
+extension RouteASpatialCaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
+    public func captureOutput(
+        _ output: AVCaptureOutput,
+        didOutput sampleBuffer: CMSampleBuffer,
+        from connection: AVCaptureConnection
+    ) {
+        guard output === videoOutput,
+              let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer)
+        else { return }
+        latestVideoBuffer = pixelBuffer
+        if isVisionFrameCallbackEnabled {
+            onPreviewBufferForVision?(pixelBuffer)
         }
     }
 }
