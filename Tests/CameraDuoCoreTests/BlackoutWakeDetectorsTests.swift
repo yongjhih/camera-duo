@@ -195,4 +195,27 @@ final class BlackoutWakeDetectorsTests: XCTestCase {
         }
         XCTAssertTrue(woke, "Intentional close-range double puff ('呼-呼') must wake AOD blackout!")
     }
+
+    // MARK: - 3. Locked Dark-Screen Mode (Slide-to-Unlock Policy)
+
+    func testDarkScreenLockPolicyRequiresSlidePastThresholdAndBlocksAccidentalWakeSources() {
+        XCTAssertFalse(DarkScreenLockPolicy.allowsWake(source: .singleTap, isLocked: true))
+        XCTAssertFalse(DarkScreenLockPolicy.allowsWake(source: .doubleKnock, isLocked: true))
+        XCTAssertFalse(DarkScreenLockPolicy.allowsWake(source: .blowPuff, isLocked: true))
+        XCTAssertFalse(DarkScreenLockPolicy.allowsWake(source: .volumeButton, isLocked: true))
+        XCTAssertTrue(DarkScreenLockPolicy.allowsWake(source: .slideToUnlock, isLocked: true))
+        XCTAssertTrue(DarkScreenLockPolicy.allowsWake(source: .authenticatedMCP, isLocked: true))
+        XCTAssertTrue(DarkScreenLockPolicy.allowsWake(source: .biometricPrompt, isLocked: true))
+
+        XCTAssertTrue(DarkScreenLockPolicy.allowsWake(source: .singleTap, isLocked: false))
+        XCTAssertTrue(DarkScreenLockPolicy.allowsWake(source: .doubleKnock, isLocked: false))
+        XCTAssertTrue(DarkScreenLockPolicy.allowsWake(source: .volumeButton, isLocked: false))
+
+        XCTAssertEqual(DarkScreenLockPolicy.normalizedProgress(translationX: -20, maxTravel: 200), 0.0, accuracy: 0.0001)
+        XCTAssertEqual(DarkScreenLockPolicy.normalizedProgress(translationX: 100, maxTravel: 200), 0.5, accuracy: 0.0001)
+        XCTAssertEqual(DarkScreenLockPolicy.normalizedProgress(translationX: 280, maxTravel: 200), 1.0, accuracy: 0.0001)
+        XCTAssertFalse(DarkScreenLockPolicy.shouldUnlock(translationX: 160, maxTravel: 200), "80% partial drag must spring back and stay locked")
+        XCTAssertTrue(DarkScreenLockPolicy.shouldUnlock(translationX: 164, maxTravel: 200), "82% full drag must release dark-screen lock")
+        XCTAssertFalse(DarkScreenLockPolicy.shouldUnlock(translationX: .nan, maxTravel: 200))
+    }
 }

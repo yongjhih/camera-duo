@@ -275,6 +275,22 @@ public final class SpatialCameraViewModel: ObservableObject {
             syncIdlePowerSavingState()
         }
     }
+    /// Default OFF: when enabled, entering OLED dark screen automatically engages Locked Dark-Screen Mode
+    /// (requiring horizontal Slide-to-Unlock to prevent accidental wake or accidental stop).
+    @Published public var autoLockDarkScreenEnabled: Bool = false {
+        didSet {
+            UserDefaults.standard.set(autoLockDarkScreenEnabled, forKey: Self.autoLockDarkScreenDefaultsKey)
+        }
+    }
+    /// True when Locked Dark-Screen Mode is active: pure `#000000` OLED LTPO 1Hz screen where single-tap,
+    /// Stop/Pause buttons, double-knock, blow-to-wake, and phone-body Volume buttons are all disabled
+    /// until the user completes the horizontal Slide-to-Unlock gesture (or unlocks via authenticated MCP).
+    @Published public private(set) var isBlackoutScreenLocked: Bool = false {
+        didSet {
+            syncBlackoutWakeDetectorState()
+            syncIdlePowerSavingState()
+        }
+    }
     public enum PausedViewfinderSleepState: Equatable {
         case awake
         case dimmingWarning
@@ -350,6 +366,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private static let autoEISDefaultsKey = "cameraduo.autoDisableEISForCooling"
     private static let doubleKnockWakeDefaultsKey = "cameraduo.doubleKnockToWakeEnabled"
     private static let blowWakeDefaultsKey = "cameraduo.blowToWakeEnabled"
+    private static let autoLockDarkScreenDefaultsKey = "cameraduo.autoLockDarkScreenEnabled"
     private static let nativeGuardrailDefaultsKey = "cameraduo.appleNativeGuardrailMode"
     private static let mcpServerEnabledDefaultsKey = "cameraduo.mcpServerEnabled"
     private static let mcpAllowLANDefaultsKey = "cameraduo.mcpAllowLAN"
@@ -456,6 +473,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         if UserDefaults.standard.object(forKey: Self.blowWakeDefaultsKey) != nil {
             self.blowToWakeEnabled = UserDefaults.standard.bool(forKey: Self.blowWakeDefaultsKey)
         }
+        if UserDefaults.standard.object(forKey: Self.autoLockDarkScreenDefaultsKey) != nil {
+            self.autoLockDarkScreenEnabled = UserDefaults.standard.bool(forKey: Self.autoLockDarkScreenDefaultsKey)
+        }
         if UserDefaults.standard.object(forKey: Self.mcpAllowLANDefaultsKey) != nil {
             self.mcpAllowLAN = UserDefaults.standard.bool(forKey: Self.mcpAllowLANDefaultsKey)
         }
@@ -561,14 +581,15 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     private func syncBlackoutWakeDetectorState() {
         let hidden = isPreviewLayerHiddenForPowerSaving
-        let knockOn = doubleKnockToWakeEnabled
-        let blowOn = blowToWakeEnabled
+        let locked = isBlackoutScreenLocked
+        let knockOn = doubleKnockToWakeEnabled && DarkScreenLockPolicy.allowsWake(source: .doubleKnock, isLocked: locked)
+        let blowOn = blowToWakeEnabled && DarkScreenLockPolicy.allowsWake(source: .blowPuff, isLocked: locked)
         wakeDetectorLock.lock()
         let becameHidden = hidden && !cachedPreviewHiddenForWake
         cachedPreviewHiddenForWake = hidden
         cachedDoubleKnockWakeEnabled = knockOn
         cachedBlowWakeEnabled = blowOn
-        if becameHidden || !hidden {
+        if becameHidden || !hidden || locked {
             knockWakeDetector.reset()
             blowWakeDetector.reset()
         }
@@ -615,24 +636,12 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func syncCoolingStabilization() {
-        // ZERO Double-EIS & ZERO 1-Frame Hardware Crop Jolt:
-        // - In Landscape Spatial 3D (Route B), keep hardware ISP EIS `.off` so Metal's smooth 2nd-order
-        //   100Hz gyro Dynamic EIS handles 100% of stabilization with zero L/R stereo swimming.
-        // - In Portrait 2D, NEVER flip hardware ISP EIS on/off dynamically from gentle handheld stillness
-        //   (`.staticTripodDetected`) because Apple's ISP snaps ~10% crop in 1 frame with zero smoothing!
-        //   Only disable ISP EIS on explicit hardware support (DockKit gimbal, user Focus Lock, or warm thermal).
-        let enableHardwareEIS: Bool
-        if sessionController.isCapturingSpatial3D {
-            enableHardwareEIS = false
-        } else {
-            let shouldDisable = ThermalCoolingPolicy.shouldDisableEIS(
-                isDocked: dockKitState.isDocked,
-                isFocusLocked: viewfinderTools.isFocusLocked,
-                thermalLevel: sessionController.thermalLevel,
-                autoDisableEnabled: autoDisableEISForCooling
-            )
-            enableHardwareEIS = !shouldDisable
-        }
+        // ZERO Double-EIS & ZERO 1-Frame Hardware Crop Jolt on Portrait <-> Landscape rotation:
+        // - Route A manages its own native Spatial `.cinematicExtendedEnhanced` ISP EIS — never touch Route B.
+        // - Route B keeps hardware ISP EIS `.off` consistently across Portrait & Landscape so rotating
+        //   NEVER triggers a 1-frame ~10% hardware EIS FOV jump (Metal 100Hz gyro Dynamic EIS handles stabilization smoothly).
+        guard activeProfile.route == .routeBCustomMultiCam else { return }
+        let enableHardwareEIS = false
         guard lastAppliedEISEnabled != enableHardwareEIS else { return }
         lastAppliedEISEnabled = enableHardwareEIS
         routeBEngine.setVideoStabilizationEnabled(enableHardwareEIS)
@@ -689,13 +698,40 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
     }
 
+    /// Enters Locked Dark-Screen Mode directly (pure OLED `#000000` + Slide-to-Unlock guard).
+    public func enterLockedDarkScreen() {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        isBlackoutScreenLocked = true
+        setViewfinderBlackoutEnabled(true, preserveLockState: true)
+    }
+
+    /// Locks an already-active OLED blackout screen so accidental taps cannot wake or stop recording.
+    public func lockActiveBlackoutScreen() {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        isBlackoutScreenLocked = true
+        if !isViewfinderBlackoutEnabled {
+            setViewfinderBlackoutEnabled(true, preserveLockState: true)
+        }
+    }
+
+    /// Releases Locked Dark-Screen Mode (invoked strictly by completing Slide-to-Unlock or authenticated MCP)
+    /// and wakes the live viewfinder immediately.
+    public func unlockDarkScreenAndWake() {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        isBlackoutScreenLocked = false
+        wakeFromViewfinderBlackout(forceUnlock: true)
+    }
+
     /// Toggles 1-tap OLED Viewfinder Blackout Power-Saving mode (hides preview layer + pure black OLED
     /// + minimum brightness while keeping recording, Cinematic focus/metering, and DockKit follow 100% live).
     public func toggleViewfinderBlackout() {
+        if isBlackoutScreenLocked {
+            return
+        }
         setViewfinderBlackoutEnabled(!isViewfinderBlackoutEnabled)
     }
 
-    public func setViewfinderBlackoutEnabled(_ enabled: Bool) {
+    public func setViewfinderBlackoutEnabled(_ enabled: Bool, preserveLockState: Bool = false) {
         if enabled {
             UISelectionFeedbackGenerator().selectionChanged()
             coolingDimTask?.cancel()
@@ -709,10 +745,14 @@ public final class SpatialCameraViewModel: ObservableObject {
                 savedBrightnessBeforeCoolingDim = UIScreen.main.brightness
             }
             UIApplication.shared.isIdleTimerDisabled = true
+            if !preserveLockState && autoLockDarkScreenEnabled {
+                isBlackoutScreenLocked = true
+            }
             isViewfinderBlackoutEnabled = true
             fadeScreenBrightness(to: 0.02, durationSeconds: 0.35)
         } else {
             let wasActive = isViewfinderBlackoutEnabled || isScreenDimmedForCooling || isRecordingDimmingWarning || pausedViewfinderSleep != .awake
+            isBlackoutScreenLocked = false
             isViewfinderBlackoutEnabled = false
             cancelPausedViewfinderSleep()
             let restoredLevel = max(0.35, lastAwakePreviewBrightness)
@@ -746,7 +786,14 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     /// Unified 0ms tap-to-wake handler for manual blackout, 12s auto cooling blackout, 15s idle preview dim/sleep, and paused OLED sleep.
-    public func wakeFromViewfinderBlackout() {
+    /// Blocked when `isBlackoutScreenLocked == true` unless `forceUnlock == true` (Slide-to-Unlock / authenticated MCP / Face ID prompt).
+    public func wakeFromViewfinderBlackout(forceUnlock: Bool = false) {
+        if isBlackoutScreenLocked && !forceUnlock {
+            return
+        }
+        if forceUnlock {
+            isBlackoutScreenLocked = false
+        }
         if isViewfinderBlackoutEnabled {
             setViewfinderBlackoutEnabled(false)
         } else if pausedViewfinderSleep != .awake {
@@ -1543,7 +1590,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             let octaves = abs(log2(max(previousZoom, 0.25)))
             let rampSeconds = min(0.32, max(0.14, octaves / 10.5 + 0.06))
             routeASpatialArmTask = Task { @MainActor [weak self] in
-                try? await Task.sleep(nanoseconds: UInt64(rampSeconds * 1_000_000_000))
+                // Let the live optical zoom ramp AND physical hand rotation settle cleanly before
+                // silently arming `isSpatialVideoCaptureEnabled = true` at matched 1.0x FOV!
+                try? await Task.sleep(nanoseconds: UInt64((rampSeconds + 0.14) * 1_000_000_000))
                 guard !Task.isCancelled, let self,
                       self.activeProfile.route == .routeANativeAPI,
                       self.shouldEnableRouteASpatialVideo == true,
@@ -1588,8 +1637,10 @@ public final class SpatialCameraViewModel: ObservableObject {
             || (isRec && isSpatial3D)
         // Keep audio connection continuously enabled across Pause -> Resume (and off whenever idle!)
         // so pausing/resuming or taking a photo while paused never causes a mic timeline discontinuity.
-        // Also enable opt-in blow-to-wake audio DSP strictly when blowToWakeEnabled && blackout is active!
-        let needsBlowWakeAudio = blowToWakeEnabled && isPreviewLayerHiddenForPowerSaving
+        // Also enable opt-in blow-to-wake audio DSP strictly when blowToWakeEnabled && blackout is active & NOT locked!
+        let needsBlowWakeAudio = blowToWakeEnabled
+            && isPreviewLayerHiddenForPowerSaving
+            && DarkScreenLockPolicy.allowsWake(source: .blowPuff, isLocked: isBlackoutScreenLocked)
         let needsAudio = isRecOrPaused || cinemaControls.showCinemaHUD || needsBlowWakeAudio
         routeBEngine.setIdlePowerSavingState(
             needsVideoData: needsVideoData,
@@ -1653,6 +1704,10 @@ public final class SpatialCameraViewModel: ObservableObject {
         source: HardwareShutterSource,
         phase: HardwareShutterPhase
     ) {
+        if (source == .systemPrimary || source == .systemSecondary)
+            && !DarkScreenLockPolicy.allowsWake(source: .volumeButton, isLocked: isBlackoutScreenLocked) {
+            return
+        }
         let now = Date().timeIntervalSinceReferenceDate
         let effects = hardwareShutterStateMachine.handleEvent(
             source: source,
@@ -2543,7 +2598,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
             // Wake from OLED blackout / dim so the user immediately sees the client's authorization request.
             if self.isPreviewLayerHiddenForPowerSaving || self.isRecordingDimmingWarning || self.isIdlePreviewDimming {
-                self.wakeFromViewfinderBlackout()
+                self.wakeFromViewfinderBlackout(forceUnlock: true)
             }
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
             self.statusMessage = "🔐 \(callerLabel) 請求授權操作相機…"
@@ -2663,6 +2718,8 @@ public final class SpatialCameraViewModel: ObservableObject {
             screenBrightness: screenBright,
             viewfinderPowerSavePhase: phaseString,
             isPreviewBlackoutActive: isPreviewLayerHiddenForPowerSaving,
+            isBlackoutScreenLocked: isBlackoutScreenLocked,
+            autoLockDarkScreenEnabled: autoLockDarkScreenEnabled,
             isIdleTimerDisabled: UIApplication.shared.isIdleTimerDisabled,
             autoDimScreenDuringRecording: autoDimScreenDuringRecording,
             autoDisableEISForCooling: autoDisableEISForCooling,
@@ -4767,8 +4824,22 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
             if let brightness = patch["previewBrightness"]?.doubleValue {
                 vm.setViewfinderPreviewBrightness(brightness)
             }
+            if let autoLock = patch["autoLockDarkScreenEnabled"]?.boolValue {
+                vm.autoLockDarkScreenEnabled = autoLock
+            }
             if let blackout = patch["viewfinderBlackout"]?.boolValue {
-                vm.setViewfinderBlackoutEnabled(blackout)
+                if blackout {
+                    vm.setViewfinderBlackoutEnabled(true)
+                } else {
+                    vm.wakeFromViewfinderBlackout(forceUnlock: true)
+                }
+            }
+            if let locked = patch["blackoutScreenLocked"]?.boolValue {
+                if locked {
+                    vm.enterLockedDarkScreen()
+                } else {
+                    vm.unlockDarkScreenAndWake()
+                }
             }
             if let guardrail = patch["appleNativeGuardrailMode"]?.boolValue {
                 vm.setAppleNativeGuardrailMode(guardrail)

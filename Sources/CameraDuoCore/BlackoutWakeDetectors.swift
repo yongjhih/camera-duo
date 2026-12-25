@@ -342,3 +342,45 @@ public struct BlowWakeDetector: Sendable {
         }
     }
 }
+
+// MARK: - 3. Locked Dark-Screen Mode Policy (Slide-to-Unlock Anti-Accidental Wake)
+
+/// Pure state & gesture policy for Locked Dark-Screen Mode ("鎖定暗屏模式 · 滑動解鎖").
+/// Prevents accidental wake or accidental stop-recording from palm brushes, pocket touches,
+/// gimbal clamp pressure, walking double-knocks, or wind puffs while keeping OLED at pure `#000000` LTPO 1Hz.
+public enum DarkScreenWakeSource: Equatable, Sendable {
+    case singleTap
+    case doubleKnock
+    case blowPuff
+    case volumeButton
+    case slideToUnlock
+    case authenticatedMCP
+    case biometricPrompt
+}
+
+public struct DarkScreenLockPolicy: Equatable, Sendable {
+    /// Minimum normalized horizontal slide fraction (`0.0...1.0`) required to release the screen lock.
+    public static let unlockThreshold: Double = 0.82
+
+    /// Clamps raw drag translation against maximum track travel into `[0.0, 1.0]`.
+    public static func normalizedProgress(translationX: Double, maxTravel: Double) -> Double {
+        guard maxTravel > 1.0, translationX.isFinite else { return 0.0 }
+        return min(max(translationX / maxTravel, 0.0), 1.0)
+    }
+
+    /// Returns `true` strictly when the user slides past `unlockThreshold` (`>= 82%`).
+    public static func shouldUnlock(translationX: Double, maxTravel: Double) -> Bool {
+        normalizedProgress(translationX: translationX, maxTravel: maxTravel) >= unlockThreshold
+    }
+
+    /// Returns whether a given wake/input source is permitted while dark screen is locked.
+    public static func allowsWake(source: DarkScreenWakeSource, isLocked: Bool) -> Bool {
+        if !isLocked { return true }
+        switch source {
+        case .slideToUnlock, .authenticatedMCP, .biometricPrompt:
+            return true
+        case .singleTap, .doubleKnock, .blowPuff, .volumeButton:
+            return false
+        }
+    }
+}

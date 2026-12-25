@@ -76,6 +76,8 @@ struct CalibrationSettingsView: View {
                     }
                     Toggle(viewModel.t(.coolingAutoDimToggle), isOn: $viewModel.autoDimScreenDuringRecording)
                     Toggle(viewModel.t(.coolingAutoEISOffToggle), isOn: $viewModel.autoDisableEISForCooling)
+                    Toggle(viewModel.t(.autoLockDarkScreenToggle), isOn: $viewModel.autoLockDarkScreenEnabled)
+                        .accessibilityIdentifier("autoLockDarkScreenToggle")
                     Toggle(viewModel.t(.blackoutDoubleKnockWakeToggle), isOn: $viewModel.doubleKnockToWakeEnabled)
                     Toggle(viewModel.t(.blackoutBlowWakeToggle), isOn: $viewModel.blowToWakeEnabled)
                 } header: {

@@ -299,6 +299,8 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
     public let screenBrightness: Double
     public let viewfinderPowerSavePhase: String
     public let isPreviewBlackoutActive: Bool
+    public let isBlackoutScreenLocked: Bool
+    public let autoLockDarkScreenEnabled: Bool
     public let isIdleTimerDisabled: Bool
     public let autoDimScreenDuringRecording: Bool
     public let autoDisableEISForCooling: Bool
@@ -335,6 +337,8 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         screenBrightness: Double = 1.0,
         viewfinderPowerSavePhase: String = "awake",
         isPreviewBlackoutActive: Bool = false,
+        isBlackoutScreenLocked: Bool = false,
+        autoLockDarkScreenEnabled: Bool = false,
         isIdleTimerDisabled: Bool = false,
         autoDimScreenDuringRecording: Bool = true,
         autoDisableEISForCooling: Bool = true,
@@ -442,6 +446,8 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         self.screenBrightness = screenBrightness
         self.viewfinderPowerSavePhase = viewfinderPowerSavePhase
         self.isPreviewBlackoutActive = isPreviewBlackoutActive
+        self.isBlackoutScreenLocked = isBlackoutScreenLocked
+        self.autoLockDarkScreenEnabled = autoLockDarkScreenEnabled
         self.isIdleTimerDisabled = isIdleTimerDisabled
         self.autoDimScreenDuringRecording = autoDimScreenDuringRecording
         self.autoDisableEISForCooling = autoDisableEISForCooling
@@ -1588,6 +1594,8 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
                 "previewBrightness": .object(["type": .string("number"), "minimum": .number(0.0), "maximum": .number(1.0)]),
                 "screenBrightness": .object(["type": .string("number"), "minimum": .number(0.0), "maximum": .number(1.0)]),
                 "viewfinderBlackout": .object(["type": .string("boolean")]),
+                "blackoutScreenLocked": .object(["type": .string("boolean")]),
+                "autoLockDarkScreenEnabled": .object(["type": .string("boolean")]),
                 "autoDimScreenDuringRecording": .object(["type": .string("boolean")]),
                 "autoDisableEISForCooling": .object(["type": .string("boolean")]),
                 "doubleKnockToWakeEnabled": .object(["type": .string("boolean")]),
@@ -1986,6 +1994,8 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
                     previewBrightness: { type: 'number', minimum: 0, maximum: 1 },
                     screenBrightness: { type: 'number', minimum: 0, maximum: 1 },
                     viewfinderBlackout: { type: 'boolean' },
+                    blackoutScreenLocked: { type: 'boolean' },
+                    autoLockDarkScreenEnabled: { type: 'boolean' },
                     autoDimScreenDuringRecording: { type: 'boolean' },
                     autoDisableEISForCooling: { type: 'boolean' },
                     doubleKnockToWakeEnabled: { type: 'boolean' },

@@ -284,6 +284,8 @@ struct CameraStudioView: View {
     @State private var isPhotoCaptureFadingIndicator = false
     @State private var indicatorFadeRestoreTask: Task<Void, Never>?
     @State private var transitionFrostActive = false
+    @State private var lockedTapPromptBoost = false
+    @State private var lockedTapBoostTask: Task<Void, Never>?
     @Namespace private var modePillNamespace
 
     private var formFactor: StudioFormFactor {
@@ -406,6 +408,13 @@ struct CameraStudioView: View {
                 Button("") { viewModel.viewfinderTools.showHorizonGrid.toggle() }.keyboardShortcut("g", modifiers: [])
                 Button("") { viewModel.toggleFocusLock() }.keyboardShortcut("f", modifiers: [])
                 Button("") { viewModel.toggleViewfinderBlackout() }.keyboardShortcut("b", modifiers: [])
+                Button("") {
+                    if viewModel.isBlackoutScreenLocked {
+                        viewModel.unlockDarkScreenAndWake()
+                    } else {
+                        viewModel.enterLockedDarkScreen()
+                    }
+                }.keyboardShortcut("k", modifiers: [])
             }
             .opacity(0.001)
             .allowsHitTesting(false)
@@ -643,7 +652,9 @@ struct CameraStudioView: View {
                         quickResolutionButton
                         quickHDRButton
                         quickBlackoutButton
-                        if !viewModel.sessionController.phase.isRecordingOrPaused {
+                        if viewModel.sessionController.phase.isRecordingOrPaused {
+                            quickLockDarkScreenButton
+                        } else {
                             moreMenuButton
                         }
                     }
@@ -1818,7 +1829,9 @@ struct CameraStudioView: View {
                 spatialVisionProIndicator
                 quickBlackoutButton
                 thermalAndRateBadge
-                if !viewModel.sessionController.phase.isRecordingOrPaused {
+                if viewModel.sessionController.phase.isRecordingOrPaused {
+                    quickLockDarkScreenButton
+                } else {
                     moreMenuButton
                 }
             }
@@ -1851,6 +1864,14 @@ struct CameraStudioView: View {
             } label: {
                 Label(viewModel.t(.tabAIChat), systemImage: "sparkles")
             }
+
+            Button {
+                viewModel.enterLockedDarkScreen()
+            } label: {
+                Label(viewModel.t(.lockDarkScreenButtonLabel), systemImage: "lock.fill")
+            }
+
+            Divider()
 
             Button {
                 onOpenSheet(.optics)
@@ -1994,6 +2015,51 @@ struct CameraStudioView: View {
         .accessibilityLabel(viewModel.t(.blackoutPreviewButtonLabel))
     }
 
+    /// 1-tap Locked Dark-Screen Mode button (`lock.fill`): enters pure OLED blackout with ALL single-tap
+    /// buttons, double-knock, blow-wake, and phone-body volume buttons disabled until the user completes
+    /// the horizontal Slide-to-Unlock gesture (prevents accidental wake or stop during recording).
+    private var quickLockDarkScreenButton: some View {
+        HUDTooltipButton(
+            action: {
+                viewModel.enterLockedDarkScreen()
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: "lock.fill",
+                    zhTitle: "鎖定暗屏模式（滑動解鎖）",
+                    zhDetail: "立即進入純黑 OLED 並鎖定所有單擊按鍵與音量鍵，僅能透過下方滑桿向右滑動解鎖，徹底避免誤觸或誤解鎖。",
+                    enTitle: "Locked Dark-Screen Mode",
+                    enDetail: "Blacks out OLED and locks all single-tap controls and volume buttons. Only the horizontal Slide-to-Unlock track can unlock."
+                ))
+            }
+        ) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.84))
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
+                .liquidGlassCircle(interactive: true)
+        }
+        .accessibilityIdentifier("quickLockDarkScreenButton")
+        .accessibilityLabel(viewModel.t(.lockDarkScreenButtonLabel))
+    }
+
+    private func triggerLockedDarkScreenTapReminder() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        lockedTapBoostTask?.cancel()
+        withAnimation(.easeOut(duration: 0.18)) {
+            lockedTapPromptBoost = true
+        }
+        lockedTapBoostTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.65)) {
+                lockedTapPromptBoost = false
+            }
+        }
+    }
+
     /// Apple Always-On Display (AOD / LTPO 1Hz) pure OLED black overlay (`0 mW` pixel emission)
     /// rendered above all HUD chrome after a smooth `.awake -> .dimming -> .alwaysOn` fade.
     /// - Keeps **1:1 identical button layout & screen coordinates** as `portraitStudioLayout` / `landscapeStudioLayout`
@@ -2005,16 +2071,36 @@ struct CameraStudioView: View {
         let isRecording = viewModel.sessionController.phase.isRecording
         let isPaused = viewModel.sessionController.phase.isPaused
         let isActiveSession = isRecording || isPaused
+        let isLocked = viewModel.isBlackoutScreenLocked
         let shiftPhase = Int(viewModel.elapsedDisplay / 30.0) % 4
         let driftX: CGFloat = (shiftPhase == 1 ? 6 : (shiftPhase == 3 ? -6 : 0))
         let driftY: CGFloat = (shiftPhase == 2 ? 5 : (shiftPhase == 0 ? 0 : -5))
-        let hintKey: L10nKey = viewModel.pausedViewfinderSleep == .asleep
-            ? .pausedViewfinderSleepingHint
-            : (viewModel.isScreenDimmedForCooling ? .coolingDimTapToWake : .blackoutPreviewActiveHint)
+        let hintKey: L10nKey = isLocked
+            ? .tapLockedScreenFeedback
+            : (viewModel.pausedViewfinderSleep == .asleep
+                ? .pausedViewfinderSleepingHint
+                : (viewModel.isScreenDimmedForCooling ? .coolingDimTapToWake : .blackoutPreviewActiveHint))
         let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
         let modeLine = "\(isSpatial3D ? "3D" : "2D") · \(viewModel.activeProfile.dimensions.label) \(viewModel.activeProfile.frameRate)\(viewModel.activeProfile.hdrMode.isHDR ? " HDR" : "")"
 
         let aodTimerHero = VStack(spacing: 8) {
+            if isLocked {
+                HStack(spacing: 6) {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                    Text(viewModel.t(.darkScreenLockedTitle))
+                        .font(.caption.weight(.medium))
+                }
+                .foregroundStyle(Color.white.opacity(lockedTapPromptBoost ? 0.78 : 0.36))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
+                .overlay(
+                    Capsule()
+                        .stroke(Color.white.opacity(lockedTapPromptBoost ? 0.42 : 0.18), lineWidth: 1)
+                )
+                .accessibilityIdentifier("darkScreenLockedBadge")
+            }
+
             if isActiveSession {
                 HStack(spacing: 10) {
                     if isPaused {
@@ -2035,7 +2121,7 @@ struct CameraStudioView: View {
                         .fixedSize()
                 }
                 .accessibilityIdentifier("blackoutRecordingTimer")
-            } else {
+            } else if !isLocked {
                 Image(systemName: "eye.slash")
                     .font(.system(size: 32, weight: .ultraLight))
                     .foregroundStyle(Color.white.opacity(0.32))
@@ -2062,6 +2148,41 @@ struct CameraStudioView: View {
         .rotationEffect(hudRotation)
         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
         .allowsHitTesting(false)
+
+        let aodLockPillButton = Button {
+            viewModel.lockActiveBlackoutScreen()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "lock.open")
+                    .font(.system(size: 12, weight: .regular))
+                Text(viewModel.t(.lockDarkScreenButtonLabel))
+                    .font(.caption2.weight(.medium))
+            }
+            .foregroundStyle(Color.white.opacity(0.46))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .overlay(
+                Capsule()
+                    .stroke(Color.white.opacity(0.22), lineWidth: 1)
+            )
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .rotationEffect(hudRotation)
+        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+        .accessibilityIdentifier("blackoutEngageLockButton")
+
+        let aodSlideToUnlock = DarkScreenSlideToUnlockTrack(
+            hintText: viewModel.t(.slideToUnlockHint),
+            boostOpacity: lockedTapPromptBoost,
+            onUnlock: {
+                lockedTapBoostTask?.cancel()
+                lockedTapPromptBoost = false
+                viewModel.unlockDarkScreenAndWake()
+            }
+        )
+        .rotationEffect(hudRotation)
+        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
 
         let aodPauseButton = Button {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -2167,20 +2288,51 @@ struct CameraStudioView: View {
         }
 
         return ZStack {
-            // Pure #000000 OLED canvas — tap any empty background area to wake live viewfinder in 0 ms
+            // Pure #000000 OLED canvas:
+            // - Unlocked AOD: tap any empty area to wake live viewfinder in 0 ms
+            // - Locked Dark-Screen Mode: tapping NEVER wakes or stops; subtly brightens slide-to-unlock reminder
             Color.black
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    viewModel.wakeFromViewfinderBlackout()
+                    if isLocked {
+                        triggerLockedDarkScreenTapReminder()
+                    } else {
+                        viewModel.wakeFromViewfinderBlackout()
+                    }
                 }
 
-            if formFactor == .phoneLandscape {
+            if isLocked {
+                // Locked Dark-Screen Mode (both Portrait & Landscape):
+                // Zero Stop/Pause/Photo tap targets -> physically impossible to accidentally stop or wake!
+                VStack(spacing: CameraDuoTokens.Spacing.md) {
+                    Spacer(minLength: CameraDuoTokens.Spacing.md)
+
+                    aodTimerHero
+
+                    Spacer(minLength: CameraDuoTokens.Spacing.md)
+
+                    VStack(spacing: 10) {
+                        aodSlideToUnlock
+                        Text(viewModel.t(hintKey))
+                            .font(.caption2.weight(.light))
+                            .foregroundStyle(Color.white.opacity(lockedTapPromptBoost ? 0.62 : 0.24))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .allowsHitTesting(false)
+                    }
+                    .padding(.bottom, CameraDuoTokens.Spacing.md)
+                }
+                .padding(.horizontal, CameraDuoTokens.Spacing.md)
+                .padding(.vertical, CameraDuoTokens.Spacing.sm)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if formFactor == .phoneLandscape {
                 // Mirror `landscapeStudioLayout` 1:1 (right rail: Still Photo / Wake top, Stop/Start middle, Pause bottom)
                 HStack(spacing: CameraDuoTokens.Spacing.md) {
                     Spacer()
                     VStack(spacing: 14) {
                         aodTimerHero
+                        aodLockPillButton
                         Text(viewModel.t(hintKey))
                             .font(.caption2.weight(.light))
                             .foregroundStyle(Color.white.opacity(0.26))
@@ -2206,9 +2358,12 @@ struct CameraStudioView: View {
             } else {
                 // Mirror `portraitStudioLayout` + `bottomShutterDeck` 1:1 (ZERO button shift when entering/leaving AOD!)
                 VStack(spacing: CameraDuoTokens.Spacing.sm) {
-                    Color.clear
-                        .frame(height: CameraDuoTokens.minTouchTarget)
-                        .allowsHitTesting(false)
+                    HStack {
+                        Spacer()
+                        aodLockPillButton
+                        Spacer()
+                    }
+                    .frame(height: CameraDuoTokens.minTouchTarget)
 
                     Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
@@ -4787,6 +4942,146 @@ private struct SubjectTrackingBoxesOverlayView: View {
                 }
             }
             .allowsHitTesting(false)
+        }
+    }
+}
+
+/// Ultra-low-power OLED Always-On horizontal Slide-to-Unlock capsule for Locked Dark-Screen Mode.
+/// - Zero continuous 60/120Hz animations when idle so LTPO ProMotion drops to 1Hz/10Hz.
+/// - Dragging strictly along the local horizontal axis past `DarkScreenLockPolicy.unlockThreshold` (82%)
+///   fires a latch haptic tick and unlocks on release; partial drags spring smoothly back to `0`.
+private struct DarkScreenSlideToUnlockTrack: View {
+    let hintText: String
+    let boostOpacity: Bool
+    let onUnlock: () -> Void
+
+    private let trackWidth: CGFloat = 256
+    private let trackHeight: CGFloat = 54
+    private let thumbSize: CGFloat = 46
+    private let inset: CGFloat = 4
+
+    @State private var dragOffsetX: CGFloat = 0
+    @State private var isDragging: Bool = false
+    @State private var crossedThreshold: Bool = false
+
+    private var maxTravel: CGFloat {
+        trackWidth - thumbSize - inset * 2
+    }
+
+    private var progress: Double {
+        DarkScreenLockPolicy.normalizedProgress(
+            translationX: Double(dragOffsetX),
+            maxTravel: Double(maxTravel)
+        )
+    }
+
+    var body: some View {
+        let activeHighlight = isDragging || boostOpacity
+        let borderOpacity: Double = crossedThreshold ? 0.72 : (activeHighlight ? 0.44 : 0.24)
+        let labelOpacity: Double = max(0.0, (activeHighlight ? 0.68 : 0.34) * (1.0 - progress * 1.4))
+
+        ZStack(alignment: .leading) {
+            Capsule()
+                .fill(Color.white.opacity(activeHighlight ? 0.08 : 0.04))
+                .overlay(
+                    Capsule()
+                        .stroke(
+                            crossedThreshold
+                                ? CameraDuoTokens.accent.opacity(borderOpacity)
+                                : Color.white.opacity(borderOpacity),
+                            lineWidth: 1.1
+                        )
+                )
+
+            // Progress trail expanding behind the lock knob
+            if dragOffsetX > 1 {
+                Capsule()
+                    .fill(
+                        crossedThreshold
+                            ? CameraDuoTokens.accent.opacity(0.32)
+                            : Color.white.opacity(0.14)
+                    )
+                    .frame(width: min(trackWidth, thumbSize + inset * 2 + dragOffsetX), height: trackHeight)
+            }
+
+            // Dim centered hint label + double chevrons
+            HStack(spacing: 5) {
+                Text(hintText)
+                    .font(.footnote.weight(.medium))
+                    .lineLimit(1)
+                Image(systemName: "chevron.right.2")
+                    .font(.caption2.weight(.semibold))
+            }
+            .foregroundStyle(Color.white.opacity(labelOpacity))
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.leading, thumbSize * 0.55)
+            .allowsHitTesting(false)
+
+            // Draggable lock thumb
+            ZStack {
+                Circle()
+                    .fill(
+                        crossedThreshold
+                            ? CameraDuoTokens.accent.opacity(0.88)
+                            : Color.white.opacity(activeHighlight ? 0.24 : 0.14)
+                    )
+                    .overlay(
+                        Circle()
+                            .stroke(
+                                crossedThreshold
+                                    ? CameraDuoTokens.accent
+                                    : Color.white.opacity(activeHighlight ? 0.55 : 0.32),
+                                lineWidth: 1.1
+                            )
+                    )
+                Image(systemName: crossedThreshold ? "lock.open.fill" : "lock.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(crossedThreshold ? Color.black : Color.white.opacity(activeHighlight ? 0.90 : 0.62))
+            }
+            .frame(width: thumbSize, height: thumbSize)
+            .offset(x: inset + dragOffsetX)
+        }
+        .frame(width: trackWidth, height: trackHeight)
+        .contentShape(Capsule())
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 6, coordinateSpace: .local)
+                .onChanged { value in
+                    if !isDragging {
+                        isDragging = true
+                    }
+                    let clamped = min(max(value.translation.width, 0), maxTravel)
+                    dragOffsetX = clamped
+                    let nowCrossed = DarkScreenLockPolicy.shouldUnlock(
+                        translationX: Double(clamped),
+                        maxTravel: Double(maxTravel)
+                    )
+                    if nowCrossed != crossedThreshold {
+                        crossedThreshold = nowCrossed
+                        UIImpactFeedbackGenerator(style: nowCrossed ? .medium : .light).impactOccurred()
+                    }
+                }
+                .onEnded { value in
+                    let finalX = min(max(value.translation.width, 0), maxTravel)
+                    let shouldUnlock = DarkScreenLockPolicy.shouldUnlock(
+                        translationX: Double(finalX),
+                        maxTravel: Double(maxTravel)
+                    )
+                    isDragging = false
+                    if shouldUnlock {
+                        dragOffsetX = maxTravel
+                        onUnlock()
+                    } else {
+                        crossedThreshold = false
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                            dragOffsetX = 0
+                        }
+                    }
+                }
+        )
+        .accessibilityIdentifier("darkScreenSlideToUnlockTrack")
+        .accessibilityLabel(hintText)
+        .accessibilityAction(named: hintText) {
+            onUnlock()
         }
     }
 }

@@ -31,7 +31,9 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     private let audioDataOutput = AVCaptureAudioDataOutput()
     private weak var mainPreviewLayer: AVCaptureVideoPreviewLayer?
     private var previewRotationAngle: CGFloat = 90
-    private var recordingRotationAngle: CGFloat = 90
+    /// Default to Landscape (`0°` = `1920×1080`) so Apple's native Spatial Video pipeline is pre-aligned
+    /// from launch and Portrait ↔ Landscape rotation NEVER reallocates `movieOutput` buffers!
+    private var recordingRotationAngle: CGFloat = 0
     private var completionHandler: ((Result<URL, Error>) -> Void)?
     private var isVisionFrameCallbackEnabled: Bool = false
     private var isBlowWakeCallbackEnabled: Bool = false
@@ -573,11 +575,13 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     public func updateVideoRotationAngle(_ angle: CGFloat) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
+            // Store desired recording orientation in memory ONLY — NEVER mutate
+            // `movieOutput.connection(with: .video).videoRotationAngle` during idle rotation!
+            // Changing `movieOutput` between 90° (1080×1920) and 0°/180° (1920×1080) while
+            // `isSpatialVideoCaptureEnabled` + `.cinematicExtendedEnhanced` are active forces
+            // `mediaserverd` to rebuild the entire ISP/EIS pipeline and stutter the live preview.
+            // `startRecording(to:orientation:)` applies the exact angle right when recording starts.
             self.recordingRotationAngle = angle
-            if let connection = self.movieOutput.connection(with: .video),
-               connection.isVideoRotationAngleSupported(angle) {
-                connection.videoRotationAngle = angle
-            }
         }
     }
 

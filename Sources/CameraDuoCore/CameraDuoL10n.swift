@@ -131,6 +131,11 @@ public enum L10nKey: String, CaseIterable, Sendable {
     case blackoutPreviewActiveHint
     case blackoutDoubleKnockWakeToggle
     case blackoutBlowWakeToggle
+    case lockDarkScreenButtonLabel
+    case darkScreenLockedTitle
+    case slideToUnlockHint
+    case tapLockedScreenFeedback
+    case autoLockDarkScreenToggle
     case previewBrightnessLabel
 
     // Library & 3D Export
@@ -257,6 +262,11 @@ public enum CameraDuoL10n {
         .blackoutPreviewActiveHint: "Preview Off (Power Saver) · Tap to wake",
         .blackoutDoubleKnockWakeToggle: "Double-Knock Side / Back / Gimbal to Wake (100Hz IMU)",
         .blackoutBlowWakeToggle: "Double-Puff Blow to Wake (Anti-Wind · Opt-In)",
+        .lockDarkScreenButtonLabel: "Lock Dark Screen",
+        .darkScreenLockedTitle: "Dark Screen Locked",
+        .slideToUnlockHint: "Slide to unlock",
+        .tapLockedScreenFeedback: "Locked · Slide below to unlock",
+        .autoLockDarkScreenToggle: "Auto-Lock Dark Screen (Slide to Unlock)",
         .previewBrightnessLabel: "Preview Brightness",
 
         .libraryTitle: "Spatial Library",
@@ -368,6 +378,11 @@ public enum CameraDuoL10n {
         .blackoutPreviewActiveHint: "觀景窗已關閉節能 · 輕觸喚醒",
         .blackoutDoubleKnockWakeToggle: "輕敲側面／機背／雲台兩下喚醒（100Hz 脈衝）",
         .blackoutBlowWakeToggle: "短吹氣兩下喚醒（呼-呼 · 抗風防誤觸）",
+        .lockDarkScreenButtonLabel: "鎖定暗屏模式",
+        .darkScreenLockedTitle: "暗屏已鎖定",
+        .slideToUnlockHint: "向右滑動解鎖",
+        .tapLockedScreenFeedback: "已鎖定防誤觸 · 請滑動下方滑桿解鎖",
+        .autoLockDarkScreenToggle: "暗屏時自動鎖定（需滑動解鎖防誤觸）",
         .previewBrightnessLabel: "觀景窗亮度",
 
         .libraryTitle: "空間圖庫",
@@ -479,6 +494,11 @@ public enum CameraDuoL10n {
         .blackoutPreviewActiveHint: "プレビュー停止中（省電） · タップで復帰",
         .blackoutDoubleKnockWakeToggle: "側面・背面・ジンバルを2回軽くノックして復帰",
         .blackoutBlowWakeToggle: "2回短く息を吹きかけて復帰（防風・任意）",
+        .lockDarkScreenButtonLabel: "暗画面ロックモード",
+        .darkScreenLockedTitle: "暗画面ロック中",
+        .slideToUnlockHint: "スライドでロック解除",
+        .tapLockedScreenFeedback: "ロック中 · 下のバーをスライドして解除",
+        .autoLockDarkScreenToggle: "暗画面時に自動ロック（スライド解除）",
         .previewBrightnessLabel: "プレビュー輝度",
 
         .libraryTitle: "空間ライブラリ",
@@ -590,6 +610,11 @@ public enum CameraDuoL10n {
         .blackoutPreviewActiveHint: "뷰파인더 꺼짐 (절전) · 탭하여 켜기",
         .blackoutDoubleKnockWakeToggle: "측면/후면/짐벌 가볍게 두 번 두드려 깨우기",
         .blackoutBlowWakeToggle: "두 번 짧게 불어 깨우기 (바람 오작동 방지·선택)",
+        .lockDarkScreenButtonLabel: "다크 화면 잠금 모드",
+        .darkScreenLockedTitle: "다크 화면 잠금됨",
+        .slideToUnlockHint: "밀어서 잠금 해제",
+        .tapLockedScreenFeedback: "잠금됨 · 아래 슬라이더를 밀어 해제",
+        .autoLockDarkScreenToggle: "다크 화면 시 자동 잠금 (밀어서 해제)",
         .previewBrightnessLabel: "뷰파인더 밝기",
 
         .libraryTitle: "공간 보관함",
