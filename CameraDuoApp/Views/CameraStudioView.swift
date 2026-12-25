@@ -2203,7 +2203,32 @@ struct CameraStudioView: View {
             LiquidGlassCluster(spacing: CameraDuoTokens.Spacing.xs) {
                 HStack(spacing: CameraDuoTokens.Spacing.xs) {
                     if viewModel.sessionController.isCapturingSpatial3D {
-                        if viewModel.isAppleNativeGuardrailMode {
+                        if viewModel.shouldSuggestRouteB4KWhenSteady {
+                            let promptText = viewModel.language.resolved == .en
+                                ? "Steady · Tap for 4K HDR"
+                                : "畫面穩定 · 一鍵切 4K HDR"
+                            Button {
+                                viewModel.acceptSteadyRouteB4KSuggestion()
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Image(systemName: "sparkles")
+                                        .font(.caption2.weight(.bold))
+                                    Text(promptText)
+                                        .font(.caption2.weight(.bold))
+                                        .lineLimit(1)
+                                        .fixedSize(horizontal: true, vertical: false)
+                                }
+                                .foregroundStyle(Color.black)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(CameraDuoTokens.accent, in: Capsule())
+                                .frame(minHeight: CameraDuoTokens.minTouchTarget)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("steadySwitchTo4KHDRButton")
+                            .accessibilityLabel("Camera steady. Tap to switch to Route B 4K 30fps HDR.")
+                        } else if viewModel.isAppleNativeGuardrailMode || viewModel.activeProfile.route == .routeANativeAPI {
                             let nativeBadge = viewModel.language.resolved == .en
                                 ? "Apple EIS · Track AF"
                                 : "原廠防抖 · 電影追焦"
@@ -2227,7 +2252,6 @@ struct CameraStudioView: View {
                                 if isHarvesting { return "plus.magnifyingglass" }
                                 switch eis.policy {
                                 case .dockedPro: return "gyroscope"
-                                case .staticTripodDetected: return "camera.metering.center.weighted"
                                 case .handheldSafe: return "hand.raised.fill"
                                 }
                             }()

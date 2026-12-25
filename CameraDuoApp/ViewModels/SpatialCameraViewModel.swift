@@ -586,6 +586,28 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// One-tap toggle matching Apple Native Camera's exact Spatial Video guardrails
     /// (`1080p 30fps SDR` native Apple EIS, `1.0x` zoom lock, framing Auto-Zoom OFF),
     /// keeping ONLY our Apple Cinematic subject tracking + tracked AF/AE metering + DockKit follow!
+    /// True when undocked on Route A in idle Spatial 3D and 100Hz gyro stayed steady >= 4.0s,
+    /// offering a non-intrusive 1-tap pill to switch to Route B 4K 30fps HDR (never auto-switching!).
+    public var shouldSuggestRouteB4KWhenSteady: Bool {
+        !dockKitState.isDocked
+            && !isAppleNativeGuardrailMode
+            && activeProfile.route == .routeANativeAPI
+            && sessionController.isCapturingSpatial3D
+            && !sessionController.phase.isRecordingOrPaused
+            && activeDynamicEIS.suggestsRouteB4KPrompt
+    }
+
+    /// One-tap action from the steady-camera HUD prompt: switches cleanly from Route A to Route B 4K 30fps HDR.
+    public func acceptSteadyRouteB4KSuggestion() {
+        guard !sessionController.phase.isRecordingOrPaused else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+        isAutoQualityEnabled = false
+        let target = SpatialCaptureProfile.routeB4K30HDR.withBitrateMbps(
+            ThermalCoolingPolicy.coolingOptimizedBitrateMbps(for: .routeB4K30HDR, thermalLevel: sessionController.thermalLevel)
+        )
+        selectProfile(target)
+    }
+
     public func toggleAppleNativeGuardrailMode() {
         setAppleNativeGuardrailMode(!isAppleNativeGuardrailMode)
     }
@@ -3204,10 +3226,13 @@ public final class SpatialCameraViewModel: ObservableObject {
                 compShiftX: eisOutput.compShiftX,
                 compShiftY: eisOutput.compShiftY,
                 rmsAngularSpeedRadPerSec: (eisOutput.rmsAngularSpeedRadPerSec * 20.0).rounded() / 20.0,
-                isHighShakeWarning: eisOutput.isHighShakeWarning
+                isHighShakeWarning: eisOutput.isHighShakeWarning,
+                suggestsRouteB4KPrompt: eisOutput.suggestsRouteB4KPrompt
             )
             let policyChanged = quantizedEIS.policy != activeDynamicEIS.policy
+            let promptChanged = quantizedEIS.suggestsRouteB4KPrompt != activeDynamicEIS.suggestsRouteB4KPrompt
             if policyChanged
+                || promptChanged
                 || quantizedEIS.marginPercent != activeDynamicEIS.marginPercent
                 || quantizedEIS.isHighShakeWarning != activeDynamicEIS.isHighShakeWarning {
                 activeDynamicEIS = quantizedEIS

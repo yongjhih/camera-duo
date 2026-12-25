@@ -482,11 +482,10 @@
               <img src="https://img.shields.io/badge/MCP%20Pages-Connect-238636?logo=github&logoColor=white" alt="MCP Pages: Connect" />
             </a>
           </div>
-          <h1 id="hero-title">為 Apple Vision Pro 打造的開源 iOS 空間影片錄影工作室</h1>
+          <h1 id="hero-title">讓 Apple 空間影片真正支援「電影級跟焦與跟隨測光」</h1>
           <p class="lead">
-            保留 <strong>1:1 Apple 原廠 iOS 26 相機直覺手感</strong>，同時突破 iPhone 15 Pro 原生空間錄影 1080p 30fps SDR 限制。
-            直拿自動拍一般 2D 照片與影片，轉橫即自動啟動 <strong>4K 30fps / 1080p 60fps 10-bit HLG HDR MV-HEVC</strong> 空間錄製與 StereoPair 空間照片；
-            內建 <strong>100Hz 陀螺儀雙眼同步 Metal 動態防手震（10-bit YUV + 手動變焦冗餘免費回收）</strong>、<strong>Apple 原廠電影級 <code>CNObjectTracker</code> + <code>ViTTrack</code> 3.5ms 混合追蹤</strong>、<strong>待機節能預覽降溫引擎</strong>、<strong>Blackmagic Camera 級電影控制</strong>、<strong>Apple Watch 即時取景遙控</strong>，以及<strong>手機 AI REST API + 18 工具 MCP + <code>cameraduo://</code> 捷徑控制</strong>。
+            Camera Duo 的核心目標，是補齊 Apple 原廠空間錄影缺少的<strong>「雙擊任意目標電影級跟焦＋即時跟隨測光」</strong>（Apple 原生 <code>CNObjectTracker</code> + <code>ViTTrack</code> 3.5ms 混合追蹤＋DockKit 雲台連動）。
+            <strong>未接雲台時預設 100% 維持 Apple 原廠空間防抖與防暈初衷</strong>（Route A <code>1080p 30fps SDR</code> 原生雙鏡同步防抖，僅加上電影級跟焦測光）；<strong>接上 DockKit 穩定器才自動解放 <code>4K 30fps 10-bit HLG HDR</code></strong>（若靜止超過 4 秒也提供一鍵切換 4K HDR 建議），同時保留 1:1 原廠 iOS 26 相機手感、暫停續錄、錄中拍空間照、Blackmagic CINE、Apple Watch 遙控與 18 工具 MCP。
           </p>
           <div class="actions">
             <a class="btn primary" href="sidestore://source?url=https://yongjhih.github.io/camera-duo/source.json">加入 SideStore 一鍵安裝</a>
@@ -651,10 +650,10 @@
               <td><strong>自動解鎖預設 4K 30fps 10-bit HLG HDR</strong>、Zoom Out 保留完整 4K 畫素，轉動構圖 100% 交由實體無刷馬達（95°/s² S-curve 阻尼）。</td>
             </tr>
             <tr>
-              <td><strong>自動腳架（Auto Tripod）</strong></td>
-              <td>未接 DockKit，且 100Hz 陀螺儀連續 <code>&ge; 2.0s</code> 靜止（<code>&lt; 0.02 rad/s</code>）</td>
-              <td class="num"><strong>4%</strong></td>
-              <td>2.0 秒慢速 S-curve 放寬視角零呼吸感；一旦拿起（<code>&ge; 0.06 rad/s</code>）立刻切回手持安全模式。</td>
+              <td><strong>靜止穩定建議（不自動切 Route B）</strong></td>
+              <td>未接 DockKit 於 Route A 待機，100Hz 陀螺儀連續 <code>&ge; 4.0s</code> 靜止（<code>&lt; 0.025 rad/s</code>）</td>
+              <td class="num"><strong>維持原廠防抖</strong></td>
+              <td><strong>絕不偷偷切換路線或更動防抖裁切</strong>；僅於頂部浮現一鍵提示膠囊 <code>畫面穩定 · 一鍵切 4K HDR</code>，由使用者主動決定是否進入 Route B，移動手機即自動隱藏。</td>
             </tr>
             <tr>
               <td><strong>手持防抖（Handheld Safe，預設）</strong></td>
@@ -717,9 +716,9 @@
               <td>未接底座時預設停在 <code>Apple 原廠 1080p 30 SDR</code> 防暈長錄；<strong>吸上 Flow 3 Pro 瞬間自動解鎖 <code>4K 30fps 10-bit HLG HDR</code> 與綠色 <code>雲台解放 3%</code></strong>；錄中拔離以 <code>150–200ms</code> S-curve 平滑過渡至 <code>手持防抖 10%</code> 不頓挫。</td>
             </tr>
             <tr>
-              <td><strong>3. 普通腳架／靠牆靜止自動偵測</strong></td>
-              <td>未接 DockKit，將手機固定於桌面或一般腳架靜止超過 2 秒，隨後直接拿起移動。</td>
-              <td>預設保守維持 <code>手持防抖 10%</code>；連續靜止滿 2 秒（<code>&lt; 0.02 rad/s</code>）自動切換 <code>自動腳架 4%</code> 緩慢放寬視角；拿起瞬間（<code>&ge; 0.06 rad/s</code>）立即切回手持防抖。</td>
+              <td><strong>3. 普通腳架／桌面靜止 4 秒（一鍵建議切換 Route B）</strong></td>
+              <td>未接 DockKit，將手機固定於桌面或一般腳架靜止超過 4 秒，觀察頂部膠囊；可選擇點擊切換或直接拿起。</td>
+              <td>預設維持 Apple 原廠 <code>1080p 30 SDR</code>（<strong>絕不擅自切換或跳動防抖裁切</strong>）；靜止滿 4 秒後浮現 <code>畫面穩定 · 一鍵切 4K HDR</code>，點一下立即切入 Route B 4K 30 HDR，拿起移動則提示自動收起。</td>
             </tr>
             <tr class="highlight-row">
               <td><strong>4. 手動 2× 變焦手持拍攝（借用冗餘防抖）</strong></td>

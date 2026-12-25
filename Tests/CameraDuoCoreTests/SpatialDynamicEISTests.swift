@@ -142,54 +142,44 @@ final class SpatialDynamicEISTests: XCTestCase {
         XCTAssertLessThanOrEqual(heavyEIS.remainingSpatialAutoZoomCap(is4KMode: false), 1.01)
     }
 
-    func testAutoTripodStillnessDetectionAndSmoothMidRecordingUndockTransition() {
-        // Default undocked starts conservatively as .handheldSafe (10% margin, Auto-Zoom 1.0x)
+    func testSteadyStillnessSuggestsRouteB4KPromptWithoutAutoSwitchingPolicyAndSmoothUndock() {
+        // Undocked ALWAYS stays .handheldSafe (10% margin) even when completely still — never auto-switching EIS crop!
+        // Instead, after >= 4.0s of stillness (< 0.025 rad/s), it sets `suggestsRouteB4KPrompt = true` for a 1-tap HUD button!
         var controller = SpatialDynamicEISController()
         var t = 0.0
         var out = DynamicEISFrameOutput.neutral
 
-        // Still for 1.0s (< 2.0s threshold) -> MUST remain .handheldSafe!
-        for _ in 0..<100 {
+        // Still for 2.0s (< 4.0s) -> prompt NOT shown yet, stays .handheldSafe at 1.10x
+        for _ in 0..<200 {
             t += 0.01
             controller.ingest(GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 0.002, rotationRateY: 0.001, rotationRateZ: 0.002))
             out = controller.evaluateFrame(pts: t, isDocked: false)
         }
         XCTAssertEqual(out.policy, .handheldSafe)
-        XCTAssertEqual(out.cropScale, 1.10, accuracy: 0.01)
-        XCTAssertEqual(out.remainingSpatialAutoZoomCap(is4KMode: true), 1.0, accuracy: 1e-6)
+        XCTAssertEqual(out.cropScale, 1.10, accuracy: 0.005)
+        XCTAssertFalse(out.suggestsRouteB4KPrompt)
 
-        // Sustained stillness for another 1.5s (total 2.5s >= 2.0s) -> automatically detects .staticTripodDetected!
-        for _ in 0..<150 {
+        // Sustained stillness for another 2.5s (total 4.5s >= 4.0s) -> suggests 1-tap Route B 4K HDR prompt,
+        // while policy & cropScale remain strictly untouched (ZERO unexpected crop change!)
+        for _ in 0..<250 {
             t += 0.01
             controller.ingest(GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 0.002, rotationRateY: 0.001, rotationRateZ: 0.002))
             out = controller.evaluateFrame(pts: t, isDocked: false)
         }
-        XCTAssertEqual(out.policy, .staticTripodDetected)
-        XCTAssertGreaterThan(out.remainingSpatialAutoZoomCap(is4KMode: true), 1.0)
+        XCTAssertEqual(out.policy, .handheldSafe)
+        XCTAssertEqual(out.cropScale, 1.10, accuracy: 0.005, "Stillness must NEVER silently alter EIS crop!")
+        XCTAssertTrue(out.suggestsRouteB4KPrompt, "Sustained >= 4.0s stillness must offer 1-tap Route B 4K prompt")
 
-        // Over the next 4s still on tripod, EIS crop glides slowly down toward 4% (1.04x)
-        for _ in 0..<400 {
-            t += 0.01
-            controller.ingest(GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 0.001, rotationRateY: 0.001, rotationRateZ: 0.001))
-            out = controller.evaluateFrame(pts: t, isDocked: false)
-        }
-        XCTAssertEqual(out.cropScale, 1.04, accuracy: 0.015)
-
-        // Pick up phone off tripod -> immediately switches back to .handheldSafe & attacks smoothly toward 1.10x
-        var maxStep = 0.0
-        var prevScale = out.cropScale
-        for _ in 0..<40 {
+        // Moving phone cancels prompt immediately
+        for _ in 0..<15 {
             t += 0.01
             controller.ingest(GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 0.25, rotationRateY: 0.20, rotationRateZ: 0.15))
             out = controller.evaluateFrame(pts: t, isDocked: false)
-            maxStep = max(maxStep, abs(out.cropScale - prevScale))
-            prevScale = out.cropScale
         }
+        XCTAssertFalse(out.suggestsRouteB4KPrompt)
         XCTAssertEqual(out.policy, .handheldSafe)
-        XCTAssertGreaterThan(out.cropScale, 1.09)
-        XCTAssertLessThan(maxStep, 0.008, "2nd-order S-curve transition from tripod/docked to handheld must glide smoothly without jumps!")
 
-        // Mid-recording DockKit undock (1.03x -> 1.10x) must ALSO ramp smoothly over ~350ms with C1 continuous velocity!
+        // Mid-recording DockKit undock (1.03x -> 1.10x) must ramp smoothly over ~350ms with C1 continuous velocity!
         controller.reset(isDocked: true)
         t = 10.0
         controller.ingest(GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 0.01, rotationRateY: 0.01, rotationRateZ: 0.01))

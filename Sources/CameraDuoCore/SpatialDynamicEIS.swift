@@ -122,19 +122,16 @@ public struct GyroMotionSample: Equatable, Sendable {
     }
 }
 
-/// Active Spatial 3D stabilization policy driven automatically by DockKit connection state
-/// (`DockAccessoryManager.shared.accessoryStateChanges`) and 100Hz gyro stillness detection.
-/// Defaults conservatively to `.handheldSafe` when undocked until 2.0s of stillness proves a static tripod.
+/// Active Spatial 3D stabilization policy driven strictly by DockKit gimbal connection state
+/// (`DockAccessoryManager.shared.accessoryStateChanges`). Never auto-switches from gyro stillness!
 public enum SpatialStabilizationPolicy: String, Equatable, Codable, Sendable {
-    /// DockKit gimbal connected (`.docked`): low 3–5% EIS margin, max 4K pixel retention, gentle Auto-Zoom headroom (<= 1.05x in 4K / <= 1.10x in 1080p).
+    /// DockKit gimbal connected (`.docked`): low 3–5% EIS margin, max 4K pixel retention, auto-unlocks Route B 4K 30fps HDR.
     case dockedPro = "docked-pro"
-    /// Undocked but 100Hz gyro RMS < 0.02 rad/s sustained >= 2.0s: smoothly relaxes EIS margin toward 4% (3–5%).
-    case staticTripodDetected = "static-tripod"
-    /// Default undocked handheld mode: conservative Apple-like 10–12% EIS margin (up to 14% cap) & Auto-Zoom locked to 1.0x.
+    /// Undocked handheld mode: conservative 10–14% EIS margin (up to 18% when harvesting manual zoom-in redundancy).
     case handheldSafe = "handheld-safe"
 
     public var isStabilizedSupport: Bool {
-        self == .dockedPro || self == .staticTripodDetected
+        self == .dockedPro
     }
 
     public func localizedBadge(for language: CameraDuoLanguage) -> String {
@@ -143,11 +140,6 @@ public enum SpatialStabilizationPolicy: String, Equatable, Codable, Sendable {
         case (.dockedPro, .ja): return "DockKit Pro"
         case (.dockedPro, .ko): return "DockKit Pro"
         case (.dockedPro, _): return "雲台解放"
-
-        case (.staticTripodDetected, .en): return "Auto Tripod"
-        case (.staticTripodDetected, .ja): return "三脚検出"
-        case (.staticTripodDetected, .ko): return "삼각대 감지"
-        case (.staticTripodDetected, _): return "自動腳架"
 
         case (.handheldSafe, .en): return "Handheld Safe"
         case (.handheldSafe, .ja): return "手持ち安定"
@@ -209,7 +201,7 @@ public struct SpatialZoomStabilizationSplit: Equatable, Sendable {
 /// Stereo-locked dynamic EIS output applied identically to BOTH Left (Wide) and Right (Ultra-Wide)
 /// cameras inside `StereoRectify.metal` so zero inter-eye roll/pitch disparity can ever occur.
 public struct DynamicEISFrameOutput: Equatable, Sendable {
-    /// Active stabilization policy (`.dockedPro`, `.staticTripodDetected`, or `.handheldSafe`).
+    /// Active stabilization policy (`.dockedPro` or `.handheldSafe`).
     public let policy: SpatialStabilizationPolicy
     /// Total active EIS crop magnification (`1.03...1.18`, capped at `1.14` when at `1.0x`, or harvesting manual zoom up to `1.18`!).
     public let cropScale: Double
@@ -224,6 +216,9 @@ public struct DynamicEISFrameOutput: Equatable, Sendable {
     public let rmsAngularSpeedRadPerSec: Double
     /// True when handheld shake is high enough to warrant a subtle HUD notice.
     public let isHighShakeWarning: Bool
+    /// Read-only suggestion flag: true when undocked & held/mounted steadily (`< 0.025 rad/s` for `>= 4.0s`)
+    /// so the HUD can offer a gentle 1-tap prompt to switch to Route B 4K 30fps HDR (never auto-switching!).
+    public let suggestsRouteB4KPrompt: Bool
 
     public static let neutral = DynamicEISFrameOutput(
         policy: .handheldSafe,
@@ -233,7 +228,8 @@ public struct DynamicEISFrameOutput: Equatable, Sendable {
         compShiftX: 0,
         compShiftY: 0,
         rmsAngularSpeedRadPerSec: 0,
-        isHighShakeWarning: false
+        isHighShakeWarning: false,
+        suggestsRouteB4KPrompt: false
     )
 
     public init(
@@ -244,7 +240,8 @@ public struct DynamicEISFrameOutput: Equatable, Sendable {
         compShiftX: Double,
         compShiftY: Double,
         rmsAngularSpeedRadPerSec: Double,
-        isHighShakeWarning: Bool
+        isHighShakeWarning: Bool,
+        suggestsRouteB4KPrompt: Bool = false
     ) {
         self.policy = policy
         self.cropScale = cropScale
@@ -254,6 +251,7 @@ public struct DynamicEISFrameOutput: Equatable, Sendable {
         self.compShiftY = compShiftY
         self.rmsAngularSpeedRadPerSec = rmsAngularSpeedRadPerSec
         self.isHighShakeWarning = isHighShakeWarning
+        self.suggestsRouteB4KPrompt = suggestsRouteB4KPrompt
     }
 
     /// True when the user's manual zoom-in already supplies 100% of the stabilization margin for free.
@@ -291,7 +289,6 @@ public struct DynamicEISFrameOutput: Equatable, Sendable {
 public struct SpatialDynamicEISController: Sendable {
     public static let dockedSteadyBaseScale: Double = 1.03
     public static let dockedPanBaseScale: Double = 1.05
-    public static let staticTripodBaseScale: Double = 1.04
     public static let handheldSteadyBaseScale: Double = 1.10
     public static let maxEISCropScale: Double = 1.14
     /// When the user has already manually zoomed in (`>= 1.15x`), we can safely harvest up to `18%`
@@ -301,9 +298,11 @@ public struct SpatialDynamicEISController: Sendable {
     public static let attackTimeConstantSeconds: Double = 0.22
     public static let releaseTimeConstantSeconds: Double = 2.4
     public static let highShakeWarningThresholdRadPerSec: Double = 0.85
-    public static let tripodStillnessThresholdRadPerSec: Double = 0.02
-    public static let tripodPickupThresholdRadPerSec: Double = 0.06
-    public static let tripodStillnessSustainSeconds: TimeInterval = 2.0
+    /// Stillness threshold & sustain duration (`4.0s`) for the non-intrusive "Stable · Switch to 4K HDR" HUD suggestion
+    /// (purely a 1-tap user prompt — NEVER auto-switches Route B or EIS crop!).
+    public static let steadyPromptThresholdRadPerSec: Double = 0.025
+    public static let steadyPromptCancelThresholdRadPerSec: Double = 0.06
+    public static let steadyPromptSustainSeconds: TimeInterval = 4.0
 
     private var ringBuffer: [GyroMotionSample] = []
     private let maxSamples: Int = 120
@@ -313,6 +312,7 @@ public struct SpatialDynamicEISController: Sendable {
     private var smoothedRMSRadPerSec: Double = 0.0
     private var lastEvaluatedPTS: TimeInterval?
     private var stillnessStartedAt: TimeInterval?
+    private var isSteadyPromptActive: Bool = false
     public private(set) var activePolicy: SpatialStabilizationPolicy = .handheldSafe
 
     public init(initialScale: Double = SpatialDynamicEISController.handheldSteadyBaseScale) {
@@ -328,6 +328,7 @@ public struct SpatialDynamicEISController: Sendable {
         smoothedRMSRadPerSec = 0.0
         lastEvaluatedPTS = nil
         stillnessStartedAt = nil
+        isSteadyPromptActive = false
     }
 
     /// Appends a new 100Hz IMU sample to the ring buffer.
@@ -421,38 +422,37 @@ public struct SpatialDynamicEISController: Sendable {
         // micro-tremors never cause sudden momentary zoom/crop twitches!
         let rms = smoothedRMSRadPerSec
 
-        // 1. Resolve Stabilization Policy: DockKit (.dockedPro) > Auto-Tripod (< 0.02 rad/s for >= 2s) > Default Handheld (.handheldSafe)
-        let policy: SpatialStabilizationPolicy
-        if isDocked {
-            stillnessStartedAt = nil
-            policy = .dockedPro
-        } else if sample != nil && rms < Self.tripodStillnessThresholdRadPerSec {
-            if let started = stillnessStartedAt {
-                policy = (pts - started) >= Self.tripodStillnessSustainSeconds
-                    ? .staticTripodDetected
-                    : activePolicy == .staticTripodDetected ? .staticTripodDetected : .handheldSafe
-            } else {
-                stillnessStartedAt = pts
-                policy = .handheldSafe
-            }
-        } else if activePolicy == .staticTripodDetected && rms < Self.tripodPickupThresholdRadPerSec {
-            // Small hysteresis band (0.02..0.06 rad/s) prevents flicker from gentle taps on tripod
-            policy = .staticTripodDetected
-        } else {
-            stillnessStartedAt = nil
-            policy = .handheldSafe
-        }
+        // 1. Policy is driven STRICTLY by DockKit connection (`.dockedPro` vs `.handheldSafe`) —
+        //    gyro stillness NEVER auto-switches Route B or EIS crop; instead, >= 4.0s of stillness sets a
+        //    gentle read-only suggestion flag so the user can 1-tap into Route B 4K HDR if desired!
+        let policy: SpatialStabilizationPolicy = isDocked ? .dockedPro : .handheldSafe
         activePolicy = policy
 
-        // 2. Target crop scale driven by active policy + gyro RMS angular velocity (capped strictly at 1.14x!)
+        if isDocked {
+            stillnessStartedAt = nil
+            isSteadyPromptActive = false
+        } else if sample != nil && rms < Self.steadyPromptThresholdRadPerSec {
+            if let started = stillnessStartedAt {
+                if (pts - started) >= Self.steadyPromptSustainSeconds {
+                    isSteadyPromptActive = true
+                }
+            } else {
+                stillnessStartedAt = pts
+            }
+        } else if isSteadyPromptActive && rms < Self.steadyPromptCancelThresholdRadPerSec {
+            // Small hysteresis prevents UI pill flicker on gentle taps
+        } else {
+            stillnessStartedAt = nil
+            isSteadyPromptActive = false
+        }
+
+        // 2. Target crop scale driven strictly by DockKit state + gyro RMS (never altered by stillness!)
         let baseScale: Double = {
             switch policy {
             case .dockedPro:
                 return abs(dockKitCommandedSpeedDegPerSec) >= 18.0
                     ? Self.dockedPanBaseScale
                     : Self.dockedSteadyBaseScale
-            case .staticTripodDetected:
-                return Self.staticTripodBaseScale
             case .handheldSafe:
                 return Self.handheldSteadyBaseScale
             }
@@ -467,8 +467,6 @@ public struct SpatialDynamicEISController: Sendable {
                 // DockKit gimbal keeps EIS strictly within 3–5% (`1.03...1.05`) to maximize 4K pixels!
                 let excess = max(0.0, rms - 0.18)
                 return min(max(0.0, Self.dockedPanBaseScale - baseScale), excess * 0.045)
-            case .staticTripodDetected:
-                return 0.0
             case .handheldSafe:
                 // Gentle deadband (`0.28 rad/s`) keeps mild handheld sway at a rock-steady 10% crop with ZERO pumping!
                 let excess = max(0.0, rms - 0.28)
@@ -543,7 +541,8 @@ public struct SpatialDynamicEISController: Sendable {
             compShiftX: compShiftX,
             compShiftY: compShiftY,
             rmsAngularSpeedRadPerSec: rms,
-            isHighShakeWarning: policy == .handheldSafe && rms >= Self.highShakeWarningThresholdRadPerSec
+            isHighShakeWarning: policy == .handheldSafe && rms >= Self.highShakeWarningThresholdRadPerSec,
+            suggestsRouteB4KPrompt: isSteadyPromptActive
         )
     }
 }

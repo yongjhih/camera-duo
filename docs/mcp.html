@@ -349,8 +349,8 @@
           properties: {
             mountMode: {
               type: 'string',
-              enum: ['docked-pro', 'static-tripod', 'handheld-safe'],
-              description: 'Detected stabilization mode (default handheld-safe)'
+              enum: ['docked-pro', 'handheld-safe'],
+              description: 'Active stabilization mode (docked-pro when DockKit attached, handheld-safe when undocked)'
             },
             userZoomFactor: {
               type: 'number',

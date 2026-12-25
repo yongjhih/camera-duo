@@ -962,11 +962,11 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertTrue(vm.spatialSafetyAlerts.contains { if case .handheldHighShake = $0 { return true }; return false })
         }
 
-        // 2) User manually zooms in to 2.0x during handheld walk -> harvests manual zoom headroom up to 18% at ZERO extra crop!
+        // 2) User manually zooms in to 2.0x during heavy handheld shake -> harvests manual zoom headroom > 14% (up to 18%) at ZERO extra crop!
         await MainActor.run { vm.setZoomFactor(2.0, animated: false) }
-        for _ in 0..<45 {
+        for _ in 0..<65 {
             t += 0.01
-            let s = FakeCameraCaptureEngine.simulatedShakeAndGyro(profile: .handheldWalk, phaseSeconds: t).sample
+            let s = GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 1.5, rotationRateY: 1.2, rotationRateZ: 0.9)
             await MainActor.run { vm.ingestSimulatedMotionSample(s) }
         }
         await MainActor.run {
@@ -976,16 +976,21 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             vm.setZoomFactor(1.0, animated: false)
         }
 
-        // 3) Put iPhone on static tripod (2.0s stillness detection + 2.8s slow 2.0s-tau anti-breathing release)
-        //    -> automatically switches to .staticTripodDetected & glides smoothly wider toward 1.04x!
-        for _ in 0..<480 {
+        // 3) Hold iPhone steadily for >= 4.0s while undocked on Route A -> NEVER auto-switches policy/route,
+        //    but surfaces the gentle 1-tap `shouldSuggestRouteB4KWhenSteady` prompt; accepting switches cleanly to 4K HDR!
+        for _ in 0..<450 {
             t += 0.01
             let s = FakeCameraCaptureEngine.simulatedShakeAndGyro(profile: .staticTripod, phaseSeconds: t).sample
             await MainActor.run { vm.ingestSimulatedMotionSample(s) }
         }
         await MainActor.run {
-            XCTAssertEqual(vm.activeDynamicEIS.policy, .staticTripodDetected)
-            XCTAssertLessThan(vm.activeDynamicEIS.cropScale, 1.08, "Auto-tripod stillness must smoothly relax EIS crop wider")
+            XCTAssertEqual(vm.activeDynamicEIS.policy, .handheldSafe, "Stillness must NOT auto-switch stabilization policy")
+            XCTAssertEqual(vm.activeProfile.route, .routeANativeAPI, "Stillness must NOT auto-switch to Route B")
+            XCTAssertTrue(vm.shouldSuggestRouteB4KWhenSteady, "Sustained >= 4s stillness must show 1-tap Route B 4K HDR prompt")
+            vm.acceptSteadyRouteB4KSuggestion()
+            XCTAssertEqual(vm.activeProfile.route, .routeBCustomMultiCam)
+            XCTAssertEqual(vm.activeProfile.dimensions, VideoDimensions(width: 3840, height: 2160))
+            XCTAssertFalse(vm.shouldSuggestRouteB4KWhenSteady)
         }
 
         // 4) Real Pixel-Level Stabilization Proof: measure optical target beacon centroid jitter BEFORE vs AFTER Metal EIS!
