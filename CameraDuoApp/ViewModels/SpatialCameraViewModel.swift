@@ -177,6 +177,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// so the freeze-frame smoothly scales toward the destination FOV while cross-dissolving!
     @Published public private(set) var previewTransitionScale: CGFloat = 1.0
     private var previewTransitionDismissTask: Task<Void, Never>?
+    private var routeASpatialArmTask: Task<Void, Never>?
     private var lastAppliedRouteASpatialEnabled: Bool?
     /// Lazy unlock flag: stays `false` at default 1x so Portrait 1x <-> Landscape Spatial 1x rotation
     /// NEVER triggers AVFoundation `beginConfiguration()` (100% silky live rotation + 0% record zoom-out!).
@@ -1382,22 +1383,48 @@ public final class SpatialCameraViewModel: ObservableObject {
             dynamicEISLock.lock()
             cachedUserZoomForMotion = 1.0
             dynamicEISLock.unlock()
+            if activeProfile.route != .routeANativeAPI {
+                syncHardwareOpticalControls(debounced: false, animateZoom: true)
+            }
         }
         guard activeProfile.route == .routeANativeAPI, !isFakeCameraActive else { return }
         let wantSpatial = shouldEnableRouteASpatialVideo
+        routeASpatialArmTask?.cancel()
+        routeASpatialArmTask = nil
         guard lastAppliedRouteASpatialEnabled != wantSpatial else { return }
+
+        // ZOOM-FIRST, THEN SILENT 1:1 HANDOFF:
+        // When rotating from a non-1x zoom (e.g. 0.5x or 3x) into Landscape Spatial 1.0x,
+        // FIRST ramp the REAL LIVE Dual-Wide camera optically to 1.0x (zero freeze, silky live focal-length glide!),
+        // and ONLY AFTER arriving at 1.0x silently arm `isSpatialVideoCaptureEnabled = true` at matched 1.0x FOV!
+        if wantSpatial && abs(previousZoom - 1.0) > 0.02 {
+            routeAEngine.rampZoomImmediately(to: 1.0, rate: 10.5)
+            let octaves = abs(log2(max(previousZoom, 0.25)))
+            let rampSeconds = min(0.32, max(0.14, octaves / 10.5 + 0.06))
+            routeASpatialArmTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(rampSeconds * 1_000_000_000))
+                guard !Task.isCancelled, let self,
+                      self.activeProfile.route == .routeANativeAPI,
+                      self.shouldEnableRouteASpatialVideo == true,
+                      self.lastAppliedRouteASpatialEnabled != true else { return }
+                self.commitRouteASpatialToggle(wantSpatial: true, restoreZoom: 1.0)
+            }
+            return
+        }
+
+        commitRouteASpatialToggle(wantSpatial: wantSpatial, restoreZoom: viewfinderTools.zoomFactor)
+    }
+
+    private func commitRouteASpatialToggle(wantSpatial: Bool, restoreZoom: Double) {
         lastAppliedRouteASpatialEnabled = wantSpatial
-        beginPreviewTransitionSnapshot(
-            fromZoom: previousZoom,
-            toZoom: viewfinderTools.zoomFactor,
-            maxHoldSeconds: 0.75
-        )
+        // Both sides of the toggle sit at matched 1.0x FOV -> zero ghosting, zero scale jump!
+        beginPreviewTransitionSnapshot(fromZoom: 1.0, toZoom: 1.0, maxHoldSeconds: 0.55)
         routeAEngine.setSpatialVideoEnabled(
             wantSpatial,
-            restoreZoomFactor: viewfinderTools.zoomFactor
+            restoreZoomFactor: restoreZoom
         ) { [weak self] in
             Task { @MainActor [weak self] in
-                try? await Task.sleep(nanoseconds: 40_000_000)
+                try? await Task.sleep(nanoseconds: 25_000_000)
                 self?.endPreviewTransitionSnapshot()
             }
         }
@@ -1457,6 +1484,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         if activeProfile.route == .routeANativeAPI && !sessionController.isCapturingSpatial3D && abs(viewfinderTools.zoomFactor - 1.0) > 0.01 && !hasUnlockedRouteAZoomInNonSpatial {
             hasUnlockedRouteAZoomInNonSpatial = true
             syncRouteASpatialVideoEnabledState()
+            // `commitRouteASpatialToggle` will smoothly ramp live zoom to `viewfinderTools.zoomFactor`
+            // immediately after unlocking `isSpatialVideoCaptureEnabled = false` at matched 1.0x FOV!
+            return
         }
         dynamicEISLock.lock()
         cachedUserZoomForMotion = viewfinderTools.zoomFactor
@@ -4381,10 +4411,12 @@ public final class SpatialCameraViewModel: ObservableObject {
             cachedOrientationForMotion = resolved
             dynamicEISLock.unlock()
             if !supportsManualZoom && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
-                // Rotating Portrait (0.5x / 2x) -> Landscape Spatial 3D smoothly ramps live Dual-Wide optical zoom to 1.0x!
-                setZoomFactor(1.0, animated: true)
+                // Let `syncRouteASpatialVideoEnabledState()` run the LIVE optical zoom ramp to 1.0x FIRST,
+                // then silently arm `isSpatialVideoCaptureEnabled = true` at matched 1.0x FOV!
+                syncRouteASpatialVideoEnabledState()
+            } else {
+                syncRouteASpatialVideoEnabledState()
             }
-            syncRouteASpatialVideoEnabledState()
             syncCoolingStabilization()
             refreshSpatialSafetyAlerts()
         }

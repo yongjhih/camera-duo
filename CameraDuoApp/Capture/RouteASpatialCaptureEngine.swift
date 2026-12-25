@@ -83,11 +83,33 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
-    /// Toggles `movieOutput.isSpatialVideoCaptureEnabled` dynamically when switching between
-    /// Landscape 3D Spatial Video (`true`, Apple locks FOV to 1.0x stereo pair) and
-    /// Non-Spatial capture (Portrait 2D Video / Photo -> `false`, unlocking full 0.5x–3x hardware zoom!).
-    /// Fires `onLiveFrameReady` only AFTER `commitConfiguration()` completes AND fresh frames are flowing
-    /// so the UI can hold a silky frosted freeze-frame with zero black flash!
+    /// Smoothly ramps the live Dual-Wide hardware optical zoom right now (zero debounce)
+    /// so cross-focal-length transitions (`3x -> 1x` or `0.5x -> 1x`) happen LIVE before any
+    /// `isSpatialVideoCaptureEnabled` handoff!
+    public func rampZoomImmediately(to userZoomFactor: Double, rate: Float = 10.0) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
+            for device in devices {
+                let switchOver = device.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
+                let mappedZoom = userZoomFactor * switchOver
+                let maxAllowed = min(device.maxAvailableVideoZoomFactor, device.activeFormat.videoMaxZoomFactor, CGFloat(3.0 * switchOver))
+                let clamped = max(device.minAvailableVideoZoomFactor, min(CGFloat(mappedZoom), maxAllowed))
+                guard abs(device.videoZoomFactor - clamped) > 0.005 else { continue }
+                do {
+                    try device.lockForConfiguration()
+                    if device.isRampingVideoZoom {
+                        device.cancelVideoZoomRamp()
+                    }
+                    device.ramp(toVideoZoomFactor: clamped, withRate: max(1.0, min(rate, 24.0)))
+                    device.unlockForConfiguration()
+                } catch {}
+            }
+        }
+    }
+
+    /// Toggles `movieOutput.isSpatialVideoCaptureEnabled` dynamically at MATCHED `1.0x` FOV
+    /// (zero double-exposure ghosting!) and fires `onLiveFrameReady` once fresh post-reconfig frames flow.
     public func setSpatialVideoEnabled(
         _ enabled: Bool,
         restoreZoomFactor: Double = 1.0,
@@ -115,32 +137,21 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             self.isSpatialCaptureSupportedNow = self.movieOutput.isSpatialVideoCaptureSupported
             self.isSpatialCaptureEnabledNow = self.movieOutput.isSpatialVideoCaptureEnabled
 
-            // When unlocking from Spatial Video back to 2D / Photo, restore requested zoom smoothly
-            if !target {
-                let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
-                for device in devices {
-                    let switchOver = device.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
-                    let mappedZoom = restoreZoomFactor * switchOver
-                    let maxAllowed = min(device.maxAvailableVideoZoomFactor, device.activeFormat.videoMaxZoomFactor, CGFloat(3.0 * switchOver))
-                    let clamped = max(device.minAvailableVideoZoomFactor, min(CGFloat(mappedZoom), maxAllowed))
-                    if abs(device.videoZoomFactor - clamped) > 0.005 {
-                        do {
-                            try device.lockForConfiguration()
-                            device.videoZoomFactor = clamped
-                            device.unlockForConfiguration()
-                        } catch {}
-                    }
+            let finishAndOptionalRamp: @Sendable () -> Void = { [weak self] in
+                onLiveFrameReady?()
+                // After the matching 1.0x snapshot dismisses, smoothly ramp LIVE optical zoom to the user's target!
+                if !target, abs(restoreZoomFactor - 1.0) > 0.01 {
+                    self?.rampZoomImmediately(to: restoreZoomFactor, rate: 9.0)
                 }
             }
-            if let onLiveFrameReady {
-                if self.session.outputs.contains(self.videoOutput) && self.session.isRunning {
-                    self.videoQueue.async { [weak self] in
-                        self?.postReconfigFramesRemaining = 6
-                        self?.onPostReconfigFrameReady = onLiveFrameReady
-                    }
-                } else {
-                    onLiveFrameReady()
+
+            if self.session.outputs.contains(self.videoOutput) && self.session.isRunning {
+                self.videoQueue.async { [weak self] in
+                    self?.postReconfigFramesRemaining = 3
+                    self?.onPostReconfigFrameReady = finishAndOptionalRamp
                 }
+            } else {
+                finishAndOptionalRamp()
             }
             #else
             onLiveFrameReady?()
