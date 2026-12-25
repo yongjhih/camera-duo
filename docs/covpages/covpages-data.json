@@ -4,21 +4,21 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-25T18:02:21.645Z",
+  "generatedAt": "2026-12-25T18:06:00.681Z",
   "currentCommit": {
+    "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+    "shortSha": "acf9ca5",
+    "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+    "author": "yongjhih",
+    "date": "2026-12-25T18:06:00.626Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "9a13aabcb497ec11f68108c37c89a4a58f879b3e",
     "shortSha": "9a13aab",
     "message": "fix(camera): invalidate cached zoom on orientation reset (fixes 3x->landscape->portrait->3x) and batch spatial startRecording config",
     "author": "yongjhih",
     "date": "2026-12-25T18:02:21.563Z",
-    "branch": "main"
-  },
-  "previousCommit": {
-    "sha": "a5d79dfa3a5adb45351734898d503bd960777b5e",
-    "shortSha": "a5d79df",
-    "message": "fix(hud): preserve current preview brightness level when unlocking brightness lock back to Auto",
-    "author": "yongjhih",
-    "date": "2026-12-25T17:59:19.105Z",
     "branch": "main"
   },
   "delta": {
@@ -7199,28 +7199,28 @@
       },
       "lineDetails": {
         "19": {
-          "hits": 104
+          "hits": 101
         },
         "20": {
-          "hits": 104
+          "hits": 101
         },
         "21": {
-          "hits": 104
+          "hits": 101
         },
         "22": {
-          "hits": 104
+          "hits": 101
         },
         "23": {
-          "hits": 104
+          "hits": 101
         },
         "24": {
-          "hits": 104
+          "hits": 101
         },
         "25": {
-          "hits": 104
+          "hits": 101
         },
         "26": {
-          "hits": 104
+          "hits": 101
         },
         "29": {
           "hits": 3
@@ -7532,85 +7532,85 @@
           "hits": 1
         },
         "163": {
-          "hits": 1924
+          "hits": 1923
         },
         "164": {
-          "hits": 1924
+          "hits": 1923
         },
         "165": {
-          "hits": 1924
+          "hits": 1923
         },
         "166": {
           "hits": 1
         },
         "167": {
-          "hits": 1924
+          "hits": 1923
         },
         "168": {
           "hits": 163
         },
         "169": {
-          "hits": 1924
+          "hits": 1923
         },
         "170": {
           "hits": 208
         },
         "171": {
-          "hits": 1924
+          "hits": 1923
         },
         "172": {
           "hits": 813
         },
         "173": {
-          "hits": 1924
+          "hits": 1923
         },
         "174": {
           "hits": 96
         },
         "175": {
-          "hits": 1924
+          "hits": 1923
         },
         "176": {
-          "hits": 641
+          "hits": 643
         },
         "177": {
-          "hits": 1924
+          "hits": 1923
         },
         "178": {
-          "hits": 1283
+          "hits": 1280
         },
         "179": {
-          "hits": 1283
+          "hits": 1280
         },
         "180": {
-          "hits": 641
+          "hits": 643
         },
         "182": {
-          "hits": 3521
+          "hits": 3523
         },
         "183": {
-          "hits": 3521
+          "hits": 3523
         },
         "184": {
-          "hits": 3521
+          "hits": 3523
         },
         "185": {
-          "hits": 3521
+          "hits": 3523
         },
         "186": {
-          "hits": 3521
+          "hits": 3523
         },
         "187": {
-          "hits": 3521
+          "hits": 3523
         },
         "188": {
-          "hits": 3521
+          "hits": 3523
         },
         "189": {
-          "hits": 3521
+          "hits": 3523
         },
         "190": {
-          "hits": 3521
+          "hits": 3523
         },
         "191": {
           "hits": 3523
@@ -11514,7 +11514,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV6method4path5query7headers4body13remoteAddressACSS_SSSDyS2SGAJ10Foundation4DataVSSSgtcfC",
           "line": 19,
-          "hits": 104
+          "hits": 101
         },
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV5parse_13remoteAddressACSg10Foundation4DataV_SSSgtFZ",
@@ -11564,12 +11564,12 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 163,
-          "hits": 1924
+          "hits": 1923
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 182,
-          "hits": 3521
+          "hits": 3523
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
@@ -47003,11 +47003,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+        "shortSha": "acf9ca5",
+        "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+        "author": "yongjhih",
+        "date": "2026-12-25T18:06:00.626Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7243,
+          "covered": 6460,
+          "skipped": 783,
+          "pct": 89.19
+        },
+        "functions": {
+          "total": 946,
+          "covered": 788,
+          "skipped": 158,
+          "pct": 83.3
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7243,
+            "covered": 6460,
+            "skipped": 783,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 946,
+            "covered": 788,
+            "skipped": 158,
+            "pct": 83.3
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7243,
+            "covered": 6460,
+            "skipped": 783,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 946,
+            "covered": 788,
+            "skipped": 158,
+            "pct": 83.3
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7243,
+            "covered": 6460,
+            "skipped": 783,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 946,
+            "covered": 788,
+            "skipped": 158,
+            "pct": 83.3
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 301,
+            "covered": 264,
+            "skipped": 37,
+            "pct": 87.71
+          },
+          "functions": {
+            "total": 54,
+            "covered": 51,
+            "skipped": 3,
+            "pct": 94.44
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1500,
+            "covered": 1309,
+            "skipped": 191,
+            "pct": 87.27
+          },
+          "functions": {
+            "total": 104,
+            "covered": 65,
+            "skipped": 39,
+            "pct": 62.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 414,
+            "covered": 392,
+            "skipped": 22,
+            "pct": 94.69
+          },
+          "functions": {
+            "total": 62,
+            "covered": 59,
+            "skipped": 3,
+            "pct": 95.16
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/ac/f9ca5a1b257e106dc6c987dbe1ac9b2dad6677.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/ac/f9ca5a1b257e106dc6c987dbe1ac9b2dad6677.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "9a13aabcb497ec11f68108c37c89a4a58f879b3e"
+      "main": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -47754,6 +48197,19 @@
         "branchesPct": 100,
         "linesCovered": 6460,
         "linesTotal": 7243
+      },
+      {
+        "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+        "shortSha": "acf9ca5",
+        "date": "2026-12-25T18:06:00.626Z",
+        "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.19,
+        "functionsPct": 83.3,
+        "branchesPct": 100,
+        "linesCovered": 6460,
+        "linesTotal": 7243
       }
     ],
     "folders": {
@@ -48485,6 +48941,19 @@
           "shortSha": "9a13aab",
           "date": "2026-12-25T18:02:21.563Z",
           "message": "fix(camera): invalidate cached zoom on orientation reset (fixes 3x->landscape->portrait->3x) and batch spatial startRecording config",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.3,
+          "branchesPct": 100,
+          "linesCovered": 6460,
+          "linesTotal": 7243
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 89.19,
@@ -49229,6 +49698,19 @@
           "branchesPct": 100,
           "linesCovered": 6460,
           "linesTotal": 7243
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.3,
+          "branchesPct": 100,
+          "linesCovered": 6460,
+          "linesTotal": 7243
         }
       ],
       "Sources/SpatiallyCore": [
@@ -49961,6 +50443,19 @@
           "shortSha": "9a13aab",
           "date": "2026-12-25T18:02:21.563Z",
           "message": "fix(camera): invalidate cached zoom on orientation reset (fixes 3x->landscape->portrait->3x) and batch spatial startRecording config",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.3,
+          "branchesPct": 100,
+          "linesCovered": 6460,
+          "linesTotal": 7243
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 89.19,
@@ -52864,6 +53359,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -53366,6 +53874,19 @@
           "shortSha": "9a13aab",
           "date": "2026-12-25T18:02:21.563Z",
           "message": "fix(camera): invalidate cached zoom on orientation reset (fixes 3x->landscape->portrait->3x) and batch spatial startRecording config",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -53882,6 +54403,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -54384,6 +54918,19 @@
           "shortSha": "9a13aab",
           "date": "2026-12-25T18:02:21.563Z",
           "message": "fix(camera): invalidate cached zoom on orientation reset (fixes 3x->landscape->portrait->3x) and batch spatial startRecording config",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -54900,6 +55447,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -55402,6 +55962,19 @@
           "shortSha": "9a13aab",
           "date": "2026-12-25T18:02:21.563Z",
           "message": "fix(camera): invalidate cached zoom on orientation reset (fixes 3x->landscape->portrait->3x) and batch spatial startRecording config",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.27,
+          "functionsPct": 62.5,
+          "branchesPct": 100,
+          "linesCovered": 1309,
+          "linesTotal": 1500
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.27,
@@ -55918,6 +56491,19 @@
           "branchesPct": 100,
           "linesCovered": 93,
           "linesTotal": 93
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
         }
       ],
       "Sources/CameraDuoCore/RecordingSessionState.swift": [
@@ -56420,6 +57006,19 @@
           "shortSha": "9a13aab",
           "date": "2026-12-25T18:02:21.563Z",
           "message": "fix(camera): invalidate cached zoom on orientation reset (fixes 3x->landscape->portrait->3x) and batch spatial startRecording config",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.69,
+          "functionsPct": 95.16,
+          "branchesPct": 100,
+          "linesCovered": 392,
+          "linesTotal": 414
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 94.69,
@@ -56936,6 +57535,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 124
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
         }
       ],
       "Sources/CameraDuoCore/StereoExportConfig.swift": [
@@ -57438,6 +58050,19 @@
           "shortSha": "9a13aab",
           "date": "2026-12-25T18:02:21.563Z",
           "message": "fix(camera): invalidate cached zoom on orientation reset (fixes 3x->landscape->portrait->3x) and batch spatial startRecording config",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -57954,6 +58579,19 @@
           "branchesPct": 100,
           "linesCovered": 1598,
           "linesTotal": 1837
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
         }
       ],
       "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": [
@@ -58456,6 +59094,19 @@
           "shortSha": "9a13aab",
           "date": "2026-12-25T18:02:21.563Z",
           "message": "fix(camera): invalidate cached zoom on orientation reset (fixes 3x->landscape->portrait->3x) and batch spatial startRecording config",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.71,
@@ -58972,6 +59623,19 @@
           "branchesPct": 100,
           "linesCovered": 261,
           "linesTotal": 263
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
         }
       ],
       "Sources/CameraDuoCore/WatchRemoteProtocol.swift": [
@@ -59481,6 +60145,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -59925,6 +60602,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -60265,6 +60955,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -60507,6 +61210,19 @@
           "shortSha": "9a13aab",
           "date": "2026-12-25T18:02:21.563Z",
           "message": "fix(camera): invalidate cached zoom on orientation reset (fixes 3x->landscape->portrait->3x) and batch spatial startRecording config",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.71,
+          "functionsPct": 94.44,
+          "branchesPct": 100,
+          "linesCovered": 264,
+          "linesTotal": 301
+        },
+        {
+          "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
+          "shortSha": "acf9ca5",
+          "date": "2026-12-25T18:06:00.626Z",
+          "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.71,
