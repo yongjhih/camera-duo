@@ -515,7 +515,7 @@ struct CameraStudioView: View {
 
     // MARK: - Portrait Layout
 
-    private static let fixedBottomDeckHeight: CGFloat = 160
+    private static let fixedBottomDeckHeight: CGFloat = 142
 
     private var portraitStudioLayout: some View {
         VStack(spacing: CameraDuoTokens.Spacing.sm) {
@@ -591,8 +591,9 @@ struct CameraStudioView: View {
         }
         .padding(.horizontal, CameraDuoTokens.Spacing.md)
         .padding(.top, CameraDuoTokens.Spacing.sm)
-        .padding(.bottom, CameraDuoTokens.Spacing.sm)
+        .padding(.bottom, 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea(edges: .bottom)
     }
 
     // MARK: - Landscape Layout (Spatialify-Clean Primary Spatial Video Posture)
@@ -2140,8 +2141,8 @@ struct CameraStudioView: View {
 
                     Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
-                    // Identical 160pt footprint to `bottomShutterDeck` (Row 1 = 76pt, Row 2 = 52pt)!
-                    VStack(spacing: 12) {
+                    // Identical 142pt footprint to `bottomShutterDeck` (Row 1 = 76pt, Row 2 = 48pt, 0pt bottom padding)!
+                    VStack(spacing: 10) {
                         HStack(alignment: .center) {
                             if isActiveSession {
                                 aodPauseButton
@@ -2160,17 +2161,19 @@ struct CameraStudioView: View {
                             .foregroundStyle(Color.white.opacity(0.28))
                             .lineLimit(1)
                             .truncationMode(.tail)
-                            .frame(height: 52)
+                            .frame(height: 48)
                             .allowsHitTesting(false)
                     }
                     .padding(.horizontal, CameraDuoTokens.Spacing.sm)
-                    .padding(.vertical, 10)
+                    .padding(.top, 8)
+                    .padding(.bottom, 0)
                     .frame(height: Self.fixedBottomDeckHeight)
                 }
                 .padding(.horizontal, CameraDuoTokens.Spacing.md)
                 .padding(.top, CameraDuoTokens.Spacing.sm)
-                .padding(.bottom, CameraDuoTokens.Spacing.sm)
+                .padding(.bottom, 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea(edges: .bottom)
             }
         }
         .accessibilityIdentifier("oledViewfinderBlackoutOverlay")
@@ -3111,7 +3114,7 @@ struct CameraStudioView: View {
     // MARK: - In-Place Pro Tools Config Overlay (Directly Covers Control Deck, Apple Camera UX)
 
     private var proToolsDrawer: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 4) {
             // Subtle iOS 26 Camera sheet grabber bar
             Capsule()
                 .fill(Color.white.opacity(0.32))
@@ -3486,7 +3489,8 @@ struct CameraStudioView: View {
             }
         }
         .padding(.horizontal, CameraDuoTokens.Spacing.md)
-        .padding(.vertical, 8)
+        .padding(.top, 4)
+        .padding(.bottom, 0)
         .frame(height: Self.fixedBottomDeckHeight)
         .liquidGlassPanel(tint: Color.black.opacity(0.45))
         .accessibilityElement(children: .contain)
@@ -3639,7 +3643,7 @@ struct CameraStudioView: View {
         let isSessionActive = viewModel.sessionController.phase.isRecordingOrPaused
         let showPauseAndPhotoButtons = isSessionActive && !viewModel.isQuickTakeRecording
 
-        return VStack(spacing: 12) {
+        return VStack(spacing: 10) {
             // Row 1 (fixed 76pt) — Apple iOS 26 Native Camera Shutter Row:
             // - Idle: [MF Focus Circle (48×48)] · (Shutter 76×76) · [Pro Tools Circle (48×48)]
             // - Recording / Paused: [Pause/Resume (50×50)] · (Stop 76×76) · [Still Spatial Photo (50×50)]
@@ -3686,18 +3690,20 @@ struct CameraStudioView: View {
                     .truncationMode(.tail)
                 }
             }
-            .frame(height: 52)
+            .frame(height: 48)
         }
         .padding(.horizontal, CameraDuoTokens.Spacing.sm)
-        .padding(.vertical, 10)
+        .padding(.top, 8)
+        .padding(.bottom, 0)
         .frame(height: Self.fixedBottomDeckHeight)
         .background {
             LinearGradient(
-                colors: [Color.black.opacity(0.0), Color.black.opacity(0.72), Color.black.opacity(0.88)],
+                colors: [Color.black.opacity(0.0), Color.black.opacity(0.68), Color.black.opacity(0.88)],
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(.horizontal, -CameraDuoTokens.Spacing.md)
+            .ignoresSafeArea(edges: .bottom)
             .contentShape(Rectangle())
             .onTapGesture { } // Absorb taps on bottom dock so focus reticle never pops behind shutter/mode bar
         }
