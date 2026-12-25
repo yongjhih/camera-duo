@@ -919,19 +919,18 @@ struct CameraStudioView: View {
                     #endif
                 }
 
-                // Seamless focal-length-style transition during Portrait 2D <-> Landscape Spatial 3D & Route A <-> B:
-                // crisp full-res unblurred freeze-frame catches the live viewfinder at t=0ms (zero black flash),
-                // smoothly scales to match optical focal length when zooming in (e.g. 0.5x -> 1.0x), and dissolves cleanly!
-                ZStack {
+                // Seamless 1:1 full-screen focal-length transition during camera reconfiguration:
+                // outer `GeometryReader.ignoresSafeArea()` matches `CameraSessionPreviewRepresentable().ignoresSafeArea()`
+                // at exact physical screen bounds (0pt Y-offset & 0% safe-area zoom-out mismatch!).
+                GeometryReader { fullGeo in
                     if let snapshot = viewModel.previewTransitionSnapshot,
                        !viewModel.isPreviewLayerHiddenForPowerSaving {
                         Image(uiImage: snapshot)
                             .resizable()
                             .scaledToFill()
-                            .frame(width: geo.size.width, height: geo.size.height)
+                            .frame(width: fullGeo.size.width, height: fullGeo.size.height)
                             .scaleEffect(transitionFrostActive ? viewModel.previewTransitionScale : 1.0)
                             .clipped()
-                            .ignoresSafeArea()
                             .onAppear {
                                 transitionFrostActive = false
                                 if !reduceMotion && abs(viewModel.previewTransitionScale - 1.0) > 0.01 {
@@ -949,6 +948,7 @@ struct CameraStudioView: View {
                             ))
                     }
                 }
+                .ignoresSafeArea()
                 .allowsHitTesting(false)
                 .animation(
                     viewModel.previewTransitionSnapshot == nil && !reduceMotion

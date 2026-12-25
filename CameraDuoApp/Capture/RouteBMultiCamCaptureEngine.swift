@@ -582,6 +582,24 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     /// Uses Apple's `AVCaptureVideoPreviewLayer.captureDevicePointConverted(fromLayerPoint:)` when
     /// attached (exact match for `.resizeAspectFill`, zoom, and rotation), with mathematical fallback.
     @MainActor
+    public func visiblePreviewNormalizedSensorRect(useUltraWide: Bool) -> CGRect? {
+        let layer = useUltraWide ? (mainUltraWidePreviewLayer ?? mainWidePreviewLayer) : mainWidePreviewLayer
+        guard let layer,
+              layer.connection?.isActive == true,
+              layer.bounds.width > 1,
+              layer.bounds.height > 1 else { return nil }
+        let p0 = layer.captureDevicePointConverted(fromLayerPoint: CGPoint(x: 0, y: 0))
+        let p1 = layer.captureDevicePointConverted(fromLayerPoint: CGPoint(x: layer.bounds.width, y: layer.bounds.height))
+        guard p0.x.isFinite, p0.y.isFinite, p1.x.isFinite, p1.y.isFinite else { return nil }
+        let minX = max(0.0, min(p0.x, p1.x))
+        let maxX = min(1.0, max(p0.x, p1.x))
+        let minY = max(0.0, min(p0.y, p1.y))
+        let maxY = min(1.0, max(p0.y, p1.y))
+        guard maxX - minX > 0.05, maxY - minY > 0.05 else { return nil }
+        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+    }
+
+    @MainActor
     public func captureDevicePoint(
         forViewfinderPoint point: NormalizedPoint,
         viewportSize: CGSize,

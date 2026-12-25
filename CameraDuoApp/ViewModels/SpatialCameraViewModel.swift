@@ -1282,10 +1282,12 @@ public final class SpatialCameraViewModel: ObservableObject {
         false
     }
 
-    /// Captures a fast ~1.5ms GPU-scaled snapshot of the live preview frame oriented to match
-    /// `AVCaptureVideoPreviewLayer` so mode/orientation reconfigurations smoothly frost-dissolve instead of flashing black.
+    /// Captures a fast ~1.5ms GPU-scaled 1:1 snapshot of the EXACT visible `AVCaptureVideoPreviewLayer`
+    /// sensor crop (using `captureDevicePointConverted(fromLayerPoint:)`) so transition snapshots match
+    /// the live viewfinder pixel-for-pixel with zero zoom-out or aspect mismatch!
     private func capturePreviewTransitionSnapshot() -> UIImage? {
-        let activeBuffer: CVPixelBuffer? = activeProfile.route == .routeANativeAPI
+        let isRouteA = activeProfile.route == .routeANativeAPI
+        let activeBuffer: CVPixelBuffer? = isRouteA
             ? routeAEngine.latestCapturedBuffer()
             : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
         guard let buffer = activeBuffer else { return nil }
@@ -1297,7 +1299,25 @@ public final class SpatialCameraViewModel: ObservableObject {
         case 180: cgOrientation = .down
         default: cgOrientation = .up
         }
-        let ci = CIImage(cvPixelBuffer: buffer).oriented(cgOrientation)
+        var ci = CIImage(cvPixelBuffer: buffer)
+        let sensorRect: CGRect? = isRouteA
+            ? routeAEngine.visiblePreviewNormalizedSensorRect()
+            : routeBEngine.visiblePreviewNormalizedSensorRect(useUltraWide: viewfinderTools.zoomFactor < 0.99)
+        if let sensorRect {
+            let w = ci.extent.width
+            let h = ci.extent.height
+            // Convert AVFoundation top-left normalized sensor rect to CoreImage bottom-left pixel rect
+            let ciCrop = CGRect(
+                x: ci.extent.minX + sensorRect.minX * w,
+                y: ci.extent.minY + (1.0 - sensorRect.maxY) * h,
+                width: sensorRect.width * w,
+                height: sensorRect.height * h
+            ).intersection(ci.extent)
+            if ciCrop.width > 16, ciCrop.height > 16 {
+                ci = ci.cropped(to: ciCrop)
+            }
+        }
+        ci = ci.oriented(cgOrientation)
         let scale = min(1.0, 1080.0 / max(1.0, max(ci.extent.width, ci.extent.height)))
         let scaled = ci.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
         guard let cg = previewCIContext.createCGImage(scaled, from: scaled.extent) else { return nil }

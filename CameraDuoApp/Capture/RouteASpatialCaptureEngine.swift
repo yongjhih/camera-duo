@@ -415,6 +415,26 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Returns the exact normalized sensor rectangle (`0...1 × 0...1`, top-left origin) currently visible
+    /// inside `AVCaptureVideoPreviewLayer` (accounting for aspect-fill, zoom, and stabilization crop) so
+    /// transition snapshots match the live preview 1:1 with zero zoom-out mismatch.
+    @MainActor
+    public func visiblePreviewNormalizedSensorRect() -> CGRect? {
+        guard let layer = mainPreviewLayer,
+              layer.connection?.isActive == true,
+              layer.bounds.width > 1,
+              layer.bounds.height > 1 else { return nil }
+        let p0 = layer.captureDevicePointConverted(fromLayerPoint: CGPoint(x: 0, y: 0))
+        let p1 = layer.captureDevicePointConverted(fromLayerPoint: CGPoint(x: layer.bounds.width, y: layer.bounds.height))
+        guard p0.x.isFinite, p0.y.isFinite, p1.x.isFinite, p1.y.isFinite else { return nil }
+        let minX = max(0.0, min(p0.x, p1.x))
+        let maxX = min(1.0, max(p0.x, p1.x))
+        let minY = max(0.0, min(p0.y, p1.y))
+        let maxY = min(1.0, max(p0.y, p1.y))
+        guard maxX - minX > 0.05, maxY - minY > 0.05 else { return nil }
+        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+    }
+
     /// Converts a visible viewfinder normalized point (`0...1`) into exact Route A sensor coordinates
     /// using the LIVE `routeALayer` (never a disconnected Route B layer!).
     public func captureDevicePoint(
