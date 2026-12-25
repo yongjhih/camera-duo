@@ -250,6 +250,7 @@ struct CameraStudioView: View {
     @State private var lastViewfinderTapLocation: CGPoint = .zero
     @State private var isPhotoCaptureFadingIndicator = false
     @State private var indicatorFadeRestoreTask: Task<Void, Never>?
+    @State private var transitionFrostActive = false
     @Namespace private var modePillNamespace
 
     private var formFactor: StudioFormFactor {
@@ -884,6 +885,46 @@ struct CameraStudioView: View {
                     .ignoresSafeArea()
                     #endif
                 }
+
+                // Native Apple Camera-style optical scale + light frosted cross-dissolve during
+                // Portrait 2D <-> Landscape Spatial 3D & Route A <-> B graph swaps:
+                // instant 1.0x insertion catches the live frame BEFORE reconfiguration drops a single frame,
+                // then smoothly morphs scale toward destination FOV + gentle frost and cross-dissolves cleanly!
+                ZStack {
+                    if let snapshot = viewModel.previewTransitionSnapshot,
+                       !viewModel.isPreviewLayerHiddenForPowerSaving {
+                        Image(uiImage: snapshot)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .scaleEffect(transitionFrostActive ? viewModel.previewTransitionScale : 1.0)
+                            .blur(radius: transitionFrostActive ? 10 : 0, opaque: true)
+                            .clipped()
+                            .ignoresSafeArea()
+                            .onAppear {
+                                transitionFrostActive = false
+                                if !reduceMotion {
+                                    withAnimation(.easeInOut(duration: 0.20)) {
+                                        transitionFrostActive = true
+                                    }
+                                }
+                            }
+                            .onDisappear {
+                                transitionFrostActive = false
+                            }
+                            .transition(.asymmetric(
+                                insertion: .identity,
+                                removal: .opacity.combined(with: .scale(scale: 1.02))
+                            ))
+                    }
+                }
+                .allowsHitTesting(false)
+                .animation(
+                    viewModel.previewTransitionSnapshot == nil && !reduceMotion
+                        ? .easeOut(duration: 0.26)
+                        : nil,
+                    value: viewModel.previewTransitionSnapshot != nil
+                )
 
                 // Pure black OLED preview dimming scrim driven by the user's Preview Brightness seekbar
                 // (reduces OLED emission linearly without altering camera sensor exposure or blocking touch!).

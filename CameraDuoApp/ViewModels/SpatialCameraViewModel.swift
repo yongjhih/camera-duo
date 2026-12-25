@@ -170,6 +170,14 @@ public final class SpatialCameraViewModel: ObservableObject {
     public private(set) var occlusionFocusFreezeCount: Int = 0
     private var occlusionFocusFreezeTask: Task<Void, Never>?
     @Published public private(set) var fakeCameraPreviewImage: UIImage?
+    /// Frosted freeze-frame snapshot displayed over `AVCaptureVideoPreviewLayer` during camera
+    /// reconfiguration (e.g. Portrait 2D <-> Landscape Spatial 3D or Route A <-> B) to eliminate any black blink!
+    @Published public private(set) var previewTransitionSnapshot: UIImage?
+    /// Optical scale target (`0.90...1.15`) animated during camera mode / orientation transitions
+    /// so the freeze-frame smoothly scales toward the destination FOV while cross-dissolving!
+    @Published public private(set) var previewTransitionScale: CGFloat = 1.0
+    private var previewTransitionDismissTask: Task<Void, Never>?
+    private var lastAppliedRouteASpatialEnabled: Bool?
     @Published public private(set) var liveAudioLevelDB: Double = -60.0
     @Published public var previewMode: StereoPreviewMode = .sideBySide
     @Published public var bitrateMbps: Double
@@ -1275,7 +1283,62 @@ public final class SpatialCameraViewModel: ObservableObject {
             && viewfinderTools.mediaKind == .spatialVideo
     }
 
+    /// Captures a fast ~1.5ms GPU-scaled snapshot of the live preview frame oriented to match
+    /// `AVCaptureVideoPreviewLayer` so mode/orientation reconfigurations smoothly frost-dissolve instead of flashing black.
+    private func capturePreviewTransitionSnapshot() -> UIImage? {
+        let activeBuffer: CVPixelBuffer? = activeProfile.route == .routeANativeAPI
+            ? routeAEngine.latestCapturedBuffer()
+            : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
+        guard let buffer = activeBuffer else { return nil }
+        let normAngle = ((Int(previewVideoRotationAngle.rounded()) % 360) + 360) % 360
+        let cgOrientation: CGImagePropertyOrientation
+        switch normAngle {
+        case 90: cgOrientation = .right
+        case 270: cgOrientation = .left
+        case 180: cgOrientation = .down
+        default: cgOrientation = .up
+        }
+        let ci = CIImage(cvPixelBuffer: buffer).oriented(cgOrientation)
+        let scale = min(1.0, 540.0 / max(1.0, max(ci.extent.width, ci.extent.height)))
+        let scaled = ci.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+        guard let cg = previewCIContext.createCGImage(scaled, from: scaled.extent) else { return nil }
+        return UIImage(cgImage: cg)
+    }
+
+    private func beginPreviewTransitionSnapshot(
+        fromZoom: Double? = nil,
+        toZoom: Double? = nil,
+        maxHoldSeconds: Double = 0.65
+    ) {
+        guard !isFakeCameraActive, !isPreviewLayerHiddenForPowerSaving else { return }
+        if previewTransitionSnapshot == nil, let snapshot = capturePreviewTransitionSnapshot() {
+            previewTransitionSnapshot = snapshot
+            if let fromZoom, let toZoom, fromZoom > 0.01, abs(toZoom - fromZoom) > 0.05 {
+                let ratio = CGFloat(toZoom / fromZoom)
+                previewTransitionScale = min(max(ratio, 0.90), 1.16)
+            } else {
+                previewTransitionScale = 1.04
+            }
+        }
+        previewTransitionDismissTask?.cancel()
+        previewTransitionDismissTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(maxHoldSeconds * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.endPreviewTransitionSnapshot()
+        }
+    }
+
+    private func endPreviewTransitionSnapshot() {
+        previewTransitionDismissTask?.cancel()
+        previewTransitionDismissTask = nil
+        if previewTransitionSnapshot != nil {
+            previewTransitionSnapshot = nil
+            previewTransitionScale = 1.0
+        }
+    }
+
     public func syncRouteASpatialVideoEnabledState() {
+        let previousZoom = viewfinderTools.zoomFactor
         if !supportsManualZoom && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
             viewfinderTools.setZoomFactor(1.0)
             dynamicEISLock.lock()
@@ -1283,10 +1346,24 @@ public final class SpatialCameraViewModel: ObservableObject {
             dynamicEISLock.unlock()
         }
         guard activeProfile.route == .routeANativeAPI, !isFakeCameraActive else { return }
-        routeAEngine.setSpatialVideoEnabled(
-            shouldEnableRouteASpatialVideo,
-            restoreZoomFactor: viewfinderTools.zoomFactor
+        let wantSpatial = shouldEnableRouteASpatialVideo
+        guard lastAppliedRouteASpatialEnabled != wantSpatial else { return }
+        lastAppliedRouteASpatialEnabled = wantSpatial
+        beginPreviewTransitionSnapshot(
+            fromZoom: previousZoom,
+            toZoom: viewfinderTools.zoomFactor,
+            maxHoldSeconds: 0.65
         )
+        routeAEngine.setSpatialVideoEnabled(
+            wantSpatial,
+            restoreZoomFactor: viewfinderTools.zoomFactor
+        ) { [weak self] in
+            Task { @MainActor [weak self] in
+                // Brief 40ms grace so the first fresh frame renders on AVCaptureVideoPreviewLayer before cross-dissolve
+                try? await Task.sleep(nanoseconds: 40_000_000)
+                self?.endPreviewTransitionSnapshot()
+            }
+        }
     }
 
     /// Mirrors Apple Native Camera's low-power idle preview:
@@ -1773,27 +1850,47 @@ public final class SpatialCameraViewModel: ObservableObject {
                 switch profile.route {
                 case .routeANativeAPI:
                     // Always finish stopping Multi-Cam BEFORE acquiring Dual Wide hardware for Route A
+                    beginPreviewTransitionSnapshot(maxHoldSeconds: 0.85)
                     await routeBEngine.stopRunning()
-                    guard !Task.isCancelled else { return }
+                    guard !Task.isCancelled else {
+                        endPreviewTransitionSnapshot()
+                        return
+                    }
+                    let wantSpatial = shouldEnableRouteASpatialVideo
+                    lastAppliedRouteASpatialEnabled = wantSpatial
                     try await routeAEngine.configure(
                         profile: profile,
-                        enableSpatialVideo: shouldEnableRouteASpatialVideo
+                        enableSpatialVideo: wantSpatial
                     )
-                    guard !Task.isCancelled else { return }
+                    guard !Task.isCancelled else {
+                        endPreviewTransitionSnapshot()
+                        return
+                    }
                     await routeAEngine.startRunning()
+                    try? await Task.sleep(nanoseconds: 140_000_000)
+                    endPreviewTransitionSnapshot()
                 case .routeBCustomMultiCam:
+                    beginPreviewTransitionSnapshot(maxHoldSeconds: 0.85)
                     // Only stop Route A if it is actually running; otherwise hot-swap Route B in-place with zero stutter!
                     if routeAEngine.session.isRunning {
                         await routeAEngine.stopRunning()
                     }
-                    guard !Task.isCancelled else { return }
+                    guard !Task.isCancelled else {
+                        endPreviewTransitionSnapshot()
+                        return
+                    }
                     routeBEngine.calibration = sessionController.calibration
                     routeBEngine.previewMode = previewMode
                     try await routeBEngine.configure(profile: profile)
-                    guard !Task.isCancelled else { return }
+                    guard !Task.isCancelled else {
+                        endPreviewTransitionSnapshot()
+                        return
+                    }
                     if !routeBEngine.session.isRunning {
                         await routeBEngine.startRunning()
                     }
+                    try? await Task.sleep(nanoseconds: 140_000_000)
+                    endPreviewTransitionSnapshot()
                 }
                 lastConfiguredProfile = profile
                 syncCoolingStabilization()

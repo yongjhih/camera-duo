@@ -37,6 +37,8 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     private var isBlowWakeCallbackEnabled: Bool = false
     private var desiredSpatialVideoEnabled: Bool = true
     private var latestVideoBuffer: CVPixelBuffer?
+    private var postReconfigFramesRemaining: Int = 0
+    private var onPostReconfigFrameReady: (() -> Void)?
 
     /// Opt-in PCM mono samples forwarded on `videoQueue` ONLY when blow-to-wake is enabled during blackout.
     public var onAudioSamplesForBlowWake: (([Float], Double) -> Void)?
@@ -84,14 +86,29 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     /// Toggles `movieOutput.isSpatialVideoCaptureEnabled` dynamically when switching between
     /// Landscape 3D Spatial Video (`true`, Apple locks FOV to 1.0x stereo pair) and
     /// Non-Spatial capture (Portrait 2D Video / Photo -> `false`, unlocking full 0.5x–3x hardware zoom!).
-    public func setSpatialVideoEnabled(_ enabled: Bool, restoreZoomFactor: Double = 1.0) {
+    /// Fires `onLiveFrameReady` only AFTER `commitConfiguration()` completes AND fresh frames are flowing
+    /// so the UI can hold a silky frosted freeze-frame with zero black flash!
+    public func setSpatialVideoEnabled(
+        _ enabled: Bool,
+        restoreZoomFactor: Double = 1.0,
+        onLiveFrameReady: (@Sendable () -> Void)? = nil
+    ) {
         sessionQueue.async { [weak self] in
-            guard let self else { return }
+            guard let self else {
+                onLiveFrameReady?()
+                return
+            }
             self.desiredSpatialVideoEnabled = enabled
             #if compiler(>=6.0)
-            guard #available(iOS 18.0, *), !self.movieOutput.isRecording else { return }
+            guard #available(iOS 18.0, *), !self.movieOutput.isRecording else {
+                onLiveFrameReady?()
+                return
+            }
             let target = enabled && self.movieOutput.isSpatialVideoCaptureSupported
-            guard self.movieOutput.isSpatialVideoCaptureEnabled != target else { return }
+            guard self.movieOutput.isSpatialVideoCaptureEnabled != target else {
+                onLiveFrameReady?()
+                return
+            }
             self.session.beginConfiguration()
             self.movieOutput.isSpatialVideoCaptureEnabled = target
             self.session.commitConfiguration()
@@ -115,6 +132,18 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                     }
                 }
             }
+            if let onLiveFrameReady {
+                if self.session.outputs.contains(self.videoOutput) && self.session.isRunning {
+                    self.videoQueue.async { [weak self] in
+                        self?.postReconfigFramesRemaining = 2
+                        self?.onPostReconfigFrameReady = onLiveFrameReady
+                    }
+                } else {
+                    onLiveFrameReady()
+                }
+            }
+            #else
+            onLiveFrameReady?()
             #endif
         }
     }
@@ -879,6 +908,13 @@ extension RouteASpatialCaptureEngine: AVCaptureVideoDataOutputSampleBufferDelega
               let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer)
         else { return }
         latestVideoBuffer = pixelBuffer
+        if postReconfigFramesRemaining > 0 {
+            postReconfigFramesRemaining -= 1
+            if postReconfigFramesRemaining == 0, let cb = onPostReconfigFrameReady {
+                onPostReconfigFrameReady = nil
+                cb()
+            }
+        }
         onPreviewBufferForWatch?(pixelBuffer)
         if isVisionFrameCallbackEnabled {
             onPreviewBufferForVision?(pixelBuffer)
