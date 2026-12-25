@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-25T06:18:44.564Z",
+  "generatedAt": "2026-12-25T06:44:04.344Z",
   "currentCommit": {
+    "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+    "shortSha": "2f89616",
+    "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+    "author": "yongjhih",
+    "date": "2026-12-25T06:44:04.306Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
     "shortSha": "3fd8bbc",
     "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
@@ -13,25 +21,17 @@
     "date": "2026-12-25T06:18:44.507Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "8c97da535cb5a41f4778985056ff910de8f2a63f",
-    "shortSha": "8c97da5",
-    "message": "fix(eis): eliminate handheld crop twitch with 2nd-order smooth spring, soft-knee tanh & single-fire focus reset",
-    "author": "yongjhih",
-    "date": "2026-12-25T06:07:59.277Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.08,
+    "linesPct": 0.01,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 6249,
-      "covered": 5644,
-      "skipped": 605,
-      "pct": 90.32
+      "covered": 5645,
+      "skipped": 604,
+      "pct": 90.33
     },
     "functions": {
       "total": 834,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 6249,
-        "covered": 5644,
-        "skipped": 605,
-        "pct": 90.32
+        "covered": 5645,
+        "skipped": 604,
+        "pct": 90.33
       },
       "functions": {
         "total": 834,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 6249,
-        "covered": 5644,
-        "skipped": 605,
-        "pct": 90.32
+        "covered": 5645,
+        "skipped": 604,
+        "pct": 90.33
       },
       "functions": {
         "total": 834,
@@ -100,9 +100,9 @@
       "name": "CameraDuoCore",
       "lines": {
         "total": 6249,
-        "covered": 5644,
-        "skipped": 605,
-        "pct": 90.32
+        "covered": 5645,
+        "skipped": 604,
+        "pct": 90.33
       },
       "functions": {
         "total": 834,
@@ -4975,9 +4975,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1141,
-        "covered": 1042,
-        "skipped": 99,
-        "pct": 91.32
+        "covered": 1043,
+        "skipped": 98,
+        "pct": 91.41
       },
       "functions": {
         "total": 74,
@@ -5245,55 +5245,55 @@
           "hits": 1
         },
         "132": {
-          "hits": 1712
+          "hits": 1710
         },
         "133": {
-          "hits": 1712
+          "hits": 1710
         },
         "134": {
-          "hits": 1712
+          "hits": 1710
         },
         "135": {
           "hits": 1
         },
         "136": {
-          "hits": 1712
+          "hits": 1710
         },
         "137": {
           "hits": 149
         },
         "138": {
-          "hits": 1712
+          "hits": 1710
         },
         "139": {
           "hits": 184
         },
         "140": {
-          "hits": 1712
+          "hits": 1710
         },
         "141": {
           "hits": 726
         },
         "142": {
-          "hits": 1712
+          "hits": 1710
         },
         "143": {
           "hits": 85
         },
         "144": {
-          "hits": 1712
+          "hits": 1710
         },
         "145": {
           "hits": 568
         },
         "146": {
-          "hits": 1712
+          "hits": 1710
         },
         "147": {
-          "hits": 1144
+          "hits": 1142
         },
         "148": {
-          "hits": 1144
+          "hits": 1142
         },
         "149": {
           "hits": 568
@@ -5332,16 +5332,16 @@
           "hits": 1944
         },
         "163": {
-          "hits": 285
+          "hits": 284
         },
         "164": {
-          "hits": 285
+          "hits": 18446744073709552000
         },
         "165": {
-          "hits": 0
+          "hits": 18446744073709552000
         },
         "166": {
-          "hits": 285
+          "hits": 284
         },
         "168": {
           "hits": 8
@@ -6553,7 +6553,7 @@
           "hits": 99
         },
         "730": {
-          "hits": 83
+          "hits": 84
         },
         "731": {
           "hits": 1
@@ -6571,16 +6571,16 @@
           "hits": 1
         },
         "736": {
-          "hits": 82
+          "hits": 83
         },
         "737": {
-          "hits": 82
+          "hits": 83
         },
         "738": {
-          "hits": 82
+          "hits": 83
         },
         "739": {
-          "hits": 82
+          "hits": 83
         },
         "740": {
           "hits": 99
@@ -8331,7 +8331,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 132,
-          "hits": 1712
+          "hits": 1710
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
@@ -8341,7 +8341,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 163,
-          "hits": 285
+          "hits": 284
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -34366,11 +34366,434 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+        "shortSha": "2f89616",
+        "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+        "author": "yongjhih",
+        "date": "2026-12-25T06:44:04.306Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 6249,
+          "covered": 5645,
+          "skipped": 604,
+          "pct": 90.33
+        },
+        "functions": {
+          "total": 834,
+          "covered": 702,
+          "skipped": 132,
+          "pct": 84.17
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 6249,
+            "covered": 5645,
+            "skipped": 604,
+            "pct": 90.33
+          },
+          "functions": {
+            "total": 834,
+            "covered": 702,
+            "skipped": 132,
+            "pct": 84.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 6249,
+            "covered": 5645,
+            "skipped": 604,
+            "pct": 90.33
+          },
+          "functions": {
+            "total": 834,
+            "covered": 702,
+            "skipped": 132,
+            "pct": 84.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 6249,
+            "covered": 5645,
+            "skipped": 604,
+            "pct": 90.33
+          },
+          "functions": {
+            "total": 834,
+            "covered": 702,
+            "skipped": 132,
+            "pct": 84.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 394,
+            "covered": 352,
+            "skipped": 42,
+            "pct": 89.34
+          },
+          "functions": {
+            "total": 106,
+            "covered": 91,
+            "skipped": 15,
+            "pct": 85.85
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1141,
+            "covered": 1043,
+            "skipped": 98,
+            "pct": 91.41
+          },
+          "functions": {
+            "total": 74,
+            "covered": 47,
+            "skipped": 27,
+            "pct": 63.51
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 414,
+            "covered": 392,
+            "skipped": 22,
+            "pct": 94.69
+          },
+          "functions": {
+            "total": 62,
+            "covered": 59,
+            "skipped": 3,
+            "pct": 95.16
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/2f/896169820d7cd17416c9b81c0f011d5a11a553.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/2f/896169820d7cd17416c9b81c0f011d5a11a553.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65"
+      "main": "2f896169820d7cd17416c9b81c0f011d5a11a553"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -34844,6 +35267,19 @@
         "branchesPct": 100,
         "linesCovered": 5644,
         "linesTotal": 6249
+      },
+      {
+        "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+        "shortSha": "2f89616",
+        "date": "2026-12-25T06:44:04.306Z",
+        "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 90.33,
+        "functionsPct": 84.17,
+        "branchesPct": 100,
+        "linesCovered": 5645,
+        "linesTotal": 6249
       }
     ],
     "folders": {
@@ -35309,6 +35745,19 @@
           "branchesPct": 100,
           "linesCovered": 5644,
           "linesTotal": 6249
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.33,
+          "functionsPct": 84.17,
+          "branchesPct": 100,
+          "linesCovered": 5645,
+          "linesTotal": 6249
         }
       ],
       "Sources": [
@@ -35772,6 +36221,19 @@
           "functionsPct": 84.17,
           "branchesPct": 100,
           "linesCovered": 5644,
+          "linesTotal": 6249
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.33,
+          "functionsPct": 84.17,
+          "branchesPct": 100,
+          "linesCovered": 5645,
           "linesTotal": 6249
         }
       ],
@@ -36238,6 +36700,19 @@
           "functionsPct": 84.17,
           "branchesPct": 100,
           "linesCovered": 5644,
+          "linesTotal": 6249
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.33,
+          "functionsPct": 84.17,
+          "branchesPct": 100,
+          "linesCovered": 5645,
           "linesTotal": 6249
         }
       ]
@@ -38862,6 +39337,19 @@
           "branchesPct": 100,
           "linesCovered": 352,
           "linesTotal": 394
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.34,
+          "functionsPct": 85.85,
+          "branchesPct": 100,
+          "linesCovered": 352,
+          "linesTotal": 394
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -39091,6 +39579,19 @@
           "shortSha": "3fd8bbc",
           "date": "2026-12-25T06:18:44.507Z",
           "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -39334,6 +39835,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -39563,6 +40077,19 @@
           "shortSha": "3fd8bbc",
           "date": "2026-12-25T06:18:44.507Z",
           "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -39806,6 +40333,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -40042,6 +40582,19 @@
           "branchesPct": 100,
           "linesCovered": 1042,
           "linesTotal": 1141
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.41,
+          "functionsPct": 63.51,
+          "branchesPct": 100,
+          "linesCovered": 1043,
+          "linesTotal": 1141
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -40271,6 +40824,19 @@
           "shortSha": "3fd8bbc",
           "date": "2026-12-25T06:18:44.507Z",
           "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -40514,6 +41080,19 @@
           "branchesPct": 100,
           "linesCovered": 392,
           "linesTotal": 414
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.69,
+          "functionsPct": 95.16,
+          "branchesPct": 100,
+          "linesCovered": 392,
+          "linesTotal": 414
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -40743,6 +41322,19 @@
           "shortSha": "3fd8bbc",
           "date": "2026-12-25T06:18:44.507Z",
           "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -40986,6 +41578,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -41215,6 +41820,19 @@
           "shortSha": "3fd8bbc",
           "date": "2026-12-25T06:18:44.507Z",
           "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -41458,6 +42076,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -41687,6 +42318,19 @@
           "shortSha": "3fd8bbc",
           "date": "2026-12-25T06:18:44.507Z",
           "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -41930,6 +42574,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -42101,6 +42758,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -42161,6 +42831,19 @@
           "shortSha": "3fd8bbc",
           "date": "2026-12-25T06:18:44.507Z",
           "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
+        },
+        {
+          "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
+          "shortSha": "2f89616",
+          "date": "2026-12-25T06:44:04.306Z",
+          "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 92.6,
