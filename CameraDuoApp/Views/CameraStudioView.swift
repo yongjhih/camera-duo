@@ -9,23 +9,24 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
     let routeBEngine: RouteBMultiCamCaptureEngine
     let videoRotationAngle: CGFloat
     let useUltraWidePreview: Bool
+    let isPreviewHidden: Bool
 
     func makeUIView(context: Context) -> PreviewContainerView {
         let view = PreviewContainerView(routeAEngine: routeAEngine, routeBEngine: routeBEngine)
-        view.apply(route: route, rotationAngle: videoRotationAngle, useUltraWide: useUltraWidePreview)
+        view.apply(route: route, rotationAngle: videoRotationAngle, useUltraWide: useUltraWidePreview, isPreviewHidden: isPreviewHidden)
         return view
     }
 
     func updateUIView(_ uiView: PreviewContainerView, context: Context) {
-        uiView.apply(route: route, rotationAngle: videoRotationAngle, useUltraWide: useUltraWidePreview)
+        uiView.apply(route: route, rotationAngle: videoRotationAngle, useUltraWide: useUltraWidePreview, isPreviewHidden: isPreviewHidden)
     }
 
     /// Hosts three dedicated permanent `AVCaptureVideoPreviewLayer`s:
     /// - `routeALayer` (Route A official Dual-Wide session)
     /// - `routeBWideLayer` (Route B Wide 1×/2×/3× port)
     /// - `routeBUltraWideLayer` (Route B Ultra-Wide 0.5× port)
-    /// Switching Route A ↔ B OR switching `.5× ↔ 1×/2×/3×` ONLY toggles `isHidden` on the Main Thread —
-    /// ZERO `session.beginConfiguration()` / `removeConnection` rebuilds, completely eliminating zoom freezes & SIGKILL!
+    /// Switching Route A ↔ B OR switching `.5× ↔ 1×/2×/3×` OR hiding preview for OLED blackout
+    /// ONLY toggles `isHidden` on the Main Thread — ZERO `session.beginConfiguration()` / `removeConnection` rebuilds!
     final class PreviewContainerView: UIView {
         private let routeALayer = AVCaptureVideoPreviewLayer()
         private let routeBWideLayer = AVCaptureVideoPreviewLayer()
@@ -34,6 +35,7 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
         private var lastRoute: CaptureRoute?
         private var lastAngle: CGFloat?
         private var lastUseUltraWide: Bool?
+        private var lastPreviewHidden: Bool?
 
         init(routeAEngine: RouteASpatialCaptureEngine, routeBEngine: RouteBMultiCamCaptureEngine) {
             self.routeBEngine = routeBEngine
@@ -73,18 +75,27 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
             CATransaction.commit()
         }
 
-        func apply(route: CaptureRoute, rotationAngle: CGFloat, useUltraWide: Bool) {
+        func apply(route: CaptureRoute, rotationAngle: CGFloat, useUltraWide: Bool, isPreviewHidden: Bool) {
             let routeChanged = route != lastRoute
             let angleChanged = rotationAngle != lastAngle
             let lensChanged = useUltraWide != lastUseUltraWide
-            guard routeChanged || angleChanged || lensChanged else { return }
+            let hiddenChanged = isPreviewHidden != lastPreviewHidden
+            guard routeChanged || angleChanged || lensChanged || hiddenChanged else { return }
             let hadPriorLens = lastUseUltraWide != nil
             lastRoute = route
             lastAngle = rotationAngle
             lastUseUltraWide = useUltraWide
+            lastPreviewHidden = isPreviewHidden
 
             CATransaction.begin()
-            if routeChanged || !hadPriorLens {
+            if isPreviewHidden {
+                // OLED Viewfinder Blackout: hide ALL preview layers immediately to stop GPU display compositing
+                // and EDR/P3 tone-mapping without disturbing any AVCaptureSession connection!
+                CATransaction.setDisableActions(true)
+                routeALayer.isHidden = true
+                routeBWideLayer.isHidden = true
+                routeBUltraWideLayer.isHidden = true
+            } else if routeChanged || !hadPriorLens || hiddenChanged {
                 CATransaction.setDisableActions(true)
                 routeALayer.isHidden = (route != .routeANativeAPI)
                 routeBWideLayer.isHidden = (route != .routeBCustomMultiCam || useUltraWide)
@@ -99,7 +110,7 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
                 CATransaction.setAnimationDuration(0.20)
                 CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeInEaseOut))
                 CATransaction.setCompletionBlock { [weak self] in
-                    guard let self, self.lastUseUltraWide == useUltraWide else { return }
+                    guard let self, self.lastUseUltraWide == useUltraWide, self.lastPreviewHidden != true else { return }
                     CATransaction.begin()
                     CATransaction.setDisableActions(true)
                     self.routeBWideLayer.isHidden = useUltraWide
@@ -256,48 +267,30 @@ struct CameraStudioView: View {
 
             previewBackdrop
 
-            if viewModel.pausedViewfinderSleep != .awake {
-                let isAsleep = viewModel.pausedViewfinderSleep == .asleep
+            if viewModel.viewfinderPowerSavePhase == .dimming {
                 Color.black
-                    .opacity(isAsleep ? 0.98 : 0.56)
+                    .opacity(0.56)
                     .ignoresSafeArea()
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        viewModel.wakePausedViewfinder()
+                        viewModel.wakeFromViewfinderBlackout()
                     }
                     .overlay(alignment: .center) {
                         VStack(spacing: 8) {
-                            Image(systemName: isAsleep ? "eye.slash.fill" : "eye.slash")
+                            Image(systemName: "eye.slash")
                                 .font(.title2.weight(.light))
-                                .foregroundStyle(Color.white.opacity(isAsleep ? 0.42 : 0.80))
-                            Text(viewModel.t(isAsleep ? .pausedViewfinderSleepingHint : .pausedViewfinderDimmingHint))
+                                .foregroundStyle(Color.white.opacity(0.80))
+                            Text(viewModel.t(.pausedViewfinderDimmingHint))
                                 .font(.caption.weight(.medium))
-                                .foregroundStyle(Color.white.opacity(isAsleep ? 0.45 : 0.85))
+                                .foregroundStyle(Color.white.opacity(0.85))
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 6)
-                                .background(Color.black.opacity(isAsleep ? 0.0 : 0.45), in: Capsule())
+                                .background(Color.black.opacity(0.45), in: Capsule())
                         }
                         .rotationEffect(hudRotation)
                         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
                         .allowsHitTesting(false)
-                    }
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.5), value: viewModel.pausedViewfinderSleep)
-                    .transition(.opacity)
-            } else if viewModel.isScreenDimmedForCooling {
-                Color.black
-                    .opacity(0.58)
-                    .ignoresSafeArea()
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        viewModel.wakeScreenFromCoolingDim()
-                    }
-                    .overlay(alignment: .center) {
-                        Text(viewModel.t(.coolingDimTapToWake))
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(Color.white.opacity(0.45))
-                            .rotationEffect(hudRotation)
-                            .allowsHitTesting(false)
                     }
                     .transition(.opacity)
             }
@@ -328,17 +321,28 @@ struct CameraStudioView: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 
-            switch formFactor {
-            case .phonePortrait:
-                portraitStudioLayout
-            case .phoneLandscape:
-                landscapeStudioLayout
-            case .foldableUnfolded:
-                foldableDuoLayout
-            case .tabletOrTouchMac:
-                tabletAndTouchMacLayout
+            Group {
+                switch formFactor {
+                case .phonePortrait:
+                    portraitStudioLayout
+                case .phoneLandscape:
+                    landscapeStudioLayout
+                case .foldableUnfolded:
+                    foldableDuoLayout
+                case .tabletOrTouchMac:
+                    tabletAndTouchMacLayout
+                }
+            }
+            .opacity(viewModel.isPreviewLayerHiddenForPowerSaving ? 0 : 1)
+            .allowsHitTesting(!viewModel.isPreviewLayerHiddenForPowerSaving)
+
+            if viewModel.isPreviewLayerHiddenForPowerSaving {
+                oledViewfinderBlackoutOverlay
+                    .transition(.opacity)
+                    .zIndex(100)
             }
         }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.75), value: viewModel.viewfinderPowerSavePhase)
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .environment(\.colorScheme, .dark)
@@ -360,13 +364,14 @@ struct CameraStudioView: View {
                 Button("") { viewModel.viewfinderTools.showHorizonLevel.toggle() }.keyboardShortcut("l", modifiers: [])
                 Button("") { viewModel.viewfinderTools.showHorizonGrid.toggle() }.keyboardShortcut("g", modifiers: [])
                 Button("") { viewModel.toggleFocusLock() }.keyboardShortcut("f", modifiers: [])
+                Button("") { viewModel.toggleViewfinderBlackout() }.keyboardShortcut("b", modifiers: [])
             }
             .opacity(0.001)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
         .onChange(of: viewModel.sessionController.phase.isRecording) { _, recording in
-            guard !reduceMotion else {
+            guard !reduceMotion, !viewModel.isPreviewLayerHiddenForPowerSaving else {
                 isShutterPulsing = false
                 return
             }
@@ -377,6 +382,17 @@ struct CameraStudioView: View {
             } else {
                 withAnimation(.easeOut(duration: 0.2)) {
                     isShutterPulsing = false
+                }
+            }
+        }
+        .onChange(of: viewModel.isPreviewLayerHiddenForPowerSaving) { _, isBlackout in
+            // Stop 60/120Hz repeatForever animations during AOD blackout so LTPO ProMotion
+            // drops cleanly to 1Hz–10Hz hardware refresh rate!
+            if isBlackout {
+                isShutterPulsing = false
+            } else if !reduceMotion && viewModel.sessionController.phase.isRecording {
+                withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) {
+                    isShutterPulsing = true
                 }
             }
         }
@@ -398,7 +414,7 @@ struct CameraStudioView: View {
                     isPhotoCaptureFadingIndicator = false
                 }
             }
-            guard !reduceMotion else { return }
+            guard !reduceMotion, !viewModel.isPreviewLayerHiddenForPowerSaving else { return }
             shutterFlashOpacity = 0.72
             withAnimation(.easeOut(duration: 0.22)) {
                 shutterFlashOpacity = 0
@@ -511,6 +527,7 @@ struct CameraStudioView: View {
                             .padding(.horizontal, 12)
                             .padding(.vertical, 5)
                             .liquidGlassCapsule(interactive: false)
+                            .padding(.horizontal, 8)
                     }
                     floatingZoomSelector
                 }
@@ -553,9 +570,17 @@ struct CameraStudioView: View {
             }
             .padding(.top, CameraDuoTokens.minTouchTarget + CameraDuoTokens.Spacing.sm)
         }
+        .overlay(alignment: .trailing) {
+            if !showProToolsDrawer && !showThermalForecastCard && !viewModel.isQuickTakeRecording {
+                edgePreviewBrightnessSlider
+                    .padding(.bottom, 48)
+                    .transition(.opacity)
+            }
+        }
         .padding(.horizontal, CameraDuoTokens.Spacing.md)
         .padding(.top, CameraDuoTokens.Spacing.sm)
         .padding(.bottom, CameraDuoTokens.Spacing.sm + tabBarCompensation)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: - Landscape Layout (Spatialify-Clean Primary Spatial Video Posture)
@@ -568,6 +593,7 @@ struct CameraStudioView: View {
                     HStack(spacing: 6) {
                         quickResolutionButton
                         quickHDRButton
+                        quickBlackoutButton
                     }
                     thermalAndRateBadge
 
@@ -596,6 +622,12 @@ struct CameraStudioView: View {
                             }
                             floatingZoomSelector
                         }
+                    }
+                }
+                .overlay(alignment: .leading) {
+                    if !showProToolsDrawer && !showThermalForecastCard && !viewModel.isQuickTakeRecording {
+                        edgePreviewBrightnessSlider
+                            .transition(.opacity)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -823,31 +855,43 @@ struct CameraStudioView: View {
                         routeAEngine: viewModel.routeAEngine,
                         routeBEngine: viewModel.routeBEngine,
                         videoRotationAngle: viewModel.previewVideoRotationAngle,
-                        useUltraWidePreview: viewModel.viewfinderTools.zoomFactor < 0.99
+                        useUltraWidePreview: viewModel.viewfinderTools.zoomFactor < 0.99,
+                        isPreviewHidden: viewModel.isPreviewLayerHiddenForPowerSaving
                     )
                     .ignoresSafeArea()
                     #endif
                 }
 
-                if viewModel.cinemaControls.frameGuide != .off {
-                    cinemaFrameGuideOverlay(size: geo.size)
+                // Pure black OLED preview dimming scrim driven by the user's Preview Brightness seekbar
+                // (reduces OLED emission linearly without altering camera sensor exposure or blocking touch!).
+                if !viewModel.isPreviewLayerHiddenForPowerSaving && viewModel.viewfinderPreviewBrightness < 0.99 {
+                    Color.black
+                        .opacity(max(0.0, min(0.95, 1.0 - viewModel.viewfinderPreviewBrightness)))
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
                 }
 
-                if viewModel.viewfinderTools.showHorizonGrid {
-                    stereoGridOverlay(size: geo.size)
-                }
+                if !viewModel.isPreviewLayerHiddenForPowerSaving {
+                    if viewModel.cinemaControls.frameGuide != .off {
+                        cinemaFrameGuideOverlay(size: geo.size)
+                    }
 
-                if viewModel.viewfinderTools.showHorizonLevel {
-                    horizonLevelOverlay(reading: viewModel.horizonLevel)
-                }
+                    if viewModel.viewfinderTools.showHorizonGrid {
+                        stereoGridOverlay(size: geo.size)
+                    }
 
-                if !viewModel.isFakeCameraActive {
-                    SubjectTrackingBoxesOverlayView(
-                        store: viewModel.trackingOverlayStore,
-                        size: geo.size,
-                        language: viewModel.language,
-                        reduceMotion: reduceMotion
-                    )
+                    if viewModel.viewfinderTools.showHorizonLevel {
+                        horizonLevelOverlay(reading: viewModel.horizonLevel)
+                    }
+
+                    if !viewModel.isFakeCameraActive {
+                        SubjectTrackingBoxesOverlayView(
+                            store: viewModel.trackingOverlayStore,
+                            size: geo.size,
+                            language: viewModel.language,
+                            reduceMotion: reduceMotion
+                        )
+                    }
                 }
 
                 #if targetEnvironment(simulator)
@@ -876,7 +920,7 @@ struct CameraStudioView: View {
                 }
                 #endif
 
-                if showFocusReticle || viewModel.viewfinderTools.isAEAFLocked {
+                if !viewModel.isPreviewLayerHiddenForPowerSaving && (showFocusReticle || viewModel.viewfinderTools.isAEAFLocked) {
                     focusReticleWithEVScrollbar(in: geo.size)
                 }
             }
@@ -884,6 +928,7 @@ struct CameraStudioView: View {
             .gesture(
                 SpatialTapGesture(coordinateSpace: .local)
                     .onEnded { value in
+                        viewModel.registerViewfinderUserInteraction()
                         if showProToolsDrawer || showThermalForecastCard {
                             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
                                 showProToolsDrawer = false
@@ -1564,8 +1609,8 @@ struct CameraStudioView: View {
 
     private var topQuickBar: some View {
         let isPhotoMode = viewModel.viewfinderTools.mediaKind == .spatialPhoto && !viewModel.isQuickTakeRecording
-        return LiquidGlassCluster(spacing: CameraDuoTokens.Spacing.xs) {
-            HStack(spacing: CameraDuoTokens.Spacing.xs) {
+        return LiquidGlassCluster(spacing: 6) {
+            HStack(spacing: 6) {
                 quickFlashButton
                 if isPhotoMode {
                     let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D && viewModel.viewfinderTools.zoomFactor >= 0.99
@@ -1589,6 +1634,7 @@ struct CameraStudioView: View {
                 }
                 Spacer(minLength: 4)
                 spatialVisionProIndicator
+                quickBlackoutButton
                 thermalAndRateBadge
             }
             .frame(height: CameraDuoTokens.minTouchTarget)
@@ -1598,6 +1644,380 @@ struct CameraStudioView: View {
                     .onTapGesture { }
             }
         }
+    }
+
+    /// Sleek, ultra-slim vertical edge Preview Brightness slider (`0% AOD ↔ 100%`) tucked along the
+    /// viewfinder edge (like iOS Control Center / cinema monitor brightness) so the center framing &
+    /// zoom wheel remain 100% unobstructed. Generous `44pt` hit width with direct 1:1 vertical drag!
+    private var edgePreviewBrightnessSlider: some View {
+        let brightness = viewModel.viewfinderPreviewBrightness
+        let pct = Int((brightness * 100.0).rounded())
+        let trackHeight: CGFloat = 148
+        let barWidth: CGFloat = 26
+
+        return VStack(spacing: 5) {
+            if brightness < 0.99 {
+                Text(brightness <= 0.02 ? "AOD" : "\(pct)%")
+                    .font(.system(size: 9.5, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(CameraDuoTokens.accent)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .rotationEffect(hudRotation)
+                    .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .background(Color.black.opacity(0.55), in: Capsule())
+                    .allowsHitTesting(false)
+            }
+
+            ZStack(alignment: .bottom) {
+                // Dark translucent OLED track
+                Capsule()
+                    .fill(Color.black.opacity(0.42))
+                    .overlay(
+                        Capsule()
+                            .stroke(Color.white.opacity(0.20), lineWidth: 0.75)
+                    )
+
+                // Continuous bottom-to-top fill
+                Capsule()
+                    .fill(brightness < 0.99 ? CameraDuoTokens.accent.opacity(0.72) : Color.white.opacity(0.32))
+                    .frame(height: max(barWidth, trackHeight * CGFloat(brightness)))
+                    .clipShape(Capsule())
+
+                // Subtle top (100% Sun) & bottom (0% AOD Eye-Slash) icons
+                VStack {
+                    Image(systemName: "sun.max.fill")
+                        .font(.system(size: 10.5, weight: .bold))
+                        .foregroundStyle(brightness >= 0.99 ? Color.white.opacity(0.90) : Color.white.opacity(0.55))
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .padding(.top, 8)
+                    Spacer()
+                    Image(systemName: brightness <= 0.02 ? "eye.slash.fill" : "eye.slash")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(brightness <= 0.02 ? Color.black : Color.white.opacity(0.70))
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .padding(.bottom, 8)
+                }
+                .allowsHitTesting(false)
+            }
+            .frame(width: barWidth, height: trackHeight)
+            .clipShape(Capsule())
+            .frame(width: CameraDuoTokens.minTouchTarget, height: trackHeight)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                    .onChanged { value in
+                        let normalized = 1.0 - Double(value.location.y / trackHeight)
+                        let clamped = min(max(normalized, 0.0), 1.0)
+                        // Snap cleanly to 0% (AOD) at bottom 8% and 100% at top 6%
+                        if clamped <= 0.08 {
+                            viewModel.setViewfinderPreviewBrightness(0.0)
+                        } else if clamped >= 0.94 {
+                            viewModel.setViewfinderPreviewBrightness(1.0)
+                        } else {
+                            viewModel.setViewfinderPreviewBrightness(clamped)
+                        }
+                    }
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("hudPreviewBrightnessSeekbar")
+            .accessibilityLabel(viewModel.t(.previewBrightnessLabel))
+            .accessibilityValue(brightness <= 0.02 ? "Always-On 0%" : "\(pct)%")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment:
+                    viewModel.setViewfinderPreviewBrightness(min(1.0, brightness + 0.15))
+                case .decrement:
+                    viewModel.setViewfinderPreviewBrightness(max(0.0, brightness - 0.15))
+                @unknown default:
+                    break
+                }
+            }
+        }
+        .accessibilityIdentifier("hudPreviewBrightnessPill")
+    }
+
+    /// 1-tap OLED Viewfinder Blackout toggle (`eye.slash`): hides preview layers & dims OLED to pure black
+    /// while keeping recording, Cinematic focus/metering, and DockKit gimbal follow 100% live.
+    private var quickBlackoutButton: some View {
+        Button {
+            viewModel.toggleViewfinderBlackout()
+        } label: {
+            Image(systemName: viewModel.isViewfinderBlackoutEnabled ? "eye.slash.fill" : "eye.slash")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(viewModel.isViewfinderBlackoutEnabled ? CameraDuoTokens.accent : Color.white.opacity(0.76))
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
+                .liquidGlassCircle(tint: viewModel.isViewfinderBlackoutEnabled ? CameraDuoTokens.accent.opacity(0.24) : nil)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("blackoutPreviewToggle")
+        .accessibilityLabel(viewModel.t(.blackoutPreviewButtonLabel))
+    }
+
+    /// Apple Always-On Display (AOD / LTPO 1Hz) pure OLED black overlay (`0 mW` pixel emission)
+    /// rendered above all HUD chrome after a smooth `.awake -> .dimming -> .alwaysOn` fade.
+    /// - Keeps **1:1 identical button layout & screen coordinates** as `portraitStudioLayout` / `landscapeStudioLayout`
+    ///   (`fixedBottomDeckHeight = 160`, Row 1 `76pt` Left/Center/Right, Row 2 `52pt`), morphing primary buttons
+    ///   IN-PLACE into ultra-thin low-luma AOD hairline strokes (0 pt jump, zero muscle-memory break!).
+    /// - 98%+ pixels pure `#000000`, zero 60/120Hz animations, 1Hz integer-second updates so LTPO ProMotion
+    ///   drops cleanly to minimum foreground refresh rate. Tapping empty black area wakes in 0 ms.
+    private var oledViewfinderBlackoutOverlay: some View {
+        let isRecording = viewModel.sessionController.phase.isRecording
+        let isPaused = viewModel.sessionController.phase.isPaused
+        let isActiveSession = isRecording || isPaused
+        let shiftPhase = Int(viewModel.elapsedDisplay / 30.0) % 4
+        let driftX: CGFloat = (shiftPhase == 1 ? 6 : (shiftPhase == 3 ? -6 : 0))
+        let driftY: CGFloat = (shiftPhase == 2 ? 5 : (shiftPhase == 0 ? 0 : -5))
+        let hintKey: L10nKey = viewModel.pausedViewfinderSleep == .asleep
+            ? .pausedViewfinderSleepingHint
+            : (viewModel.isScreenDimmedForCooling ? .coolingDimTapToWake : .blackoutPreviewActiveHint)
+        let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
+        let modeLine = "\(isSpatial3D ? "3D" : "2D") · \(viewModel.activeProfile.dimensions.label) \(viewModel.activeProfile.frameRate)\(viewModel.activeProfile.hdrMode.isHDR ? " HDR" : "")"
+        let tabBarCompensation: CGFloat = isActiveSession
+            ? max(0, idleBottomSafeAreaInset - currentBottomSafeAreaInset)
+            : 0
+
+        let aodTimerHero = VStack(spacing: 8) {
+            if isActiveSession {
+                HStack(spacing: 10) {
+                    if isPaused {
+                        Image(systemName: "pause.fill")
+                            .font(.system(size: 16, weight: .light))
+                            .foregroundStyle(Color.yellow.opacity(0.54))
+                            .accessibilityHidden(true)
+                    } else {
+                        Circle()
+                            .fill(CameraDuoTokens.tallyRed.opacity(0.68))
+                            .frame(width: 10, height: 10)
+                            .accessibilityHidden(true)
+                    }
+                    Text(formatTime(viewModel.elapsedDisplay))
+                        .font(.system(size: 52, weight: .ultraLight, design: .rounded).monospacedDigit())
+                        .foregroundStyle(Color.white.opacity(isPaused ? 0.38 : 0.50))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                .accessibilityIdentifier("blackoutRecordingTimer")
+            } else {
+                Image(systemName: "eye.slash")
+                    .font(.system(size: 32, weight: .ultraLight))
+                    .foregroundStyle(Color.white.opacity(0.32))
+                    .accessibilityHidden(true)
+            }
+
+            HStack(spacing: 8) {
+                Text(modeLine)
+                    .font(.caption.monospacedDigit().weight(.light))
+                    .foregroundStyle(Color.white.opacity(0.28))
+                if viewModel.subjectTracker.isUserPinned || viewModel.subjectTracker.activeTarget != nil {
+                    HStack(spacing: 4) {
+                        Circle()
+                            .fill(CameraDuoTokens.accent.opacity(0.55))
+                            .frame(width: 5, height: 5)
+                        Text("AF/AE")
+                            .font(.caption2.monospacedDigit().weight(.light))
+                            .foregroundStyle(CameraDuoTokens.accent.opacity(0.48))
+                    }
+                }
+            }
+        }
+        .offset(x: driftX, y: driftY)
+        .rotationEffect(hudRotation)
+        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+        .allowsHitTesting(false)
+
+        let aodPauseButton = Button {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            viewModel.togglePauseRecording()
+        } label: {
+            ZStack {
+                Circle()
+                    .stroke(Color.white.opacity(0.26), lineWidth: 1.25)
+                    .frame(width: 50, height: 50)
+                if isPaused {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 16, weight: .light))
+                        .foregroundStyle(CameraDuoTokens.tallyRed.opacity(0.72))
+                        .offset(x: 1.5)
+                } else {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 16, weight: .light))
+                        .foregroundStyle(Color.white.opacity(0.52))
+                }
+            }
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            .frame(width: 50, height: 50)
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("blackoutPauseResumeButton")
+        .accessibilityLabel(isPaused ? "Resume recording" : "Pause recording")
+
+        let aodPrimaryShutter = Button {
+            if isActiveSession {
+                UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                viewModel.stopRecording()
+            } else {
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                viewModel.startRecording()
+            }
+        } label: {
+            ZStack {
+                Circle()
+                    .stroke(CameraDuoTokens.tallyRed.opacity(isActiveSession ? 0.48 : 0.42), lineWidth: 1.5)
+                    .frame(width: 68, height: 68)
+                if isActiveSession {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(CameraDuoTokens.tallyRed.opacity(0.68))
+                        .frame(width: 24, height: 24)
+                } else {
+                    Circle()
+                        .stroke(CameraDuoTokens.tallyRed.opacity(0.65), lineWidth: 2.0)
+                        .frame(width: 24, height: 24)
+                }
+            }
+            .frame(width: 76, height: 76)
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(isActiveSession ? "blackoutStopRecordingButton" : "blackoutStartRecordingButton")
+        .accessibilityLabel(isActiveSession ? "Stop recording" : "Start recording")
+
+        let aodRightButton = Group {
+            if isActiveSession {
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    viewModel.captureSpatialPhoto()
+                } label: {
+                    ZStack {
+                        Circle()
+                            .stroke(Color.white.opacity(0.26), lineWidth: 1.25)
+                            .frame(width: 50, height: 50)
+                        Image(systemName: "camera")
+                            .font(.system(size: 16, weight: .light))
+                            .foregroundStyle(Color.white.opacity(0.52))
+                    }
+                    .rotationEffect(hudRotation)
+                    .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                    .frame(width: 50, height: 50)
+                    .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("blackoutStillPhotoButton")
+                .accessibilityLabel("Capture spatial photo")
+            } else {
+                Button {
+                    viewModel.wakeFromViewfinderBlackout()
+                } label: {
+                    ZStack {
+                        Circle()
+                            .stroke(Color.white.opacity(0.26), lineWidth: 1.25)
+                            .frame(width: 50, height: 50)
+                        Image(systemName: "eye")
+                            .font(.system(size: 16, weight: .light))
+                            .foregroundStyle(Color.white.opacity(0.50))
+                    }
+                    .rotationEffect(hudRotation)
+                    .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                    .frame(width: 50, height: 50)
+                    .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("blackoutWakePreviewButton")
+                .accessibilityLabel("Wake viewfinder preview")
+            }
+        }
+
+        return ZStack {
+            // Pure #000000 OLED canvas — tap any empty background area to wake live viewfinder in 0 ms
+            Color.black
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    viewModel.wakeFromViewfinderBlackout()
+                }
+
+            if formFactor == .phoneLandscape {
+                // Mirror `landscapeStudioLayout` 1:1 (right rail: Still Photo / Wake top, Stop/Start middle, Pause bottom)
+                HStack(spacing: CameraDuoTokens.Spacing.md) {
+                    Spacer()
+                    VStack(spacing: 14) {
+                        aodTimerHero
+                        Text(viewModel.t(hintKey))
+                            .font(.caption2.weight(.light))
+                            .foregroundStyle(Color.white.opacity(0.26))
+                            .allowsHitTesting(false)
+                    }
+                    Spacer()
+                    VStack(spacing: CameraDuoTokens.Spacing.sm) {
+                        aodRightButton
+                        Spacer()
+                        aodPrimaryShutter
+                        Spacer()
+                        if isActiveSession {
+                            aodPauseButton
+                        } else {
+                            Color.clear.frame(width: 50, height: 50)
+                        }
+                    }
+                    .padding(.horizontal, CameraDuoTokens.Spacing.sm)
+                    .padding(.vertical, CameraDuoTokens.Spacing.md)
+                }
+                .padding(.horizontal, CameraDuoTokens.Spacing.md)
+                .padding(.vertical, CameraDuoTokens.Spacing.sm)
+            } else {
+                // Mirror `portraitStudioLayout` + `bottomShutterDeck` 1:1 (ZERO button shift when entering/leaving AOD!)
+                VStack(spacing: CameraDuoTokens.Spacing.sm) {
+                    Color.clear
+                        .frame(height: CameraDuoTokens.minTouchTarget)
+                        .allowsHitTesting(false)
+
+                    Spacer(minLength: CameraDuoTokens.Spacing.sm)
+
+                    aodTimerHero
+
+                    Spacer(minLength: CameraDuoTokens.Spacing.sm)
+
+                    // Identical 160pt footprint to `bottomShutterDeck` (Row 1 = 76pt, Row 2 = 52pt)!
+                    VStack(spacing: 12) {
+                        HStack(alignment: .center) {
+                            if isActiveSession {
+                                aodPauseButton
+                            } else {
+                                Color.clear.frame(width: 48, height: 48)
+                            }
+                            Spacer()
+                            aodPrimaryShutter
+                            Spacer()
+                            aodRightButton
+                        }
+                        .frame(height: 76)
+
+                        Text(viewModel.t(hintKey))
+                            .font(.caption2.weight(.light))
+                            .foregroundStyle(Color.white.opacity(0.28))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .frame(height: 52)
+                            .allowsHitTesting(false)
+                    }
+                    .padding(.horizontal, CameraDuoTokens.Spacing.sm)
+                    .padding(.vertical, 10)
+                    .frame(height: Self.fixedBottomDeckHeight)
+                }
+                .padding(.horizontal, CameraDuoTokens.Spacing.md)
+                .padding(.top, CameraDuoTokens.Spacing.sm)
+                .padding(.bottom, CameraDuoTokens.Spacing.sm + tabBarCompensation)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .accessibilityIdentifier("oledViewfinderBlackoutOverlay")
     }
 
     /// Apple Native Camera-style top-left Flash / Torch assist circle (`bolt.slash` / `bolt.badge.a` / `bolt.fill`).
@@ -2145,6 +2565,53 @@ struct CameraStudioView: View {
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(CameraDuoTokens.accent)
                     .lineLimit(1)
+            }
+
+            // Live Viewfinder Preview Brightness Seekbar (0% = Always-On OLED Blackout ↔ 100% Full)
+            // Always available — including during active recording — without affecting recorded exposure!
+            HStack(spacing: 10) {
+                Button {
+                    viewModel.setViewfinderPreviewBrightness(0.0)
+                } label: {
+                    Image(systemName: "eye.slash")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(viewModel.viewfinderPreviewBrightness <= 0.02 ? CameraDuoTokens.accent : .secondary)
+                        .frame(width: 30, height: 30)
+                        .background(Color.white.opacity(0.10), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("previewBrightnessMinButton")
+                .accessibilityLabel(viewModel.t(.blackoutPreviewButtonLabel))
+
+                Slider(
+                    value: Binding(
+                        get: { viewModel.viewfinderPreviewBrightness },
+                        set: { viewModel.setViewfinderPreviewBrightness($0) }
+                    ),
+                    in: 0.0...1.0
+                )
+                .tint(CameraDuoTokens.accent)
+                .accessibilityIdentifier("previewBrightnessSeekbar")
+                .accessibilityLabel(viewModel.t(.previewBrightnessLabel))
+                .accessibilityValue(viewModel.viewfinderPreviewBrightness <= 0.02 ? "Always-On 0%" : "\(Int((viewModel.viewfinderPreviewBrightness * 100).rounded()))%")
+
+                Button {
+                    viewModel.setViewfinderPreviewBrightness(1.0)
+                } label: {
+                    Image(systemName: "sun.max.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(viewModel.viewfinderPreviewBrightness >= 0.99 ? Color.yellow : .secondary)
+                        .frame(width: 30, height: 30)
+                        .background(Color.white.opacity(0.10), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("previewBrightnessMaxButton")
+                .accessibilityLabel("100% preview brightness")
+
+                Text(viewModel.viewfinderPreviewBrightness <= 0.02 ? "AOD" : "\(Int((viewModel.viewfinderPreviewBrightness * 100).rounded()))%")
+                    .font(.caption2.monospacedDigit().weight(.bold))
+                    .foregroundStyle(viewModel.viewfinderPreviewBrightness < 0.99 ? CameraDuoTokens.accent : .secondary)
+                    .frame(width: 36, alignment: .trailing)
             }
 
             HStack(spacing: 12) {
@@ -3002,11 +3469,13 @@ struct CameraStudioView: View {
             // - Recording / Paused: mode switcher strictly hidden & locked, keeps exact 52pt height!
             ZStack {
                 if !isSessionActive {
-                    HStack(spacing: 10) {
+                    // Use spacing: 0 with explicit Spacers so 3D Spatial mode ("空間影片") NEVER overflows
+                    // 345pt inner deck width and pushes cornerPreviewButton / quickTimerButton flush to screen edges!
+                    HStack(spacing: 0) {
                         cornerPreviewButton
-                        Spacer(minLength: 4)
+                        Spacer(minLength: 6)
                         nativeCameraModePill
-                        Spacer(minLength: 4)
+                        Spacer(minLength: 6)
                         quickTimerButton
                     }
                 } else {
@@ -3048,9 +3517,10 @@ struct CameraStudioView: View {
         let restingProgress: CGFloat = viewModel.viewfinderTools.mediaKind == .spatialVideo ? 0.0 : 1.0
         let activeProgress: CGFloat = modeInteractiveProgress ?? restingProgress
         let isDraggingPill = (modeInteractiveProgress != nil)
-        // Exact 3-element outer capsule width, 1-element centered selection pill width (1:1 Apple iOS 26 Camera!)
-        let itemWidth: CGFloat = isSpatial3D ? 72 : 62
-        let pillTotalWidth: CGFloat = itemWidth * 3 + 8
+        // Exact 3-element outer capsule width, 1-element centered selection pill width (1:1 Apple iOS 26 Camera!).
+        // Sized cleanly (202pt in 3D / 178pt in 2D) so Row 2 always stays well inside 345pt with generous edge margins!
+        let itemWidth: CGFloat = isSpatial3D ? 66 : 58
+        let pillTotalWidth: CGFloat = itemWidth * 3 + 4
         let stripOffsetX = (0.5 - activeProgress) * itemWidth
 
         return ZStack {

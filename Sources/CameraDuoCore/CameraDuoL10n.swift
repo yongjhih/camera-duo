@@ -127,6 +127,11 @@ public enum L10nKey: String, CaseIterable, Sendable {
     case coolingDimTapToWake
     case pausedViewfinderDimmingHint
     case pausedViewfinderSleepingHint
+    case blackoutPreviewButtonLabel
+    case blackoutPreviewActiveHint
+    case blackoutDoubleKnockWakeToggle
+    case blackoutBlowWakeToggle
+    case previewBrightnessLabel
 
     // Library & 3D Export
     case libraryTitle
@@ -243,11 +248,16 @@ public enum CameraDuoL10n {
         .autoReasonLowLight4K: "Auto HDR · Low/indoor light → 4K 30fps HDR",
         .autoReasonWarmStepDown: "Auto HDR · Warm → 4K HDR @ 35 Mbps + EIS Off",
         .autoReasonHot1KHDR: "Auto HDR · Hot → 1K 30fps Standard HDR",
-        .coolingAutoDimToggle: "Auto-Dim OLED During Recording (12s)",
+        .coolingAutoDimToggle: "Auto-Blackout Preview During Recording (12s)",
         .coolingAutoEISOffToggle: "Auto-Disable EIS on Gimbal / Tripod / Warm",
-        .coolingDimTapToWake: "OLED Cooling Dim · Tap to brighten",
+        .coolingDimTapToWake: "Preview Off (OLED Power Saver) · Tap to wake",
         .pausedViewfinderDimmingHint: "Closing viewfinder to cool down · Tap to keep awake",
         .pausedViewfinderSleepingHint: "Viewfinder Off (Cooling) · Tap to wake",
+        .blackoutPreviewButtonLabel: "Turn off preview to save power",
+        .blackoutPreviewActiveHint: "Preview Off (Power Saver) · Tap to wake",
+        .blackoutDoubleKnockWakeToggle: "Double-Knock Side / Back / Gimbal to Wake (100Hz IMU)",
+        .blackoutBlowWakeToggle: "Double-Puff Blow to Wake (Anti-Wind · Opt-In)",
+        .previewBrightnessLabel: "Preview Brightness",
 
         .libraryTitle: "Spatial Library",
         .exportLayout: "Export Layout",
@@ -349,11 +359,16 @@ public enum CameraDuoL10n {
         .autoReasonLowLight4K: "智慧自動 · 一般光源 → 4K 30fps HDR",
         .autoReasonWarmStepDown: "智慧自動 · 機身微溫 → 降碼率保 4K HDR + 關 EIS",
         .autoReasonHot1KHDR: "智慧自動 · 機身過熱 → 1K 30fps 標準 HDR",
-        .coolingAutoDimToggle: "錄影 12 秒自動省電暗屏（降 OLED 發熱）",
+        .coolingAutoDimToggle: "錄影 12 秒自動關閉觀景窗節能（純黑 OLED 降溫）",
         .coolingAutoEISOffToggle: "雲台／鎖焦／微溫自動關閉雙鏡 EIS",
-        .coolingDimTapToWake: "省電降溫暗屏中 · 輕點螢幕喚醒",
+        .coolingDimTapToWake: "觀景窗已關閉節能 · 輕點螢幕喚醒",
         .pausedViewfinderDimmingHint: "即將關閉觀景窗降溫 · 輕觸保持開啟",
         .pausedViewfinderSleepingHint: "觀景窗已關閉降溫 · 輕觸喚醒",
+        .blackoutPreviewButtonLabel: "關閉觀景窗節能",
+        .blackoutPreviewActiveHint: "觀景窗已關閉節能 · 輕觸喚醒",
+        .blackoutDoubleKnockWakeToggle: "輕敲側面／機背／雲台兩下喚醒（100Hz 脈衝）",
+        .blackoutBlowWakeToggle: "短吹氣兩下喚醒（呼-呼 · 抗風防誤觸）",
+        .previewBrightnessLabel: "觀景窗亮度",
 
         .libraryTitle: "空間圖庫",
         .exportLayout: "匯出 3D 版面",
@@ -455,11 +470,16 @@ public enum CameraDuoL10n {
         .autoReasonLowLight4K: "自動 HDR · 室内/暗所 → 4K 30fps HDR",
         .autoReasonWarmStepDown: "自動 HDR · 温度上昇 → 35Mbps で 4K HDR 維持 + EIS オフ",
         .autoReasonHot1KHDR: "自動 HDR · 高温保護 → 1K 30fps 標準 HDR",
-        .coolingAutoDimToggle: "録画 12 秒後に自動で画面を暗くする（冷却）",
+        .coolingAutoDimToggle: "録画 12 秒後にプレビューを自動オフ（OLED 省電冷却）",
         .coolingAutoEISOffToggle: "ジンバル・固定・発熱時に EIS を自動オフ",
-        .coolingDimTapToWake: "省電力冷却中 · タップで明るく戻す",
+        .coolingDimTapToWake: "プレビュー停止中（省電） · タップで復帰",
         .pausedViewfinderDimmingHint: "冷却のためファインダーをまもなくオフ · タップで維持",
         .pausedViewfinderSleepingHint: "ファインダー休止中（冷却） · タップで復帰",
+        .blackoutPreviewButtonLabel: "プレビューをオフにして省電",
+        .blackoutPreviewActiveHint: "プレビュー停止中（省電） · タップで復帰",
+        .blackoutDoubleKnockWakeToggle: "側面・背面・ジンバルを2回軽くノックして復帰",
+        .blackoutBlowWakeToggle: "2回短く息を吹きかけて復帰（防風・任意）",
+        .previewBrightnessLabel: "プレビュー輝度",
 
         .libraryTitle: "空間ライブラリ",
         .exportLayout: "3D 書き出し形式",
@@ -561,11 +581,16 @@ public enum CameraDuoL10n {
         .autoReasonLowLight4K: "자동 HDR · 실내/저조도 → 4K 30fps HDR",
         .autoReasonWarmStepDown: "자동 HDR · 미열 → 35Mbps로 4K HDR 유지 + EIS 끔",
         .autoReasonHot1KHDR: "자동 HDR · 고온 보호 → 1K 30fps 표준 HDR",
-        .coolingAutoDimToggle: "녹화 12초 후 OLED 자동 절전 어둡게",
+        .coolingAutoDimToggle: "녹화 12초 후 뷰파인더 자동 끄기 (OLED 절전 냉각)",
         .coolingAutoEISOffToggle: "짐벌·초점고정·발열 시 EIS 자동 해제",
-        .coolingDimTapToWake: "절전 냉각 모드 · 탭하여 밝히기",
+        .coolingDimTapToWake: "뷰파인더 꺼짐 (절전) · 탭하여 켜기",
         .pausedViewfinderDimmingHint: "냉각을 위해 뷰파인더가 곧 꺼집니다 · 탭하여 유지",
         .pausedViewfinderSleepingHint: "뷰파인더 꺼짐 (냉각 중) · 탭하여 켜기",
+        .blackoutPreviewButtonLabel: "뷰파인더 끄기 (절전)",
+        .blackoutPreviewActiveHint: "뷰파인더 꺼짐 (절전) · 탭하여 켜기",
+        .blackoutDoubleKnockWakeToggle: "측면/후면/짐벌 가볍게 두 번 두드려 깨우기",
+        .blackoutBlowWakeToggle: "두 번 짧게 불어 깨우기 (바람 오작동 방지·선택)",
+        .previewBrightnessLabel: "뷰파인더 밝기",
 
         .libraryTitle: "공간 보관함",
         .exportLayout: "3D 내보내기 레이아웃",

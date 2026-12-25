@@ -33,6 +33,7 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
         self.router = CameraDuoMCPRouter(
             handler: handler,
             requiredToken: sessionToken,
+            allowBiometricWriteUnlock: true,
             webModuleProvider: { filename in
                 guard let url = Bundle.main.url(
                     forResource: filename.replacingOccurrences(of: ".mjs", with: ""),

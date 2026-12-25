@@ -3,6 +3,7 @@ import Combine
 import CoreMotion
 import Foundation
 import ImageIO
+import LocalAuthentication
 import CameraDuoCore
 import SwiftUI
 import UIKit
@@ -112,20 +113,24 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     private func syncTrackingOverlayAndVisionConfig() {
         let t = _subjectTracker
-        if trackingOverlayStore.isEnabled != t.isEnabled {
-            trackingOverlayStore.isEnabled = t.isEnabled
-        }
-        if trackingOverlayStore.isUserPinned != t.isUserPinned {
-            trackingOverlayStore.isUserPinned = t.isUserPinned
-        }
-        if trackingOverlayStore.isReacquiring != t.isReacquiring {
-            trackingOverlayStore.isReacquiring = t.isReacquiring
-        }
-        if trackingOverlayStore.activeTarget != t.activeTarget {
-            trackingOverlayStore.activeTarget = t.activeTarget
-        }
-        if trackingOverlayStore.detectedSubjects != t.detectedSubjects {
-            trackingOverlayStore.detectedSubjects = t.detectedSubjects
+        // Skip 25Hz SwiftUI box publishing while OLED AOD blackout is active so LTPO ProMotion
+        // stays strictly at 1Hz UI commit cadence (Vision tracking & AF/AE continue 100% live!).
+        if !isPreviewLayerHiddenForPowerSaving {
+            if trackingOverlayStore.isEnabled != t.isEnabled {
+                trackingOverlayStore.isEnabled = t.isEnabled
+            }
+            if trackingOverlayStore.isUserPinned != t.isUserPinned {
+                trackingOverlayStore.isUserPinned = t.isUserPinned
+            }
+            if trackingOverlayStore.isReacquiring != t.isReacquiring {
+                trackingOverlayStore.isReacquiring = t.isReacquiring
+            }
+            if trackingOverlayStore.activeTarget != t.activeTarget {
+                trackingOverlayStore.activeTarget = t.activeTarget
+            }
+            if trackingOverlayStore.detectedSubjects != t.detectedSubjects {
+                trackingOverlayStore.detectedSubjects = t.detectedSubjects
+            }
         }
         let thermallyWarm = (sessionController.thermalLevel == .serious || sessionController.thermalLevel == .critical)
         visionConfigLock.lock()
@@ -174,11 +179,23 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public var batchExportProgress: String?
     @Published public var elapsedDisplay: TimeInterval = 0
     @Published public var autoSaveToPhotos = true
-    @Published public var mcpServerEnabled = false
+    @Published public var mcpServerEnabled = true
     @Published public var mcpAllowLAN = true
     @Published public var mcpPort: UInt16 = 8790
     @Published public var mcpSessionToken: String = CameraDuoMCPServer.generateSessionToken()
     @Published public var mcpRecentLogs: [String] = []
+    @Published public private(set) var mcpWriteUnlockExpiresAt: Date?
+    private var pendingMCPUnlockTask: Task<MCPWriteUnlockResult, Never>?
+
+    public var isMCPWriteUnlocked: Bool {
+        guard let exp = mcpWriteUnlockExpiresAt else { return false }
+        return exp > Date()
+    }
+
+    public var mcpWriteUnlockRemainingSeconds: Int {
+        guard let exp = mcpWriteUnlockExpiresAt else { return 0 }
+        return max(0, Int(exp.timeIntervalSinceNow.rounded(.up)))
+    }
     @Published public var dockKitState = DockKitGimbalState()
     @Published public var chatConfig = AIChatBackendConfig()
     @Published public var chatMessages: [AIChatMessage] = []
@@ -213,7 +230,10 @@ public final class SpatialCameraViewModel: ObservableObject {
         didSet {
             UserDefaults.standard.set(autoDimScreenDuringRecording, forKey: Self.autoDimDefaultsKey)
             if !autoDimScreenDuringRecording {
+                cancelIdlePreviewAutoDim()
                 restoreScreenBrightnessAfterCoolingDim()
+            } else if !sessionController.phase.isRecordingOrPaused && isCaptureTabActive {
+                scheduleIdlePreviewAutoDim()
             }
         }
     }
@@ -223,14 +243,83 @@ public final class SpatialCameraViewModel: ObservableObject {
             syncCoolingStabilization()
         }
     }
+    /// Default ON: gentle 100Hz accelerometer double-knock ("叩叩") on phone back or DockKit gimbal wakes OLED blackout
+    /// with zero audio noise and zero extra sensor power.
+    @Published public var doubleKnockToWakeEnabled: Bool = true {
+        didSet {
+            UserDefaults.standard.set(doubleKnockToWakeEnabled, forKey: Self.doubleKnockWakeDefaultsKey)
+            syncBlackoutWakeDetectorState()
+        }
+    }
+    /// Default OFF (opt-in): 5-gate anti-wind close-range double-puff ("呼-呼") blow-to-wake.
+    @Published public var blowToWakeEnabled: Bool = false {
+        didSet {
+            UserDefaults.standard.set(blowToWakeEnabled, forKey: Self.blowWakeDefaultsKey)
+            syncBlackoutWakeDetectorState()
+            syncIdlePowerSavingState()
+        }
+    }
     public enum PausedViewfinderSleepState: Equatable {
         case awake
         case dimmingWarning
         case asleep
     }
 
-    @Published public private(set) var isScreenDimmedForCooling: Bool = false
-    @Published public private(set) var pausedViewfinderSleep: PausedViewfinderSleepState = .awake
+    public enum ViewfinderPowerSavePhase: Equatable {
+        case awake
+        case dimming
+        case alwaysOn
+    }
+
+    @Published public private(set) var isViewfinderBlackoutEnabled: Bool = false {
+        didSet {
+            syncBlackoutWakeDetectorState()
+            syncIdlePowerSavingState()
+        }
+    }
+    /// User-adjustable live viewfinder preview brightness (`0.0...1.0`, default `1.0`).
+    /// Dims ONLY the OLED preview & screen brightness without affecting recorded camera exposure;
+    /// sliding to `0.0` (`<= 0.02`) seamlessly enters Always-On OLED Blackout (`isViewfinderBlackoutEnabled = true`).
+    @Published public private(set) var viewfinderPreviewBrightness: Double = 1.0
+    private var lastAwakePreviewBrightness: Double = 1.0
+    @Published public private(set) var isRecordingDimmingWarning: Bool = false
+    @Published public private(set) var isScreenDimmedForCooling: Bool = false {
+        didSet {
+            syncBlackoutWakeDetectorState()
+            syncIdlePowerSavingState()
+        }
+    }
+    @Published public private(set) var isIdlePreviewDimming: Bool = false
+    @Published public private(set) var isIdlePreviewAsleep: Bool = false {
+        didSet {
+            syncBlackoutWakeDetectorState()
+            syncIdlePowerSavingState()
+        }
+    }
+    @Published public private(set) var pausedViewfinderSleep: PausedViewfinderSleepState = .awake {
+        didSet {
+            syncBlackoutWakeDetectorState()
+            syncIdlePowerSavingState()
+        }
+    }
+
+    /// Unified 3-stage OLED power-saving phase: `.awake` -> `.dimming` (gentle preview dim warning) -> `.alwaysOn` (pure #000000 LTPO 1Hz AOD).
+    public var viewfinderPowerSavePhase: ViewfinderPowerSavePhase {
+        if isViewfinderBlackoutEnabled || isScreenDimmedForCooling || isIdlePreviewAsleep || pausedViewfinderSleep == .asleep {
+            return .alwaysOn
+        }
+        if isRecordingDimmingWarning || isIdlePreviewDimming || pausedViewfinderSleep == .dimmingWarning {
+            return .dimming
+        }
+        return .awake
+    }
+
+    /// True whenever the live `AVCaptureVideoPreviewLayer` and 25Hz HUD overlays should be hidden
+    /// behind pure OLED black (0 mW emission, zero preview compositing) while recording, Cinematic
+    /// subject tracking, AF/AE metering, and DockKit gimbal follow continue uninterrupted.
+    public var isPreviewLayerHiddenForPowerSaving: Bool {
+        viewfinderPowerSavePhase == .alwaysOn
+    }
     @Published public private(set) var activeCountdownSeconds: Int?
     @Published public private(set) var isCaptureTabActive: Bool = true
     @Published public private(set) var isCameraSuspendedForPowerSaving: Bool = false
@@ -243,10 +332,16 @@ public final class SpatialCameraViewModel: ObservableObject {
     private static let languageDefaultsKey = "cameraduo.preferredLanguage"
     private static let autoDimDefaultsKey = "cameraduo.autoDimScreenDuringRecording"
     private static let autoEISDefaultsKey = "cameraduo.autoDisableEISForCooling"
+    private static let doubleKnockWakeDefaultsKey = "cameraduo.doubleKnockToWakeEnabled"
+    private static let blowWakeDefaultsKey = "cameraduo.blowToWakeEnabled"
     private static let nativeGuardrailDefaultsKey = "cameraduo.appleNativeGuardrailMode"
+    private static let mcpServerEnabledDefaultsKey = "cameraduo.mcpServerEnabled"
+    private static let mcpAllowLANDefaultsKey = "cameraduo.mcpAllowLAN"
+    private static let mcpSessionTokenDefaultsKey = "cameraduo.mcpSessionToken"
     private var profileBeforeNativeGuardrail: SpatialCaptureProfile = .routeB4K30HDR
     private var autoQualityBeforeNativeGuardrail: Bool = true
     private var coolingDimTask: Task<Void, Never>?
+    private var idlePreviewDimTask: Task<Void, Never>?
     private var pausedViewfinderSleepTask: Task<Void, Never>?
     private var countdownTask: Task<Void, Never>?
     private var hardwareShutterStateMachine = HardwareShutterStateMachine()
@@ -301,6 +396,12 @@ public final class SpatialCameraViewModel: ObservableObject {
     private var latestViewportIsLandscape = false
     private let dynamicEISLock = NSLock()
     private nonisolated(unsafe) var dynamicEISController = SpatialDynamicEISController()
+    private let wakeDetectorLock = NSLock()
+    private nonisolated(unsafe) var knockWakeDetector = DoubleKnockWakeDetector()
+    private nonisolated(unsafe) var blowWakeDetector = BlowWakeDetector()
+    private nonisolated(unsafe) var cachedPreviewHiddenForWake: Bool = false
+    private nonisolated(unsafe) var cachedDoubleKnockWakeEnabled: Bool = true
+    private nonisolated(unsafe) var cachedBlowWakeEnabled: Bool = false
     private nonisolated(unsafe) var cachedIsDockedForMotion: Bool = false
     private nonisolated(unsafe) var cachedDockKitSpeedDegPerSec: Double = 0.0
     private nonisolated(unsafe) var cachedUserZoomForMotion: Double = 1.0
@@ -329,6 +430,21 @@ public final class SpatialCameraViewModel: ObservableObject {
         if UserDefaults.standard.object(forKey: Self.autoEISDefaultsKey) != nil {
             self.autoDisableEISForCooling = UserDefaults.standard.bool(forKey: Self.autoEISDefaultsKey)
         }
+        if UserDefaults.standard.object(forKey: Self.doubleKnockWakeDefaultsKey) != nil {
+            self.doubleKnockToWakeEnabled = UserDefaults.standard.bool(forKey: Self.doubleKnockWakeDefaultsKey)
+        }
+        if UserDefaults.standard.object(forKey: Self.blowWakeDefaultsKey) != nil {
+            self.blowToWakeEnabled = UserDefaults.standard.bool(forKey: Self.blowWakeDefaultsKey)
+        }
+        if UserDefaults.standard.object(forKey: Self.mcpAllowLANDefaultsKey) != nil {
+            self.mcpAllowLAN = UserDefaults.standard.bool(forKey: Self.mcpAllowLANDefaultsKey)
+        }
+        if let savedToken = UserDefaults.standard.string(forKey: Self.mcpSessionTokenDefaultsKey), !savedToken.isEmpty {
+            self.mcpSessionToken = savedToken
+        } else {
+            UserDefaults.standard.set(self.mcpSessionToken, forKey: Self.mcpSessionTokenDefaultsKey)
+        }
+        syncBlackoutWakeDetectorState()
         if let savedCode = UserDefaults.standard.string(forKey: Self.languageDefaultsKey),
            let savedLang = CameraDuoLanguage.fromCode(savedCode) {
             self.language = savedLang
@@ -389,6 +505,53 @@ public final class SpatialCameraViewModel: ObservableObject {
                 }
             }
         }
+        let handleBlowSamples: ([Float], Double) -> Void = { [weak self] samples, sampleRate in
+            guard let self else { return }
+            let now = Date().timeIntervalSinceReferenceDate
+            self.wakeDetectorLock.lock()
+            let shouldListen = self.cachedPreviewHiddenForWake && self.cachedBlowWakeEnabled
+            let triggered = shouldListen ? self.blowWakeDetector.ingest(samples: samples, sampleRate: sampleRate, timestamp: now) : false
+            self.wakeDetectorLock.unlock()
+            if triggered {
+                Task { @MainActor [weak self] in
+                    guard let self, self.isPreviewLayerHiddenForPowerSaving, self.blowToWakeEnabled else { return }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    self.wakeFromViewfinderBlackout()
+                }
+            }
+        }
+        routeAEngine.onAudioSamplesForBlowWake = handleBlowSamples
+        routeBEngine.onAudioSamplesForBlowWake = handleBlowSamples
+        let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        let savedMCPEnabled: Bool = {
+            if UserDefaults.standard.object(forKey: Self.mcpServerEnabledDefaultsKey) != nil {
+                return UserDefaults.standard.bool(forKey: Self.mcpServerEnabledDefaultsKey)
+            }
+            return true // Default ON so AI agents can connect to POST /mcp and GET /mcp.html immediately!
+        }()
+        self.mcpServerEnabled = savedMCPEnabled
+        if !isRunningTests && savedMCPEnabled {
+            restartMCPServer()
+        }
+        if !isRunningTests && autoDimScreenDuringRecording {
+            scheduleIdlePreviewAutoDim()
+        }
+    }
+
+    private func syncBlackoutWakeDetectorState() {
+        let hidden = isPreviewLayerHiddenForPowerSaving
+        let knockOn = doubleKnockToWakeEnabled
+        let blowOn = blowToWakeEnabled
+        wakeDetectorLock.lock()
+        let becameHidden = hidden && !cachedPreviewHiddenForWake
+        cachedPreviewHiddenForWake = hidden
+        cachedDoubleKnockWakeEnabled = knockOn
+        cachedBlowWakeEnabled = blowOn
+        if becameHidden || !hidden {
+            knockWakeDetector.reset()
+            blowWakeDetector.reset()
+        }
+        wakeDetectorLock.unlock()
     }
 
     public func t(_ key: L10nKey) -> String {
@@ -454,8 +617,204 @@ public final class SpatialCameraViewModel: ObservableObject {
         routeBEngine.setVideoStabilizationEnabled(enableHardwareEIS)
     }
 
+    /// Sets viewfinder preview brightness (`0.0...1.0`) without altering camera sensor exposure.
+    /// - `<= 0.02`: smoothly enters Always-On OLED Blackout (`isPreviewLayerHiddenForPowerSaving == true`).
+    /// - `0.02 < v < 0.99`: dims preview via pure OLED black scrim + proportional screen brightness reduction.
+    /// - `>= 0.99`: restores full native brightness.
+    public func setViewfinderPreviewBrightness(_ value: Double) {
+        let clamped = min(max(value, 0.0), 1.0)
+        if clamped <= 0.02 {
+            viewfinderPreviewBrightness = 0.0
+            if !isViewfinderBlackoutEnabled {
+                setViewfinderBlackoutEnabled(true)
+            }
+            return
+        }
+        lastAwakePreviewBrightness = clamped
+        viewfinderPreviewBrightness = clamped
+        if isViewfinderBlackoutEnabled || isScreenDimmedForCooling || isRecordingDimmingWarning || isIdlePreviewDimming || isIdlePreviewAsleep || pausedViewfinderSleep != .awake {
+            isViewfinderBlackoutEnabled = false
+            isRecordingDimmingWarning = false
+            isScreenDimmedForCooling = false
+            cancelIdlePreviewAutoDim()
+            cancelPausedViewfinderSleep()
+            coolingDimTask?.cancel()
+            coolingDimTask = nil
+            syncTrackingOverlayAndVisionConfig()
+        }
+        if clamped >= 0.99 {
+            viewfinderPreviewBrightness = 1.0
+            lastAwakePreviewBrightness = 1.0
+            restoreScreenBrightnessAfterCoolingDim()
+            if sessionController.phase.isRecording && autoDimScreenDuringRecording {
+                scheduleCoolingScreenDim()
+            } else if sessionController.phase.isPaused {
+                schedulePausedViewfinderSleep()
+            } else if isCaptureTabActive && autoDimScreenDuringRecording {
+                scheduleIdlePreviewAutoDim()
+            }
+        } else {
+            cancelIdlePreviewAutoDim()
+            if savedBrightnessBeforeCoolingDim == nil {
+                savedBrightnessBeforeCoolingDim = UIScreen.main.brightness
+            }
+            let base = savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
+            brightnessFadeTask?.cancel()
+            brightnessFadeTask = nil
+            UIScreen.main.brightness = max(0.04, base * CGFloat(clamped))
+            if !sessionController.phase.isRecordingOrPaused && isCaptureTabActive && autoDimScreenDuringRecording {
+                scheduleIdlePreviewAutoDim()
+            }
+        }
+    }
+
+    /// Toggles 1-tap OLED Viewfinder Blackout Power-Saving mode (hides preview layer + pure black OLED
+    /// + minimum brightness while keeping recording, Cinematic focus/metering, and DockKit follow 100% live).
+    public func toggleViewfinderBlackout() {
+        setViewfinderBlackoutEnabled(!isViewfinderBlackoutEnabled)
+    }
+
+    public func setViewfinderBlackoutEnabled(_ enabled: Bool) {
+        if enabled {
+            UISelectionFeedbackGenerator().selectionChanged()
+            coolingDimTask?.cancel()
+            coolingDimTask = nil
+            cancelIdlePreviewAutoDim()
+            if viewfinderPreviewBrightness > 0.02 {
+                lastAwakePreviewBrightness = viewfinderPreviewBrightness
+            }
+            viewfinderPreviewBrightness = 0.0
+            if savedBrightnessBeforeCoolingDim == nil {
+                savedBrightnessBeforeCoolingDim = UIScreen.main.brightness
+            }
+            UIApplication.shared.isIdleTimerDisabled = true
+            isViewfinderBlackoutEnabled = true
+            fadeScreenBrightness(to: 0.02, durationSeconds: 0.35)
+        } else {
+            let wasActive = isViewfinderBlackoutEnabled || isScreenDimmedForCooling || isRecordingDimmingWarning || pausedViewfinderSleep != .awake
+            isViewfinderBlackoutEnabled = false
+            cancelPausedViewfinderSleep()
+            let restoredLevel = max(0.35, lastAwakePreviewBrightness)
+            viewfinderPreviewBrightness = restoredLevel >= 0.99 ? 1.0 : restoredLevel
+            if viewfinderPreviewBrightness >= 0.99 {
+                restoreScreenBrightnessAfterCoolingDim()
+            } else {
+                coolingDimTask?.cancel()
+                coolingDimTask = nil
+                brightnessFadeTask?.cancel()
+                brightnessFadeTask = nil
+                isRecordingDimmingWarning = false
+                isScreenDimmedForCooling = false
+                let base = savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
+                UIScreen.main.brightness = max(0.04, base * CGFloat(viewfinderPreviewBrightness))
+            }
+            if !sessionController.phase.isRecordingOrPaused {
+                UIApplication.shared.isIdleTimerDisabled = false
+            }
+            if wasActive {
+                syncTrackingOverlayAndVisionConfig()
+                if sessionController.phase.isRecording && autoDimScreenDuringRecording {
+                    scheduleCoolingScreenDim()
+                } else if sessionController.phase.isPaused {
+                    schedulePausedViewfinderSleep()
+                } else if isCaptureTabActive && autoDimScreenDuringRecording {
+                    scheduleIdlePreviewAutoDim()
+                }
+            }
+        }
+    }
+
+    /// Unified 0ms tap-to-wake handler for manual blackout, 12s auto cooling blackout, 15s idle preview dim/sleep, and paused OLED sleep.
+    public func wakeFromViewfinderBlackout() {
+        if isViewfinderBlackoutEnabled {
+            setViewfinderBlackoutEnabled(false)
+        } else if pausedViewfinderSleep != .awake {
+            wakePausedViewfinder()
+        } else if isIdlePreviewDimming || isIdlePreviewAsleep {
+            cancelIdlePreviewAutoDim()
+            restoreScreenBrightnessAfterCoolingDim()
+            if !sessionController.phase.isRecordingOrPaused {
+                UIApplication.shared.isIdleTimerDisabled = false
+            }
+            syncTrackingOverlayAndVisionConfig()
+            if !sessionController.phase.isRecordingOrPaused && isCaptureTabActive && autoDimScreenDuringRecording {
+                scheduleIdlePreviewAutoDim()
+            }
+        } else if isScreenDimmedForCooling || isRecordingDimmingWarning {
+            wakeScreenFromCoolingDim()
+        }
+    }
+
+    /// Resets the 15s idle preview auto-dim timer whenever the user actively interacts with the viewfinder.
+    public func registerViewfinderUserInteraction() {
+        guard !sessionController.phase.isRecordingOrPaused,
+              isCaptureTabActive,
+              autoDimScreenDuringRecording,
+              !isViewfinderBlackoutEnabled else { return }
+        if isIdlePreviewDimming || isIdlePreviewAsleep {
+            wakeFromViewfinderBlackout()
+        } else {
+            scheduleIdlePreviewAutoDim()
+        }
+    }
+
+    /// Idle live-preview auto power-saver: dims smoothly at 15s (`.dimming`) and transitions into
+    /// pure `#000000` LTPO 1Hz Always-On Display at 20s (`.alwaysOn`) while keeping camera/MCP ready.
+    public func scheduleIdlePreviewAutoDim() {
+        idlePreviewDimTask?.cancel()
+        isIdlePreviewDimming = false
+        isIdlePreviewAsleep = false
+        let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        guard !isRunningTests,
+              autoDimScreenDuringRecording,
+              isCaptureTabActive,
+              !sessionController.phase.isRecordingOrPaused,
+              !isViewfinderBlackoutEnabled else { return }
+        idlePreviewDimTask = Task { @MainActor [weak self] in
+            // Stage 1 (15s idle): Smooth dimming warning so user knows preview is entering power-saver
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+            guard !Task.isCancelled, let self,
+                  self.autoDimScreenDuringRecording,
+                  self.isCaptureTabActive,
+                  !self.sessionController.phase.isRecordingOrPaused,
+                  !self.isViewfinderBlackoutEnabled
+            else { return }
+            if self.savedBrightnessBeforeCoolingDim == nil {
+                self.savedBrightnessBeforeCoolingDim = UIScreen.main.brightness
+            }
+            let current = self.savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
+            self.isIdlePreviewDimming = true
+            self.fadeScreenBrightness(to: min(current, 0.22), durationSeconds: 1.4)
+
+            // Stage 2 (+5s -> 20s idle): Glide into Always-On OLED Blackout (hidden preview + LTPO 1Hz)
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            guard !Task.isCancelled,
+                  self.autoDimScreenDuringRecording,
+                  self.isCaptureTabActive,
+                  !self.sessionController.phase.isRecordingOrPaused,
+                  !self.isViewfinderBlackoutEnabled
+            else { return }
+            UIApplication.shared.isIdleTimerDisabled = true
+            self.fadeScreenBrightness(to: min(current, 0.02), durationSeconds: 1.2)
+            self.isIdlePreviewDimming = false
+            self.isIdlePreviewAsleep = true
+        }
+    }
+
+    public func cancelIdlePreviewAutoDim() {
+        idlePreviewDimTask?.cancel()
+        idlePreviewDimTask = nil
+        if isIdlePreviewDimming {
+            isIdlePreviewDimming = false
+        }
+        if isIdlePreviewAsleep {
+            isIdlePreviewAsleep = false
+        }
+    }
+
     public func wakeScreenFromCoolingDim() {
         restoreScreenBrightnessAfterCoolingDim()
+        syncTrackingOverlayAndVisionConfig()
         if sessionController.phase.isRecording && autoDimScreenDuringRecording {
             scheduleCoolingScreenDim()
         } else if sessionController.phase.isPaused {
@@ -471,6 +830,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         pausedViewfinderSleepTask = nil
         pausedViewfinderSleep = .awake
         restoreScreenBrightnessAfterCoolingDim()
+        syncTrackingOverlayAndVisionConfig()
         if sessionController.phase.isPaused {
             schedulePausedViewfinderSleep()
         }
@@ -478,7 +838,7 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     private func schedulePausedViewfinderSleep() {
         pausedViewfinderSleepTask?.cancel()
-        guard sessionController.phase.isPaused else { return }
+        guard sessionController.phase.isPaused, !isViewfinderBlackoutEnabled else { return }
         // Keep iOS idle auto-lock disabled while paused so dimmed OLED sleep NEVER kills the capture session!
         UIApplication.shared.isIdleTimerDisabled = true
         pausedViewfinderSleep = .awake
@@ -495,8 +855,8 @@ public final class SpatialCameraViewModel: ObservableObject {
             self.fadeScreenBrightness(to: min(base, 0.25), durationSeconds: 1.5)
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             guard !Task.isCancelled, self.sessionController.phase.isPaused else { return }
-            // 3. Smooth fade into pure OLED black (0 mW pixel emission) without touching AVCapture connections
-            self.fadeScreenBrightness(to: min(base, 0.06), durationSeconds: 1.5)
+            // 3. Smooth fade into pure OLED black (0 mW pixel emission) + hidden preview layer
+            self.fadeScreenBrightness(to: min(base, 0.02), durationSeconds: 1.5)
             self.pausedViewfinderSleep = .asleep
         }
     }
@@ -511,18 +871,32 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     private func scheduleCoolingScreenDim() {
         coolingDimTask?.cancel()
-        guard autoDimScreenDuringRecording, sessionController.phase.isRecording else { return }
+        isRecordingDimmingWarning = false
+        guard autoDimScreenDuringRecording, sessionController.phase.isRecording, !isViewfinderBlackoutEnabled else { return }
         coolingDimTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 12_000_000_000) // 12 seconds
+            // Stage 1 (8s): Keep viewfinder live while user frames shot, then enter smooth `.dimming` prelude!
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
             guard !Task.isCancelled, let self,
                   self.autoDimScreenDuringRecording,
-                  self.sessionController.phase.isRecording
+                  self.sessionController.phase.isRecording,
+                  !self.isViewfinderBlackoutEnabled
             else { return }
             if self.savedBrightnessBeforeCoolingDim == nil {
                 self.savedBrightnessBeforeCoolingDim = UIScreen.main.brightness
             }
             let current = self.savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
-            self.fadeScreenBrightness(to: min(current, 0.12), durationSeconds: 1.2)
+            self.isRecordingDimmingWarning = true
+            self.fadeScreenBrightness(to: min(current, 0.25), durationSeconds: 1.4)
+
+            // Stage 2 (+4s -> 12s total): Glide seamlessly into pure OLED Always-On Display (hidden preview + LTPO 1Hz)!
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            guard !Task.isCancelled,
+                  self.autoDimScreenDuringRecording,
+                  self.sessionController.phase.isRecording,
+                  !self.isViewfinderBlackoutEnabled
+            else { return }
+            self.fadeScreenBrightness(to: min(current, 0.02), durationSeconds: 1.2)
+            self.isRecordingDimmingWarning = false
             self.isScreenDimmedForCooling = true
         }
     }
@@ -536,6 +910,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             UIScreen.main.brightness = saved
             savedBrightnessBeforeCoolingDim = nil
         }
+        if isRecordingDimmingWarning {
+            isRecordingDimmingWarning = false
+        }
         if isScreenDimmedForCooling {
             isScreenDimmedForCooling = false
         }
@@ -545,7 +922,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private func fadeScreenBrightness(to target: CGFloat, durationSeconds: TimeInterval) {
         brightnessFadeTask?.cancel()
         let start = UIScreen.main.brightness
-        let clampedTarget = min(max(target, 0.04), 1.0)
+        let clampedTarget = min(max(target, 0.02), 1.0)
         guard abs(start - clampedTarget) > 0.01 else { return }
         let steps = 12
         let stepNs = UInt64((durationSeconds / Double(steps)) * 1_000_000_000)
@@ -883,17 +1260,22 @@ public final class SpatialCameraViewModel: ObservableObject {
             || (isRec && isSpatial3D)
         // Keep audio connection continuously enabled across Pause -> Resume (and off whenever idle!)
         // so pausing/resuming or taking a photo while paused never causes a mic timeline discontinuity.
-        let needsAudio = isRecOrPaused || cinemaControls.showCinemaHUD
+        // Also enable opt-in blow-to-wake audio DSP strictly when blowToWakeEnabled && blackout is active!
+        let needsBlowWakeAudio = blowToWakeEnabled && isPreviewLayerHiddenForPowerSaving
+        let needsAudio = isRecOrPaused || cinemaControls.showCinemaHUD || needsBlowWakeAudio
         routeBEngine.setIdlePowerSavingState(
             needsVideoData: needsVideoData,
             needsStereoRightEye: needsStereoRightEye,
             needsAudio: needsAudio,
             previewingUltraWide: previewingUW
         )
+        routeBEngine.setBlowWakeCallbackEnabled(needsBlowWakeAudio)
         routeAEngine.setVisionFrameCallbackEnabled(subjectTracker.isEnabled)
+        routeAEngine.setBlowWakeCallbackEnabled(needsBlowWakeAudio)
     }
 
     public func setZoomFactor(_ zoom: Double, animated: Bool = true) {
+        registerViewfinderUserInteraction()
         lastAutoZoomTarget = nil
         if isAppleNativeGuardrailMode && sessionController.isCapturingSpatial3D {
             // Apple Native Guardrail Mode locks Spatial 3D zoom strictly at 1.0x to preserve 1:1 Ultra-Wide sharpness
@@ -1250,12 +1632,17 @@ public final class SpatialCameraViewModel: ObservableObject {
         if !active {
             guard !sessionController.phase.isRecordingOrPaused else { return }
             isCaptureTabActive = false
+            cancelIdlePreviewAutoDim()
+            restoreScreenBrightnessAfterCoolingDim()
             suspendCameraHardwareForPowerSaving()
         } else {
             let needsResume = !isCaptureTabActive || isCameraSuspendedForPowerSaving
             isCaptureTabActive = true
             if needsResume || lastConfiguredProfile == nil {
                 resumeCameraHardwareIfNeeded()
+            }
+            if !sessionController.phase.isRecordingOrPaused && autoDimScreenDuringRecording {
+                scheduleIdlePreviewAutoDim()
             }
         }
     }
@@ -1561,8 +1948,16 @@ public final class SpatialCameraViewModel: ObservableObject {
         let now = Date().timeIntervalSince1970
         guard sessionController.pauseRecording(at: now) else { return }
         elapsedDisplay = sessionController.elapsedSeconds(at: now)
-        restoreScreenBrightnessAfterCoolingDim()
-        schedulePausedViewfinderSleep()
+        if !isViewfinderBlackoutEnabled && !isScreenDimmedForCooling {
+            restoreScreenBrightnessAfterCoolingDim()
+            schedulePausedViewfinderSleep()
+        } else {
+            // Stay smoothly inside AOD OLED blackout without blinding flash when pausing from blackout UI!
+            isViewfinderBlackoutEnabled = true
+            isScreenDimmedForCooling = false
+            coolingDimTask?.cancel()
+            coolingDimTask = nil
+        }
         if isFakeCameraActive {
             fakeCameraEngine.pauseRecording()
         } else {
@@ -1581,8 +1976,10 @@ public final class SpatialCameraViewModel: ObservableObject {
         let now = Date().timeIntervalSince1970
         guard sessionController.resumeRecording(at: now) else { return }
         cancelPausedViewfinderSleep()
-        restoreScreenBrightnessAfterCoolingDim()
-        scheduleCoolingScreenDim()
+        if !isViewfinderBlackoutEnabled {
+            restoreScreenBrightnessAfterCoolingDim()
+            scheduleCoolingScreenDim()
+        }
         if isFakeCameraActive {
             fakeCameraEngine.resumeRecording()
         } else {
@@ -1651,6 +2048,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                 }
             }
             startElapsedTimer()
+            cancelIdlePreviewAutoDim()
             UIApplication.shared.isIdleTimerDisabled = true
             scheduleCoolingScreenDim()
             syncCoolingStabilization()
@@ -1670,8 +2068,14 @@ public final class SpatialCameraViewModel: ObservableObject {
         hardwareSingleClickTask = nil
         hardwareShutterStateMachine.onRecordingStopped()
         UIApplication.shared.isIdleTimerDisabled = false
+        if isViewfinderBlackoutEnabled {
+            setViewfinderBlackoutEnabled(false)
+        }
         cancelPausedViewfinderSleep()
         restoreScreenBrightnessAfterCoolingDim()
+        if isCaptureTabActive && autoDimScreenDuringRecording {
+            scheduleIdlePreviewAutoDim()
+        }
         let duration = sessionController.stopRecording(at: Date().timeIntervalSince1970)
         elapsedDisplay = duration
         syncIdlePowerSavingState()
@@ -1731,6 +2135,117 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public var mcpPageEndpointURL: String {
         "\(mcpBaseURLString)/mcp.html"
+    }
+
+    public var mcpClientConfigJSON: String {
+        """
+        {
+          "mcpServers": {
+            "cameraduo-iphone": {
+              "url": "\(mcpServiceEndpointURL)"
+            }
+          }
+        }
+        """
+    }
+
+    /// Prompts native Face ID / Touch ID / Passcode on the iPhone to authorize temporary AI MCP write operations
+    /// (coalescing concurrent requests into a single biometric prompt, eliminating manual Bearer token copy-paste!).
+    public func requestMCPWriteUnlock(reason: String, durationSeconds: TimeInterval = 900) async -> MCPWriteUnlockResult {
+        if isMCPWriteUnlocked {
+            return MCPWriteUnlockResult(
+                unlocked: true,
+                expiresInSeconds: mcpWriteUnlockRemainingSeconds,
+                method: "biometric-lease",
+                message: "MCP write access is already unlocked on iPhone."
+            )
+        }
+        if let existing = pendingMCPUnlockTask {
+            return await existing.value
+        }
+        let task = Task { @MainActor [weak self] () -> MCPWriteUnlockResult in
+            guard let self else {
+                return MCPWriteUnlockResult(unlocked: false, expiresInSeconds: 0, method: "cancelled", message: "App unavailable")
+            }
+            defer { self.pendingMCPUnlockTask = nil }
+            if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+                return MCPWriteUnlockResult(
+                    unlocked: false,
+                    expiresInSeconds: 0,
+                    method: "xctest-non-interactive",
+                    message: "Biometric prompt skipped in non-interactive XCTest."
+                )
+            }
+            let context = LAContext()
+            var error: NSError?
+            guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+                return MCPWriteUnlockResult(
+                    unlocked: false,
+                    expiresInSeconds: 0,
+                    method: "unavailable",
+                    message: error?.localizedDescription ?? "Face ID / Touch ID / Passcode unavailable."
+                )
+            }
+            let clampedDuration = max(60, min(durationSeconds, 3600))
+            let minutes = max(1, Int((clampedDuration / 60.0).rounded()))
+            let localizedReason = "\(reason) (\(minutes) min)"
+            let approved: (Bool, String?) = await withCheckedContinuation { continuation in
+                context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: localizedReason) { ok, err in
+                    continuation.resume(returning: (ok, err?.localizedDescription))
+                }
+            }
+            if approved.0 {
+                self.mcpWriteUnlockExpiresAt = Date().addingTimeInterval(clampedDuration)
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                self.statusMessage = "🔓 AI MCP 寫入已授權（\(minutes) 分鐘）"
+                return MCPWriteUnlockResult(
+                    unlocked: true,
+                    expiresInSeconds: Int(clampedDuration),
+                    method: "device-owner-biometric",
+                    message: "Approved via Face ID / Touch ID / Passcode for \(minutes) minutes."
+                )
+            } else {
+                return MCPWriteUnlockResult(
+                    unlocked: false,
+                    expiresInSeconds: 0,
+                    method: "denied",
+                    message: approved.1 ?? "User canceled biometric authorization on iPhone."
+                )
+            }
+        }
+        pendingMCPUnlockTask = task
+        return await task.value
+    }
+
+    public func lockMCPWriteAccess() {
+        mcpWriteUnlockExpiresAt = nil
+        statusMessage = "🔒 已鎖定 AI MCP 寫入權限"
+    }
+
+    /// Rich live state snapshot for MCP `get_camera_state` and all mutating MCP tool responses.
+    public func makeMCPAppStateSnapshot() -> MCPAppStateSnapshot {
+        let phaseString: String = {
+            switch viewfinderPowerSavePhase {
+            case .awake: return "awake"
+            case .dimming: return "dimming"
+            case .alwaysOn: return "alwaysOn"
+            }
+        }()
+        return MCPAppStateSnapshot(
+            controller: sessionController,
+            tools: viewfinderTools,
+            previewMode: previewMode,
+            clipCount: recordedClips.count,
+            appleNativeGuardrailMode: isAppleNativeGuardrailMode,
+            previewBrightness: viewfinderPreviewBrightness,
+            viewfinderPowerSavePhase: phaseString,
+            doubleKnockToWakeEnabled: doubleKnockToWakeEnabled,
+            blowToWakeEnabled: blowToWakeEnabled,
+            isDocked: dockKitState.isDocked,
+            dynamicEISMarginPercent: activeDynamicEIS.marginPercent,
+            mcpWriteUnlocked: isMCPWriteUnlocked,
+            mcpWriteUnlockRemainingSeconds: mcpWriteUnlockRemainingSeconds
+        )
     }
 
     public func setDockKitTrackingMode(_ mode: DockKitTrackingMode) {
@@ -2841,6 +3356,7 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public func setMCPServerEnabled(_ enabled: Bool) {
         mcpServerEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.mcpServerEnabledDefaultsKey)
         if enabled {
             restartMCPServer()
         } else {
@@ -2850,8 +3366,17 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
     }
 
+    public func setMCPAllowLAN(_ allowLAN: Bool) {
+        mcpAllowLAN = allowLAN
+        UserDefaults.standard.set(allowLAN, forKey: Self.mcpAllowLANDefaultsKey)
+        if mcpServerEnabled {
+            restartMCPServer()
+        }
+    }
+
     public func rotateMCPSessionToken() {
         mcpSessionToken = CameraDuoMCPServer.generateSessionToken()
+        UserDefaults.standard.set(mcpSessionToken, forKey: Self.mcpSessionTokenDefaultsKey)
         if mcpServerEnabled {
             restartMCPServer()
         }
@@ -3081,7 +3606,12 @@ public final class SpatialCameraViewModel: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             guard let viewModel = self else { return }
             Task { @MainActor in
-                viewModel.elapsedDisplay = viewModel.sessionController.elapsedSeconds(at: Date().timeIntervalSince1970)
+                let nextSeconds = viewModel.sessionController.elapsedSeconds(at: Date().timeIntervalSince1970)
+                // Quantize UI timer publishes to integer seconds (1Hz instead of 4Hz) so SwiftUI
+                // commits strictly <= 1 frame/sec during AOD blackout, letting LTPO ProMotion stay at 10Hz!
+                if Int(nextSeconds) != Int(viewModel.elapsedDisplay) {
+                    viewModel.elapsedDisplay = nextSeconds
+                }
             }
         }
     }
@@ -3194,6 +3724,35 @@ public final class SpatialCameraViewModel: ObservableObject {
 
                 viewModel.routeBEngine.updateDynamicEIS(eisOutput)
 
+                // Zero-power 100Hz double-knock ("叩叩") wake detector during OLED AOD blackout!
+                viewModel.wakeDetectorLock.lock()
+                let listenKnock = viewModel.cachedPreviewHiddenForWake && viewModel.cachedDoubleKnockWakeEnabled
+                var wokeByKnock = false
+                if listenKnock {
+                    // Use raw total acceleration (`gravity + userAcceleration`) so Apple's attitude-fusion
+                    // low-pass filter NEVER attenuates crisp <10ms fingertip taps on the titanium side rail!
+                    let gVec = motion.gravity
+                    let ua = motion.userAcceleration
+                    let angSpeed = sqrt(rate.x * rate.x + rate.y * rate.y + rate.z * rate.z)
+                    wokeByKnock = viewModel.knockWakeDetector.ingest(
+                        KnockMotionSample(
+                            timestamp: motion.timestamp,
+                            userAccelX: gVec.x + ua.x,
+                            userAccelY: gVec.y + ua.y,
+                            userAccelZ: gVec.z + ua.z,
+                            angularSpeedRadPerSec: angSpeed
+                        )
+                    )
+                }
+                viewModel.wakeDetectorLock.unlock()
+                if wokeByKnock {
+                    Task { @MainActor in
+                        guard viewModel.isPreviewLayerHiddenForPowerSaving, viewModel.doubleKnockToWakeEnabled else { return }
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        viewModel.wakeFromViewfinderBlackout()
+                    }
+                }
+
                 guard shouldPushHUD else { return }
                 let g = GravityVector(x: motion.gravity.x, y: motion.gravity.y, z: motion.gravity.z)
                 Task { @MainActor in
@@ -3217,6 +3776,13 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     private func applyMotionHUDUpdate(gravity g: GravityVector, eisOutput: DynamicEISFrameOutput?) {
+        latestGravity = g
+        syncOrientation(debounced: true)
+        // During AOD OLED blackout, skip all 20–30Hz horizon/tilt/EIS HUD `@Published` writes so
+        // SwiftUI performs ZERO motion-driven redraws and iPhone 15 Pro LTPO stays in minimum refresh!
+        if isPreviewLayerHiddenForPowerSaving {
+            return
+        }
         if let eisOutput {
             let quantizedEIS = DynamicEISFrameOutput(
                 policy: eisOutput.policy,
@@ -3239,8 +3805,6 @@ public final class SpatialCameraViewModel: ObservableObject {
                 refreshSpatialSafetyAlerts()
             }
         }
-        latestGravity = g
-        syncOrientation(debounced: true)
         let raw = HorizonLevelReading.compute(
             gravity: g,
             orientation: sessionController.orientation
@@ -3482,12 +4046,7 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
                     clipCount: 0
                 )
             }
-            return MCPAppStateSnapshot(
-                controller: vm.sessionController,
-                tools: vm.viewfinderTools,
-                previewMode: vm.previewMode,
-                clipCount: vm.recordedClips.count
-            )
+            return vm.makeMCPAppStateSnapshot()
         }
     }
 
@@ -3587,12 +4146,22 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
                     vm.unlockAEAF()
                 }
             }
-            return MCPAppStateSnapshot(
-                controller: vm.sessionController,
-                tools: vm.viewfinderTools,
-                previewMode: vm.previewMode,
-                clipCount: vm.recordedClips.count
-            )
+            if let brightness = patch["previewBrightness"]?.doubleValue {
+                vm.setViewfinderPreviewBrightness(brightness)
+            }
+            if let blackout = patch["viewfinderBlackout"]?.boolValue {
+                vm.setViewfinderBlackoutEnabled(blackout)
+            }
+            if let guardrail = patch["appleNativeGuardrailMode"]?.boolValue {
+                vm.setAppleNativeGuardrailMode(guardrail)
+            }
+            if let knockWake = patch["doubleKnockToWakeEnabled"]?.boolValue {
+                vm.doubleKnockToWakeEnabled = knockWake
+            }
+            if let blowWake = patch["blowToWakeEnabled"]?.boolValue {
+                vm.blowToWakeEnabled = blowWake
+            }
+            return vm.makeMCPAppStateSnapshot()
         }
     }
 
@@ -3807,6 +4376,9 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
             if let autoZoom = patch["autoZoomEnabled"]?.boolValue {
                 vm.subjectTracker.autoZoomEnabled = autoZoom
             }
+            if patch["clearPin"]?.boolValue == true {
+                vm.clearPinnedTrackingTarget()
+            }
             if let lx = patch["lockPointX"]?.doubleValue, let ly = patch["lockPointY"]?.doubleValue {
                 _ = vm.lockTrackedSubject(at: NormalizedPoint(x: lx, y: ly))
             }
@@ -3843,5 +4415,18 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
         await MainActor.run {
             viewModel?.latestPreviewJPEG()
         }
+    }
+
+    func isWriteAccessUnlocked() async -> Bool {
+        await MainActor.run {
+            viewModel?.isMCPWriteUnlocked ?? false
+        }
+    }
+
+    func requestWriteUnlock(reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult {
+        guard let vm = viewModel else {
+            return MCPWriteUnlockResult(unlocked: false, expiresInSeconds: 0, method: "unavailable", message: "App unavailable")
+        }
+        return await vm.requestMCPWriteUnlock(reason: reason, durationSeconds: durationSeconds)
     }
 }

@@ -53,6 +53,14 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     private var targetCaptureFPS: Int = 30
     private var lastPowerState: (videoData: Bool, stereoRight: Bool, audio: Bool, uwPreview: Bool)?
     private var isVideoFrameCallbackActive: Bool = false
+    private var isBlowWakeCallbackEnabled: Bool = false
+    public var onAudioSamplesForBlowWake: (([Float], Double) -> Void)?
+
+    public func setBlowWakeCallbackEnabled(_ enabled: Bool) {
+        videoQueue.async { [weak self] in
+            self?.isBlowWakeCallbackEnabled = enabled
+        }
+    }
 
     private let rectifier = StereoRectifier()
     private let dynamicEISLock = NSLock()
@@ -1198,6 +1206,10 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
     ) {
         if output === audioOutput {
             writer?.appendAudioSampleBuffer(sampleBuffer)
+            if isBlowWakeCallbackEnabled, let blowCallback = onAudioSamplesForBlowWake,
+               let extracted = Self.extractMonoFloatSamples(from: sampleBuffer) {
+                blowCallback(extracted.samples, extracted.sampleRate)
+            }
             if let callback = onAudioLevelSampled {
                 let now = Date().timeIntervalSinceReferenceDate
                 if now - lastAudioMeterTimestamp >= 0.10 {
@@ -1333,5 +1345,60 @@ extension RouteBMultiCamCaptureEngine: AVCaptureVideoDataOutputSampleBufferDeleg
         guard peak > 0 else { return -60.0 }
         let normalized = Double(peak) / Double(Int16.max)
         return max(-60.0, min(0.0, 20.0 * log10(normalized)))
+    }
+
+    /// Extracts normalized mono Float PCM samples (`[-1, 1]`) + sample rate for opt-in blow-to-wake DSP.
+    public static func extractMonoFloatSamples(from sampleBuffer: CMSampleBuffer) -> (samples: [Float], sampleRate: Double)? {
+        guard let desc = CMSampleBufferGetFormatDescription(sampleBuffer),
+              let asbdPtr = CMAudioFormatDescriptionGetStreamBasicDescription(desc) else { return nil }
+        let asbd = asbdPtr.pointee
+        let sampleRate = asbd.mSampleRate > 1000 ? asbd.mSampleRate : 48_000.0
+        var blockBuffer: CMBlockBuffer?
+        var audioBufferList = AudioBufferList()
+        let status = CMSampleBufferGetAudioBufferListWithRetainedBlockBuffer(
+            sampleBuffer,
+            bufferListSizeNeededOut: nil,
+            bufferListOut: &audioBufferList,
+            bufferListSize: MemoryLayout<AudioBufferList>.size,
+            blockBufferAllocator: nil,
+            blockBufferMemoryAllocator: nil,
+            flags: 0,
+            blockBufferOut: &blockBuffer
+        )
+        guard status == noErr, let data = audioBufferList.mBuffers.mData else { return nil }
+        let bytes = Int(audioBufferList.mBuffers.mDataByteSize)
+        guard bytes > 0 else { return nil }
+        let isFloat = (asbd.mFormatFlags & kAudioFormatFlagIsFloat) != 0
+        let channels = max(1, Int(asbd.mChannelsPerFrame))
+        let isNonInterleaved = (asbd.mFormatFlags & kAudioFormatFlagIsNonInterleaved) != 0
+        let step = isNonInterleaved ? 1 : channels
+
+        if isFloat && asbd.mBitsPerChannel == 32 {
+            let count = bytes / MemoryLayout<Float>.size
+            guard count > 0 else { return nil }
+            let ptr = data.bindMemory(to: Float.self, capacity: count)
+            var out: [Float] = []
+            out.reserveCapacity(count / step)
+            var i = 0
+            while i < count {
+                out.append(ptr[i])
+                i += step
+            }
+            return (out, sampleRate)
+        } else if asbd.mBitsPerChannel == 16 {
+            let count = bytes / MemoryLayout<Int16>.size
+            guard count > 0 else { return nil }
+            let ptr = data.bindMemory(to: Int16.self, capacity: count)
+            let inv = Float(1.0 / Double(Int16.max))
+            var out: [Float] = []
+            out.reserveCapacity(count / step)
+            var i = 0
+            while i < count {
+                out.append(Float(ptr[i]) * inv)
+                i += step
+            }
+            return (out, sampleRate)
+        }
+        return nil
     }
 }

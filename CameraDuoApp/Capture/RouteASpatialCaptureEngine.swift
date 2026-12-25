@@ -28,12 +28,17 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     private let videoQueue = DispatchQueue(label: "dev.cameraduo.routea.video", qos: .userInitiated)
     private let movieOutput = AVCaptureMovieFileOutput()
     private let videoOutput = AVCaptureVideoDataOutput()
+    private let audioDataOutput = AVCaptureAudioDataOutput()
     private weak var mainPreviewLayer: AVCaptureVideoPreviewLayer?
     private var previewRotationAngle: CGFloat = 90
     private var recordingRotationAngle: CGFloat = 90
     private var completionHandler: ((Result<URL, Error>) -> Void)?
     private var isVisionFrameCallbackEnabled: Bool = false
+    private var isBlowWakeCallbackEnabled: Bool = false
     private var latestVideoBuffer: CVPixelBuffer?
+
+    /// Opt-in PCM mono samples forwarded on `videoQueue` ONLY when blow-to-wake is enabled during blackout.
+    public var onAudioSamplesForBlowWake: (([Float], Double) -> Void)?
 
     /// Live diagnostic snapshot of whether Apple's native spatial capture (`AVCaptureMovieFileOutput`)
     /// actually activated on the current Dual-Wide session (used by hardware tests & diagnostics).
@@ -127,6 +132,13 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         if session.canAddOutput(videoOutput) {
             session.addOutput(videoOutput)
             videoOutput.setSampleBufferDelegate(self, queue: videoQueue)
+        }
+
+        // Attach opt-in audio data output (disabled by default -> zero idle mic overhead & zero impact on Spatial Video!)
+        if session.canAddOutput(audioDataOutput) {
+            session.addOutput(audioDataOutput)
+            audioDataOutput.setSampleBufferDelegate(self, queue: videoQueue)
+            audioDataOutput.connection(with: .audio)?.isEnabled = false
         }
 
         // Configure Dual-Wide format AFTER inputs/outputs are attached and sessionPreset is `.inputPriority`
@@ -367,6 +379,18 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     public func setVisionFrameCallbackEnabled(_ enabled: Bool) {
         videoQueue.async { [weak self] in
             self?.isVisionFrameCallbackEnabled = enabled
+        }
+    }
+
+    public func setBlowWakeCallbackEnabled(_ enabled: Bool) {
+        videoQueue.async { [weak self] in
+            self?.isBlowWakeCallbackEnabled = enabled
+        }
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            if let conn = self.audioDataOutput.connection(with: .audio), conn.isEnabled != enabled {
+                conn.isEnabled = enabled
+            }
         }
     }
 
@@ -798,12 +822,19 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     }
 }
 
-extension RouteASpatialCaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
+extension RouteASpatialCaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
     public func captureOutput(
         _ output: AVCaptureOutput,
         didOutput sampleBuffer: CMSampleBuffer,
         from connection: AVCaptureConnection
     ) {
+        if output === audioDataOutput {
+            if isBlowWakeCallbackEnabled, let blowCallback = onAudioSamplesForBlowWake,
+               let extracted = RouteBMultiCamCaptureEngine.extractMonoFloatSamples(from: sampleBuffer) {
+                blowCallback(extracted.samples, extracted.sampleRate)
+            }
+            return
+        }
         guard output === videoOutput,
               let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer)
         else { return }

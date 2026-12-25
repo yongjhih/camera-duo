@@ -290,7 +290,7 @@ final class MCPProtocolTests: XCTestCase {
 
         let (_, listBody) = await rpc(#"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#)
         if case .array(let tools)? = listBody?["result"]?.objectValue?["tools"] {
-            XCTAssertEqual(tools.count, 18)
+            XCTAssertEqual(tools.count, 19)
         } else {
             XCTFail("Expected tools array")
         }
@@ -453,5 +453,98 @@ final class MCPProtocolTests: XCTestCase {
         XCTAssertEqual(link?.cinemaAppleLog, true)
         XCTAssertEqual(link?.cinemaFrameGuide, "2.39:1")
         XCTAssertNil(CameraDuoDeepLink.parse(URL(string: "https://example.com")!))
+    }
+
+    func testBiometricWriteUnlockAllowsTokenFreeReadAndPromptsOnWrite() async {
+        actor BiometricMockHandler: CameraDuoMCPActionHandler {
+            var controller = RecordingSessionController(profile: .routeB4K30HDR, capabilities: .iPhone15ProIOS18)
+            var tools = ViewfinderToolsState()
+            var dockKit = DockKitGimbalState()
+            var shouldApproveBiometric = false
+            var writeUnlocked = false
+            var promptCount = 0
+
+            func setApprove(_ approve: Bool) { shouldApproveBiometric = approve }
+            func getAppState() async -> MCPAppStateSnapshot {
+                MCPAppStateSnapshot(controller: controller, tools: tools, previewMode: .sideBySide, clipCount: 0, mcpWriteUnlocked: writeUnlocked)
+            }
+            func getCalibration() async -> StereoCalibrationProfile { .iPhone15ProDefault }
+            func listClips() async -> [MCPClipSummary] { [] }
+            func selectProfile(profileId: String, customBitrateMbps: Double?) async throws -> MCPAppStateSnapshot { await getAppState() }
+            func updateViewfinderTools(_ patch: [String: MCPJSONValue]) async throws -> MCPAppStateSnapshot {
+                if let ev = patch["exposureBiasEV"]?.doubleValue { tools.setExposureBias(ev) }
+                return await getAppState()
+            }
+            func updateCalibration(_ patch: [String: MCPJSONValue]) async throws -> StereoCalibrationProfile { .iPhone15ProDefault }
+            func startRecording() async throws -> MCPAppStateSnapshot { await getAppState() }
+            func stopRecording() async throws -> MCPAppStateSnapshot { await getAppState() }
+            func exportClip3D(clipId: String, format: StereoExportFormat, swapEyes: Bool) async throws -> String { "out.mp4" }
+            func getDockKitState() async -> DockKitGimbalState { dockKit }
+            func configureDockKit(_ patch: [String: MCPJSONValue]) async throws -> DockKitGimbalState { dockKit }
+            func controlDockKitGimbal(action: String, arguments: [String: MCPJSONValue]) async throws -> DockKitGimbalState { dockKit }
+            func isWriteAccessUnlocked() async -> Bool { writeUnlocked }
+            func requestWriteUnlock(reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult {
+                promptCount += 1
+                if shouldApproveBiometric {
+                    writeUnlocked = true
+                    return MCPWriteUnlockResult(unlocked: true, expiresInSeconds: Int(durationSeconds), method: "device-owner-biometric", message: "Approved")
+                }
+                return MCPWriteUnlockResult(unlocked: false, expiresInSeconds: 0, method: "denied", message: "User denied")
+            }
+        }
+
+        let handler = BiometricMockHandler()
+        let router = CameraDuoMCPRouter(
+            handler: handler,
+            requiredToken: "optional-legacy-token",
+            allowBiometricWriteUnlock: true
+        )
+
+        // 1) Token-free read-only tool succeeds with ZERO biometric prompts!
+        let readResp = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/mcp",
+            body: Data(#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_camera_state","arguments":{}}}"#.utf8)
+        ))
+        XCTAssertEqual(readResp.statusCode, 200)
+        let promptsAfterRead = await handler.promptCount
+        XCTAssertEqual(promptsAfterRead, 0, "Read-only MCP tool must work with zero token and zero biometric prompts")
+
+        // 2) Token-free write tool while locked triggers biometric prompt; when denied, write does NOT apply!
+        let deniedResp = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/mcp",
+            body: Data(#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":-0.7}}}"#.utf8)
+        ))
+        XCTAssertEqual(deniedResp.statusCode, 200)
+        let deniedText = String(data: deniedResp.body, encoding: .utf8) ?? ""
+        XCTAssertTrue(deniedText.contains("\"isError\":true"))
+        let evAfterDenied = await handler.tools.exposureBiasEV
+        XCTAssertEqual(evAfterDenied, 0.0, accuracy: 0.001, "Denied biometric prompt must block write mutation")
+
+        // 3) User approves Face ID / Touch ID -> write succeeds immediately AND subsequent writes need NO re-prompt!
+        await handler.setApprove(true)
+        let approvedResp = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/mcp",
+            body: Data(#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":-0.7}}}"#.utf8)
+        ))
+        XCTAssertEqual(approvedResp.statusCode, 200)
+        let evAfterApproved = await handler.tools.exposureBiasEV
+        XCTAssertEqual(evAfterApproved, -0.7, accuracy: 0.001)
+        let promptsAfterApprove = await handler.promptCount
+        XCTAssertEqual(promptsAfterApprove, 2)
+
+        // Subsequent write during active lease runs immediately with 0 additional prompts!
+        let cachedResp = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/mcp",
+            body: Data(#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":0.4}}}"#.utf8)
+        ))
+        XCTAssertEqual(cachedResp.statusCode, 200)
+        let evAfterCached = await handler.tools.exposureBiasEV
+        XCTAssertEqual(evAfterCached, 0.4, accuracy: 0.001)
+        let promptsAfterCached = await handler.promptCount
+        XCTAssertEqual(promptsAfterCached, 2, "Active biometric lease must allow subsequent writes without re-prompting")
     }
 }

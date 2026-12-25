@@ -46,13 +46,22 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
         XCTAssertEqual((webResp as? HTTPURLResponse)?.statusCode, 200)
         XCTAssertFalse(webData.isEmpty)
 
-        // 4) POST /mcp without Bearer token -> 401 Unauthorized
-        var unauthReq = URLRequest(url: URL(string: "\(base)/mcp")!)
-        unauthReq.httpMethod = "POST"
-        unauthReq.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        unauthReq.httpBody = Data(#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#.utf8)
-        let (_, unauthResp) = try await URLSession.shared.data(for: unauthReq)
-        XCTAssertEqual((unauthResp as? HTTPURLResponse)?.statusCode, 401)
+        // 4) Token-free POST /mcp read-only (`ping`) succeeds immediately (`200 OK`) thanks to Biometric Write-Unlock mode!
+        var tokenFreePing = URLRequest(url: URL(string: "\(base)/mcp")!)
+        tokenFreePing.httpMethod = "POST"
+        tokenFreePing.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        tokenFreePing.httpBody = Data(#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#.utf8)
+        let (_, pingResp) = try await URLSession.shared.data(for: tokenFreePing)
+        XCTAssertEqual((pingResp as? HTTPURLResponse)?.statusCode, 200)
+
+        // Token-free mutating write without Face ID / Touch ID approval is blocked cleanly (`isError: true`)
+        var tokenFreeWrite = URLRequest(url: URL(string: "\(base)/mcp")!)
+        tokenFreeWrite.httpMethod = "POST"
+        tokenFreeWrite.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        tokenFreeWrite.httpBody = Data(#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":-0.5}}}"#.utf8)
+        let (writeData, writeResp) = try await URLSession.shared.data(for: tokenFreeWrite)
+        XCTAssertEqual((writeResp as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertTrue(String(data: writeData, encoding: .utf8)?.contains("\"isError\":true") == true)
 
         // Helper for authenticated JSON-RPC calls
         func postMCP(_ body: String) async throws -> [String: MCPJSONValue] {
@@ -67,15 +76,15 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             return decoded.objectValue ?? [:]
         }
 
-        // 5) initialize & tools/list (18 tools)
+        // 5) initialize & tools/list (19 tools)
         let initRes = try await postMCP(#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#)
         XCTAssertEqual(initRes["result"]?.objectValue?["protocolVersion"]?.stringValue, CameraDuoMCPRouter.protocolVersion)
 
         let listRes = try await postMCP(#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#)
         if case .array(let tools)? = listRes["result"]?.objectValue?["tools"] {
-            XCTAssertEqual(tools.count, 18)
+            XCTAssertEqual(tools.count, 19)
         } else {
-            XCTFail("Expected 18 tools from live NWListener MCP server")
+            XCTFail("Expected 19 tools from live NWListener MCP server")
         }
 
         // 6) Live camera control via MCP: select 1080p 60fps HDR + EV -0.6 + Zebra + DockKit Left Third
@@ -1201,6 +1210,108 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertTrue(vm.activeProfile.hdrMode.isHDR)
             vm.setZoomFactor(2.0, animated: false)
             XCTAssertEqual(vm.viewfinderTools.zoomFactor, 2.0, accuracy: 0.01)
+        }
+    }
+
+    func testViewfinderBlackoutPowerSavingHidesPreviewPreservesRecordingAndTrackingAndWakesInstantly() async throws {
+        let vm = await MainActor.run {
+            let m = SpatialCameraViewModel()
+            m.setFakeCameraEnabled(true)
+            m.sessionController.updateOrientation(.landscapeLeft)
+            return m
+        }
+        defer {
+            Task { @MainActor in vm.setFakeCameraEnabled(false) }
+        }
+
+        await MainActor.run {
+            XCTAssertFalse(vm.isViewfinderBlackoutEnabled)
+            XCTAssertFalse(vm.isPreviewLayerHiddenForPowerSaving)
+            XCTAssertTrue(vm.mcpServerEnabled, "In-App MCP Service & MCP Pages must default to ON")
+            XCTAssertTrue(vm.doubleKnockToWakeEnabled, "100Hz double-knock wake must default to ON")
+            XCTAssertFalse(vm.blowToWakeEnabled, "Anti-wind blow-to-wake must default to OFF (opt-in)")
+
+            // 1) Pin a Cinematic target and start recording, then activate 1-tap OLED Viewfinder Blackout!
+            _ = vm.quickDoubleTapPinTarget(at: NormalizedPoint(x: 0.5, y: 0.5))
+            XCTAssertTrue(vm.subjectTracker.isUserPinned)
+            vm.startRecording()
+            XCTAssertTrue(vm.sessionController.phase.isRecording)
+
+            vm.toggleViewfinderBlackout()
+            XCTAssertTrue(vm.isViewfinderBlackoutEnabled)
+            XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving, "Preview layer must hide behind pure OLED black")
+            XCTAssertTrue(vm.sessionController.phase.isRecording, "Blackout must NEVER interrupt active recording")
+            XCTAssertTrue(vm.subjectTracker.isUserPinned, "Blackout must keep Cinematic tracking & AF/AE 100% live")
+
+            // 2) Preview Brightness seekbar smoothly dims preview without entering AOD,
+            //    0% seamlessly triggers AOD blackout, and wake restores the prior non-zero brightness!
+            vm.setViewfinderPreviewBrightness(0.45)
+            XCTAssertEqual(vm.viewfinderPreviewBrightness, 0.45, accuracy: 0.01)
+            XCTAssertFalse(vm.isViewfinderBlackoutEnabled)
+            XCTAssertFalse(vm.isPreviewLayerHiddenForPowerSaving)
+            vm.setViewfinderPreviewBrightness(0.0)
+            XCTAssertTrue(vm.isViewfinderBlackoutEnabled, "Sliding preview brightness to 0% must enter Always-On OLED Blackout")
+            XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving)
+            vm.wakeFromViewfinderBlackout()
+            XCTAssertFalse(vm.isViewfinderBlackoutEnabled)
+            XCTAssertEqual(vm.viewfinderPreviewBrightness, 0.45, accuracy: 0.01, "Waking must restore prior non-zero preview brightness")
+            vm.setViewfinderPreviewBrightness(1.0)
+            XCTAssertEqual(vm.viewfinderPreviewBrightness, 1.0, accuracy: 0.01)
+
+            // 3) Single tap wakes immediately without disturbing recording!
+            vm.toggleViewfinderBlackout()
+            vm.wakeFromViewfinderBlackout()
+            XCTAssertFalse(vm.isViewfinderBlackoutEnabled)
+            XCTAssertFalse(vm.isPreviewLayerHiddenForPowerSaving)
+            XCTAssertTrue(vm.sessionController.phase.isRecording)
+
+            // 3) Pause & resume directly from AOD blackout stays smoothly blacked out (zero blinding flash),
+            //    and stopping recording cleanly wakes the viewfinder!
+            vm.toggleViewfinderBlackout()
+            XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving)
+            vm.togglePauseRecording()
+            XCTAssertTrue(vm.sessionController.phase.isPaused)
+            XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving, "Pausing from AOD blackout must stay in OLED blackout without blinding flash")
+            vm.togglePauseRecording()
+            XCTAssertTrue(vm.sessionController.phase.isRecording)
+            XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving, "Resuming from AOD blackout must keep OLED blackout active")
+            vm.stopRecording()
+            XCTAssertFalse(vm.isViewfinderBlackoutEnabled)
+            XCTAssertFalse(vm.isPreviewLayerHiddenForPowerSaving)
+        }
+
+        // 5) Verify In-App MCP Service + In-App MCP Page (`POST /mcp` & `GET /mcp.html`) allow AI control
+        //    over previewBrightness, viewfinderBlackout (Always-On OLED), and appleNativeGuardrailMode!
+        let router = CameraDuoMCPRouter(
+            handler: ViewModelMCPBridge(viewModel: vm),
+            requiredToken: "test-token"
+        )
+        let htmlResp = await router.handleHTTP(MCPHTTPRequest(method: "GET", path: "/mcp.html"))
+        XCTAssertEqual(htmlResp.statusCode, 200)
+        let html = String(data: htmlResp.body, encoding: .utf8) ?? ""
+        XCTAssertTrue(html.contains("mountMcpPageUi"), "In-app /mcp.html must mount compliant WebMCP UI")
+        XCTAssertTrue(html.contains("previewBrightness"), "In-app /mcp.html must expose previewBrightness control to AI")
+        XCTAssertTrue(html.contains("viewfinderBlackout"), "In-app /mcp.html must expose Always-On OLED blackout to AI")
+        XCTAssertTrue(html.contains("appleNativeGuardrailMode"), "In-app /mcp.html must expose Apple Safe guardrail to AI")
+        XCTAssertTrue(html.contains("request_write_unlock"), "In-app /mcp.html must expose biometric write-unlock tool to AI")
+
+        let rpcBody = Data("""
+        {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"previewBrightness":0.35,"appleNativeGuardrailMode":true}}}
+        """.utf8)
+        let rpcResp = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/mcp",
+            headers: ["authorization": "Bearer test-token", "content-type": "application/json"],
+            body: rpcBody
+        ))
+        XCTAssertEqual(rpcResp.statusCode, 200)
+        let rpcText = String(data: rpcResp.body, encoding: .utf8) ?? ""
+        XCTAssertTrue(rpcText.contains("0.35"))
+        await MainActor.run {
+            XCTAssertEqual(vm.viewfinderPreviewBrightness, 0.35, accuracy: 0.01)
+            XCTAssertTrue(vm.isAppleNativeGuardrailMode)
+            vm.setViewfinderPreviewBrightness(1.0)
+            vm.setAppleNativeGuardrailMode(false)
         }
     }
 }

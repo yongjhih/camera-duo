@@ -1,4 +1,5 @@
 import CameraDuoCore
+import LocalAuthentication
 import SwiftUI
 import UIKit
 
@@ -9,6 +10,8 @@ struct CalibrationSettingsView: View {
     @EnvironmentObject private var viewModel: SpatialCameraViewModel
     @State private var showResetConfirmation = false
     @State private var copiedLabel: String?
+    @State private var isTokenRevealed = false
+    @State private var tokenConcealTask: Task<Void, Never>?
 
     var body: some View {
         NavigationStack {
@@ -52,8 +55,28 @@ struct CalibrationSettingsView: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(viewModel.t(.previewBrightnessLabel))
+                            Spacer()
+                            Text(viewModel.viewfinderPreviewBrightness <= 0.02 ? "AOD 0%" : "\(Int((viewModel.viewfinderPreviewBrightness * 100).rounded()))%")
+                                .font(.caption.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(CameraDuoTokens.accent)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { viewModel.viewfinderPreviewBrightness },
+                                set: { viewModel.setViewfinderPreviewBrightness($0) }
+                            ),
+                            in: 0.0...1.0
+                        )
+                        .tint(CameraDuoTokens.accent)
+                        .accessibilityIdentifier("settingsPreviewBrightnessSeekbar")
+                    }
                     Toggle(viewModel.t(.coolingAutoDimToggle), isOn: $viewModel.autoDimScreenDuringRecording)
                     Toggle(viewModel.t(.coolingAutoEISOffToggle), isOn: $viewModel.autoDisableEISForCooling)
+                    Toggle(viewModel.t(.blackoutDoubleKnockWakeToggle), isOn: $viewModel.doubleKnockToWakeEnabled)
+                    Toggle(viewModel.t(.blackoutBlowWakeToggle), isOn: $viewModel.blowToWakeEnabled)
                 } header: {
                     Text(viewModel.t(.thermalSectionHeader))
                 }
@@ -67,12 +90,7 @@ struct CalibrationSettingsView: View {
 
                     Toggle("Allow LAN Wi-Fi Access", isOn: Binding(
                         get: { viewModel.mcpAllowLAN },
-                        set: {
-                            viewModel.mcpAllowLAN = $0
-                            if viewModel.mcpServerEnabled {
-                                viewModel.restartMCPServer()
-                            }
-                        }
+                        set: { viewModel.setMCPAllowLAN($0) }
                     ))
 
                     LabeledContent("MCP Service (JSON-RPC)") {
@@ -129,12 +147,69 @@ struct CalibrationSettingsView: View {
                     .accessibilityIdentifier("fakeCameraSimulatorToggle")
                     #endif
 
-                    LabeledContent("Bearer Token") {
-                        Text(viewModel.mcpSessionToken)
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                    LabeledContent("AI Write Access") {
+                        HStack(spacing: 8) {
+                            let unlocked = viewModel.isMCPWriteUnlocked
+                            let minsLeft = max(1, Int((Double(viewModel.mcpWriteUnlockRemainingSeconds) / 60.0).rounded(.up)))
+                            Text(unlocked ? "Unlocked (\(minsLeft)m)" : "Locked (Face ID)")
+                                .font(.caption.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(unlocked ? Color.green : .secondary)
+
+                            Button {
+                                if viewModel.isMCPWriteUnlocked {
+                                    viewModel.lockMCPWriteAccess()
+                                    copiedLabel = "Locked AI MCP write access"
+                                } else {
+                                    Task {
+                                        let res = await viewModel.requestMCPWriteUnlock(
+                                            reason: "Authorize AI agents to control Camera Duo",
+                                            durationSeconds: 900
+                                        )
+                                        copiedLabel = res.unlocked ? "Unlocked AI write access (15m)" : res.message
+                                    }
+                                }
+                            } label: {
+                                Text(viewModel.isMCPWriteUnlocked ? "Lock" : "Unlock")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(viewModel.isMCPWriteUnlocked ? Color.orange : CameraDuoTokens.accent)
+                                    .frame(minWidth: CameraDuoTokens.minTouchTarget, minHeight: CameraDuoTokens.minTouchTarget)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("mcpWriteAccessToggleButton")
+                        }
+                    }
+
+                    LabeledContent("Legacy Bearer Token") {
+                        HStack(spacing: 6) {
+                            Text(isTokenRevealed ? viewModel.mcpSessionToken : "••••••••••••••••")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(isTokenRevealed ? Color.primary : Color.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .accessibilityIdentifier("mcpBearerTokenValue")
+
+                            Button {
+                                if isTokenRevealed {
+                                    concealToken()
+                                } else {
+                                    authenticateForTokenAccess(
+                                        reason: "Authenticate to reveal your Camera Duo MCP Bearer token"
+                                    ) {
+                                        revealTokenTemporarily()
+                                    }
+                                }
+                            } label: {
+                                Image(systemName: isTokenRevealed ? "eye.slash" : "faceid")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(CameraDuoTokens.accent)
+                                    .frame(minWidth: CameraDuoTokens.minTouchTarget, minHeight: CameraDuoTokens.minTouchTarget)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("mcpTokenRevealButton")
+                            .accessibilityLabel(isTokenRevealed ? "Conceal MCP Bearer token" : "Authenticate with Face ID or Touch ID to reveal MCP Bearer token")
+                        }
                     }
 
                     HStack(spacing: CameraDuoTokens.Spacing.xs) {
@@ -142,7 +217,7 @@ struct CalibrationSettingsView: View {
                             UIPasteboard.general.string = "npx ai-proxy add \(viewModel.mcpPageEndpointURL)"
                             copiedLabel = "Copied ai-proxy command"
                         } label: {
-                            Label("Copy ai-proxy", systemImage: "doc.on.doc")
+                            Label("ai-proxy", systemImage: "doc.on.doc")
                                 .font(.caption.weight(.semibold))
                                 .lineLimit(1)
                                 .fixedSize(horizontal: true, vertical: false)
@@ -151,10 +226,34 @@ struct CalibrationSettingsView: View {
                         .minimumTouchTarget()
 
                         Button {
-                            UIPasteboard.general.string = viewModel.mcpSessionToken
-                            copiedLabel = "Copied Bearer token"
+                            UIPasteboard.general.string = viewModel.mcpClientConfigJSON
+                            copiedLabel = "Copied token-free MCP JSON config"
                         } label: {
-                            Label("Copy Token", systemImage: "key")
+                            Label("MCP JSON", systemImage: "curlybraces")
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                        .liquidGlassButtonStyle(prominent: false)
+                        .minimumTouchTarget()
+
+                        Button {
+                            let performCopy = {
+                                copySecretToLocalClipboard(viewModel.mcpSessionToken)
+                                copiedLabel = "Copied Bearer token (local clipboard, 2m expiry)"
+                            }
+                            if isTokenRevealed {
+                                performCopy()
+                            } else {
+                                authenticateForTokenAccess(
+                                    reason: "Authenticate to copy Camera Duo MCP Bearer token"
+                                ) {
+                                    revealTokenTemporarily()
+                                    performCopy()
+                                }
+                            }
+                        } label: {
+                            Label("Token", systemImage: "key")
                                 .font(.caption.weight(.semibold))
                                 .lineLimit(1)
                                 .fixedSize(horizontal: true, vertical: false)
@@ -166,7 +265,8 @@ struct CalibrationSettingsView: View {
 
                         Button {
                             viewModel.rotateMCPSessionToken()
-                            copiedLabel = "Rotated session token"
+                            concealToken()
+                            copiedLabel = "Rotated & concealed session token"
                         } label: {
                             Image(systemName: "arrow.triangle.2.circlepath")
                                 .minimumTouchTarget()
@@ -394,6 +494,9 @@ struct CalibrationSettingsView: View {
             }
             .navigationTitle(viewModel.t(.opticsTitle))
             .navigationBarTitleDisplayMode(.large)
+            .onDisappear {
+                concealToken()
+            }
             .confirmationDialog(
                 "Reset optical calibration to iPhone 15 Pro factory defaults?",
                 isPresented: $showResetConfirmation,
@@ -405,6 +508,50 @@ struct CalibrationSettingsView: View {
                 Button("Cancel", role: .cancel) {}
             }
         }
+    }
+
+    private func authenticateForTokenAccess(reason: String, onSuccess: @escaping @MainActor () -> Void) {
+        let context = LAContext()
+        var authError: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &authError) else {
+            copiedLabel = authError?.localizedDescription ?? "Biometrics / Passcode unavailable"
+            return
+        }
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { success, error in
+            Task { @MainActor in
+                if success {
+                    onSuccess()
+                } else {
+                    copiedLabel = error?.localizedDescription ?? "Authentication canceled"
+                }
+            }
+        }
+    }
+
+    private func revealTokenTemporarily() {
+        isTokenRevealed = true
+        tokenConcealTask?.cancel()
+        tokenConcealTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 30_000_000_000)
+            guard !Task.isCancelled else { return }
+            isTokenRevealed = false
+        }
+    }
+
+    private func concealToken() {
+        tokenConcealTask?.cancel()
+        tokenConcealTask = nil
+        isTokenRevealed = false
+    }
+
+    private func copySecretToLocalClipboard(_ secret: String) {
+        UIPasteboard.general.setItems(
+            [[UIPasteboard.typeAutomatic: secret]],
+            options: [
+                .localOnly: true,
+                .expirationDate: Date().addingTimeInterval(120)
+            ]
+        )
     }
 
     private func calibrationSlider(

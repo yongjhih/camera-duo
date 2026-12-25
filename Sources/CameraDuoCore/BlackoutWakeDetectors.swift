@@ -1,0 +1,344 @@
+import Foundation
+
+// MARK: - 1. 100Hz Accelerometer Double-Knock ("叩叩") Wake Detector (Default ON)
+
+/// Single 100Hz IMU sample (`CMDeviceMotion.userAcceleration` in G + angular rate in rad/s).
+public struct KnockMotionSample: Sendable {
+    public let timestamp: TimeInterval
+    public let userAccelX: Double
+    public let userAccelY: Double
+    public let userAccelZ: Double
+    public let angularSpeedRadPerSec: Double
+
+    public init(
+        timestamp: TimeInterval,
+        userAccelX: Double,
+        userAccelY: Double,
+        userAccelZ: Double,
+        angularSpeedRadPerSec: Double = 0.0
+    ) {
+        self.timestamp = timestamp
+        self.userAccelX = userAccelX
+        self.userAccelY = userAccelY
+        self.userAccelZ = userAccelZ
+        self.angularSpeedRadPerSec = angularSpeedRadPerSec
+    }
+
+    public var accelMagnitude: Double {
+        sqrt(userAccelX * userAccelX + userAccelY * userAccelY + userAccelZ * userAccelZ)
+    }
+}
+
+/// Detects an intentional gentle double-knock ("叩叩") on ANY surface of the iPhone (back glass,
+/// left/right titanium side rails, top/bottom edges) or DockKit gimbal arm from the existing 100Hz
+/// 3-axis CoreMotion stream — zero audio noise, zero extra sensor power!
+///
+/// Anti-false-trigger gates:
+/// 1. Calm ambient gate: rejects continuous walking/shaking (`angularSpeed > 1.25 rad/s` or sustained high baseline jerk).
+/// 2. Adaptive 3-axis impulse SNR gate: catches whisper-light fingertip taps (`deltaAccel >= 0.065 G` AND
+///    `>= 3.0×` above slow ambient baseline jerk) along ANY axis (X/Y/Z), while smooth 2Hz walking (~0.035 G,
+///    ~1.4× baseline) stays far below both gates!
+/// 3. Crisp settling gate (`<= 110 ms`) — rejects sustained pushes/sway.
+/// 4. Double-knock cadence: two distinct light knocks separated by `85 ms ... 620 ms` + `0.9 s` cooldown.
+public struct DoubleKnockWakeDetector: Sendable {
+    public var minJerkThresholdG: Double = 0.065
+    public var minSpikeToBaselineRatio: Double = 3.0
+    public var minPeakDeltaFromRestG: Double = 0.045
+    public var quietSettleJerkG: Double = 0.045
+    public var maxImpulseDurationSeconds: TimeInterval = 0.11
+    public var minInterKnockGapSeconds: TimeInterval = 0.085
+    public var maxInterKnockGapSeconds: TimeInterval = 0.62
+    public var maxAllowedAngularSpeedRadPerSec: Double = 1.25
+    public var maxBaselineJerkG: Double = 0.08
+    public var cooldownSeconds: TimeInterval = 0.9
+
+    private var prevAccel: (Double, Double, Double)?
+    private var restAccelEMA: (Double, Double, Double)?
+    private var prevTimestamp: TimeInterval?
+    private var baselineJerkEMA: Double = 0.008
+    private var inImpulse: Bool = false
+    private var impulseStartTime: TimeInterval = 0
+    private var impulsePeakDelta: Double = 0
+    private var impulsePeakJerk: Double = 0
+    private var firstKnockTime: TimeInterval?
+    private var lastTriggerTime: TimeInterval = -.infinity
+
+    public init() {}
+
+    public mutating func reset() {
+        prevAccel = nil
+        restAccelEMA = nil
+        prevTimestamp = nil
+        baselineJerkEMA = 0.008
+        inImpulse = false
+        impulseStartTime = 0
+        impulsePeakDelta = 0
+        impulsePeakJerk = 0
+        firstKnockTime = nil
+    }
+
+    /// Feeds one 100Hz motion sample (either `userAcceleration` or raw total `gravity + userAcceleration`).
+    /// Returns `true` strictly on the completion of a valid light double-knock.
+    @discardableResult
+    public mutating func ingest(_ sample: KnockMotionSample) -> Bool {
+        let t = sample.timestamp
+        if t - lastTriggerTime < cooldownSeconds {
+            prevAccel = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)
+            prevTimestamp = t
+            return false
+        }
+
+        // Expire stale first knock if gap exceeded
+        if let first = firstKnockTime, t - first > maxInterKnockGapSeconds {
+            firstKnockTime = nil
+        }
+
+        guard let prev = prevAccel, let rest = restAccelEMA else {
+            let v = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)
+            prevAccel = v
+            restAccelEMA = v
+            prevTimestamp = t
+            return false
+        }
+
+        let dx = sample.userAccelX - prev.0
+        let dy = sample.userAccelY - prev.1
+        let dz = sample.userAccelZ - prev.2
+        let jerk = sqrt(dx * dx + dy * dy + dz * dz)
+
+        // High-pass deviation from slow resting gravity/baseline vector (works for both raw total accel & userAcceleration!)
+        let rx = sample.userAccelX - rest.0
+        let ry = sample.userAccelY - rest.1
+        let rz = sample.userAccelZ - rest.2
+        let deltaFromRest = sqrt(rx * rx + ry * ry + rz * rz)
+
+        prevAccel = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)
+        prevTimestamp = t
+
+        // Reject heavy handheld shaking / fast panning
+        if sample.angularSpeedRadPerSec > maxAllowedAngularSpeedRadPerSec {
+            inImpulse = false
+            firstKnockTime = nil
+            baselineJerkEMA = min(1.0, baselineJerkEMA * 0.85 + jerk * 0.15)
+            restAccelEMA = (
+                rest.0 * 0.85 + sample.userAccelX * 0.15,
+                rest.1 * 0.85 + sample.userAccelY * 0.15,
+                rest.2 * 0.85 + sample.userAccelZ * 0.15
+            )
+            return false
+        }
+
+        if !inImpulse {
+            let preKnockBaseline = baselineJerkEMA
+            let dynamicThreshold = max(minJerkThresholdG, preKnockBaseline * minSpikeToBaselineRatio)
+
+            if preKnockBaseline <= maxBaselineJerkG,
+               jerk >= dynamicThreshold,
+               deltaFromRest >= minPeakDeltaFromRestG {
+                inImpulse = true
+                impulseStartTime = t
+                impulsePeakDelta = deltaFromRest
+                impulsePeakJerk = jerk
+                return false
+            }
+
+            // Update slow ambient baseline & resting vector only outside candidate impulses
+            baselineJerkEMA = baselineJerkEMA * 0.92 + min(jerk, 0.25) * 0.08
+            restAccelEMA = (
+                rest.0 * 0.92 + sample.userAccelX * 0.08,
+                rest.1 * 0.92 + sample.userAccelY * 0.08,
+                rest.2 * 0.92 + sample.userAccelZ * 0.08
+            )
+            return false
+        } else {
+            impulsePeakDelta = max(impulsePeakDelta, deltaFromRest)
+            impulsePeakJerk = max(impulsePeakJerk, jerk)
+            let elapsed = t - impulseStartTime
+
+            if elapsed > maxImpulseDurationSeconds {
+                // Too long -> sustained push/shake/walk step, NOT a crisp knock!
+                inImpulse = false
+                firstKnockTime = nil
+                return false
+            }
+
+            // Settle once the crisp knock impulse decays cleanly (even a 1-sample 10ms light tap!)
+            let settleThreshold = max(quietSettleJerkG, impulsePeakJerk * 0.45)
+            if jerk <= settleThreshold && elapsed >= 0.010 {
+                inImpulse = false
+                if let first = firstKnockTime {
+                    let gap = impulseStartTime - first
+                    if gap >= minInterKnockGapSeconds && gap <= maxInterKnockGapSeconds {
+                        firstKnockTime = nil
+                        lastTriggerTime = t
+                        return true
+                    } else if gap > maxInterKnockGapSeconds {
+                        firstKnockTime = impulseStartTime
+                    }
+                } else {
+                    firstKnockTime = impulseStartTime
+                }
+            }
+            return false
+        }
+    }
+}
+
+// MARK: - 2. 5-Gate Anti-Wind Double-Puff ("呼-呼") Audio Blow Wake Detector (Default OFF / Opt-In)
+
+/// Lightweight pure-Swift DSP detector for intentional close-range double-puff breath ("呼-呼")
+/// into the iPhone microphone while rejecting normal ambient air, AC breeze, outdoor wind gusts,
+/// human speech, music, and brief claps/bumps.
+///
+/// 5 Anti-False-Trigger Gates (ALL must pass):
+/// 1. Adaptive 2s ambient noise floor EMA: requires sudden `+16 dB` SNR jump above ambient floor.
+/// 2. Extreme close-range diaphragm pressure: `peak >= -6.5 dBFS` and `rms >= -19.0 dBFS`.
+/// 3. Sub-250 Hz breath turbulence dominance (`lowBandEnergyRatio >= 0.70`) + low zero-crossing rate (`zcr <= 0.14`).
+/// 4. Intentional puff duration window (`120 ms ... 850 ms`) — rejects claps (<120 ms) and sustained wind gusts (>850 ms).
+/// 5. Double-puff cadence: TWO clean intentional puffs separated by a quiet gap (`60 ms ... 950 ms`).
+public struct BlowWakeDetector: Sendable {
+    public var minSNRDB: Double = 16.0
+    public var minPeakDBFS: Double = -6.5
+    public var minRMSDBFS: Double = -19.0
+    public var minLowBandRatio: Double = 0.70
+    public var maxZeroCrossingRate: Double = 0.14
+    public var minPuffDurationSeconds: TimeInterval = 0.12
+    public var maxPuffDurationSeconds: TimeInterval = 0.85
+    public var minInterPuffGapSeconds: TimeInterval = 0.06
+    public var maxInterPuffGapSeconds: TimeInterval = 0.95
+    public var cooldownSeconds: TimeInterval = 1.5
+
+    private var ambientFloorDB: Double = -55.0
+    private var hasSeededFloor: Bool = false
+    private var lpState: Double = 0.0
+    private var inPuff: Bool = false
+    private var puffStartTime: TimeInterval = 0
+    private var puffLastActiveTime: TimeInterval = 0
+    private var puffQualifyingDuration: TimeInterval = 0
+    private var firstPuffEndTime: TimeInterval?
+    private var lastTriggerTime: TimeInterval = -.infinity
+
+    public init() {}
+
+    public mutating func reset() {
+        ambientFloorDB = -55.0
+        hasSeededFloor = false
+        lpState = 0.0
+        inPuff = false
+        puffStartTime = 0
+        puffLastActiveTime = 0
+        puffQualifyingDuration = 0
+        firstPuffEndTime = nil
+    }
+
+    /// Analyzes one PCM mono audio buffer (`[-1, 1]` float samples).
+    /// Returns `true` strictly when a verified close-range double-puff completes.
+    @discardableResult
+    public mutating func ingest(samples: [Float], sampleRate: Double, timestamp: TimeInterval) -> Bool {
+        guard !samples.isEmpty, sampleRate > 1000 else { return false }
+        let blockDuration = Double(samples.count) / sampleRate
+
+        if timestamp - lastTriggerTime < cooldownSeconds {
+            return false
+        }
+
+        if let firstEnd = firstPuffEndTime, timestamp - firstEnd > maxInterPuffGapSeconds {
+            firstPuffEndTime = nil
+        }
+
+        // 1-pole IIR low-pass filter at 250 Hz to separate breath turbulence (<250 Hz) from speech/noise (>300 Hz)
+        let rc = 1.0 / (2.0 * Double.pi * 250.0)
+        let dt = 1.0 / sampleRate
+        let alpha = dt / (rc + dt)
+
+        var sumSq = 0.0
+        var lowSumSq = 0.0
+        var peakAbs = 0.0
+        var zeroCrossings = 0
+        var prevSign = samples[0] >= 0
+
+        for i in 0..<samples.count {
+            let x = Double(samples[i])
+            let ax = abs(x)
+            if ax > peakAbs { peakAbs = ax }
+            sumSq += x * x
+            lpState += alpha * (x - lpState)
+            lowSumSq += lpState * lpState
+            let sign = x >= 0
+            if i > 0 && sign != prevSign {
+                zeroCrossings += 1
+            }
+            prevSign = sign
+        }
+
+        let n = Double(samples.count)
+        let rms = sqrt(sumSq / n)
+        let rmsDB = 20.0 * log10(max(rms, 1e-6))
+        let peakDB = 20.0 * log10(max(peakAbs, 1e-6))
+        let lowBandRatio = sumSq > 1e-12 ? min(1.0, lowSumSq / sumSq) : 0.0
+        let zcr = Double(zeroCrossings) / max(1.0, n - 1.0)
+
+        if !hasSeededFloor {
+            ambientFloorDB = min(rmsDB, -24.0)
+            hasSeededFloor = true
+        }
+
+        let snrDB = rmsDB - ambientFloorDB
+        let isBlowFrame =
+            snrDB >= minSNRDB
+            && peakDB >= minPeakDBFS
+            && rmsDB >= minRMSDBFS
+            && lowBandRatio >= minLowBandRatio
+            && zcr <= maxZeroCrossingRate
+
+        if isBlowFrame {
+            if !inPuff {
+                inPuff = true
+                puffStartTime = timestamp
+                puffQualifyingDuration = blockDuration
+            } else {
+                puffQualifyingDuration += blockDuration
+            }
+            puffLastActiveTime = timestamp
+
+            // Sustained wind gust (> maxPuffDurationSeconds) -> abort candidate & absorb into ambient floor!
+            if (timestamp - puffStartTime) + blockDuration > maxPuffDurationSeconds {
+                inPuff = false
+                firstPuffEndTime = nil
+                ambientFloorDB = ambientFloorDB * 0.85 + rmsDB * 0.15
+            }
+            return false
+        } else {
+            // Update slow ~2s ambient noise floor when not actively blowing
+            let floorAlpha = min(0.25, blockDuration / 2.0)
+            ambientFloorDB = ambientFloorDB * (1.0 - floorAlpha) + rmsDB * floorAlpha
+
+            if inPuff {
+                let puffDuration = max(puffQualifyingDuration, puffLastActiveTime - puffStartTime)
+                inPuff = false
+                puffQualifyingDuration = 0
+
+                if puffDuration >= minPuffDurationSeconds && puffDuration <= maxPuffDurationSeconds {
+                    if let firstEnd = firstPuffEndTime {
+                        let gap = puffStartTime - firstEnd
+                        if gap >= minInterPuffGapSeconds && gap <= maxInterPuffGapSeconds {
+                            firstPuffEndTime = nil
+                            lastTriggerTime = timestamp
+                            return true
+                        } else {
+                            firstPuffEndTime = timestamp
+                        }
+                    } else {
+                        firstPuffEndTime = timestamp
+                    }
+                } else {
+                    // Too short (clap/bump) or too long (wind) -> discard
+                    if puffDuration > maxPuffDurationSeconds {
+                        firstPuffEndTime = nil
+                    }
+                }
+            }
+            return false
+        }
+    }
+}

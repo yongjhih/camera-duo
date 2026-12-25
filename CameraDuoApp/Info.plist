@@ -39,6 +39,8 @@
 	<string>Camera Duo uses the Wide and Ultra-Wide cameras simultaneously to record 4K / 60fps HDR Spatial Videos for Apple Vision Pro.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Camera Duo records stereo audio alongside Spatial Video clips.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Camera Duo uses Face ID or Touch ID to authenticate before revealing or copying your local MCP Bearer token.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Camera Duo runs an optional local MCP Service and MCP Page so your Mac or AI assistant on the same Wi-Fi network can inspect and control spatial video capture.</string>
 	<key>NSBonjourServices</key>

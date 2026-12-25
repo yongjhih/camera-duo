@@ -222,6 +222,7 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
     public let hdrMode: String
     public let bitrateMbps: Double
     public let isRecording: Bool
+    public let isPaused: Bool
     public let canStartRecording: Bool
     public let orientation: String
     public let thermalLevel: String
@@ -243,12 +244,30 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
     public let saveDestination: String
     public let previewMode: String
     public let clipCount: Int
+    public let appleNativeGuardrailMode: Bool
+    public let previewBrightness: Double
+    public let viewfinderPowerSavePhase: String
+    public let doubleKnockToWakeEnabled: Bool
+    public let blowToWakeEnabled: Bool
+    public let isDocked: Bool
+    public let dynamicEISMarginPercent: Int
+    public let mcpWriteUnlocked: Bool
+    public let mcpWriteUnlockRemainingSeconds: Int
 
     public init(
         controller: RecordingSessionController,
         tools: ViewfinderToolsState,
         previewMode: StereoPreviewMode,
-        clipCount: Int
+        clipCount: Int,
+        appleNativeGuardrailMode: Bool = false,
+        previewBrightness: Double = 1.0,
+        viewfinderPowerSavePhase: String = "awake",
+        doubleKnockToWakeEnabled: Bool = true,
+        blowToWakeEnabled: Bool = false,
+        isDocked: Bool = false,
+        dynamicEISMarginPercent: Int = 0,
+        mcpWriteUnlocked: Bool = false,
+        mcpWriteUnlockRemainingSeconds: Int = 0
     ) {
         self.activeProfileId = controller.activeProfile.id
         self.activeProfileName = controller.activeProfile.name
@@ -258,6 +277,7 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         self.hdrMode = controller.activeProfile.hdrMode.rawValue
         self.bitrateMbps = controller.activeProfile.targetBitrateMbps
         self.isRecording = controller.phase.isRecording
+        self.isPaused = controller.phase.isPaused
         self.canStartRecording = controller.canStartRecording
         self.orientation = controller.orientation.rawValue
         self.thermalLevel = controller.thermalLevel.label
@@ -285,6 +305,30 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         self.saveDestination = tools.saveDestination.rawValue
         self.previewMode = previewMode.displayName
         self.clipCount = clipCount
+        self.appleNativeGuardrailMode = appleNativeGuardrailMode
+        self.previewBrightness = previewBrightness
+        self.viewfinderPowerSavePhase = viewfinderPowerSavePhase
+        self.doubleKnockToWakeEnabled = doubleKnockToWakeEnabled
+        self.blowToWakeEnabled = blowToWakeEnabled
+        self.isDocked = isDocked
+        self.dynamicEISMarginPercent = dynamicEISMarginPercent
+        self.mcpWriteUnlocked = mcpWriteUnlocked
+        self.mcpWriteUnlockRemainingSeconds = mcpWriteUnlockRemainingSeconds
+    }
+}
+
+/// Result returned by on-device biometric / passcode MCP write authorization (`request_write_unlock`).
+public struct MCPWriteUnlockResult: Equatable, Codable, Sendable {
+    public let unlocked: Bool
+    public let expiresInSeconds: Int
+    public let method: String
+    public let message: String
+
+    public init(unlocked: Bool, expiresInSeconds: Int, method: String, message: String) {
+        self.unlocked = unlocked
+        self.expiresInSeconds = expiresInSeconds
+        self.method = method
+        self.message = message
     }
 }
 
@@ -310,9 +354,21 @@ public protocol CameraDuoMCPActionHandler: Sendable {
     func captureStillPhoto() async throws -> String
     func togglePauseRecording() async throws -> MCPAppStateSnapshot
     func latestPreviewJPEG() async -> Data?
+    func isWriteAccessUnlocked() async -> Bool
+    func requestWriteUnlock(reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult
 }
 
 public extension CameraDuoMCPActionHandler {
+    func isWriteAccessUnlocked() async -> Bool { false }
+    func requestWriteUnlock(reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult {
+        MCPWriteUnlockResult(
+            unlocked: false,
+            expiresInSeconds: 0,
+            method: "unavailable",
+            message: "Biometric unlock is not configured on this handler."
+        )
+    }
+
     func setZoomFactor(_ zoom: Double) async throws -> MCPAppStateSnapshot {
         await getAppState()
     }
@@ -437,24 +493,40 @@ public final class CameraDuoMCPRouter: Sendable {
 
     private let handler: any CameraDuoMCPActionHandler
     private let requiredToken: String?
+    private let allowBiometricWriteUnlock: Bool
     private let webModuleProvider: (@Sendable (String) -> Data?)?
 
     public init(
         handler: any CameraDuoMCPActionHandler,
         requiredToken: String? = nil,
+        allowBiometricWriteUnlock: Bool = false,
         webModuleProvider: (@Sendable (String) -> Data?)? = nil
     ) {
         self.handler = handler
         self.requiredToken = requiredToken
+        self.allowBiometricWriteUnlock = allowBiometricWriteUnlock
         self.webModuleProvider = webModuleProvider
     }
 
-    private func isAuthorized(_ request: MCPHTTPRequest) -> Bool {
+    private func hasValidBearerToken(_ request: MCPHTTPRequest) -> Bool {
         guard let expected = requiredToken, !expected.isEmpty else { return true }
         if request.bearerToken == expected { return true }
         if request.query["token"] == expected { return true }
         return false
     }
+
+    private func isReadAuthorized(_ request: MCPHTTPRequest) -> Bool {
+        allowBiometricWriteUnlock || hasValidBearerToken(request)
+    }
+
+    private static let readOnlyToolNames: Set<String> = [
+        "get_camera_state",
+        "list_capture_profiles",
+        "list_recorded_clips",
+        "get_calibration",
+        "get_dockkit_status",
+        "request_write_unlock"
+    ]
 
     /// Routes an incoming HTTP request across `/health`, `/state`, `/mcp`, `/mcp.html`, `/web/*.mjs`,
     /// and the Phone-AI REST API (`/api/v1/status`, `/api/v1/tracker`, `/api/v1/preview.jpg`, `/api/v1/command`, `/api/v1/openapi.json`).
@@ -465,11 +537,14 @@ public final class CameraDuoMCPRouter: Sendable {
 
         switch (request.method, request.path) {
         case ("GET", "/health"):
+            let writeUnlocked = await handler.isWriteAccessUnlocked()
             let payload = encodeJSON([
                 "ok": .bool(true),
                 "service": .string(Self.serverName),
                 "version": .string(Self.serverVersion),
                 "protocolVersion": .string(Self.protocolVersion),
+                "biometricWriteUnlockSupported": .bool(allowBiometricWriteUnlock),
+                "writeAccessUnlocked": .bool(writeUnlocked),
                 "endpoints": .object([
                     "mcpService": .string("/mcp"),
                     "mcpPage": .string("/mcp.html"),
@@ -489,7 +564,7 @@ public final class CameraDuoMCPRouter: Sendable {
             return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: data)
 
         case ("GET", "/api/v1/status"):
-            guard isAuthorized(request) else {
+            guard isReadAuthorized(request) else {
                 return MCPHTTPResponse(
                     statusCode: 401,
                     reasonPhrase: "Unauthorized",
@@ -514,7 +589,7 @@ public final class CameraDuoMCPRouter: Sendable {
             return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: data)
 
         case ("GET", "/api/v1/tracker"):
-            guard isAuthorized(request) else {
+            guard isReadAuthorized(request) else {
                 return MCPHTTPResponse(
                     statusCode: 401,
                     reasonPhrase: "Unauthorized",
@@ -528,7 +603,7 @@ public final class CameraDuoMCPRouter: Sendable {
             return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: data)
 
         case ("GET", "/api/v1/preview.jpg"):
-            guard isAuthorized(request) else {
+            guard isReadAuthorized(request) else {
                 return MCPHTTPResponse(
                     statusCode: 401,
                     reasonPhrase: "Unauthorized",
@@ -557,12 +632,27 @@ public final class CameraDuoMCPRouter: Sendable {
             )
 
         case ("POST", "/api/v1/command"):
-            guard isAuthorized(request) else {
-                return MCPHTTPResponse(
-                    statusCode: 401,
-                    reasonPhrase: "Unauthorized",
-                    body: Data("{\"error\":\"Missing or invalid Authorization Bearer token / X-MCP-Key / ?token=\"}".utf8)
-                )
+            if !hasValidBearerToken(request) {
+                guard allowBiometricWriteUnlock else {
+                    return MCPHTTPResponse(
+                        statusCode: 401,
+                        reasonPhrase: "Unauthorized",
+                        body: Data("{\"error\":\"Missing or invalid Authorization Bearer token / X-MCP-Key / ?token=\"}".utf8)
+                    )
+                }
+                if !(await handler.isWriteAccessUnlocked()) {
+                    let unlock = await handler.requestWriteUnlock(
+                        reason: "AI Agent requests permission to control Camera Duo via REST command",
+                        durationSeconds: 900
+                    )
+                    guard unlock.unlocked else {
+                        return MCPHTTPResponse(
+                            statusCode: 403,
+                            reasonPhrase: "Forbidden",
+                            body: Data("{\"error\":\"Write access locked. Approve Face ID / Touch ID on iPhone.\"}".utf8)
+                        )
+                    }
+                }
             }
             return await handleRESTCommand(body: request.body)
 
@@ -593,14 +683,15 @@ public final class CameraDuoMCPRouter: Sendable {
             )
 
         case ("POST", "/mcp"):
-            if !isAuthorized(request) {
+            let hasToken = hasValidBearerToken(request)
+            if !hasToken && !allowBiometricWriteUnlock {
                 return MCPHTTPResponse(
                     statusCode: 401,
                     reasonPhrase: "Unauthorized",
                     body: Data("{\"error\":\"Missing or invalid Authorization Bearer token / X-MCP-Key\"}".utf8)
                 )
             }
-            return await handleJSONRPC(body: request.body)
+            return await handleJSONRPC(body: request.body, hasValidBearerToken: hasToken)
 
         default:
             return MCPHTTPResponse(
@@ -688,7 +779,7 @@ public final class CameraDuoMCPRouter: Sendable {
     }
 
     /// Processes a single JSON-RPC 2.0 MCP request payload.
-    public func handleJSONRPC(body: Data) async -> MCPHTTPResponse {
+    public func handleJSONRPC(body: Data, hasValidBearerToken: Bool = true) async -> MCPHTTPResponse {
         guard let raw = try? JSONDecoder().decode(MCPJSONValue.self, from: body),
               let obj = raw.objectValue,
               let method = obj["method"]?.stringValue else {
@@ -735,6 +826,22 @@ public final class CameraDuoMCPRouter: Sendable {
                 )
             }
             let args = params["arguments"]?.objectValue ?? [:]
+            if !hasValidBearerToken && !Self.readOnlyToolNames.contains(name) {
+                let alreadyUnlocked = await handler.isWriteAccessUnlocked()
+                if !alreadyUnlocked {
+                    let unlock = await handler.requestWriteUnlock(
+                        reason: "AI Agent requests permission to run \(name) on Camera Duo",
+                        durationSeconds: 900
+                    )
+                    if !unlock.unlocked {
+                        let denied: MCPJSONValue = .object([
+                            "content": .array([.object(["type": .string("text"), "text": .string("Write access locked: \(unlock.message) Call request_write_unlock or approve Face ID / Touch ID on iPhone.")])]),
+                            "isError": .bool(true)
+                        ])
+                        return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: jsonRPCResult(id: id, result: denied))
+                    }
+                }
+            }
             let result = await dispatchToolCall(name: name, arguments: args)
             return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: jsonRPCResult(id: id, result: result))
 
@@ -927,6 +1034,12 @@ public final class CameraDuoMCPRouter: Sendable {
             case "pause_or_resume_recording":
                 text = encodeToString(try await handler.togglePauseRecording())
 
+            case "request_write_unlock":
+                let reason = arguments["reason"]?.stringValue ?? "AI Agent requests temporary write access to control Camera Duo"
+                let mins = min(max(arguments["durationMinutes"]?.intValue ?? 15, 1), 60)
+                let unlockRes = await handler.requestWriteUnlock(reason: reason, durationSeconds: TimeInterval(mins * 60))
+                text = encodeToString(unlockRes)
+
             default:
                 return toolErrorResult("Unknown tool: \(name)")
             }
@@ -1039,8 +1152,8 @@ public final class CameraDuoMCPRouter: Sendable {
         ),
         toolSchema(
             name: "set_viewfinder_controls",
-            title: "Configure Pro Viewfinder Controls",
-            description: "Adjust exposure bias (EV), torch, self-timer, zebra warning, focus peaking, horizon grid, media kind, or save destination. Only invoke when explicitly requested by the human user.",
+            title: "Configure Pro Viewfinder, Brightness & OLED Power Controls",
+            description: "Adjust exposure bias (EV), torch, self-timer, zebra, focus peaking, grid, preview brightness (0.0-1.0), Always-On OLED blackout, Apple Native Guardrail Mode, touch-free wake toggles, media kind, or save destination. Only invoke when explicitly requested by the human user.",
             properties: [
                 "mediaKind": .object(["type": .string("string"), "enum": .array([.string("spatial-video"), .string("spatial-photo")])]),
                 "exposureBiasEV": .object(["type": .string("number"), "minimum": .number(-2.0), "maximum": .number(2.0)]),
@@ -1049,8 +1162,16 @@ public final class CameraDuoMCPRouter: Sendable {
                 "showZebraOverexposure": .object(["type": .string("boolean")]),
                 "showFocusPeaking": .object(["type": .string("boolean")]),
                 "showHorizonGrid": .object(["type": .string("boolean")]),
+                "showHorizonLevel": .object(["type": .string("boolean")]),
                 "saveDestination": .object(["type": .string("string"), "enum": .array([.string("photos-library"), .string("app-files"), .string("external-usb")])]),
-                "lockAEAF": .object(["type": .string("boolean")])
+                "lockAEAF": .object(["type": .string("boolean")]),
+                "lockFocus": .object(["type": .string("boolean")]),
+                "manualLensPosition": .object(["type": .string("number"), "minimum": .number(0.0), "maximum": .number(1.0)]),
+                "previewBrightness": .object(["type": .string("number"), "minimum": .number(0.0), "maximum": .number(1.0)]),
+                "viewfinderBlackout": .object(["type": .string("boolean")]),
+                "appleNativeGuardrailMode": .object(["type": .string("boolean")]),
+                "doubleKnockToWakeEnabled": .object(["type": .string("boolean")]),
+                "blowToWakeEnabled": .object(["type": .string("boolean")])
             ],
             required: [],
             readOnly: false
@@ -1157,8 +1278,8 @@ public final class CameraDuoMCPRouter: Sendable {
         ),
         toolSchema(
             name: "set_subject_tracker",
-            title: "Configure AI Subject Tracking & DockKit Follow",
-            description: "Enable or configure real-time Vision subject tracking (face, animal, vehicle, ball) with automatic stereo-safe DockKit gimbal follow.",
+            title: "Configure Cinematic Subject Tracking & DockKit Follow",
+            description: "Enable Apple Cinematic subject focus/exposure tracking, pin any target at normalized (lockPointX, lockPointY) coordinates, clear pin, or toggle stereo-safe DockKit physical follow. Only invoke when explicitly requested by the human user.",
             properties: [
                 "isEnabled": .object(["type": .string("boolean")]),
                 "categories": .object([
@@ -1166,8 +1287,10 @@ public final class CameraDuoMCPRouter: Sendable {
                     "items": .object(["type": .string("string"), "enum": .array([.string("face"), .string("animal"), .string("vehicle"), .string("ball")])])
                 ]),
                 "autoFollowDockKit": .object(["type": .string("boolean")]),
+                "autoZoomEnabled": .object(["type": .string("boolean")]),
                 "lockPointX": .object(["type": .string("number"), "minimum": .number(0), "maximum": .number(1)]),
-                "lockPointY": .object(["type": .string("number"), "minimum": .number(0), "maximum": .number(1)])
+                "lockPointY": .object(["type": .string("number"), "minimum": .number(0), "maximum": .number(1)]),
+                "clearPin": .object(["type": .string("boolean")])
             ],
             required: [],
             readOnly: false
@@ -1185,6 +1308,17 @@ public final class CameraDuoMCPRouter: Sendable {
             title: "Pause or Resume Active Recording",
             description: "Pause an active spatial video recording or resume a paused recording into the same seamless MV-HEVC clip.",
             properties: [:],
+            required: [],
+            readOnly: false
+        ),
+        toolSchema(
+            name: "request_write_unlock",
+            title: "Request Face ID / Touch ID Write Unlock on iPhone",
+            description: "Prompt the human user on their iPhone (Face ID / Touch ID / Passcode) to temporarily authorize AI write controls (recording, zoom, focus, gimbal, brightness) without needing a manual Bearer token.",
+            properties: [
+                "reason": .object(["type": .string("string"), "description": .string("Short explanation shown in the iPhone Face ID / Touch ID prompt")]),
+                "durationMinutes": .object(["type": .string("integer"), "minimum": .number(1), "maximum": .number(60), "description": .string("Unlock lease duration in minutes (default 15)")])
+            ],
             required: [],
             readOnly: false
         )
@@ -1271,19 +1405,37 @@ public final class CameraDuoMCPRouter: Sendable {
         <body>
           <main>
             <h1>Camera Duo Live Device MCP Page</h1>
-            <p>Connected directly to the running Camera Duo iOS app (<code>POST /mcp</code>). Never stores session tokens in shared browser storage.</p>
-            <div class="token-bar">
-              <label for="app-token">Device Token</label>
-              <input id="app-token" type="password" autocomplete="off" placeholder="Paste session token from Camera Duo Optics -> MCP Service" />
-            </div>
+            <p>Connected directly to the running Camera Duo iOS app (<code>POST /mcp</code>). Read-only queries work immediately with <strong>zero token</strong>; write actions automatically trigger <strong>Face ID / Touch ID</strong> approval on your iPhone.</p>
+            <details class="token-bar">
+              <summary style="cursor:pointer;font-size:0.875rem;color:var(--muted);">Optional Legacy Bearer Token (not required when using Face ID / Touch ID unlock)</summary>
+              <input id="app-token" type="password" autocomplete="off" style="margin-top:0.6rem;width:100%;" placeholder="Optional: paste session token from Camera Duo Settings" />
+            </details>
             <div id="mcp-catalog"></div>
           </main>
           <script type="module">
             import { mountMcpPageUi } from './web/ui.mjs';
 
             let rpcCounter = 1;
+            // Read optional `#token=...` into tab-scoped memory ONLY (never shared storage!) and scrub URL hash immediately.
+            let memoryToken = '';
+            (function hydrateTokenFromHash() {
+              try {
+                const rawHash = window.location.hash ? window.location.hash.slice(1) : '';
+                if (!rawHash) return;
+                const params = new URLSearchParams(rawHash);
+                const hashToken = params.get('token');
+                if (hashToken) {
+                  memoryToken = hashToken.trim();
+                  const input = document.getElementById('app-token');
+                  if (input) input.value = memoryToken;
+                  params.delete('token');
+                  const nextHash = params.toString();
+                  window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + (nextHash ? '#' + nextHash : ''));
+                }
+              } catch {}
+            })();
             async function callDeviceMCP(method, params, signal) {
-              const token = document.getElementById('app-token')?.value?.trim() || '';
+              const token = document.getElementById('app-token')?.value?.trim() || memoryToken || '';
               const headers = { 'Content-Type': 'application/json' };
               if (token) headers['Authorization'] = `Bearer ${token}`;
               const res = await fetch('./mcp', {
@@ -1355,7 +1507,7 @@ public final class CameraDuoMCPRouter: Sendable {
               },
               {
                 name: 'set_viewfinder_controls',
-                description: 'Update live viewfinder EV, torch, timer, zebra, focus peaking, grid, or save destination. Only invoke when explicitly requested by the human user.',
+                description: 'Update live viewfinder EV, torch, timer, zebra, focus peaking, grid, previewBrightness (0-1), viewfinderBlackout (Always-On OLED), appleNativeGuardrailMode, wake toggles, or save destination. Only invoke when explicitly requested by the human user.',
                 inputSchema: {
                   type: 'object',
                   properties: {
@@ -1366,12 +1518,20 @@ public final class CameraDuoMCPRouter: Sendable {
                     showZebraOverexposure: { type: 'boolean' },
                     showFocusPeaking: { type: 'boolean' },
                     showHorizonGrid: { type: 'boolean' },
+                    showHorizonLevel: { type: 'boolean' },
                     saveDestination: { type: 'string', enum: ['photos-library', 'app-files', 'external-usb'] },
-                    lockAEAF: { type: 'boolean' }
+                    lockAEAF: { type: 'boolean' },
+                    lockFocus: { type: 'boolean' },
+                    manualLensPosition: { type: 'number', minimum: 0, maximum: 1 },
+                    previewBrightness: { type: 'number', minimum: 0, maximum: 1 },
+                    viewfinderBlackout: { type: 'boolean' },
+                    appleNativeGuardrailMode: { type: 'boolean' },
+                    doubleKnockToWakeEnabled: { type: 'boolean' },
+                    blowToWakeEnabled: { type: 'boolean' }
                   },
                   additionalProperties: false
                 },
-                annotations: { title: 'Configure Viewfinder Controls', ...mutating },
+                annotations: { title: 'Configure Viewfinder & Power Controls', ...mutating },
                 execute: (args, ctx) => callTool('set_viewfinder_controls', args, ctx)
               },
               {
@@ -1492,17 +1652,21 @@ public final class CameraDuoMCPRouter: Sendable {
               },
               {
                 name: 'set_subject_tracker',
-                description: 'Enable Vision AI subject tracking (face, animal, vehicle, ball) with stereo-safe DockKit follow.',
+                description: 'Enable Apple Cinematic subject focus/exposure tracking, pin any target at normalized (lockPointX, lockPointY), clear pin, or toggle DockKit physical follow. Only invoke when explicitly requested by the human user.',
                 inputSchema: {
                   type: 'object',
                   properties: {
                     isEnabled: { type: 'boolean' },
                     categories: { type: 'array', items: { type: 'string', enum: ['face', 'animal', 'vehicle', 'ball'] } },
-                    autoFollowDockKit: { type: 'boolean' }
+                    autoFollowDockKit: { type: 'boolean' },
+                    autoZoomEnabled: { type: 'boolean' },
+                    lockPointX: { type: 'number', minimum: 0, maximum: 1 },
+                    lockPointY: { type: 'number', minimum: 0, maximum: 1 },
+                    clearPin: { type: 'boolean' }
                   },
                   additionalProperties: false
                 },
-                annotations: { title: 'Configure AI Subject Tracker', ...mutating },
+                annotations: { title: 'Configure Cinematic Subject Tracker', ...mutating },
                 execute: (args, ctx) => callTool('set_subject_tracker', args, ctx)
               },
               {
@@ -1518,6 +1682,20 @@ public final class CameraDuoMCPRouter: Sendable {
                 inputSchema: { type: 'object', properties: {}, additionalProperties: false },
                 annotations: { title: 'Pause or Resume Recording', ...mutating },
                 execute: (_args, ctx) => callTool('pause_or_resume_recording', {}, ctx)
+              },
+              {
+                name: 'request_write_unlock',
+                description: 'Trigger native Face ID / Touch ID authorization on the iPhone to unlock AI write controls without pasting a manual token.',
+                inputSchema: {
+                  type: 'object',
+                  properties: {
+                    reason: { type: 'string' },
+                    durationMinutes: { type: 'integer', minimum: 1, maximum: 60 }
+                  },
+                  additionalProperties: false
+                },
+                annotations: { title: 'Request Face ID / Touch ID Write Unlock', ...mutating },
+                execute: (args, ctx) => callTool('request_write_unlock', args, ctx)
               }
             ];
 
