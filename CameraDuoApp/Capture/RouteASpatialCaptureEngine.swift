@@ -85,10 +85,22 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Computes a silky cinema-grade `AVCaptureDevice.ramp(toVideoZoomFactor:withRate:)` rate
+    /// (in octaves/sec) so both small steps (`2x -> 3x`) and wide sweeps (`3x -> 0.5x`) glide smoothly
+    /// (~260–420ms) instead of snapping in 4 frames.
+    private static func cinemaOpticalRampRate(from current: CGFloat, to target: CGFloat) -> Float {
+        let safeCurrent = max(Double(current), 0.25)
+        let safeTarget = max(Double(target), 0.25)
+        let octaves = abs(log2(safeTarget / safeCurrent))
+        guard octaves > 0.01 else { return 4.0 }
+        let targetDuration = min(0.42, max(0.24, 0.22 + octaves * 0.08))
+        return Float(max(1.8, min(10.0, octaves / targetDuration)))
+    }
+
     /// Smoothly ramps the live Dual-Wide hardware optical zoom right now (zero debounce)
     /// so cross-focal-length transitions (`3x -> 1x` or `0.5x -> 1x`) happen LIVE before any
     /// `isSpatialVideoCaptureEnabled` handoff!
-    public func rampZoomImmediately(to userZoomFactor: Double, rate: Float = 10.0) {
+    public func rampZoomImmediately(to userZoomFactor: Double, rate: Float? = nil) {
         sessionQueue.async { [weak self] in
             guard let self else { return }
             let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
@@ -103,7 +115,8 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                     if device.isRampingVideoZoom {
                         device.cancelVideoZoomRamp()
                     }
-                    device.ramp(toVideoZoomFactor: clamped, withRate: max(1.0, min(rate, 24.0)))
+                    let chosenRate = rate ?? Self.cinemaOpticalRampRate(from: device.videoZoomFactor, to: clamped)
+                    device.ramp(toVideoZoomFactor: clamped, withRate: max(1.5, min(chosenRate, 24.0)))
                     device.unlockForConfiguration()
                 } catch {}
             }
@@ -143,13 +156,13 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                 onLiveFrameReady?()
                 // After the matching 1.0x snapshot dismisses, smoothly ramp LIVE optical zoom to the user's target!
                 if !target, abs(restoreZoomFactor - 1.0) > 0.01 {
-                    self?.rampZoomImmediately(to: restoreZoomFactor, rate: 9.0)
+                    self?.rampZoomImmediately(to: restoreZoomFactor)
                 }
             }
 
             if self.session.outputs.contains(self.videoOutput) && self.session.isRunning {
                 self.videoQueue.async { [weak self] in
-                    self?.postReconfigFramesRemaining = 3
+                    self?.postReconfigFramesRemaining = 1
                     self?.onPostReconfigFrameReady = finishAndOptionalRamp
                 }
             } else {
@@ -847,8 +860,9 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                             device.cancelVideoZoomRamp()
                         }
                         let delta = abs(device.videoZoomFactor - targetZoom)
-                        if animateZoom && delta >= 0.04 {
-                            device.ramp(toVideoZoomFactor: targetZoom, withRate: 8.5)
+                        if animateZoom && delta >= 0.02 {
+                            let rate = Self.cinemaOpticalRampRate(from: device.videoZoomFactor, to: targetZoom)
+                            device.ramp(toVideoZoomFactor: targetZoom, withRate: rate)
                         } else if !animateZoom && delta >= 0.02 {
                             device.ramp(toVideoZoomFactor: targetZoom, withRate: 22.0)
                         } else {

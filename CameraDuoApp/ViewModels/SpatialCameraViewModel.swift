@@ -1327,20 +1327,16 @@ public final class SpatialCameraViewModel: ObservableObject {
         return true
     }
 
-    /// Lazy Spatial Pre-Arming on Route A:
-    /// - Landscape 3D Spatial Video: ALWAYS `true` -> 0ms instant record start with ZERO zoom-out!
-    /// - Portrait 2D Video at default `1.0x`: stays `true` until user actually zooms (`0.5x`/`2x`/`3x`),
-    ///   so Portrait 1x <-> Landscape Spatial 1x rotation triggers ZERO `beginConfiguration()` (100% silky!).
-    /// - Photo mode or Portrait 2D after user requests non-1x zoom: `false` -> full 0.5x–3x hardware zoom!
+    /// Route A Spatial Video Pre-Arming:
+    /// - Landscape 3D Spatial Video: `true` -> 0ms instant Spatial record start with ZERO zoom-out!
+    /// - Portrait 2D Video & Photo mode: `false` -> Dual-Wide `0.5x <-> 1x <-> 2x <-> 3x` is ALWAYS unlocked
+    ///   with 0ms latency silky optical zoom glide and ZERO first-tap freeze!
     public var shouldEnableRouteASpatialVideo: Bool {
         guard activeProfile.route == .routeANativeAPI else { return false }
         if viewfinderTools.mediaKind == .spatialPhoto {
             return false
         }
-        if sessionController.isCapturingSpatial3D {
-            return true
-        }
-        return !hasUnlockedRouteAZoomInNonSpatial
+        return sessionController.isCapturingSpatial3D
     }
 
     /// Captures a fast ~1.5ms GPU-scaled 1:1 snapshot of the EXACT visible `AVCaptureVideoPreviewLayer`
@@ -1495,28 +1491,35 @@ public final class SpatialCameraViewModel: ObservableObject {
         default: cgOrientation = .up
         }
         var ci = CIImage(cvPixelBuffer: buffer)
-        let cleanRect = Self.cleanActiveImageRect(
-            for: buffer,
-            stripClampedEdges: isRouteA && routeAEngine.isSpatialCaptureEnabledNow
-        ).intersection(ci.extent)
-        if cleanRect.width > 16, cleanRect.height > 16 {
-            ci = ci.cropped(to: cleanRect)
-        }
         let sensorRect: CGRect? = isRouteA
             ? routeAEngine.visiblePreviewNormalizedSensorRect()
             : routeBEngine.visiblePreviewNormalizedSensorRect(useUltraWide: viewfinderTools.zoomFactor < 0.99)
         if let sensorRect {
+            // Map AVFoundation normalized sensor rect directly onto the raw sensor extent FIRST
+            // (preserving exact 393/852 screen aspect and center alignment with ZERO 6% horizontal shift!),
+            // then clamp against cleanRect only if any edge extends into Spatial EIS clamped overscan.
             let w = ci.extent.width
             let h = ci.extent.height
-            // Convert AVFoundation top-left normalized sensor rect to CoreImage bottom-left pixel rect
-            let ciCrop = CGRect(
+            var ciCrop = CGRect(
                 x: ci.extent.minX + sensorRect.minX * w,
                 y: ci.extent.minY + (1.0 - sensorRect.maxY) * h,
                 width: sensorRect.width * w,
                 height: sensorRect.height * h
             ).intersection(ci.extent)
+            if isRouteA && routeAEngine.isSpatialCaptureEnabledNow {
+                let cleanRect = Self.cleanActiveImageRect(for: buffer, stripClampedEdges: true)
+                let safeCrop = ciCrop.intersection(cleanRect)
+                if safeCrop.width > 16, safeCrop.height > 16 {
+                    ciCrop = safeCrop
+                }
+            }
             if ciCrop.width > 16, ciCrop.height > 16 {
                 ci = ci.cropped(to: ciCrop)
+            }
+        } else if isRouteA && routeAEngine.isSpatialCaptureEnabledNow {
+            let cleanRect = Self.cleanActiveImageRect(for: buffer, stripClampedEdges: true).intersection(ci.extent)
+            if cleanRect.width > 16, cleanRect.height > 16 {
+                ci = ci.cropped(to: cleanRect)
             }
         }
         ci = ci.oriented(cgOrientation)
@@ -1582,17 +1585,15 @@ public final class SpatialCameraViewModel: ObservableObject {
         guard lastAppliedRouteASpatialEnabled != wantSpatial else { return }
 
         // ZOOM-FIRST, THEN SILENT 1:1 HANDOFF:
-        // When rotating from a non-1x zoom (e.g. 0.5x or 3x) into Landscape Spatial 1.0x,
-        // FIRST ramp the REAL LIVE Dual-Wide camera optically to 1.0x (zero freeze, silky live focal-length glide!),
-        // and ONLY AFTER arriving at 1.0x silently arm `isSpatialVideoCaptureEnabled = true` at matched 1.0x FOV!
+        // When rotating from a non-1x zoom (e.g. 0.5x, 2x, or 3x) into Landscape Spatial 1.0x,
+        // FIRST ramp the REAL LIVE Dual-Wide camera optically to 1.0x (silky continuous cinema glide!),
+        // and ONLY AFTER arriving at 1.0x seamlessly hand off to Spatial 3D at matched 1.0x FOV!
         if wantSpatial && abs(previousZoom - 1.0) > 0.02 {
-            routeAEngine.rampZoomImmediately(to: 1.0, rate: 10.5)
+            routeAEngine.rampZoomImmediately(to: 1.0)
             let octaves = abs(log2(max(previousZoom, 0.25)))
-            let rampSeconds = min(0.32, max(0.14, octaves / 10.5 + 0.06))
+            let rampSeconds = min(0.42, max(0.24, 0.22 + octaves * 0.08))
             routeASpatialArmTask = Task { @MainActor [weak self] in
-                // Let the live optical zoom ramp AND physical hand rotation settle cleanly before
-                // silently arming `isSpatialVideoCaptureEnabled = true` at matched 1.0x FOV!
-                try? await Task.sleep(nanoseconds: UInt64((rampSeconds + 0.14) * 1_000_000_000))
+                try? await Task.sleep(nanoseconds: UInt64((rampSeconds + 0.03) * 1_000_000_000))
                 guard !Task.isCancelled, let self,
                       self.activeProfile.route == .routeANativeAPI,
                       self.shouldEnableRouteASpatialVideo == true,
@@ -1608,13 +1609,12 @@ public final class SpatialCameraViewModel: ObservableObject {
     private func commitRouteASpatialToggle(wantSpatial: Bool, restoreZoom: Double) {
         lastAppliedRouteASpatialEnabled = wantSpatial
         // Both sides of the toggle sit at matched 1.0x FOV -> zero ghosting, zero scale jump!
-        beginPreviewTransitionSnapshot(fromZoom: 1.0, toZoom: 1.0, maxHoldSeconds: 0.55)
+        beginPreviewTransitionSnapshot(fromZoom: 1.0, toZoom: 1.0, maxHoldSeconds: 0.45)
         routeAEngine.setSpatialVideoEnabled(
             wantSpatial,
             restoreZoomFactor: restoreZoom
         ) { [weak self] in
             Task { @MainActor [weak self] in
-                try? await Task.sleep(nanoseconds: 25_000_000)
                 self?.endPreviewTransitionSnapshot()
             }
         }
@@ -1672,20 +1672,17 @@ public final class SpatialCameraViewModel: ObservableObject {
         let before = viewfinderTools.zoomFactor
         viewfinderTools.setZoomFactor(clampedInput)
         guard viewfinderTools.zoomFactor != before else { return }
-        // Lazily unlock Route A Dual-Wide zoom the first time the user zooms away from 1.0x in non-spatial mode
-        if activeProfile.route == .routeANativeAPI && !sessionController.isCapturingSpatial3D && abs(viewfinderTools.zoomFactor - 1.0) > 0.01 && !hasUnlockedRouteAZoomInNonSpatial {
-            hasUnlockedRouteAZoomInNonSpatial = true
-            syncRouteASpatialVideoEnabledState()
-            // `commitRouteASpatialToggle` will smoothly ramp live zoom to `viewfinderTools.zoomFactor`
-            // immediately after unlocking `isSpatialVideoCaptureEnabled = false` at matched 1.0x FOV!
-            return
-        }
         dynamicEISLock.lock()
         cachedUserZoomForMotion = viewfinderTools.zoomFactor
         dynamicEISLock.unlock()
         syncIdlePowerSavingState()
-        // Continuous pinch/scrub uses ultra-responsive 16ms sync; discrete taps ramp smoothly via GPU zoom ramp
-        syncHardwareOpticalControls(debounced: true, debounceMilliseconds: animated ? 40 : 16, animateZoom: animated)
+        // Discrete button taps (0.5x / 1x / 2x / 3x) start immediately (0ms debounce!) with cinema optical ramp;
+        // continuous pinch/scrub coalesces smoothly at 16ms intervals.
+        if animated {
+            syncHardwareOpticalControls(debounced: false, animateZoom: true)
+        } else {
+            syncHardwareOpticalControls(debounced: true, debounceMilliseconds: 16, animateZoom: false)
+        }
     }
 
     public func cancelShutterCountdown() {

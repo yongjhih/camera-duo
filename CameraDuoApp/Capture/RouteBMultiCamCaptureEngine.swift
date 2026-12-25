@@ -942,11 +942,13 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                         if device.isRampingVideoZoom {
                             device.cancelVideoZoomRamp()
                         }
-                        // Both discrete stops (rate 8.5) and pinch gestures (fast rate 22.0) use GPU hardware
-                        // zoom ramping so the optical image always interpolates smoothly without frame-stepping!
+                        // Cinema-duration optical ramp for discrete stops (~260–420ms) and fast 22.0 ramp for pinch!
                         let delta = abs(device.videoZoomFactor - targetZoom)
-                        if animateZoom && delta >= 0.04 {
-                            device.ramp(toVideoZoomFactor: targetZoom, withRate: 8.5)
+                        if animateZoom && delta >= 0.02 {
+                            let octaves = abs(log2(max(Double(targetZoom), 0.25) / max(Double(device.videoZoomFactor), 0.25)))
+                            let duration = min(0.42, max(0.24, 0.22 + octaves * 0.08))
+                            let cinemaRate = Float(max(1.8, min(10.0, octaves / duration)))
+                            device.ramp(toVideoZoomFactor: targetZoom, withRate: cinemaRate)
                         } else if !animateZoom && delta >= 0.02 {
                             device.ramp(toVideoZoomFactor: targetZoom, withRate: 22.0)
                         } else {

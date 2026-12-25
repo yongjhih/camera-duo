@@ -128,7 +128,7 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
                 CATransaction.commit()
 
                 CATransaction.begin()
-                CATransaction.setAnimationDuration(0.22)
+                CATransaction.setAnimationDuration(0.30)
                 CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeInEaseOut))
                 CATransaction.setCompletionBlock { [weak self] in
                     guard let self, self.lastUseUltraWide == useUltraWide, self.lastPreviewHidden != true else { return }
