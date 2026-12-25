@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-25T17:37:50.317Z",
+  "generatedAt": "2026-12-25T17:45:52.377Z",
   "currentCommit": {
+    "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+    "shortSha": "be7704d",
+    "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+    "author": "yongjhih",
+    "date": "2026-12-25T17:45:52.323Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "284dbce39aed8d6325238532a59eec0131900d1d",
     "shortSha": "284dbce",
     "message": "feat(hud,camera): add Locked Dark-Screen Slide-to-Unlock and eliminate Portrait/Landscape ISP rotation hitch",
@@ -13,25 +21,17 @@
     "date": "2026-12-25T17:37:50.224Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "7d70d4e4b607b4dcd3d90a7e5c9e5aaaf90b8db9",
-    "shortSha": "7d70d4e",
-    "message": "fix(camera,mcp): guard custom WB/exposure on Dual-Wide, stick MCP Route B profile, and strip Spatial EIS clamped edge",
-    "author": "yongjhih",
-    "date": "2026-12-25T17:12:04.941Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.04,
-    "functionsPct": 0.06,
+    "linesPct": -0.02,
+    "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 7241,
-      "covered": 6460,
-      "skipped": 781,
-      "pct": 89.21
+      "covered": 6458,
+      "skipped": 783,
+      "pct": 89.19
     },
     "functions": {
       "total": 946,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 7241,
-        "covered": 6460,
-        "skipped": 781,
-        "pct": 89.21
+        "covered": 6458,
+        "skipped": 783,
+        "pct": 89.19
       },
       "functions": {
         "total": 946,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 7241,
-        "covered": 6460,
-        "skipped": 781,
-        "pct": 89.21
+        "covered": 6458,
+        "skipped": 783,
+        "pct": 89.19
       },
       "functions": {
         "total": 946,
@@ -100,9 +100,9 @@
       "name": "CameraDuoCore",
       "lines": {
         "total": 7241,
-        "covered": 6460,
-        "skipped": 781,
-        "pct": 89.21
+        "covered": 6458,
+        "skipped": 783,
+        "pct": 89.19
       },
       "functions": {
         "total": 946,
@@ -7181,9 +7181,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1498,
-        "covered": 1309,
-        "skipped": 189,
-        "pct": 87.38
+        "covered": 1307,
+        "skipped": 191,
+        "pct": 87.25
       },
       "functions": {
         "total": 104,
@@ -7199,28 +7199,28 @@
       },
       "lineDetails": {
         "19": {
-          "hits": 104
+          "hits": 103
         },
         "20": {
-          "hits": 104
+          "hits": 103
         },
         "21": {
-          "hits": 104
+          "hits": 103
         },
         "22": {
-          "hits": 104
+          "hits": 103
         },
         "23": {
-          "hits": 104
+          "hits": 103
         },
         "24": {
-          "hits": 104
+          "hits": 103
         },
         "25": {
-          "hits": 104
+          "hits": 103
         },
         "26": {
-          "hits": 104
+          "hits": 103
         },
         "29": {
           "hits": 3
@@ -7433,16 +7433,16 @@
           "hits": 66
         },
         "102": {
-          "hits": 94
+          "hits": 95
         },
         "103": {
-          "hits": 94
+          "hits": 95
         },
         "104": {
-          "hits": 82
+          "hits": 83
         },
         "105": {
-          "hits": 82
+          "hits": 83
         },
         "106": {
           "hits": 12
@@ -7571,46 +7571,46 @@
           "hits": 1922
         },
         "176": {
-          "hits": 642
+          "hits": 641
         },
         "177": {
           "hits": 1922
         },
         "178": {
-          "hits": 1280
+          "hits": 1281
         },
         "179": {
-          "hits": 1280
+          "hits": 1281
         },
         "180": {
-          "hits": 642
+          "hits": 641
         },
         "182": {
-          "hits": 3513
+          "hits": 3512
         },
         "183": {
-          "hits": 3513
+          "hits": 3512
         },
         "184": {
-          "hits": 3513
+          "hits": 3512
         },
         "185": {
-          "hits": 3513
+          "hits": 3512
         },
         "186": {
-          "hits": 3513
+          "hits": 3512
         },
         "187": {
-          "hits": 3513
+          "hits": 3512
         },
         "188": {
-          "hits": 3513
+          "hits": 3512
         },
         "189": {
-          "hits": 3513
+          "hits": 3512
         },
         "190": {
-          "hits": 3513
+          "hits": 3512
         },
         "191": {
           "hits": 3513
@@ -7619,16 +7619,16 @@
           "hits": 3513
         },
         "194": {
-          "hits": 304
+          "hits": 306
         },
         "195": {
-          "hits": 18446744073709552000
+          "hits": 306
         },
         "196": {
-          "hits": 18446744073709552000
+          "hits": 0
         },
         "197": {
-          "hits": 304
+          "hits": 306
         },
         "199": {
           "hits": 10
@@ -7679,16 +7679,16 @@
           "hits": 1
         },
         "219": {
-          "hits": 532
+          "hits": 533
         },
         "220": {
-          "hits": 18446744073709552000
+          "hits": 533
         },
         "221": {
-          "hits": 18446744073709552000
+          "hits": 0
         },
         "222": {
-          "hits": 532
+          "hits": 533
         },
         "241": {
           "hits": 3
@@ -9335,16 +9335,16 @@
           "hits": 0
         },
         "1046": {
-          "hits": 104
+          "hits": 105
         },
         "1047": {
-          "hits": 104
+          "hits": 105
         },
         "1048": {
-          "hits": 104
+          "hits": 105
         },
         "1049": {
-          "hits": 104
+          "hits": 105
         },
         "1050": {
           "hits": 1
@@ -9353,43 +9353,43 @@
           "hits": 1
         },
         "1052": {
-          "hits": 103
+          "hits": 104
         },
         "1053": {
-          "hits": 103
+          "hits": 104
         },
         "1054": {
-          "hits": 103
+          "hits": 104
         },
         "1055": {
-          "hits": 103
+          "hits": 104
         },
         "1056": {
-          "hits": 103
+          "hits": 104
         },
         "1057": {
-          "hits": 103
+          "hits": 104
         },
         "1058": {
-          "hits": 103
+          "hits": 104
         },
         "1059": {
           "hits": 1
         },
         "1060": {
-          "hits": 103
+          "hits": 104
         },
         "1061": {
-          "hits": 103
+          "hits": 104
         },
         "1062": {
           "hits": 1
         },
         "1063": {
-          "hits": 103
+          "hits": 104
         },
         "1064": {
-          "hits": 103
+          "hits": 104
         },
         "1065": {
           "hits": 2
@@ -9437,10 +9437,10 @@
           "hits": 2
         },
         "1080": {
-          "hits": 103
+          "hits": 104
         },
         "1081": {
-          "hits": 103
+          "hits": 104
         },
         "1082": {
           "hits": 1
@@ -9455,13 +9455,13 @@
           "hits": 1
         },
         "1086": {
-          "hits": 103
+          "hits": 104
         },
         "1087": {
-          "hits": 103
+          "hits": 104
         },
         "1088": {
-          "hits": 87
+          "hits": 88
         },
         "1089": {
           "hits": 1
@@ -9479,22 +9479,22 @@
           "hits": 1
         },
         "1094": {
-          "hits": 86
+          "hits": 87
         },
         "1095": {
-          "hits": 86
+          "hits": 87
         },
         "1096": {
-          "hits": 86
+          "hits": 87
         },
         "1097": {
-          "hits": 86
+          "hits": 87
         },
         "1098": {
           "hits": 22
         },
         "1099": {
-          "hits": 86
+          "hits": 87
         },
         "1100": {
           "hits": 2
@@ -9542,19 +9542,19 @@
           "hits": 1
         },
         "1115": {
-          "hits": 85
+          "hits": 86
         },
         "1116": {
-          "hits": 85
+          "hits": 86
         },
         "1117": {
-          "hits": 85
+          "hits": 86
         },
         "1118": {
-          "hits": 103
+          "hits": 104
         },
         "1119": {
-          "hits": 103
+          "hits": 104
         },
         "1120": {
           "hits": 1
@@ -9677,10 +9677,10 @@
           "hits": 1
         },
         "1160": {
-          "hits": 103
+          "hits": 104
         },
         "1161": {
-          "hits": 103
+          "hits": 104
         },
         "1162": {
           "hits": 9
@@ -9707,10 +9707,10 @@
           "hits": 8
         },
         "1170": {
-          "hits": 103
+          "hits": 104
         },
         "1171": {
-          "hits": 103
+          "hits": 104
         },
         "1172": {
           "hits": 1
@@ -9728,10 +9728,10 @@
           "hits": 1
         },
         "1177": {
-          "hits": 103
+          "hits": 104
         },
         "1178": {
-          "hits": 103
+          "hits": 104
         },
         "1180": {
           "hits": 8
@@ -10208,25 +10208,25 @@
           "hits": 3
         },
         "1341": {
-          "hits": 98
+          "hits": 99
         },
         "1342": {
-          "hits": 98
+          "hits": 99
         },
         "1343": {
-          "hits": 98
+          "hits": 99
         },
         "1344": {
-          "hits": 98
+          "hits": 99
         },
         "1345": {
-          "hits": 98
+          "hits": 99
         },
         "1346": {
-          "hits": 98
+          "hits": 99
         },
         "1347": {
-          "hits": 98
+          "hits": 99
         },
         "1349": {
           "hits": 5
@@ -11508,7 +11508,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV6method4path5query7headers4body13remoteAddressACSS_SSSDyS2SGAJ10Foundation4DataVSSSgtcfC",
           "line": 19,
-          "hits": 104
+          "hits": 103
         },
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV5parse_13remoteAddressACSg10Foundation4DataV_SSSgtFZ",
@@ -11538,7 +11538,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV11bearerTokenSSSgvg",
           "line": 102,
-          "hits": 94
+          "hits": 95
         },
         {
           "name": "$s13CameraDuoCore15MCPHTTPResponseV10statusCode12reasonPhrase11contentType4body12extraHeadersACSi_S2S10Foundation4DataVSDyS2SGtcfC",
@@ -11563,12 +11563,12 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 182,
-          "hits": 3513
+          "hits": 3512
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 194,
-          "hits": 304
+          "hits": 306
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -11593,7 +11593,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 219,
-          "hits": 532
+          "hits": 533
         },
         {
           "name": "$s13CameraDuoCore14MCPClipSummaryV2id8filename9profileId0H4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -11888,7 +11888,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC13handleJSONRPC4body19hasValidBearerToken7requestAA15MCPHTTPResponseV10Foundation4DataV_SbAA14MCPHTTPRequestVSgtYaF",
           "line": 1046,
-          "hits": 104
+          "hits": 105
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC13handleJSONRPC4body19hasValidBearerToken7requestAA15MCPHTTPResponseV10Foundation4DataV_SbAA14MCPHTTPRequestVSgtYaFAA12MCPJSONValueOyKXEfu_",
@@ -11988,7 +11988,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC13jsonRPCResult33_5B5962CB85BE1DF69E53F8C0180B9BC3LL2id6result10Foundation4DataVAA12MCPJSONValueO_ALtF",
           "line": 1341,
-          "hits": 98
+          "hits": 99
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC12jsonRPCError33_5B5962CB85BE1DF69E53F8C0180B9BC3LL2id4code7message10Foundation4DataVAA12MCPJSONValueO_SiSStF",
@@ -44782,11 +44782,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+        "shortSha": "be7704d",
+        "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+        "author": "yongjhih",
+        "date": "2026-12-25T17:45:52.323Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7241,
+          "covered": 6458,
+          "skipped": 783,
+          "pct": 89.19
+        },
+        "functions": {
+          "total": 946,
+          "covered": 788,
+          "skipped": 158,
+          "pct": 83.3
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7241,
+            "covered": 6458,
+            "skipped": 783,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 946,
+            "covered": 788,
+            "skipped": 158,
+            "pct": 83.3
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7241,
+            "covered": 6458,
+            "skipped": 783,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 946,
+            "covered": 788,
+            "skipped": 158,
+            "pct": 83.3
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7241,
+            "covered": 6458,
+            "skipped": 783,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 946,
+            "covered": 788,
+            "skipped": 158,
+            "pct": 83.3
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 301,
+            "covered": 264,
+            "skipped": 37,
+            "pct": 87.71
+          },
+          "functions": {
+            "total": 54,
+            "covered": 51,
+            "skipped": 3,
+            "pct": 94.44
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1498,
+            "covered": 1307,
+            "skipped": 191,
+            "pct": 87.25
+          },
+          "functions": {
+            "total": 104,
+            "covered": 65,
+            "skipped": 39,
+            "pct": 62.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 414,
+            "covered": 392,
+            "skipped": 22,
+            "pct": 94.69
+          },
+          "functions": {
+            "total": 62,
+            "covered": 59,
+            "skipped": 3,
+            "pct": 95.16
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/be/7704d9a74765ddbc004a518cb25eafb6994e52.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/be/7704d9a74765ddbc004a518cb25eafb6994e52.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "284dbce39aed8d6325238532a59eec0131900d1d"
+      "main": "be7704d9a74765ddbc004a518cb25eafb6994e52"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -45468,6 +45911,19 @@
         "branchesPct": 100,
         "linesCovered": 6460,
         "linesTotal": 7241
+      },
+      {
+        "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+        "shortSha": "be7704d",
+        "date": "2026-12-25T17:45:52.323Z",
+        "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.19,
+        "functionsPct": 83.3,
+        "branchesPct": 100,
+        "linesCovered": 6458,
+        "linesTotal": 7241
       }
     ],
     "folders": {
@@ -46141,6 +46597,19 @@
           "branchesPct": 100,
           "linesCovered": 6460,
           "linesTotal": 7241
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.3,
+          "branchesPct": 100,
+          "linesCovered": 6458,
+          "linesTotal": 7241
         }
       ],
       "Sources": [
@@ -46812,6 +47281,19 @@
           "functionsPct": 83.3,
           "branchesPct": 100,
           "linesCovered": 6460,
+          "linesTotal": 7241
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.3,
+          "branchesPct": 100,
+          "linesCovered": 6458,
           "linesTotal": 7241
         }
       ],
@@ -47486,6 +47968,19 @@
           "functionsPct": 83.3,
           "branchesPct": 100,
           "linesCovered": 6460,
+          "linesTotal": 7241
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.3,
+          "branchesPct": 100,
+          "linesCovered": 6458,
           "linesTotal": 7241
         }
       ]
@@ -50318,6 +50813,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -50755,6 +51263,19 @@
           "shortSha": "284dbce",
           "date": "2026-12-25T17:37:50.224Z",
           "message": "feat(hud,camera): add Locked Dark-Screen Slide-to-Unlock and eliminate Portrait/Landscape ISP rotation hitch",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -51206,6 +51727,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -51643,6 +52177,19 @@
           "shortSha": "284dbce",
           "date": "2026-12-25T17:37:50.224Z",
           "message": "feat(hud,camera): add Locked Dark-Screen Slide-to-Unlock and eliminate Portrait/Landscape ISP rotation hitch",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -52094,6 +52641,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -52538,6 +53098,19 @@
           "branchesPct": 100,
           "linesCovered": 1309,
           "linesTotal": 1498
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.25,
+          "functionsPct": 62.5,
+          "branchesPct": 100,
+          "linesCovered": 1307,
+          "linesTotal": 1498
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -52975,6 +53548,19 @@
           "shortSha": "284dbce",
           "date": "2026-12-25T17:37:50.224Z",
           "message": "feat(hud,camera): add Locked Dark-Screen Slide-to-Unlock and eliminate Portrait/Landscape ISP rotation hitch",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -53426,6 +54012,19 @@
           "branchesPct": 100,
           "linesCovered": 392,
           "linesTotal": 414
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.69,
+          "functionsPct": 95.16,
+          "branchesPct": 100,
+          "linesCovered": 392,
+          "linesTotal": 414
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -53863,6 +54462,19 @@
           "shortSha": "284dbce",
           "date": "2026-12-25T17:37:50.224Z",
           "message": "feat(hud,camera): add Locked Dark-Screen Slide-to-Unlock and eliminate Portrait/Landscape ISP rotation hitch",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -54314,6 +54926,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -54751,6 +55376,19 @@
           "shortSha": "284dbce",
           "date": "2026-12-25T17:37:50.224Z",
           "message": "feat(hud,camera): add Locked Dark-Screen Slide-to-Unlock and eliminate Portrait/Landscape ISP rotation hitch",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -55202,6 +55840,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -55639,6 +56290,19 @@
           "shortSha": "284dbce",
           "date": "2026-12-25T17:37:50.224Z",
           "message": "feat(hud,camera): add Locked Dark-Screen Slide-to-Unlock and eliminate Portrait/Landscape ISP rotation hitch",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -56090,6 +56754,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -56469,6 +57146,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -56744,6 +57434,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -56921,6 +57624,19 @@
           "shortSha": "284dbce",
           "date": "2026-12-25T17:37:50.224Z",
           "message": "feat(hud,camera): add Locked Dark-Screen Slide-to-Unlock and eliminate Portrait/Landscape ISP rotation hitch",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.71,
+          "functionsPct": 94.44,
+          "branchesPct": 100,
+          "linesCovered": 264,
+          "linesTotal": 301
+        },
+        {
+          "sha": "be7704d9a74765ddbc004a518cb25eafb6994e52",
+          "shortSha": "be7704d",
+          "date": "2026-12-25T17:45:52.323Z",
+          "message": "perf(camera): cinema-duration optical zoom glide, unlocked Portrait zoom, and exact 1:1 rotation handoff",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.71,
