@@ -1299,7 +1299,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         default: cgOrientation = .up
         }
         let ci = CIImage(cvPixelBuffer: buffer).oriented(cgOrientation)
-        let scale = min(1.0, 540.0 / max(1.0, max(ci.extent.width, ci.extent.height)))
+        let scale = min(1.0, 1080.0 / max(1.0, max(ci.extent.width, ci.extent.height)))
         let scaled = ci.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
         guard let cg = previewCIContext.createCGImage(scaled, from: scaled.extent) else { return nil }
         return UIImage(cgImage: cg)
@@ -1313,11 +1313,14 @@ public final class SpatialCameraViewModel: ObservableObject {
         guard !isFakeCameraActive, !isPreviewLayerHiddenForPowerSaving else { return }
         if previewTransitionSnapshot == nil, let snapshot = capturePreviewTransitionSnapshot() {
             previewTransitionSnapshot = snapshot
-            if let fromZoom, let toZoom, fromZoom > 0.01, abs(toZoom - fromZoom) > 0.05 {
+            // Match optical focal-length morph without ever revealing edges (< 1.0):
+            // - Zooming IN (e.g. 0.5x -> 1.0x): smoothly scale the sharp frame up to match destination FOV
+            // - Same focal length (1.0x -> 1.0x) or zooming OUT: stay crisp at 1.0x and cross-dissolve seamlessly!
+            if let fromZoom, let toZoom, fromZoom > 0.01, toZoom > fromZoom + 0.05 {
                 let ratio = CGFloat(toZoom / fromZoom)
-                previewTransitionScale = min(max(ratio, 0.90), 1.16)
+                previewTransitionScale = min(ratio, 2.0)
             } else {
-                previewTransitionScale = 1.04
+                previewTransitionScale = 1.0
             }
         }
         previewTransitionDismissTask?.cancel()

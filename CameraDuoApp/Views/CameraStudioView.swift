@@ -886,10 +886,9 @@ struct CameraStudioView: View {
                     #endif
                 }
 
-                // Native Apple Camera-style optical scale + light frosted cross-dissolve during
-                // Portrait 2D <-> Landscape Spatial 3D & Route A <-> B graph swaps:
-                // instant 1.0x insertion catches the live frame BEFORE reconfiguration drops a single frame,
-                // then smoothly morphs scale toward destination FOV + gentle frost and cross-dissolves cleanly!
+                // Seamless focal-length-style transition during Portrait 2D <-> Landscape Spatial 3D & Route A <-> B:
+                // crisp full-res unblurred freeze-frame catches the live viewfinder at t=0ms (zero black flash),
+                // smoothly scales to match optical focal length when zooming in (e.g. 0.5x -> 1.0x), and dissolves cleanly!
                 ZStack {
                     if let snapshot = viewModel.previewTransitionSnapshot,
                        !viewModel.isPreviewLayerHiddenForPowerSaving {
@@ -898,13 +897,12 @@ struct CameraStudioView: View {
                             .scaledToFill()
                             .frame(width: geo.size.width, height: geo.size.height)
                             .scaleEffect(transitionFrostActive ? viewModel.previewTransitionScale : 1.0)
-                            .blur(radius: transitionFrostActive ? 10 : 0, opaque: true)
                             .clipped()
                             .ignoresSafeArea()
                             .onAppear {
                                 transitionFrostActive = false
-                                if !reduceMotion {
-                                    withAnimation(.easeInOut(duration: 0.20)) {
+                                if !reduceMotion && abs(viewModel.previewTransitionScale - 1.0) > 0.01 {
+                                    withAnimation(.spring(response: 0.24, dampingFraction: 0.88)) {
                                         transitionFrostActive = true
                                     }
                                 }
@@ -914,14 +912,14 @@ struct CameraStudioView: View {
                             }
                             .transition(.asymmetric(
                                 insertion: .identity,
-                                removal: .opacity.combined(with: .scale(scale: 1.02))
+                                removal: .opacity
                             ))
                     }
                 }
                 .allowsHitTesting(false)
                 .animation(
                     viewModel.previewTransitionSnapshot == nil && !reduceMotion
-                        ? .easeOut(duration: 0.26)
+                        ? .easeOut(duration: 0.18)
                         : nil,
                     value: viewModel.previewTransitionSnapshot != nil
                 )
