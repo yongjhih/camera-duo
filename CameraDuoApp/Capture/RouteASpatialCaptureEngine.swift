@@ -135,7 +135,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             if let onLiveFrameReady {
                 if self.session.outputs.contains(self.videoOutput) && self.session.isRunning {
                     self.videoQueue.async { [weak self] in
-                        self?.postReconfigFramesRemaining = 2
+                        self?.postReconfigFramesRemaining = 6
                         self?.onPostReconfigFrameReady = onLiveFrameReady
                     }
                 } else {

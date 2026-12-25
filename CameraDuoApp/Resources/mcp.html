@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Camera Duo In-App MCP Page</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f6f8fa, #0d1117);
+      --surface: light-dark(#ffffff, #161b22);
+      --border: light-dark(#d0d7de, #30363d);
+      --text: light-dark(#1f2328, #e6edf3);
+      --muted: light-dark(#59636e, #8b949e);
+      --accent: light-dark(#08738a, #38ccdb);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { margin: 0 0 0.4rem; font-size: 1.5rem; }
+    p { color: var(--muted); margin: 0 0 1rem; }
+    .status-card {
+      display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center;
+      padding: 1rem; margin-bottom: 1.25rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .status-meta {
+      font-family: ui-monospace, Menlo, monospace; font-size: 0.82rem; color: var(--muted);
+      white-space: pre-wrap;
+    }
+    .preview-thumb {
+      width: 176px; height: 99px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border); background: #000;
+    }
+    details.token-bar {
+      padding: 0.75rem 1rem; margin-bottom: 1.25rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    }
+    input {
+      width: 100%; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-family: ui-monospace, Menlo, monospace; font-size: 0.875rem;
+    }
+    #mcp-catalog {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Camera Duo Live Device MCP Page</h1>
+    <p>Static WebMCP page served directly from the app bundle (<code>GET /mcp.html</code> + <code>GET /web/*.mjs</code>). Read telemetry via <code>GET /state</code>, <code>GET /api/v1/status</code>, <code>GET /api/v1/preview.jpg</code>, and <code>GET /api/v1/tools.json</code>; invoke tools via <code>POST /mcp</code>. <strong>No pre-unlock or manual token is required</strong> — write calls automatically trigger Face ID / Touch ID on the iPhone.</p>
+
+    <section class="status-card">
+      <div id="live-status" class="status-meta">Loading live iPhone telemetry (GET /api/v1/status)...</div>
+      <img id="live-preview" class="preview-thumb" alt="Live iPhone viewfinder preview" src="./api/v1/preview.jpg" />
+    </section>
+
+    <details class="token-bar">
+      <summary style="cursor:pointer;font-size:0.875rem;color:var(--muted);">Optional Legacy Bearer Token (not required when using Face ID / Touch ID authorization)</summary>
+      <input id="app-token" type="password" autocomplete="off" placeholder="Optional: paste session token from Camera Duo Settings" />
+    </details>
+
+    <div id="mcp-catalog"></div>
+  </main>
+
+  <script type="module">
+    import { mountMcpPageUi } from './web/ui.mjs';
+
+    let rpcCounter = 1;
+    // Tab-scoped memory ONLY — never persist tokens to localStorage/sessionStorage/cookies.
+    let memoryToken = '';
+    (function hydrateTokenFromHash() {
+      try {
+        const rawHash = window.location.hash ? window.location.hash.slice(1) : '';
+        if (!rawHash) return;
+        const params = new URLSearchParams(rawHash);
+        const hashToken = params.get('token');
+        if (hashToken) {
+          memoryToken = hashToken.trim();
+          const input = document.getElementById('app-token');
+          if (input) input.value = memoryToken;
+          params.delete('token');
+          const nextHash = params.toString();
+          window.history.replaceState(
+            window.history.state,
+            '',
+            window.location.pathname + window.location.search + (nextHash ? '#' + nextHash : '')
+          );
+        }
+      } catch {}
+    })();
+
+    async function callDeviceMCP(method, params, signal) {
+      const token = document.getElementById('app-token')?.value?.trim() || memoryToken || '';
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch('./mcp', {
+        method: 'POST',
+        headers,
+        signal,
+        body: JSON.stringify({ jsonrpc: '2.0', id: rpcCounter++, method, params })
+      });
+      if (!res.ok) {
+        throw new Error(`Device MCP HTTP ${res.status}: ${await res.text()}`);
+      }
+      const payload = await res.json();
+      if (payload.error) throw new Error(payload.error.message || 'MCP error');
+      return payload.result;
+    }
+
+    async function callTool(name, args, { signal } = {}) {
+      const result = await callDeviceMCP('tools/call', { name, arguments: args || {} }, signal);
+      const text = result?.content?.[0]?.text || '{}';
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { text, isError: Boolean(result?.isError) };
+      }
+    }
+
+    async function refreshLiveStatus() {
+      const statusEl = document.getElementById('live-status');
+      const previewEl = document.getElementById('live-preview');
+      try {
+        const res = await fetch('./state', { cache: 'no-store' });
+        if (!res.ok) return;
+        const s = await res.json();
+        if (statusEl) {
+          const posture = s.isLandscape ? `Landscape (${s.orientation})` : `Portrait (${s.orientation})`;
+          const lens = `${s.activeLens || 'wide-1x'} · ${s.equivalentFocalLengthMm || 24}mm (${s.zoomFactor ?? 1}x)`;
+          const expo = `ISO ${s.liveISO ?? '--'} · ${s.liveShutterSpeedFormatted || '--'} · EV ${s.exposureBiasEV ?? 0} (${s.meteringMode || 'auto'})`;
+          const screen = `Screen ${Math.round((s.screenBrightness ?? 1) * 100)}% · Preview ${Math.round((s.previewBrightness ?? 1) * 100)}% (${s.viewfinderPowerSavePhase || 'awake'})`;
+          statusEl.textContent =
+            `${s.activeProfileName} [${s.isCapturingSpatial3D ? '3D Spatial' : '2D'}]\n` +
+            `Posture: ${posture}  |  Lens: ${lens}\n` +
+            `Metering: ${expo}\n` +
+            `${screen}  |  Thermal: ${s.thermalLevel}`;
+        }
+        if (previewEl) {
+          previewEl.src = `./api/v1/preview.jpg?t=${Date.now()}`;
+        }
+      } catch {}
+    }
+
+    async function loadToolCatalog() {
+      // Pure GET discovery so static tooling & browsers can inspect schemas without POSTing
+      try {
+        const res = await fetch('./api/v1/tools.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.tools) && data.tools.length > 0) {
+            return data.tools;
+          }
+        }
+      } catch {}
+      // Fallback via standard MCP tools/list
+      const listed = await callDeviceMCP('tools/list', {});
+      return Array.isArray(listed?.tools) ? listed.tools : [];
+    }
+
+    const rawTools = await loadToolCatalog();
+    const tools = rawTools.map((def) => ({
+      name: def.name,
+      description: def.description,
+      inputSchema: def.inputSchema || { type: 'object', properties: {}, additionalProperties: false },
+      annotations: def.annotations || { title: def.name, readOnlyHint: false },
+      execute: (args, ctx) => callTool(def.name, args, ctx)
+    }));
+
+    mountMcpPageUi({
+      container: document.getElementById('mcp-catalog'),
+      title: 'Camera Duo Live iPhone Controls (Static WebMCP)',
+      tools
+    });
+
+    refreshLiveStatus();
+    setInterval(refreshLiveStatus, 3000);
+  </script>
+</body>
+</html>

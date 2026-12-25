@@ -76,15 +76,15 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             return decoded.objectValue ?? [:]
         }
 
-        // 5) initialize & tools/list (19 tools)
+        // 5) initialize & tools/list (20 tools)
         let initRes = try await postMCP(#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#)
         XCTAssertEqual(initRes["result"]?.objectValue?["protocolVersion"]?.stringValue, CameraDuoMCPRouter.protocolVersion)
 
         let listRes = try await postMCP(#"{"jsonrpc":"2.0","id":2,"method":"tools/list"}"#)
         if case .array(let tools)? = listRes["result"]?.objectValue?["tools"] {
-            XCTAssertEqual(tools.count, 19)
+            XCTAssertEqual(tools.count, 20)
         } else {
-            XCTFail("Expected 19 tools from live NWListener MCP server")
+            XCTFail("Expected 20 tools from live NWListener MCP server")
         }
 
         // 6) Live camera control via MCP: select 1080p 60fps HDR + EV -0.6 + Zebra + DockKit Left Third

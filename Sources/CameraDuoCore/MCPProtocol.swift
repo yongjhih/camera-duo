@@ -211,6 +211,11 @@ public enum MCPJSONValue: Equatable, Codable, Sendable {
         return nil
     }
 
+    public var arrayValue: [MCPJSONValue]? {
+        if case .array(let a) = self { return a }
+        return nil
+    }
+
     public var objectValue: [String: MCPJSONValue]? {
         if case .object(let o) = self { return o }
         return nil
@@ -256,12 +261,26 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
     public let isPaused: Bool
     public let canStartRecording: Bool
     public let orientation: String
+    public let isLandscape: Bool
+    public let isCapturingSpatial3D: Bool
+    public let hudTiltDegrees: Double
     public let thermalLevel: String
     public let estimatedSecondsUntilHot: Double
     public let remainingRecordableSeconds: Double
     public let limitingFactor: String
     public let warnings: [String]
     public let mediaKind: String
+    public let activeLens: String
+    public let equivalentFocalLengthMm: Int
+    public let focusMode: String
+    public let liveLensPosition: Double
+    public let meteringMode: String
+    public let liveISO: Double?
+    public let liveExposureDurationSeconds: Double?
+    public let liveShutterSpeedFormatted: String?
+    public let lensApertureFNumber: Double?
+    public let ambientLightLevel: String
+    public let cameraHardwareSuspended: Bool
     public let exposureBiasEV: Double
     public let isAEAFLocked: Bool
     public let isFocusLocked: Bool
@@ -277,11 +296,32 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
     public let clipCount: Int
     public let appleNativeGuardrailMode: Bool
     public let previewBrightness: Double
+    public let screenBrightness: Double
     public let viewfinderPowerSavePhase: String
+    public let isPreviewBlackoutActive: Bool
+    public let isIdleTimerDisabled: Bool
+    public let autoDimScreenDuringRecording: Bool
+    public let autoDisableEISForCooling: Bool
     public let doubleKnockToWakeEnabled: Bool
     public let blowToWakeEnabled: Bool
+    public let autoSaveToPhotos: Bool
+    public let isAutoQualityEnabled: Bool
+    public let qualityLadderIndex: Int
+    public let language: String
+    public let batteryLevel: Double
+    public let batteryState: String
+    public let isLowPowerModeEnabled: Bool
+    public let availableStorageGB: Double
+    public let zoomFactor: Double
+    public let supportsManualZoom: Bool
+    public let supportsUltraWideZoom: Bool
+    public let isRouteASpatialCaptureEnabled: Bool
+    public let isRouteASpatialCaptureSupported: Bool
     public let isDocked: Bool
     public let dynamicEISMarginPercent: Int
+    public let subjectTrackingEnabled: Bool
+    public let isSubjectPinned: Bool
+    public let activeTrackedSubject: String?
     public let mcpWriteUnlocked: Bool
     public let mcpWriteUnlockRemainingSeconds: Int
 
@@ -292,11 +332,40 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         clipCount: Int,
         appleNativeGuardrailMode: Bool = false,
         previewBrightness: Double = 1.0,
+        screenBrightness: Double = 1.0,
         viewfinderPowerSavePhase: String = "awake",
+        isPreviewBlackoutActive: Bool = false,
+        isIdleTimerDisabled: Bool = false,
+        autoDimScreenDuringRecording: Bool = true,
+        autoDisableEISForCooling: Bool = true,
         doubleKnockToWakeEnabled: Bool = true,
         blowToWakeEnabled: Bool = false,
+        autoSaveToPhotos: Bool = true,
+        isAutoQualityEnabled: Bool = true,
+        qualityLadderIndex: Int = 1,
+        language: String = "system",
+        batteryLevel: Double = -1.0,
+        batteryState: String = "unknown",
+        isLowPowerModeEnabled: Bool = false,
+        supportsManualZoom: Bool = true,
+        supportsUltraWideZoom: Bool = true,
+        isRouteASpatialCaptureEnabled: Bool = false,
+        isRouteASpatialCaptureSupported: Bool = false,
         isDocked: Bool = false,
         dynamicEISMarginPercent: Int = 0,
+        subjectTrackingEnabled: Bool = false,
+        isSubjectPinned: Bool = false,
+        activeTrackedSubject: String? = nil,
+        hudTiltDegrees: Double = 0.0,
+        activeLens: String? = nil,
+        focusMode: String = "continuous-af",
+        liveLensPosition: Double? = nil,
+        meteringMode: String = "center-weighted-continuous",
+        liveISO: Double? = nil,
+        liveExposureDurationSeconds: Double? = nil,
+        lensApertureFNumber: Double? = nil,
+        ambientLightLevel: String = "moderate-or-low",
+        cameraHardwareSuspended: Bool = false,
         mcpWriteUnlocked: Bool = false,
         mcpWriteUnlockRemainingSeconds: Int = 0
     ) {
@@ -311,6 +380,9 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         self.isPaused = controller.phase.isPaused
         self.canStartRecording = controller.canStartRecording
         self.orientation = controller.orientation.rawValue
+        self.isLandscape = controller.orientation.isHorizontalStereoAligned
+        self.isCapturingSpatial3D = controller.isCapturingSpatial3D
+        self.hudTiltDegrees = (hudTiltDegrees * 10.0).rounded() / 10.0
         self.thermalLevel = controller.thermalLevel.label
         let forecast = ThermalEndurancePredictor.predict(
             profile: controller.activeProfile,
@@ -323,6 +395,35 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         self.limitingFactor = forecast.limitingFactor.rawValue
         self.warnings = controller.warnings.map(\.rawValue).sorted()
         self.mediaKind = tools.mediaKind.rawValue
+        if let activeLens {
+            self.activeLens = activeLens
+        } else if controller.isCapturingSpatial3D && tools.zoomFactor >= 0.99 {
+            self.activeLens = "dual-wide-spatial-3d"
+        } else if tools.zoomFactor < 0.99 {
+            self.activeLens = "ultra-wide-0.5x"
+        } else if tools.zoomFactor >= 1.95 {
+            self.activeLens = "wide-\(Int(tools.zoomFactor.rounded()))x-crop"
+        } else {
+            self.activeLens = "wide-1x"
+        }
+        self.equivalentFocalLengthMm = tools.zoomFactor < 0.75 ? 13 : Int((24.0 * tools.zoomFactor).rounded())
+        self.focusMode = focusMode
+        self.liveLensPosition = liveLensPosition ?? tools.manualLensPosition
+        self.meteringMode = meteringMode
+        self.liveISO = liveISO.map { ($0 * 10.0).rounded() / 10.0 }
+        self.liveExposureDurationSeconds = liveExposureDurationSeconds
+        if let sec = liveExposureDurationSeconds, sec > 0 {
+            if sec >= 0.5 {
+                self.liveShutterSpeedFormatted = String(format: "%.2fs", sec)
+            } else {
+                self.liveShutterSpeedFormatted = "1/\(max(1, Int((1.0 / sec).rounded())))s"
+            }
+        } else {
+            self.liveShutterSpeedFormatted = nil
+        }
+        self.lensApertureFNumber = lensApertureFNumber.map { ($0 * 100.0).rounded() / 100.0 }
+        self.ambientLightLevel = ambientLightLevel
+        self.cameraHardwareSuspended = cameraHardwareSuspended
         self.exposureBiasEV = tools.exposureBiasEV
         self.isAEAFLocked = tools.isAEAFLocked
         self.isFocusLocked = tools.isFocusLocked
@@ -338,11 +439,32 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         self.clipCount = clipCount
         self.appleNativeGuardrailMode = appleNativeGuardrailMode
         self.previewBrightness = previewBrightness
+        self.screenBrightness = screenBrightness
         self.viewfinderPowerSavePhase = viewfinderPowerSavePhase
+        self.isPreviewBlackoutActive = isPreviewBlackoutActive
+        self.isIdleTimerDisabled = isIdleTimerDisabled
+        self.autoDimScreenDuringRecording = autoDimScreenDuringRecording
+        self.autoDisableEISForCooling = autoDisableEISForCooling
         self.doubleKnockToWakeEnabled = doubleKnockToWakeEnabled
         self.blowToWakeEnabled = blowToWakeEnabled
+        self.autoSaveToPhotos = autoSaveToPhotos
+        self.isAutoQualityEnabled = isAutoQualityEnabled
+        self.qualityLadderIndex = qualityLadderIndex
+        self.language = language
+        self.batteryLevel = batteryLevel
+        self.batteryState = batteryState
+        self.isLowPowerModeEnabled = isLowPowerModeEnabled
+        self.availableStorageGB = (Double(controller.capabilities.availableStorageBytes) / 1_000_000_000.0 * 100.0).rounded() / 100.0
+        self.zoomFactor = tools.zoomFactor
+        self.supportsManualZoom = supportsManualZoom
+        self.supportsUltraWideZoom = supportsUltraWideZoom
+        self.isRouteASpatialCaptureEnabled = isRouteASpatialCaptureEnabled
+        self.isRouteASpatialCaptureSupported = isRouteASpatialCaptureSupported
         self.isDocked = isDocked
         self.dynamicEISMarginPercent = dynamicEISMarginPercent
+        self.subjectTrackingEnabled = subjectTrackingEnabled
+        self.isSubjectPinned = isSubjectPinned
+        self.activeTrackedSubject = activeTrackedSubject
         self.mcpWriteUnlocked = mcpWriteUnlocked
         self.mcpWriteUnlockRemainingSeconds = mcpWriteUnlockRemainingSeconds
     }
@@ -370,6 +492,7 @@ public protocol CameraDuoMCPActionHandler: Sendable {
     func listClips() async -> [MCPClipSummary]
     func selectProfile(profileId: String, customBitrateMbps: Double?) async throws -> MCPAppStateSnapshot
     func updateViewfinderTools(_ patch: [String: MCPJSONValue]) async throws -> MCPAppStateSnapshot
+    func configureAppSettings(_ patch: [String: MCPJSONValue]) async throws -> MCPAppStateSnapshot
     func updateCalibration(_ patch: [String: MCPJSONValue]) async throws -> StereoCalibrationProfile
     func startRecording() async throws -> MCPAppStateSnapshot
     func stopRecording() async throws -> MCPAppStateSnapshot
@@ -402,6 +525,10 @@ public extension CameraDuoMCPActionHandler {
     }
     func requestWriteUnlock(client: String, reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult {
         await requestWriteUnlock(reason: "\(client): \(reason)", durationSeconds: durationSeconds)
+    }
+
+    func configureAppSettings(_ patch: [String: MCPJSONValue]) async throws -> MCPAppStateSnapshot {
+        try await updateViewfinderTools(patch)
     }
 
     func setZoomFactor(_ zoom: Double) async throws -> MCPAppStateSnapshot {
@@ -530,6 +657,7 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
     private let requiredToken: String?
     private let allowBiometricWriteUnlock: Bool
     private let webModuleProvider: (@Sendable (String) -> Data?)?
+    private let staticFileProvider: (@Sendable (String) -> (data: Data, contentType: String)?)?
     private let clientInfoLock = NSLock()
     private var lastInitializedClientName: String?
 
@@ -550,12 +678,14 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
         handler: any CameraDuoMCPActionHandler,
         requiredToken: String? = nil,
         allowBiometricWriteUnlock: Bool = false,
-        webModuleProvider: (@Sendable (String) -> Data?)? = nil
+        webModuleProvider: (@Sendable (String) -> Data?)? = nil,
+        staticFileProvider: (@Sendable (String) -> (data: Data, contentType: String)?)? = nil
     ) {
         self.handler = handler
         self.requiredToken = requiredToken
         self.allowBiometricWriteUnlock = allowBiometricWriteUnlock
         self.webModuleProvider = webModuleProvider
+        self.staticFileProvider = staticFileProvider
     }
 
     private func hasValidBearerToken(_ request: MCPHTTPRequest) -> Bool {
@@ -683,6 +813,14 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
                 body: Data(Self.openAPISpecJSON.utf8)
             )
 
+        case ("GET", "/api/v1/tools.json"):
+            let payload = encodeJSON(["tools": .array(Self.toolDefinitions)])
+            return MCPHTTPResponse(
+                statusCode: 200,
+                reasonPhrase: "OK",
+                body: payload
+            )
+
         case ("POST", "/api/v1/authorize"):
             guard allowBiometricWriteUnlock || hasValidBearerToken(request) else {
                 return MCPHTTPResponse(
@@ -736,6 +874,14 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
             return await handleRESTCommand(body: request.body)
 
         case ("GET", "/"), ("GET", "/mcp.html"):
+            if let asset = staticFileProvider?("mcp.html") {
+                return MCPHTTPResponse(
+                    statusCode: 200,
+                    reasonPhrase: "OK",
+                    contentType: asset.contentType,
+                    body: asset.data
+                )
+            }
             let html = Data(Self.renderInAppMCPPageHTML().utf8)
             return MCPHTTPResponse(
                 statusCode: 200,
@@ -746,19 +892,49 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
 
         case ("GET", let p) where p.hasPrefix("/web/") && p.hasSuffix(".mjs"):
             let filename = String(p.dropFirst("/web/".count))
-            guard !filename.contains("/"), !filename.contains(".."),
-                  let data = webModuleProvider?(filename) else {
+            guard !filename.contains("/"), !filename.contains("..") else {
                 return MCPHTTPResponse(
                     statusCode: 404,
                     reasonPhrase: "Not Found",
                     body: Data("{\"error\":\"WebMCP module not found\"}".utf8)
                 )
             }
+            if let asset = staticFileProvider?("web/\(filename)") {
+                return MCPHTTPResponse(
+                    statusCode: 200,
+                    reasonPhrase: "OK",
+                    contentType: asset.contentType,
+                    body: asset.data
+                )
+            }
+            if let data = webModuleProvider?(filename) {
+                return MCPHTTPResponse(
+                    statusCode: 200,
+                    reasonPhrase: "OK",
+                    contentType: "text/javascript; charset=utf-8",
+                    body: data
+                )
+            }
             return MCPHTTPResponse(
-                statusCode: 200,
-                reasonPhrase: "OK",
-                contentType: "text/javascript; charset=utf-8",
-                body: data
+                statusCode: 404,
+                reasonPhrase: "Not Found",
+                body: Data("{\"error\":\"WebMCP module not found\"}".utf8)
+            )
+
+        case ("GET", let p) where p.hasPrefix("/") && !p.contains(".."):
+            let rel = String(p.dropFirst())
+            if !rel.isEmpty, let asset = staticFileProvider?(rel) {
+                return MCPHTTPResponse(
+                    statusCode: 200,
+                    reasonPhrase: "OK",
+                    contentType: asset.contentType,
+                    body: asset.data
+                )
+            }
+            return MCPHTTPResponse(
+                statusCode: 404,
+                reasonPhrase: "Not Found",
+                body: Data("{\"error\":\"Not found\"}".utf8)
             )
 
         case ("POST", "/mcp"):
@@ -827,6 +1003,9 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
                 resultPayload = encodeToString(snap)
             case "controls", "viewfinder":
                 let snap = try await handler.updateViewfinderTools(obj)
+                resultPayload = encodeToString(snap)
+            case "settings", "app_settings":
+                let snap = try await handler.configureAppSettings(obj)
                 resultPayload = encodeToString(snap)
             case "track", "subject_tracker":
                 let tracker = try await handler.configureSubjectTracker(obj)
@@ -1067,6 +1246,9 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
 
             case "set_viewfinder_controls":
                 text = encodeToString(try await handler.updateViewfinderTools(arguments))
+
+            case "configure_app_settings":
+                text = encodeToString(try await handler.configureAppSettings(arguments))
 
             case "update_stereo_calibration":
                 text = encodeToString(try await handler.updateCalibration(arguments))
@@ -1394,6 +1576,31 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
             title: "Pause or Resume Active Recording",
             description: "Pause an active spatial video recording or resume a paused recording into the same seamless MV-HEVC clip.",
             properties: [:],
+            required: [],
+            readOnly: false
+        ),
+        toolSchema(
+            name: "configure_app_settings",
+            title: "Configure In-App Settings (Display, Cooling, Language, Quality, Storage)",
+            description: "Adjust any Camera Duo in-app setting: language, screen/preview brightness, OLED blackout, auto-dim & auto-EIS cooling, double-knock/blow wake, Apple Safe guardrail mode, Smart Auto Quality / quality-heat ladder (0-3), bitrate, auto-save to Photos, save destination, stereo preview mode, or reset stereo calibration defaults.",
+            properties: [
+                "language": .object(["type": .string("string"), "enum": .array([.string("system"), .string("zh-Hant"), .string("en"), .string("ja"), .string("ko")])]),
+                "previewBrightness": .object(["type": .string("number"), "minimum": .number(0.0), "maximum": .number(1.0)]),
+                "screenBrightness": .object(["type": .string("number"), "minimum": .number(0.0), "maximum": .number(1.0)]),
+                "viewfinderBlackout": .object(["type": .string("boolean")]),
+                "autoDimScreenDuringRecording": .object(["type": .string("boolean")]),
+                "autoDisableEISForCooling": .object(["type": .string("boolean")]),
+                "doubleKnockToWakeEnabled": .object(["type": .string("boolean")]),
+                "blowToWakeEnabled": .object(["type": .string("boolean")]),
+                "appleNativeGuardrailMode": .object(["type": .string("boolean")]),
+                "autoQualityEnabled": .object(["type": .string("boolean")]),
+                "qualityLadderIndex": .object(["type": .string("integer"), "minimum": .number(0), "maximum": .number(3)]),
+                "bitrateMbps": .object(["type": .string("number"), "minimum": .number(10.0), "maximum": .number(100.0)]),
+                "autoSaveToPhotos": .object(["type": .string("boolean")]),
+                "saveDestination": .object(["type": .string("string"), "enum": .array([.string("photos-library"), .string("app-files"), .string("external-usb")])]),
+                "previewMode": .object(["type": .string("string"), "enum": .array([.string("sbs"), .string("anaglyph"), .string("left"), .string("right"), .string("split")])]),
+                "resetCalibrationDefaults": .object(["type": .string("boolean")])
+            ],
             required: [],
             readOnly: false
         ),
@@ -1768,6 +1975,34 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
                 inputSchema: { type: 'object', properties: {}, additionalProperties: false },
                 annotations: { title: 'Pause or Resume Recording', ...mutating },
                 execute: (_args, ctx) => callTool('pause_or_resume_recording', {}, ctx)
+              },
+              {
+                name: 'configure_app_settings',
+                description: 'Adjust Camera Duo in-app settings: language, screen/preview brightness, OLED blackout, auto-dim & EIS cooling, knock/blow wake, Apple Safe mode, quality ladder, bitrate, auto-save, preview mode, or calibration reset.',
+                inputSchema: {
+                  type: 'object',
+                  properties: {
+                    language: { type: 'string', enum: ['system', 'zh-Hant', 'en', 'ja', 'ko'] },
+                    previewBrightness: { type: 'number', minimum: 0, maximum: 1 },
+                    screenBrightness: { type: 'number', minimum: 0, maximum: 1 },
+                    viewfinderBlackout: { type: 'boolean' },
+                    autoDimScreenDuringRecording: { type: 'boolean' },
+                    autoDisableEISForCooling: { type: 'boolean' },
+                    doubleKnockToWakeEnabled: { type: 'boolean' },
+                    blowToWakeEnabled: { type: 'boolean' },
+                    appleNativeGuardrailMode: { type: 'boolean' },
+                    autoQualityEnabled: { type: 'boolean' },
+                    qualityLadderIndex: { type: 'integer', minimum: 0, maximum: 3 },
+                    bitrateMbps: { type: 'number', minimum: 10, maximum: 100 },
+                    autoSaveToPhotos: { type: 'boolean' },
+                    saveDestination: { type: 'string', enum: ['photos-library', 'app-files', 'external-usb'] },
+                    previewMode: { type: 'string', enum: ['sbs', 'anaglyph', 'left', 'right', 'split'] },
+                    resetCalibrationDefaults: { type: 'boolean' }
+                  },
+                  additionalProperties: false
+                },
+                annotations: { title: 'Configure In-App Settings', ...mutating },
+                execute: (args, ctx) => callTool('configure_app_settings', args, ctx)
               },
               {
                 name: 'request_write_unlock',

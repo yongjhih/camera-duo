@@ -178,6 +178,10 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public private(set) var previewTransitionScale: CGFloat = 1.0
     private var previewTransitionDismissTask: Task<Void, Never>?
     private var lastAppliedRouteASpatialEnabled: Bool?
+    /// Lazy unlock flag: stays `false` at default 1x so Portrait 1x <-> Landscape Spatial 1x rotation
+    /// NEVER triggers AVFoundation `beginConfiguration()` (100% silky live rotation + 0% record zoom-out!).
+    /// Flips to `true` lazily the moment the user requests non-1x zoom (0.5x/2x/3x) or Photo mode!
+    private var hasUnlockedRouteAZoomInNonSpatial: Bool = false
     @Published public private(set) var liveAudioLevelDB: Double = -60.0
     @Published public var previewMode: StereoPreviewMode = .sideBySide
     @Published public var bitrateMbps: Double
@@ -1275,11 +1279,20 @@ public final class SpatialCameraViewModel: ObservableObject {
         return true
     }
 
-    /// Keep `isSpatialVideoCaptureEnabled = false` during idle preview on Route A so BOTH Wide + Ultra-Wide
-    /// stay live simultaneously with ZERO `beginConfiguration()` black blink on Portrait <-> Landscape rotation!
-    /// `RouteASpatialCaptureEngine.startRecording()` enables native MV-HEVC right when recording begins.
+    /// Lazy Spatial Pre-Arming on Route A:
+    /// - Landscape 3D Spatial Video: ALWAYS `true` -> 0ms instant record start with ZERO zoom-out!
+    /// - Portrait 2D Video at default `1.0x`: stays `true` until user actually zooms (`0.5x`/`2x`/`3x`),
+    ///   so Portrait 1x <-> Landscape Spatial 1x rotation triggers ZERO `beginConfiguration()` (100% silky!).
+    /// - Photo mode or Portrait 2D after user requests non-1x zoom: `false` -> full 0.5x–3x hardware zoom!
     public var shouldEnableRouteASpatialVideo: Bool {
-        false
+        guard activeProfile.route == .routeANativeAPI else { return false }
+        if viewfinderTools.mediaKind == .spatialPhoto {
+            return false
+        }
+        if sessionController.isCapturingSpatial3D {
+            return true
+        }
+        return !hasUnlockedRouteAZoomInNonSpatial
     }
 
     /// Captures a fast ~1.5ms GPU-scaled 1:1 snapshot of the EXACT visible `AVCaptureVideoPreviewLayer`
@@ -1360,14 +1373,33 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func syncRouteASpatialVideoEnabledState() {
-        // When entering Route A / Apple Safe Spatial 3D, smoothly ramp live hardware zoom to 1.0x
-        // via Apple's native Dual-Wide optical ramp — ZERO session reconfiguration, ZERO black blink!
+        let previousZoom = viewfinderTools.zoomFactor
+        if sessionController.isCapturingSpatial3D && viewfinderTools.mediaKind == .spatialVideo {
+            hasUnlockedRouteAZoomInNonSpatial = false
+        }
         if !supportsManualZoom && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
             viewfinderTools.setZoomFactor(1.0)
             dynamicEISLock.lock()
             cachedUserZoomForMotion = 1.0
             dynamicEISLock.unlock()
-            syncHardwareOpticalControls(debounced: false, animateZoom: true)
+        }
+        guard activeProfile.route == .routeANativeAPI, !isFakeCameraActive else { return }
+        let wantSpatial = shouldEnableRouteASpatialVideo
+        guard lastAppliedRouteASpatialEnabled != wantSpatial else { return }
+        lastAppliedRouteASpatialEnabled = wantSpatial
+        beginPreviewTransitionSnapshot(
+            fromZoom: previousZoom,
+            toZoom: viewfinderTools.zoomFactor,
+            maxHoldSeconds: 0.75
+        )
+        routeAEngine.setSpatialVideoEnabled(
+            wantSpatial,
+            restoreZoomFactor: viewfinderTools.zoomFactor
+        ) { [weak self] in
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 40_000_000)
+                self?.endPreviewTransitionSnapshot()
+            }
         }
     }
 
@@ -1421,6 +1453,11 @@ public final class SpatialCameraViewModel: ObservableObject {
         let before = viewfinderTools.zoomFactor
         viewfinderTools.setZoomFactor(clampedInput)
         guard viewfinderTools.zoomFactor != before else { return }
+        // Lazily unlock Route A Dual-Wide zoom the first time the user zooms away from 1.0x in non-spatial mode
+        if activeProfile.route == .routeANativeAPI && !sessionController.isCapturingSpatial3D && abs(viewfinderTools.zoomFactor - 1.0) > 0.01 && !hasUnlockedRouteAZoomInNonSpatial {
+            hasUnlockedRouteAZoomInNonSpatial = true
+            syncRouteASpatialVideoEnabledState()
+        }
         dynamicEISLock.lock()
         cachedUserZoomForMotion = viewfinderTools.zoomFactor
         dynamicEISLock.unlock()
@@ -2166,19 +2203,10 @@ public final class SpatialCameraViewModel: ObservableObject {
                         baseMbps: activeProfile.targetBitrateMbps,
                         thermalLevel: sessionController.thermalLevel
                     )
-                    if sessionController.orientation.isHorizontalStereoAligned {
-                        beginPreviewTransitionSnapshot(maxHoldSeconds: 0.60)
-                    }
                     routeAEngine.startRecording(
                         to: outputURL,
                         orientation: sessionController.orientation,
-                        targetBitrateMbps: thermalSafeRouteABitrate,
-                        onLiveFrameReady: { [weak self] in
-                            Task { @MainActor [weak self] in
-                                try? await Task.sleep(nanoseconds: 40_000_000)
-                                self?.endPreviewTransitionSnapshot()
-                            }
-                        }
+                        targetBitrateMbps: thermalSafeRouteABitrate
                     ) { [weak self] result in
                         Task { @MainActor in
                             self?.handleFinishedClip(result: result)
@@ -2257,9 +2285,6 @@ public final class SpatialCameraViewModel: ObservableObject {
 
         switch activeProfile.route {
         case .routeANativeAPI:
-            if sessionController.isCapturingSpatial3D {
-                beginPreviewTransitionSnapshot(maxHoldSeconds: 0.45)
-            }
             routeAEngine.stopRecording()
         case .routeBCustomMultiCam:
             Task {
@@ -2403,12 +2428,59 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     /// Rich live state snapshot for MCP `get_camera_state` and all mutating MCP tool responses.
     public func makeMCPAppStateSnapshot() -> MCPAppStateSnapshot {
+        if !UIDevice.current.isBatteryMonitoringEnabled {
+            UIDevice.current.isBatteryMonitoringEnabled = true
+        }
         let phaseString: String = {
             switch viewfinderPowerSavePhase {
             case .awake: return "awake"
             case .dimming: return "dimming"
             case .alwaysOn: return "alwaysOn"
             }
+        }()
+        let batteryStateString: String = {
+            switch UIDevice.current.batteryState {
+            case .charging: return "charging"
+            case .full: return "full"
+            case .unplugged: return "unplugged"
+            default: return "unknown"
+            }
+        }()
+        let rawBattery = Double(UIDevice.current.batteryLevel)
+        let roundedBattery = rawBattery >= 0 ? (rawBattery * 100.0).rounded() / 100.0 : -1.0
+        let screenBright = (Double(UIScreen.main.brightness) * 1000.0).rounded() / 1000.0
+        let isRouteA = activeProfile.route == .routeANativeAPI
+        let exposureMetrics = isRouteA
+            ? routeAEngine.currentAmbientExposureMetrics()
+            : routeBEngine.currentAmbientExposureMetrics()
+        let liveLensPos = (isRouteA
+            ? routeAEngine.currentLensPosition()
+            : routeBEngine.currentWideLensPosition()) ?? viewfinderTools.manualLensPosition
+        let focusModeStr: String = {
+            if viewfinderTools.isFocusLocked { return "locked-manual" }
+            if viewfinderTools.isAEAFLocked { return "aeaf-locked" }
+            if subjectTracker.isEnabled && (subjectTracker.isUserPinned || subjectTracker.activeTarget != nil) {
+                return "tracked-continuous-af"
+            }
+            return "continuous-af"
+        }()
+        let meteringModeStr: String = {
+            if cinemaControls.isManualExposure { return "manual-cinema" }
+            if viewfinderTools.isAEAFLocked { return "aeaf-locked" }
+            if subjectTracker.isEnabled && (subjectTracker.isUserPinned || subjectTracker.activeTarget != nil) {
+                return "tracked-subject-ae"
+            }
+            return "center-weighted-continuous"
+        }()
+        let activeLensStr: String = {
+            if sessionController.isCapturingSpatial3D && viewfinderTools.zoomFactor >= 0.99 {
+                return isRouteA ? "dual-wide-spatial-3d" : "multicam-wide+ultrawide-3d"
+            }
+            if viewfinderTools.zoomFactor < 0.99 { return "ultra-wide-0.5x" }
+            if viewfinderTools.zoomFactor >= 1.95 {
+                return String(format: "wide-%.1fx", viewfinderTools.zoomFactor)
+            }
+            return "wide-1x"
         }()
         return MCPAppStateSnapshot(
             controller: sessionController,
@@ -2417,11 +2489,40 @@ public final class SpatialCameraViewModel: ObservableObject {
             clipCount: recordedClips.count,
             appleNativeGuardrailMode: isAppleNativeGuardrailMode,
             previewBrightness: viewfinderPreviewBrightness,
+            screenBrightness: screenBright,
             viewfinderPowerSavePhase: phaseString,
+            isPreviewBlackoutActive: isPreviewLayerHiddenForPowerSaving,
+            isIdleTimerDisabled: UIApplication.shared.isIdleTimerDisabled,
+            autoDimScreenDuringRecording: autoDimScreenDuringRecording,
+            autoDisableEISForCooling: autoDisableEISForCooling,
             doubleKnockToWakeEnabled: doubleKnockToWakeEnabled,
             blowToWakeEnabled: blowToWakeEnabled,
+            autoSaveToPhotos: autoSaveToPhotos,
+            isAutoQualityEnabled: isAutoQualityEnabled,
+            qualityLadderIndex: qualityLadderIndex,
+            language: language.rawValue,
+            batteryLevel: roundedBattery,
+            batteryState: batteryStateString,
+            isLowPowerModeEnabled: ProcessInfo.processInfo.isLowPowerModeEnabled,
+            supportsManualZoom: supportsManualZoom,
+            supportsUltraWideZoom: supportsUltraWideZoom,
+            isRouteASpatialCaptureEnabled: routeAEngine.isSpatialCaptureEnabledNow,
+            isRouteASpatialCaptureSupported: routeAEngine.isSpatialCaptureSupportedNow,
             isDocked: dockKitState.isDocked,
             dynamicEISMarginPercent: activeDynamicEIS.marginPercent,
+            subjectTrackingEnabled: subjectTracker.isEnabled,
+            isSubjectPinned: subjectTracker.isUserPinned,
+            activeTrackedSubject: subjectTracker.activeTarget?.regionKind.rawValue,
+            hudTiltDegrees: continuousTiltDegrees,
+            activeLens: activeLensStr,
+            focusMode: focusModeStr,
+            liveLensPosition: (liveLensPos * 1000.0).rounded() / 1000.0,
+            meteringMode: meteringModeStr,
+            liveISO: exposureMetrics?.iso,
+            liveExposureDurationSeconds: exposureMetrics?.exposureSeconds,
+            lensApertureFNumber: exposureMetrics?.lensAperture,
+            ambientLightLevel: ambientLightLevel.rawValue,
+            cameraHardwareSuspended: isCameraSuspendedForPowerSaving,
             mcpWriteUnlocked: isMCPWriteUnlocked,
             mcpWriteUnlockRemainingSeconds: mcpWriteUnlockRemainingSeconds
         )
@@ -3402,7 +3503,8 @@ public final class SpatialCameraViewModel: ObservableObject {
             _ = fakeCameraEngine.stepFrameSynchronously()
             return fakeCameraEngine.latestPreviewJPEG()
         }
-        let activeBuffer: CVPixelBuffer? = activeProfile.route == .routeANativeAPI
+        let isRouteA = activeProfile.route == .routeANativeAPI
+        let activeBuffer: CVPixelBuffer? = isRouteA
             ? routeAEngine.latestCapturedBuffer()
             : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
         guard let buffer = activeBuffer else {
@@ -3415,7 +3517,17 @@ public final class SpatialCameraViewModel: ObservableObject {
         case .landscapeLeft: cgOrientation = .up
         case .landscapeRight: cgOrientation = .down
         }
-        let ci = CIImage(cvPixelBuffer: buffer).oriented(cgOrientation)
+        var ci = CIImage(cvPixelBuffer: buffer)
+        // Strip Apple Spatial EIS clamped overscan margins so remote MCP preview matches the clean viewfinder!
+        if isRouteA, routeAEngine.isSpatialCaptureEnabledNow {
+            let insetX = ci.extent.width * 0.08
+            let insetY = ci.extent.height * 0.08
+            let cleanRect = ci.extent.insetBy(dx: insetX, dy: insetY)
+            if cleanRect.width > 16, cleanRect.height > 16 {
+                ci = ci.cropped(to: cleanRect)
+            }
+        }
+        ci = ci.oriented(cgOrientation)
         let scale = min(1.0, 640.0 / max(1.0, max(ci.extent.width, ci.extent.height)))
         let scaled = ci.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
         guard let cg = previewCIContext.createCGImage(scaled, from: scaled.extent) else { return nil }
@@ -4406,12 +4518,7 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
                 preset = preset.withBitrateMbps(customBitrateMbps)
             }
             vm.selectProfile(preset)
-            return MCPAppStateSnapshot(
-                controller: vm.sessionController,
-                tools: vm.viewfinderTools,
-                previewMode: vm.previewMode,
-                clipCount: vm.recordedClips.count
-            )
+            return vm.makeMCPAppStateSnapshot()
         }
     }
 
@@ -4484,8 +4591,54 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
             if let blowWake = patch["blowToWakeEnabled"]?.boolValue {
                 vm.blowToWakeEnabled = blowWake
             }
+            if let screenB = patch["screenBrightness"]?.doubleValue {
+                UIScreen.main.brightness = CGFloat(min(max(screenB, 0.02), 1.0))
+            }
+            if let autoDim = patch["autoDimScreenDuringRecording"]?.boolValue {
+                vm.autoDimScreenDuringRecording = autoDim
+            }
+            if let autoEIS = patch["autoDisableEISForCooling"]?.boolValue {
+                vm.autoDisableEISForCooling = autoEIS
+            }
+            if let autoSave = patch["autoSaveToPhotos"]?.boolValue {
+                vm.autoSaveToPhotos = autoSave
+            }
+            if let langRaw = patch["language"]?.stringValue,
+               let lang = CameraDuoLanguage.fromCode(langRaw) {
+                vm.language = lang
+            }
+            if let autoQual = patch["autoQualityEnabled"]?.boolValue {
+                if autoQual {
+                    vm.enableSmartAutoQuality()
+                } else {
+                    vm.setQualityLadderIndex(vm.qualityLadderIndex)
+                }
+            }
+            if let ladderIdx = patch["qualityLadderIndex"]?.intValue {
+                vm.setQualityLadderIndex(ladderIdx)
+            }
+            if let mbps = patch["bitrateMbps"]?.doubleValue {
+                vm.updateBitrate(mbps)
+            }
+            if let modeRaw = patch["previewMode"]?.stringValue?.lowercased() {
+                switch modeRaw {
+                case "sbs", "sidebyside": vm.previewMode = .sideBySide
+                case "anaglyph": vm.previewMode = .anaglyphRedCyan
+                case "left": vm.previewMode = .leftEyeOnly
+                case "right": vm.previewMode = .rightEyeOnly
+                case "split": vm.previewMode = .splitCompare
+                default: break
+                }
+            }
+            if patch["resetCalibrationDefaults"]?.boolValue == true {
+                vm.calibration = .iPhone15ProDefault
+            }
             return vm.makeMCPAppStateSnapshot()
         }
+    }
+
+    func configureAppSettings(_ patch: [String: MCPJSONValue]) async throws -> MCPAppStateSnapshot {
+        try await updateViewfinderTools(patch)
     }
 
     func updateCalibration(_ patch: [String: MCPJSONValue]) async throws -> StereoCalibrationProfile {
@@ -4521,12 +4674,7 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
                 throw CameraDuoMCPError.actionBlocked(reason)
             }
             vm.startRecording()
-            return MCPAppStateSnapshot(
-                controller: vm.sessionController,
-                tools: vm.viewfinderTools,
-                previewMode: vm.previewMode,
-                clipCount: vm.recordedClips.count
-            )
+            return vm.makeMCPAppStateSnapshot()
         }
     }
 
@@ -4536,12 +4684,7 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
                 throw CameraDuoMCPError.actionBlocked("Camera controller unavailable")
             }
             vm.stopRecording()
-            return MCPAppStateSnapshot(
-                controller: vm.sessionController,
-                tools: vm.viewfinderTools,
-                previewMode: vm.previewMode,
-                clipCount: vm.recordedClips.count
-            )
+            return vm.makeMCPAppStateSnapshot()
         }
     }
 
@@ -4612,12 +4755,7 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
                 throw CameraDuoMCPError.actionBlocked("Camera controller unavailable")
             }
             vm.setZoomFactor(zoom)
-            return MCPAppStateSnapshot(
-                controller: vm.sessionController,
-                tools: vm.viewfinderTools,
-                previewMode: vm.previewMode,
-                clipCount: vm.recordedClips.count
-            )
+            return vm.makeMCPAppStateSnapshot()
         }
     }
 
@@ -4725,12 +4863,7 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
                 throw CameraDuoMCPError.actionBlocked("Camera controller unavailable")
             }
             vm.togglePauseRecording()
-            return MCPAppStateSnapshot(
-                controller: vm.sessionController,
-                tools: vm.viewfinderTools,
-                previewMode: vm.previewMode,
-                clipCount: vm.recordedClips.count
-            )
+            return vm.makeMCPAppStateSnapshot()
         }
     }
 

@@ -43,8 +43,39 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
                     return nil
                 }
                 return try? Data(contentsOf: url)
+            },
+            staticFileProvider: { relativePath in
+                Self.loadStaticBundleAsset(relativePath: relativePath)
             }
         )
+    }
+
+    /// Serves any static MCP Page / WebMCP asset directly from `Bundle.main` via GET
+    /// (zero Swift edits needed when adding/updating `mcp.html`, `web/*.mjs`, JSON, CSS, or media files!).
+    private static func loadStaticBundleAsset(relativePath: String) -> (data: Data, contentType: String)? {
+        let trimmed = relativePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard !trimmed.isEmpty, !trimmed.contains(".."),
+              let resourceRoot = Bundle.main.resourceURL?.standardizedFileURL else {
+            return nil
+        }
+        let candidate = resourceRoot.appendingPathComponent(trimmed).standardizedFileURL
+        guard candidate.path.hasPrefix(resourceRoot.path + "/"),
+              let data = try? Data(contentsOf: candidate) else {
+            return nil
+        }
+        let ext = candidate.pathExtension.lowercased()
+        let contentType: String
+        switch ext {
+        case "html", "htm": contentType = "text/html; charset=utf-8"
+        case "mjs", "js": contentType = "text/javascript; charset=utf-8"
+        case "json": contentType = "application/json; charset=utf-8"
+        case "css": contentType = "text/css; charset=utf-8"
+        case "svg": contentType = "image/svg+xml"
+        case "png": contentType = "image/png"
+        case "jpg", "jpeg": contentType = "image/jpeg"
+        default: contentType = "application/octet-stream"
+        }
+        return (data, contentType)
     }
 
     public func start() throws {

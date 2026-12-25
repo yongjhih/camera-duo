@@ -290,10 +290,20 @@ final class MCPProtocolTests: XCTestCase {
 
         let (_, listBody) = await rpc(#"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#)
         if case .array(let tools)? = listBody?["result"]?.objectValue?["tools"] {
-            XCTAssertEqual(tools.count, 19)
+            XCTAssertEqual(tools.count, 20)
         } else {
             XCTFail("Expected tools array")
         }
+
+        // Verify configure_app_settings & rich telemetry fields (screenBrightness, isLandscape, activeLens, meteringMode)
+        let (_, settingsBody) = await rpc(#"{"jsonrpc":"2.0","id":301,"method":"tools/call","params":{"name":"configure_app_settings","arguments":{"autoDimScreenDuringRecording":false,"doubleKnockToWakeEnabled":true,"language":"zh-Hant"}}}"#)
+        XCTAssertEqual(settingsBody?["result"]?.objectValue?["isError"]?.boolValue, false)
+        let settingsText = settingsBody?["result"]?.objectValue?["content"]?.arrayValue?.first?.objectValue?["text"]?.stringValue ?? ""
+        XCTAssertTrue(settingsText.contains("\"screenBrightness\""))
+        XCTAssertTrue(settingsText.contains("\"isLandscape\""))
+        XCTAssertTrue(settingsText.contains("\"activeLens\""))
+        XCTAssertTrue(settingsText.contains("\"equivalentFocalLengthMm\""))
+        XCTAssertTrue(settingsText.contains("\"meteringMode\""))
 
         // Read tools
         for toolName in ["get_camera_state", "list_capture_profiles", "list_recorded_clips", "get_calibration", "get_dockkit_status"] {
