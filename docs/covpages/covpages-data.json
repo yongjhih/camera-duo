@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-25T06:44:04.344Z",
+  "generatedAt": "2026-12-25T09:27:13.686Z",
   "currentCommit": {
+    "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+    "shortSha": "b037ff0",
+    "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+    "author": "yongjhih",
+    "date": "2026-12-25T09:27:13.625Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "2f896169820d7cd17416c9b81c0f011d5a11a553",
     "shortSha": "2f89616",
     "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
@@ -13,25 +21,17 @@
     "date": "2026-12-25T06:44:04.306Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "3fd8bbc1f0cf2191a274ff53850fd423e401cf65",
-    "shortSha": "3fd8bbc",
-    "message": "feat(spatial): DockKit-only auto Route B, 4s steady 1-tap 4K prompt & tracking-first product mission",
-    "author": "yongjhih",
-    "date": "2026-12-25T06:18:44.507Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.01,
+    "linesPct": -0.01,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 6249,
-      "covered": 5645,
-      "skipped": 604,
-      "pct": 90.33
+      "covered": 5644,
+      "skipped": 605,
+      "pct": 90.32
     },
     "functions": {
       "total": 834,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 6249,
-        "covered": 5645,
-        "skipped": 604,
-        "pct": 90.33
+        "covered": 5644,
+        "skipped": 605,
+        "pct": 90.32
       },
       "functions": {
         "total": 834,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 6249,
-        "covered": 5645,
-        "skipped": 604,
-        "pct": 90.33
+        "covered": 5644,
+        "skipped": 605,
+        "pct": 90.32
       },
       "functions": {
         "total": 834,
@@ -100,9 +100,9 @@
       "name": "CameraDuoCore",
       "lines": {
         "total": 6249,
-        "covered": 5645,
-        "skipped": 604,
-        "pct": 90.33
+        "covered": 5644,
+        "skipped": 605,
+        "pct": 90.32
       },
       "functions": {
         "total": 834,
@@ -4975,9 +4975,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1141,
-        "covered": 1043,
-        "skipped": 98,
-        "pct": 91.41
+        "covered": 1042,
+        "skipped": 99,
+        "pct": 91.32
       },
       "functions": {
         "total": 74,
@@ -4993,25 +4993,25 @@
       },
       "lineDetails": {
         "17": {
-          "hits": 98
+          "hits": 97
         },
         "18": {
-          "hits": 98
+          "hits": 97
         },
         "19": {
-          "hits": 98
+          "hits": 97
         },
         "20": {
-          "hits": 98
+          "hits": 97
         },
         "21": {
-          "hits": 98
+          "hits": 97
         },
         "22": {
-          "hits": 98
+          "hits": 97
         },
         "23": {
-          "hits": 98
+          "hits": 97
         },
         "26": {
           "hits": 3
@@ -5146,16 +5146,16 @@
           "hits": 2
         },
         "71": {
-          "hits": 90
+          "hits": 89
         },
         "72": {
-          "hits": 90
+          "hits": 89
         },
         "73": {
-          "hits": 82
+          "hits": 81
         },
         "74": {
-          "hits": 82
+          "hits": 81
         },
         "75": {
           "hits": 8
@@ -5173,25 +5173,25 @@
           "hits": 8
         },
         "96": {
-          "hits": 119
+          "hits": 118
         },
         "97": {
-          "hits": 119
+          "hits": 118
         },
         "98": {
-          "hits": 119
+          "hits": 118
         },
         "99": {
-          "hits": 119
+          "hits": 118
         },
         "100": {
-          "hits": 119
+          "hits": 118
         },
         "101": {
-          "hits": 119
+          "hits": 118
         },
         "102": {
-          "hits": 119
+          "hits": 118
         },
         "104": {
           "hits": 1
@@ -5299,31 +5299,31 @@
           "hits": 568
         },
         "151": {
-          "hits": 1944
+          "hits": 1941
         },
         "152": {
-          "hits": 1944
+          "hits": 1941
         },
         "153": {
-          "hits": 1944
+          "hits": 1941
         },
         "154": {
-          "hits": 1944
+          "hits": 1941
         },
         "155": {
-          "hits": 1944
+          "hits": 1941
         },
         "156": {
-          "hits": 1944
+          "hits": 1941
         },
         "157": {
-          "hits": 1944
+          "hits": 1941
         },
         "158": {
-          "hits": 1944
+          "hits": 1941
         },
         "159": {
-          "hits": 1944
+          "hits": 1941
         },
         "160": {
           "hits": 1944
@@ -5383,10 +5383,10 @@
           "hits": 433
         },
         "184": {
-          "hits": 18446744073709552000
+          "hits": 433
         },
         "185": {
-          "hits": 18446744073709552000
+          "hits": 0
         },
         "186": {
           "hits": 433
@@ -5785,25 +5785,25 @@
           "hits": 7
         },
         "461": {
-          "hits": 96
+          "hits": 95
         },
         "462": {
-          "hits": 96
+          "hits": 95
         },
         "463": {
           "hits": 1
         },
         "464": {
-          "hits": 95
+          "hits": 94
         },
         "465": {
-          "hits": 95
+          "hits": 94
         },
         "466": {
-          "hits": 95
+          "hits": 94
         },
         "467": {
-          "hits": 95
+          "hits": 94
         },
         "468": {
           "hits": 1
@@ -5857,10 +5857,10 @@
           "hits": 1
         },
         "485": {
-          "hits": 95
+          "hits": 94
         },
         "486": {
-          "hits": 95
+          "hits": 94
         },
         "487": {
           "hits": 1
@@ -5872,10 +5872,10 @@
           "hits": 1
         },
         "490": {
-          "hits": 95
+          "hits": 94
         },
         "491": {
-          "hits": 95
+          "hits": 94
         },
         "492": {
           "hits": 2
@@ -5947,10 +5947,10 @@
           "hits": 1
         },
         "515": {
-          "hits": 95
+          "hits": 94
         },
         "516": {
-          "hits": 95
+          "hits": 94
         },
         "517": {
           "hits": 1
@@ -5989,10 +5989,10 @@
           "hits": 1
         },
         "529": {
-          "hits": 95
+          "hits": 94
         },
         "530": {
-          "hits": 95
+          "hits": 94
         },
         "531": {
           "hits": 2
@@ -6055,10 +6055,10 @@
           "hits": 0
         },
         "551": {
-          "hits": 95
+          "hits": 94
         },
         "552": {
-          "hits": 95
+          "hits": 94
         },
         "553": {
           "hits": 1
@@ -6076,10 +6076,10 @@
           "hits": 1
         },
         "558": {
-          "hits": 95
+          "hits": 94
         },
         "559": {
-          "hits": 95
+          "hits": 94
         },
         "560": {
           "hits": 4
@@ -6106,10 +6106,10 @@
           "hits": 3
         },
         "568": {
-          "hits": 95
+          "hits": 94
         },
         "569": {
-          "hits": 95
+          "hits": 94
         },
         "570": {
           "hits": 1
@@ -6133,10 +6133,10 @@
           "hits": 1
         },
         "577": {
-          "hits": 95
+          "hits": 94
         },
         "578": {
-          "hits": 95
+          "hits": 94
         },
         "579": {
           "hits": 2
@@ -6184,10 +6184,10 @@
           "hits": 1
         },
         "594": {
-          "hits": 95
+          "hits": 94
         },
         "595": {
-          "hits": 95
+          "hits": 94
         },
         "596": {
           "hits": 79
@@ -6214,10 +6214,10 @@
           "hits": 78
         },
         "604": {
-          "hits": 95
+          "hits": 94
         },
         "605": {
-          "hits": 95
+          "hits": 94
         },
         "606": {
           "hits": 1
@@ -6235,10 +6235,10 @@
           "hits": 1
         },
         "611": {
-          "hits": 95
+          "hits": 94
         },
         "612": {
-          "hits": 95
+          "hits": 94
         },
         "624": {
           "hits": 3
@@ -6874,46 +6874,46 @@
           "hits": 8
         },
         "839": {
-          "hits": 83
+          "hits": 82
         },
         "840": {
-          "hits": 83
+          "hits": 82
         },
         "841": {
-          "hits": 83
+          "hits": 82
         },
         "842": {
-          "hits": 83
+          "hits": 82
         },
         "843": {
-          "hits": 83
+          "hits": 82
         },
         "844": {
           "hits": 3
         },
         "845": {
-          "hits": 83
+          "hits": 82
         },
         "846": {
-          "hits": 83
+          "hits": 82
         },
         "847": {
           "hits": 1
         },
         "848": {
-          "hits": 83
+          "hits": 82
         },
         "849": {
-          "hits": 83
+          "hits": 82
         },
         "850": {
           "hits": 1
         },
         "851": {
-          "hits": 83
+          "hits": 82
         },
         "852": {
-          "hits": 83
+          "hits": 82
         },
         "853": {
           "hits": 2
@@ -6958,67 +6958,67 @@
           "hits": 2
         },
         "867": {
-          "hits": 83
+          "hits": 82
         },
         "868": {
-          "hits": 83
+          "hits": 82
         },
         "869": {
-          "hits": 46
+          "hits": 45
         },
         "870": {
           "hits": 0
         },
         "871": {
-          "hits": 46
+          "hits": 45
         },
         "872": {
-          "hits": 46
+          "hits": 45
         },
         "873": {
-          "hits": 46
+          "hits": 45
         },
         "874": {
-          "hits": 83
+          "hits": 82
         },
         "875": {
-          "hits": 83
+          "hits": 82
         },
         "876": {
           "hits": 5
         },
         "877": {
-          "hits": 83
+          "hits": 82
         },
         "878": {
-          "hits": 83
+          "hits": 82
         },
         "879": {
           "hits": 1
         },
         "880": {
-          "hits": 83
+          "hits": 82
         },
         "881": {
-          "hits": 83
+          "hits": 82
         },
         "882": {
           "hits": 2
         },
         "883": {
-          "hits": 83
+          "hits": 82
         },
         "884": {
-          "hits": 83
+          "hits": 82
         },
         "885": {
           "hits": 2
         },
         "886": {
-          "hits": 83
+          "hits": 82
         },
         "887": {
-          "hits": 83
+          "hits": 82
         },
         "888": {
           "hits": 3
@@ -7051,28 +7051,28 @@
           "hits": 2
         },
         "898": {
-          "hits": 83
+          "hits": 82
         },
         "899": {
-          "hits": 83
+          "hits": 82
         },
         "900": {
           "hits": 3
         },
         "901": {
-          "hits": 83
+          "hits": 82
         },
         "902": {
-          "hits": 83
+          "hits": 82
         },
         "903": {
           "hits": 4
         },
         "904": {
-          "hits": 83
+          "hits": 82
         },
         "905": {
-          "hits": 83
+          "hits": 82
         },
         "906": {
           "hits": 4
@@ -7087,10 +7087,10 @@
           "hits": 4
         },
         "910": {
-          "hits": 83
+          "hits": 82
         },
         "911": {
-          "hits": 83
+          "hits": 82
         },
         "912": {
           "hits": 1
@@ -7105,28 +7105,28 @@
           "hits": 1
         },
         "916": {
-          "hits": 83
+          "hits": 82
         },
         "917": {
-          "hits": 83
+          "hits": 82
         },
         "918": {
           "hits": 1
         },
         "919": {
-          "hits": 83
+          "hits": 82
         },
         "920": {
-          "hits": 83
+          "hits": 82
         },
         "921": {
           "hits": 1
         },
         "922": {
-          "hits": 83
+          "hits": 82
         },
         "923": {
-          "hits": 83
+          "hits": 82
         },
         "924": {
           "hits": 1
@@ -7135,49 +7135,49 @@
           "hits": 1
         },
         "926": {
-          "hits": 83
+          "hits": 82
         },
         "927": {
-          "hits": 83
+          "hits": 82
         },
         "928": {
           "hits": 1
         },
         "929": {
-          "hits": 83
+          "hits": 82
         },
         "930": {
-          "hits": 83
+          "hits": 82
         },
         "931": {
           "hits": 1
         },
         "932": {
-          "hits": 83
+          "hits": 82
         },
         "933": {
-          "hits": 81
+          "hits": 80
         },
         "934": {
-          "hits": 81
+          "hits": 80
         },
         "935": {
-          "hits": 81
+          "hits": 80
         },
         "936": {
-          "hits": 81
+          "hits": 80
         },
         "937": {
-          "hits": 81
+          "hits": 80
         },
         "938": {
-          "hits": 81
+          "hits": 80
         },
         "939": {
-          "hits": 81
+          "hits": 80
         },
         "940": {
-          "hits": 83
+          "hits": 82
         },
         "941": {
           "hits": 2
@@ -8291,7 +8291,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV6method4path5query7headers4bodyACSS_SSSDyS2SGAI10Foundation4DataVtcfC",
           "line": 17,
-          "hits": 98
+          "hits": 97
         },
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV5parseyACSg10Foundation4DataVFZ",
@@ -8311,12 +8311,12 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV11bearerTokenSSSgvg",
           "line": 71,
-          "hits": 90
+          "hits": 89
         },
         {
           "name": "$s13CameraDuoCore15MCPHTTPResponseV10statusCode12reasonPhrase11contentType4body12extraHeadersACSi_S2S10Foundation4DataVSDyS2SGtcfC",
           "line": 96,
-          "hits": 119
+          "hits": 118
         },
         {
           "name": "$s13CameraDuoCore15MCPHTTPResponseV9serialize10Foundation4DataVyF",
@@ -8336,7 +8336,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 151,
-          "hits": 1944
+          "hits": 1941
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
@@ -8496,7 +8496,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF",
           "line": 461,
-          "hits": 96
+          "hits": 95
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC10handleHTTPyAA15MCPHTTPResponseVAA14MCPHTTPRequestVYaF10Foundation4DataVyKXEfu_",
@@ -8571,7 +8571,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC16dispatchToolCall33_5B5962CB85BE1DF69E53F8C0180B9BC3LL4name9argumentsAA12MCPJSONValueOSS_SDySSAIGtYaF",
           "line": 839,
-          "hits": 83
+          "hits": 82
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC16dispatchToolCall33_5B5962CB85BE1DF69E53F8C0180B9BC3LL4name9argumentsAA12MCPJSONValueOSS_SDySSAIGtYaFSbAA21SpatialCaptureProfileVXEfU_",
@@ -34789,11 +34789,434 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+        "shortSha": "b037ff0",
+        "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+        "author": "yongjhih",
+        "date": "2026-12-25T09:27:13.625Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 6249,
+          "covered": 5644,
+          "skipped": 605,
+          "pct": 90.32
+        },
+        "functions": {
+          "total": 834,
+          "covered": 702,
+          "skipped": 132,
+          "pct": 84.17
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 6249,
+            "covered": 5644,
+            "skipped": 605,
+            "pct": 90.32
+          },
+          "functions": {
+            "total": 834,
+            "covered": 702,
+            "skipped": 132,
+            "pct": 84.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 6249,
+            "covered": 5644,
+            "skipped": 605,
+            "pct": 90.32
+          },
+          "functions": {
+            "total": 834,
+            "covered": 702,
+            "skipped": 132,
+            "pct": 84.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 6249,
+            "covered": 5644,
+            "skipped": 605,
+            "pct": 90.32
+          },
+          "functions": {
+            "total": 834,
+            "covered": 702,
+            "skipped": 132,
+            "pct": 84.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 394,
+            "covered": 352,
+            "skipped": 42,
+            "pct": 89.34
+          },
+          "functions": {
+            "total": 106,
+            "covered": 91,
+            "skipped": 15,
+            "pct": 85.85
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1141,
+            "covered": 1042,
+            "skipped": 99,
+            "pct": 91.32
+          },
+          "functions": {
+            "total": 74,
+            "covered": 47,
+            "skipped": 27,
+            "pct": 63.51
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 414,
+            "covered": 392,
+            "skipped": 22,
+            "pct": 94.69
+          },
+          "functions": {
+            "total": 62,
+            "covered": 59,
+            "skipped": 3,
+            "pct": 95.16
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/b0/37ff07c10655a200e7a06bbd6fe536aa7080e5.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/b0/37ff07c10655a200e7a06bbd6fe536aa7080e5.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "2f896169820d7cd17416c9b81c0f011d5a11a553"
+      "main": "b037ff07c10655a200e7a06bbd6fe536aa7080e5"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -35280,6 +35703,19 @@
         "branchesPct": 100,
         "linesCovered": 5645,
         "linesTotal": 6249
+      },
+      {
+        "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+        "shortSha": "b037ff0",
+        "date": "2026-12-25T09:27:13.625Z",
+        "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 90.32,
+        "functionsPct": 84.17,
+        "branchesPct": 100,
+        "linesCovered": 5644,
+        "linesTotal": 6249
       }
     ],
     "folders": {
@@ -35758,6 +36194,19 @@
           "branchesPct": 100,
           "linesCovered": 5645,
           "linesTotal": 6249
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.32,
+          "functionsPct": 84.17,
+          "branchesPct": 100,
+          "linesCovered": 5644,
+          "linesTotal": 6249
         }
       ],
       "Sources": [
@@ -36234,6 +36683,19 @@
           "functionsPct": 84.17,
           "branchesPct": 100,
           "linesCovered": 5645,
+          "linesTotal": 6249
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.32,
+          "functionsPct": 84.17,
+          "branchesPct": 100,
+          "linesCovered": 5644,
           "linesTotal": 6249
         }
       ],
@@ -36713,6 +37175,19 @@
           "functionsPct": 84.17,
           "branchesPct": 100,
           "linesCovered": 5645,
+          "linesTotal": 6249
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.32,
+          "functionsPct": 84.17,
+          "branchesPct": 100,
+          "linesCovered": 5644,
           "linesTotal": 6249
         }
       ]
@@ -39350,6 +39825,19 @@
           "branchesPct": 100,
           "linesCovered": 352,
           "linesTotal": 394
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.34,
+          "functionsPct": 85.85,
+          "branchesPct": 100,
+          "linesCovered": 352,
+          "linesTotal": 394
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -39592,6 +40080,19 @@
           "shortSha": "2f89616",
           "date": "2026-12-25T06:44:04.306Z",
           "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -39848,6 +40349,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -40090,6 +40604,19 @@
           "shortSha": "2f89616",
           "date": "2026-12-25T06:44:04.306Z",
           "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -40346,6 +40873,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -40595,6 +41135,19 @@
           "branchesPct": 100,
           "linesCovered": 1043,
           "linesTotal": 1141
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.32,
+          "functionsPct": 63.51,
+          "branchesPct": 100,
+          "linesCovered": 1042,
+          "linesTotal": 1141
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -40837,6 +41390,19 @@
           "shortSha": "2f89616",
           "date": "2026-12-25T06:44:04.306Z",
           "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -41093,6 +41659,19 @@
           "branchesPct": 100,
           "linesCovered": 392,
           "linesTotal": 414
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.69,
+          "functionsPct": 95.16,
+          "branchesPct": 100,
+          "linesCovered": 392,
+          "linesTotal": 414
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -41335,6 +41914,19 @@
           "shortSha": "2f89616",
           "date": "2026-12-25T06:44:04.306Z",
           "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -41591,6 +42183,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -41833,6 +42438,19 @@
           "shortSha": "2f89616",
           "date": "2026-12-25T06:44:04.306Z",
           "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -42089,6 +42707,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -42331,6 +42962,19 @@
           "shortSha": "2f89616",
           "date": "2026-12-25T06:44:04.306Z",
           "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -42587,6 +43231,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -42771,6 +43428,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -42844,6 +43514,19 @@
           "shortSha": "2f89616",
           "date": "2026-12-25T06:44:04.306Z",
           "message": "fix(route-a): disable Auto-Macro lens jumps & lock DockKit follow without Auto-Zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
+        },
+        {
+          "sha": "b037ff07c10655a200e7a06bbd6fe536aa7080e5",
+          "shortSha": "b037ff0",
+          "date": "2026-12-25T09:27:13.625Z",
+          "message": "fix(route-a): enable cinematic stabilization so native Spatial Video MV-HEVC actually activates",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 92.6,
