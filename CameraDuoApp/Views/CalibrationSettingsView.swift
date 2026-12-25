@@ -60,6 +60,20 @@ struct CalibrationSettingsView: View {
                         HStack {
                             Text(viewModel.t(.previewBrightnessLabel))
                             Spacer()
+                            if viewModel.isPreviewBrightnessLocked {
+                                Button {
+                                    viewModel.unlockPreviewBrightnessToAuto()
+                                } label: {
+                                    Label(viewModel.t(.unlockAutoBrightnessAction), systemImage: "lock.fill")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(Color.black)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 3)
+                                        .background(CameraDuoTokens.accent, in: Capsule())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("settingsUnlockPreviewBrightnessButton")
+                            }
                             Text(viewModel.viewfinderPreviewBrightness <= 0.02 ? "AOD 0%" : "\(Int((viewModel.viewfinderPreviewBrightness * 100).rounded()))%")
                                 .font(.caption.monospacedDigit().weight(.semibold))
                                 .foregroundStyle(CameraDuoTokens.accent)

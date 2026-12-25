@@ -296,6 +296,7 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
     public let clipCount: Int
     public let appleNativeGuardrailMode: Bool
     public let previewBrightness: Double
+    public let isPreviewBrightnessLocked: Bool
     public let screenBrightness: Double
     public let viewfinderPowerSavePhase: String
     public let isPreviewBlackoutActive: Bool
@@ -334,6 +335,7 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         clipCount: Int,
         appleNativeGuardrailMode: Bool = false,
         previewBrightness: Double = 1.0,
+        isPreviewBrightnessLocked: Bool = false,
         screenBrightness: Double = 1.0,
         viewfinderPowerSavePhase: String = "awake",
         isPreviewBlackoutActive: Bool = false,
@@ -443,6 +445,7 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         self.clipCount = clipCount
         self.appleNativeGuardrailMode = appleNativeGuardrailMode
         self.previewBrightness = previewBrightness
+        self.isPreviewBrightnessLocked = isPreviewBrightnessLocked
         self.screenBrightness = screenBrightness
         self.viewfinderPowerSavePhase = viewfinderPowerSavePhase
         self.isPreviewBlackoutActive = isPreviewBlackoutActive
@@ -1592,6 +1595,7 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
             properties: [
                 "language": .object(["type": .string("string"), "enum": .array([.string("system"), .string("zh-Hant"), .string("en"), .string("ja"), .string("ko")])]),
                 "previewBrightness": .object(["type": .string("number"), "minimum": .number(0.0), "maximum": .number(1.0)]),
+                "previewBrightnessLocked": .object(["type": .string("boolean")]),
                 "screenBrightness": .object(["type": .string("number"), "minimum": .number(0.0), "maximum": .number(1.0)]),
                 "viewfinderBlackout": .object(["type": .string("boolean")]),
                 "blackoutScreenLocked": .object(["type": .string("boolean")]),
@@ -1992,6 +1996,7 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
                   properties: {
                     language: { type: 'string', enum: ['system', 'zh-Hant', 'en', 'ja', 'ko'] },
                     previewBrightness: { type: 'number', minimum: 0, maximum: 1 },
+                    previewBrightnessLocked: { type: 'boolean' },
                     screenBrightness: { type: 'number', minimum: 0, maximum: 1 },
                     viewfinderBlackout: { type: 'boolean' },
                     blackoutScreenLocked: { type: 'boolean' },

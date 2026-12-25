@@ -1897,12 +1897,53 @@ struct CameraStudioView: View {
     /// zoom wheel remain 100% unobstructed. Generous `44pt` hit width with direct 1:1 vertical drag!
     private var edgePreviewBrightnessSlider: some View {
         let brightness = viewModel.viewfinderPreviewBrightness
+        let isLocked = viewModel.isPreviewBrightnessLocked
         let pct = Int((brightness * 100.0).rounded())
         let trackHeight: CGFloat = 148
         let barWidth: CGFloat = 26
 
         return VStack(spacing: 5) {
-            if brightness < 0.99 {
+            if isLocked {
+                // Tappable Lock Seek Indicator: clearly marks manual brightness lock (auto-dim paused);
+                // 1 tap unlocks and returns smoothly to Auto brightness mode!
+                HUDTooltipButton(
+                    action: {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+                            viewModel.unlockPreviewBrightnessToAuto()
+                        }
+                    },
+                    onLongPress: {
+                        showHUDTooltip(localizedTooltip(
+                            icon: "lock.fill",
+                            zhTitle: "已鎖定觀景窗亮度（\(pct)%）",
+                            zhDetail: "手動滑動亮度後預設上鎖並暫停自動漸暗；輕觸此鎖頭即可解鎖回到自動模式。",
+                            enTitle: "Preview Brightness Locked (\(pct)%)",
+                            enDetail: "Sliding locks manual brightness and pauses auto-dimming. Tap this lock indicator to return to Auto mode."
+                        ))
+                    }
+                ) {
+                    VStack(spacing: 1.5) {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 10.5, weight: .bold))
+                        Text("\(pct)%")
+                            .font(.system(size: 8.5, weight: .bold, design: .rounded).monospacedDigit())
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                    .foregroundStyle(Color.black)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 4)
+                    .background(CameraDuoTokens.accent, in: Capsule())
+                    .shadow(color: .black.opacity(0.45), radius: 4, y: 1)
+                    .rotationEffect(hudRotation)
+                    .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                    .frame(minWidth: CameraDuoTokens.minTouchTarget, minHeight: 36)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("hudPreviewBrightnessLockIndicator")
+                .accessibilityLabel(viewModel.t(.previewBrightnessLockedHint))
+                .transition(.scale(scale: 0.85).combined(with: .opacity))
+            } else if brightness < 0.99 {
                 Text(brightness <= 0.02 ? "AOD" : "\(pct)%")
                     .font(.system(size: 9.5, weight: .bold, design: .rounded).monospacedDigit())
                     .foregroundStyle(CameraDuoTokens.accent)
@@ -1922,20 +1963,27 @@ struct CameraStudioView: View {
                     .fill(Color.black.opacity(0.42))
                     .overlay(
                         Capsule()
-                            .stroke(Color.white.opacity(0.20), lineWidth: 0.75)
+                            .stroke(
+                                isLocked ? CameraDuoTokens.accent.opacity(0.65) : Color.white.opacity(0.20),
+                                lineWidth: isLocked ? 1.1 : 0.75
+                            )
                     )
 
                 // Continuous bottom-to-top fill
                 Capsule()
-                    .fill(brightness < 0.99 ? CameraDuoTokens.accent.opacity(0.72) : Color.white.opacity(0.32))
+                    .fill((isLocked || brightness < 0.99) ? CameraDuoTokens.accent.opacity(0.75) : Color.white.opacity(0.32))
                     .frame(height: max(barWidth, trackHeight * CGFloat(brightness)))
                     .clipShape(Capsule())
 
-                // Subtle top (100% Sun) & bottom (0% AOD Eye-Slash) icons
+                // Subtle top (100% Sun / Lock) & bottom (0% AOD Eye-Slash) icons
                 VStack {
-                    Image(systemName: "sun.max.fill")
-                        .font(.system(size: 10.5, weight: .bold))
-                        .foregroundStyle(brightness >= 0.99 ? Color.white.opacity(0.90) : Color.white.opacity(0.55))
+                    Image(systemName: isLocked ? "lock.fill" : "sun.max.fill")
+                        .font(.system(size: isLocked ? 9.5 : 10.5, weight: .bold))
+                        .foregroundStyle(
+                            isLocked
+                                ? (brightness >= 0.85 ? Color.black.opacity(0.85) : CameraDuoTokens.accent)
+                                : (brightness >= 0.99 ? Color.white.opacity(0.90) : Color.white.opacity(0.55))
+                        )
                         .rotationEffect(hudRotation)
                         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
                         .padding(.top, 8)

@@ -313,6 +313,9 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// Dims ONLY the OLED preview & screen brightness without affecting recorded camera exposure;
     /// sliding to `0.0` (`<= 0.02`) seamlessly enters Always-On OLED Blackout (`isViewfinderBlackoutEnabled = true`).
     @Published public private(set) var viewfinderPreviewBrightness: Double = 1.0
+    /// True once the user manually slides the Preview Brightness seekbar: pauses automatic idle/recording
+    /// dimming so the chosen brightness stays locked until the user taps the lock indicator to return to Auto!
+    @Published public private(set) var isPreviewBrightnessLocked: Bool = false
     private var lastAwakePreviewBrightness: Double = 1.0
     @Published public private(set) var isRecordingDimmingWarning: Bool = false
     @Published public private(set) var isScreenDimmedForCooling: Bool = false {
@@ -649,12 +652,13 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     /// Sets viewfinder preview brightness (`0.0...1.0`) without altering camera sensor exposure.
     /// - `<= 0.02`: smoothly enters Always-On OLED Blackout (`isPreviewLayerHiddenForPowerSaving == true`).
-    /// - `0.02 < v < 0.99`: dims preview via pure OLED black scrim + proportional screen brightness reduction.
-    /// - `>= 0.99`: restores full native brightness.
-    public func setViewfinderPreviewBrightness(_ value: Double) {
+    /// - `> 0.02`: by default (`lockManual == true`) locks manual brightness and pauses automatic idle/recording
+    ///   dimming until the user taps the lock indicator (`unlockPreviewBrightnessToAuto()`).
+    public func setViewfinderPreviewBrightness(_ value: Double, lockManual: Bool = true) {
         let clamped = min(max(value, 0.0), 1.0)
         if clamped <= 0.02 {
             viewfinderPreviewBrightness = 0.0
+            isPreviewBrightnessLocked = false
             if !isViewfinderBlackoutEnabled {
                 setViewfinderBlackoutEnabled(true)
             }
@@ -662,6 +666,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
         lastAwakePreviewBrightness = clamped
         viewfinderPreviewBrightness = clamped
+        if lockManual {
+            isPreviewBrightnessLocked = true
+        }
         if isViewfinderBlackoutEnabled || isScreenDimmedForCooling || isRecordingDimmingWarning || isIdlePreviewDimming || isIdlePreviewAsleep || pausedViewfinderSleep != .awake {
             isViewfinderBlackoutEnabled = false
             isRecordingDimmingWarning = false
@@ -671,6 +678,26 @@ public final class SpatialCameraViewModel: ObservableObject {
             coolingDimTask?.cancel()
             coolingDimTask = nil
             syncTrackingOverlayAndVisionConfig()
+        }
+        if isPreviewBrightnessLocked {
+            cancelIdlePreviewAutoDim()
+            cancelPausedViewfinderSleep()
+            coolingDimTask?.cancel()
+            coolingDimTask = nil
+            brightnessFadeTask?.cancel()
+            brightnessFadeTask = nil
+            if savedBrightnessBeforeCoolingDim == nil {
+                savedBrightnessBeforeCoolingDim = UIScreen.main.brightness
+            }
+            let base = savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
+            if clamped >= 0.99 {
+                viewfinderPreviewBrightness = 1.0
+                lastAwakePreviewBrightness = 1.0
+                UIScreen.main.brightness = base
+            } else {
+                UIScreen.main.brightness = max(0.04, base * CGFloat(clamped))
+            }
+            return
         }
         if clamped >= 0.99 {
             viewfinderPreviewBrightness = 1.0
@@ -695,6 +722,23 @@ public final class SpatialCameraViewModel: ObservableObject {
             if !sessionController.phase.isRecordingOrPaused && isCaptureTabActive && autoDimScreenDuringRecording {
                 scheduleIdlePreviewAutoDim()
             }
+        }
+    }
+
+    /// Unlocks manually locked preview brightness and returns smoothly to Automatic mode
+    /// (restoring full brightness and re-arming automatic idle/recording dimming).
+    public func unlockPreviewBrightnessToAuto() {
+        UISelectionFeedbackGenerator().selectionChanged()
+        isPreviewBrightnessLocked = false
+        viewfinderPreviewBrightness = 1.0
+        lastAwakePreviewBrightness = 1.0
+        restoreScreenBrightnessAfterCoolingDim()
+        if sessionController.phase.isRecording && autoDimScreenDuringRecording {
+            scheduleCoolingScreenDim()
+        } else if sessionController.phase.isPaused {
+            schedulePausedViewfinderSleep()
+        } else if isCaptureTabActive && autoDimScreenDuringRecording {
+            scheduleIdlePreviewAutoDim()
         }
     }
 
@@ -837,7 +881,8 @@ public final class SpatialCameraViewModel: ObservableObject {
               autoDimScreenDuringRecording,
               isCaptureTabActive,
               !sessionController.phase.isRecordingOrPaused,
-              !isViewfinderBlackoutEnabled else { return }
+              !isViewfinderBlackoutEnabled,
+              !isPreviewBrightnessLocked else { return }
         idlePreviewDimTask = Task { @MainActor [weak self] in
             // Stage 1 (15s idle): Smooth dimming warning so user knows preview is entering power-saver
             try? await Task.sleep(nanoseconds: 15_000_000_000)
@@ -906,7 +951,7 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     private func schedulePausedViewfinderSleep() {
         pausedViewfinderSleepTask?.cancel()
-        guard sessionController.phase.isPaused, !isViewfinderBlackoutEnabled else { return }
+        guard sessionController.phase.isPaused, !isViewfinderBlackoutEnabled, !isPreviewBrightnessLocked else { return }
         // Keep iOS idle auto-lock disabled while paused so dimmed OLED sleep NEVER kills the capture session!
         UIApplication.shared.isIdleTimerDisabled = true
         pausedViewfinderSleep = .awake
@@ -940,7 +985,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private func scheduleCoolingScreenDim() {
         coolingDimTask?.cancel()
         isRecordingDimmingWarning = false
-        guard autoDimScreenDuringRecording, sessionController.phase.isRecording, !isViewfinderBlackoutEnabled else { return }
+        guard autoDimScreenDuringRecording, sessionController.phase.isRecording, !isViewfinderBlackoutEnabled, !isPreviewBrightnessLocked else { return }
         coolingDimTask = Task { @MainActor [weak self] in
             // Stage 1 (8s): Keep viewfinder live while user frames shot, then enter smooth `.dimming` prelude!
             try? await Task.sleep(nanoseconds: 8_000_000_000)
@@ -2402,24 +2447,16 @@ public final class SpatialCameraViewModel: ObservableObject {
                         baseMbps: activeProfile.targetBitrateMbps,
                         thermalLevel: sessionController.thermalLevel
                     )
-                    let needsSpatialArmBridge = sessionController.orientation.isHorizontalStereoAligned
-                        && routeAEngine.isSpatialCaptureSupportedNow
-                        && !routeAEngine.isSpatialCaptureEnabledNow
-                    if needsSpatialArmBridge {
-                        beginPreviewTransitionSnapshot(fromZoom: 1.0, toZoom: 1.0, maxHoldSeconds: 0.70)
-                    }
-                    let dismissSnapshot: @Sendable () -> Void = { [weak self] in
-                        Task { @MainActor [weak self] in
-                            self?.endPreviewTransitionSnapshot()
-                        }
-                    }
-                    routeAEngine.onPostSpatialResetReady = dismissSnapshot
-                    let onSpatialArmLiveReady: (@Sendable () -> Void)? = needsSpatialArmBridge ? dismissSnapshot : nil
+                    // Do NOT cover `AVCaptureVideoPreviewLayer` with an unstabilized `videoOutput` snapshot
+                    // (which has ~10% wider FOV than `.cinematicExtendedEnhanced` preview and caused the brief
+                    // zoom-out -> pop-back!). `AVCaptureVideoPreviewLayer` natively holds its exact last 1:1
+                    // hardware surface during `isSpatialVideoCaptureEnabled` arming with zero black flash!
+                    routeAEngine.onPostSpatialResetReady = nil
                     routeAEngine.startRecording(
                         to: outputURL,
                         orientation: sessionController.orientation,
                         targetBitrateMbps: thermalSafeRouteABitrate,
-                        onLiveFrameReady: onSpatialArmLiveReady
+                        onLiveFrameReady: nil
                     ) { [weak self] result in
                         Task { @MainActor in
                             self?.handleFinishedClip(result: result)
@@ -2498,9 +2535,6 @@ public final class SpatialCameraViewModel: ObservableObject {
 
         switch activeProfile.route {
         case .routeANativeAPI:
-            if routeAEngine.isSpatialCaptureEnabledNow {
-                beginPreviewTransitionSnapshot(fromZoom: 1.0, toZoom: 1.0, maxHoldSeconds: 0.65)
-            }
             routeAEngine.stopRecording()
         case .routeBCustomMultiCam:
             Task {
@@ -2705,6 +2739,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             clipCount: recordedClips.count,
             appleNativeGuardrailMode: isAppleNativeGuardrailMode,
             previewBrightness: viewfinderPreviewBrightness,
+            isPreviewBrightnessLocked: isPreviewBrightnessLocked,
             screenBrightness: screenBright,
             viewfinderPowerSavePhase: phaseString,
             isPreviewBlackoutActive: isPreviewLayerHiddenForPowerSaving,
@@ -4813,6 +4848,13 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
             }
             if let brightness = patch["previewBrightness"]?.doubleValue {
                 vm.setViewfinderPreviewBrightness(brightness)
+            }
+            if let brightnessLocked = patch["previewBrightnessLocked"]?.boolValue {
+                if brightnessLocked {
+                    vm.setViewfinderPreviewBrightness(max(0.05, vm.viewfinderPreviewBrightness), lockManual: true)
+                } else {
+                    vm.unlockPreviewBrightnessToAuto()
+                }
             }
             if let autoLock = patch["autoLockDarkScreenEnabled"]?.boolValue {
                 vm.autoLockDarkScreenEnabled = autoLock

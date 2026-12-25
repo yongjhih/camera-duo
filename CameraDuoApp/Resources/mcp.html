@@ -139,7 +139,8 @@
           const lens = `${s.activeLens || 'wide-1x'} · ${s.equivalentFocalLengthMm || 24}mm (${s.zoomFactor ?? 1}x)`;
           const expo = `ISO ${s.liveISO ?? '--'} · ${s.liveShutterSpeedFormatted || '--'} · EV ${s.exposureBiasEV ?? 0} (${s.meteringMode || 'auto'})`;
           const lockTag = s.isBlackoutScreenLocked ? ' 🔒 Locked' : '';
-          const screen = `Screen ${Math.round((s.screenBrightness ?? 1) * 100)}% · Preview ${Math.round((s.previewBrightness ?? 1) * 100)}% (${s.viewfinderPowerSavePhase || 'awake'}${lockTag})`;
+          const brLock = s.isPreviewBrightnessLocked ? ' 🔒' : '';
+          const screen = `Screen ${Math.round((s.screenBrightness ?? 1) * 100)}% · Preview ${Math.round((s.previewBrightness ?? 1) * 100)}%${brLock} (${s.viewfinderPowerSavePhase || 'awake'}${lockTag})`;
           statusEl.textContent =
             `${s.activeProfileName} [${s.isCapturingSpatial3D ? '3D Spatial' : '2D'}]\n` +
             `Posture: ${posture}  |  Lens: ${lens}\n` +

@@ -137,6 +137,8 @@ public enum L10nKey: String, CaseIterable, Sendable {
     case tapLockedScreenFeedback
     case autoLockDarkScreenToggle
     case previewBrightnessLabel
+    case previewBrightnessLockedHint
+    case unlockAutoBrightnessAction
 
     // Library & 3D Export
     case libraryTitle
@@ -267,6 +269,8 @@ public enum CameraDuoL10n {
         .slideToUnlockHint: "Slide to unlock",
         .tapLockedScreenFeedback: "Locked · Slide below to unlock",
         .autoLockDarkScreenToggle: "Auto-Lock Dark Screen (Slide to Unlock)",
+        .previewBrightnessLockedHint: "Brightness Locked · Tap lock to return to Auto",
+        .unlockAutoBrightnessAction: "Auto",
         .previewBrightnessLabel: "Preview Brightness",
 
         .libraryTitle: "Spatial Library",
@@ -383,6 +387,8 @@ public enum CameraDuoL10n {
         .slideToUnlockHint: "向右滑動解鎖",
         .tapLockedScreenFeedback: "已鎖定防誤觸 · 請滑動下方滑桿解鎖",
         .autoLockDarkScreenToggle: "暗屏時自動鎖定（需滑動解鎖防誤觸）",
+        .previewBrightnessLockedHint: "已鎖定手動亮度 · 輕觸鎖頭回到自動模式",
+        .unlockAutoBrightnessAction: "自動",
         .previewBrightnessLabel: "觀景窗亮度",
 
         .libraryTitle: "空間圖庫",
@@ -499,6 +505,8 @@ public enum CameraDuoL10n {
         .slideToUnlockHint: "スライドでロック解除",
         .tapLockedScreenFeedback: "ロック中 · 下のバーをスライドして解除",
         .autoLockDarkScreenToggle: "暗画面時に自動ロック（スライド解除）",
+        .previewBrightnessLockedHint: "明るさロック中 · タップで自動モードへ",
+        .unlockAutoBrightnessAction: "自動",
         .previewBrightnessLabel: "プレビュー輝度",
 
         .libraryTitle: "空間ライブラリ",
@@ -615,6 +623,8 @@ public enum CameraDuoL10n {
         .slideToUnlockHint: "밀어서 잠금 해제",
         .tapLockedScreenFeedback: "잠금됨 · 아래 슬라이더를 밀어 해제",
         .autoLockDarkScreenToggle: "다크 화면 시 자동 잠금 (밀어서 해제)",
+        .previewBrightnessLockedHint: "밝기 잠금됨 · 자물쇠를 탭하여 자동 복귀",
+        .unlockAutoBrightnessAction: "자동",
         .previewBrightnessLabel: "뷰파인더 밝기",
 
         .libraryTitle: "공간 보관함",
