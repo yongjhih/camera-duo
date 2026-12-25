@@ -147,68 +147,41 @@ struct CalibrationSettingsView: View {
                     .accessibilityIdentifier("fakeCameraSimulatorToggle")
                     #endif
 
-                    LabeledContent("AI Write Access") {
+                    LabeledContent("AI Authorization") {
                         HStack(spacing: 8) {
-                            let unlocked = viewModel.isMCPWriteUnlocked
-                            let minsLeft = max(1, Int((Double(viewModel.mcpWriteUnlockRemainingSeconds) / 60.0).rounded(.up)))
-                            Text(unlocked ? "Unlocked (\(minsLeft)m)" : "Locked (Face ID)")
-                                .font(.caption.monospacedDigit().weight(.semibold))
-                                .foregroundStyle(unlocked ? Color.green : .secondary)
-
-                            Button {
-                                if viewModel.isMCPWriteUnlocked {
-                                    viewModel.lockMCPWriteAccess()
-                                    copiedLabel = "Locked AI MCP write access"
-                                } else {
-                                    Task {
-                                        let res = await viewModel.requestMCPWriteUnlock(
-                                            reason: "Authorize AI agents to control Camera Duo",
-                                            durationSeconds: 900
-                                        )
-                                        copiedLabel = res.unlocked ? "Unlocked AI write access (15m)" : res.message
-                                    }
-                                }
-                            } label: {
-                                Text(viewModel.isMCPWriteUnlocked ? "Lock" : "Unlock")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(viewModel.isMCPWriteUnlocked ? Color.orange : CameraDuoTokens.accent)
-                                    .frame(minWidth: CameraDuoTokens.minTouchTarget, minHeight: CameraDuoTokens.minTouchTarget)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("mcpWriteAccessToggleButton")
-                        }
-                    }
-
-                    LabeledContent("Legacy Bearer Token") {
-                        HStack(spacing: 6) {
-                            Text(isTokenRevealed ? viewModel.mcpSessionToken : "••••••••••••••••")
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(isTokenRevealed ? Color.primary : Color.secondary)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .accessibilityIdentifier("mcpBearerTokenValue")
-
-                            Button {
-                                if isTokenRevealed {
-                                    concealToken()
-                                } else {
-                                    authenticateForTokenAccess(
-                                        reason: "Authenticate to reveal your Camera Duo MCP Bearer token"
-                                    ) {
-                                        revealTokenTemporarily()
-                                    }
-                                }
-                            } label: {
-                                Image(systemName: isTokenRevealed ? "eye.slash" : "faceid")
+                            if let pendingClient = viewModel.mcpPendingAuthClient {
+                                Text("Authorizing \(pendingClient)…")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(CameraDuoTokens.accent)
-                                    .frame(minWidth: CameraDuoTokens.minTouchTarget, minHeight: CameraDuoTokens.minTouchTarget)
-                                    .contentShape(Rectangle())
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                            } else if viewModel.isMCPWriteUnlocked {
+                                let minsLeft = max(1, Int((Double(viewModel.mcpWriteUnlockRemainingSeconds) / 60.0).rounded(.up)))
+                                let clientLabel = viewModel.mcpAuthorizedClientName ?? "AI Client"
+                                Text("\(clientLabel) · \(minsLeft)m")
+                                    .font(.caption.monospacedDigit().weight(.semibold))
+                                    .foregroundStyle(Color.green)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+
+                                Button {
+                                    viewModel.lockMCPWriteAccess()
+                                    copiedLabel = "Revoked AI client authorization"
+                                } label: {
+                                    Text("Revoke")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(Color.orange)
+                                        .frame(minWidth: CameraDuoTokens.minTouchTarget, minHeight: CameraDuoTokens.minTouchTarget)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("mcpWriteAccessRevokeButton")
+                            } else {
+                                Text("Client-Triggered (Face ID)")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityIdentifier("mcpClientTriggeredStatus")
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("mcpTokenRevealButton")
-                            .accessibilityLabel(isTokenRevealed ? "Conceal MCP Bearer token" : "Authenticate with Face ID or Touch ID to reveal MCP Bearer token")
                         }
                     }
 
@@ -237,43 +210,82 @@ struct CalibrationSettingsView: View {
                         .liquidGlassButtonStyle(prominent: false)
                         .minimumTouchTarget()
 
-                        Button {
-                            let performCopy = {
-                                copySecretToLocalClipboard(viewModel.mcpSessionToken)
-                                copiedLabel = "Copied Bearer token (local clipboard, 2m expiry)"
-                            }
-                            if isTokenRevealed {
-                                performCopy()
-                            } else {
-                                authenticateForTokenAccess(
-                                    reason: "Authenticate to copy Camera Duo MCP Bearer token"
-                                ) {
-                                    revealTokenTemporarily()
-                                    performCopy()
-                                }
-                            }
-                        } label: {
-                            Label("Token", systemImage: "key")
-                                .font(.caption.weight(.semibold))
-                                .lineLimit(1)
-                                .fixedSize(horizontal: true, vertical: false)
-                        }
-                        .liquidGlassButtonStyle(prominent: false)
-                        .minimumTouchTarget()
-
                         Spacer()
-
-                        Button {
-                            viewModel.rotateMCPSessionToken()
-                            concealToken()
-                            copiedLabel = "Rotated & concealed session token"
-                        } label: {
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                                .minimumTouchTarget()
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityLabel("Rotate MCP session token")
                     }
+
+                    DisclosureGroup("Advanced: Legacy Bearer Token") {
+                        LabeledContent("Session Token") {
+                            HStack(spacing: 6) {
+                                Text(isTokenRevealed ? viewModel.mcpSessionToken : "••••••••••••••••")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(isTokenRevealed ? Color.primary : Color.secondary)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                    .accessibilityIdentifier("mcpBearerTokenValue")
+
+                                Button {
+                                    if isTokenRevealed {
+                                        concealToken()
+                                    } else {
+                                        authenticateForTokenAccess(
+                                            reason: "Authenticate to reveal your Camera Duo MCP Bearer token"
+                                        ) {
+                                            revealTokenTemporarily()
+                                        }
+                                    }
+                                } label: {
+                                    Image(systemName: isTokenRevealed ? "eye.slash" : "faceid")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(CameraDuoTokens.accent)
+                                        .frame(minWidth: CameraDuoTokens.minTouchTarget, minHeight: CameraDuoTokens.minTouchTarget)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("mcpTokenRevealButton")
+                                .accessibilityLabel(isTokenRevealed ? "Conceal MCP Bearer token" : "Authenticate with Face ID or Touch ID to reveal MCP Bearer token")
+                            }
+                        }
+
+                        HStack(spacing: CameraDuoTokens.Spacing.xs) {
+                            Button {
+                                let performCopy = {
+                                    copySecretToLocalClipboard(viewModel.mcpSessionToken)
+                                    copiedLabel = "Copied Bearer token (local clipboard, 2m expiry)"
+                                }
+                                if isTokenRevealed {
+                                    performCopy()
+                                } else {
+                                    authenticateForTokenAccess(
+                                        reason: "Authenticate to copy Camera Duo MCP Bearer token"
+                                    ) {
+                                        revealTokenTemporarily()
+                                        performCopy()
+                                    }
+                                }
+                            } label: {
+                                Label("Copy Token", systemImage: "key")
+                                    .font(.caption.weight(.semibold))
+                                    .lineLimit(1)
+                                    .fixedSize(horizontal: true, vertical: false)
+                            }
+                            .liquidGlassButtonStyle(prominent: false)
+                            .minimumTouchTarget()
+
+                            Spacer()
+
+                            Button {
+                                viewModel.rotateMCPSessionToken()
+                                concealToken()
+                                copiedLabel = "Rotated & concealed session token"
+                            } label: {
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                                    .minimumTouchTarget()
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel("Rotate MCP session token")
+                        }
+                    }
+                    .font(.caption)
 
                     if let copiedLabel {
                         Text(copiedLabel)
@@ -295,7 +307,7 @@ struct CalibrationSettingsView: View {
                 } header: {
                     Text(viewModel.t(.mcpSectionHeader))
                 } footer: {
-                    Text("External AI agents (Claude, Cursor, Antigravity, ai-proxy) can connect to POST /mcp or GET /mcp.html on this iPhone to inspect camera telemetry, switch 4K HDR presets, adjust EV/calibration, and trigger recording.")
+                    Text("No pre-unlock or manual token is required in the app. External AI clients (Claude, Cursor, Gemini, Antigravity, ai-proxy) connect directly to POST /mcp, GET /mcp.html, or POST /api/v1/authorize — read-only queries work immediately, and any write request automatically triggers Face ID / Touch ID on this iPhone.")
                 }
 
                 Section {

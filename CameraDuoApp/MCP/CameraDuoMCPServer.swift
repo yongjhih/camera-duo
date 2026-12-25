@@ -94,7 +94,8 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
                 buffer.append(content)
             }
 
-            if let request = MCPHTTPRequest.parse(buffer) {
+            let remoteAddress = Self.extractRemoteAddress(from: connection.endpoint)
+            if let request = MCPHTTPRequest.parse(buffer, remoteAddress: remoteAddress) {
                 let router = self.router
                 let logger = self.onRequestLogged
                 Task {
@@ -118,6 +119,18 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
                 self.receiveBuffer(on: connection, accumulated: buffer)
             }
         }
+    }
+
+    private static func extractRemoteAddress(from endpoint: NWEndpoint) -> String? {
+        if case .hostPort(let host, _) = endpoint {
+            let raw = "\(host)"
+            // Strip IPv6 scope IDs like %en0 if present
+            if let pct = raw.firstIndex(of: "%") {
+                return String(raw[..<pct])
+            }
+            return raw
+        }
+        return nil
     }
 
     /// Resolves the active Wi-Fi (`en0`) IPv4 address for LAN MCP connections, falling back to `127.0.0.1`.

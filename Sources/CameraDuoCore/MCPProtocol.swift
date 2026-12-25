@@ -7,23 +7,26 @@ public struct MCPHTTPRequest: Equatable, Sendable {
     public let query: [String: String]
     public let headers: [String: String]
     public let body: Data
+    public let remoteAddress: String?
 
     public init(
         method: String,
         path: String,
         query: [String: String] = [:],
         headers: [String: String] = [:],
-        body: Data = Data()
+        body: Data = Data(),
+        remoteAddress: String? = nil
     ) {
         self.method = method
         self.path = path
         self.query = query
         self.headers = headers
         self.body = body
+        self.remoteAddress = remoteAddress
     }
 
     /// Parses a complete HTTP/1.1 request buffer. Returns `nil` if headers are incomplete.
-    public static func parse(_ data: Data) -> MCPHTTPRequest? {
+    public static func parse(_ data: Data, remoteAddress: String? = nil) -> MCPHTTPRequest? {
         let separator = Data([13, 10, 13, 10]) // \r\n\r\n
         guard let sepRange = data.range(of: separator) else { return nil }
         let headerData = data.subdata(in: data.startIndex..<sepRange.lowerBound)
@@ -65,7 +68,35 @@ public struct MCPHTTPRequest: Equatable, Sendable {
             return nil
         }
 
-        return MCPHTTPRequest(method: method, path: path, query: query, headers: headers, body: body)
+        return MCPHTTPRequest(method: method, path: path, query: query, headers: headers, body: body, remoteAddress: remoteAddress)
+    }
+
+    /// Human-readable caller identity shown in the iPhone Face ID / Touch ID authorization prompt.
+    public func callerDisplayName(initializedClientName: String? = nil) -> String {
+        let headerClient = headers["x-client-name"]?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let initClient = initializedClientName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let uaToken: String? = headers["user-agent"]?
+            .split(separator: " ")
+            .first
+            .map(String.init)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let baseName: String
+        if let headerClient, !headerClient.isEmpty {
+            baseName = headerClient
+        } else if let initClient, !initClient.isEmpty {
+            baseName = initClient
+        } else if let uaToken, !uaToken.isEmpty {
+            baseName = uaToken
+        } else {
+            baseName = "AI Client"
+        }
+
+        if let addr = remoteAddress?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !addr.isEmpty, addr != "127.0.0.1", addr != "::1" {
+            return "\(baseName) (\(addr))"
+        }
+        return baseName
     }
 
     public var bearerToken: String? {
@@ -356,6 +387,7 @@ public protocol CameraDuoMCPActionHandler: Sendable {
     func latestPreviewJPEG() async -> Data?
     func isWriteAccessUnlocked() async -> Bool
     func requestWriteUnlock(reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult
+    func requestWriteUnlock(client: String, reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult
 }
 
 public extension CameraDuoMCPActionHandler {
@@ -367,6 +399,9 @@ public extension CameraDuoMCPActionHandler {
             method: "unavailable",
             message: "Biometric unlock is not configured on this handler."
         )
+    }
+    func requestWriteUnlock(client: String, reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult {
+        await requestWriteUnlock(reason: "\(client): \(reason)", durationSeconds: durationSeconds)
     }
 
     func setZoomFactor(_ zoom: Double) async throws -> MCPAppStateSnapshot {
@@ -486,7 +521,7 @@ public enum CameraDuoMCPError: Error, Equatable, LocalizedError {
 }
 
 /// Cross-platform MCP 2025-03-26 JSON-RPC 2.0 & HTTP router powering Camera Duo's in-app MCP Service and MCP Page.
-public final class CameraDuoMCPRouter: Sendable {
+public final class CameraDuoMCPRouter: @unchecked Sendable {
     public static let protocolVersion = "2025-03-26"
     public static let serverName = "cameraduo-ios"
     public static let serverVersion = "1.6.0"
@@ -495,6 +530,21 @@ public final class CameraDuoMCPRouter: Sendable {
     private let requiredToken: String?
     private let allowBiometricWriteUnlock: Bool
     private let webModuleProvider: (@Sendable (String) -> Data?)?
+    private let clientInfoLock = NSLock()
+    private var lastInitializedClientName: String?
+
+    private func recordInitializedClientName(_ name: String?) {
+        guard let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return }
+        clientInfoLock.lock()
+        lastInitializedClientName = trimmed
+        clientInfoLock.unlock()
+    }
+
+    private func currentInitializedClientName() -> String? {
+        clientInfoLock.lock()
+        defer { clientInfoLock.unlock() }
+        return lastInitializedClientName
+    }
 
     public init(
         handler: any CameraDuoMCPActionHandler,
@@ -544,11 +594,13 @@ public final class CameraDuoMCPRouter: Sendable {
                 "version": .string(Self.serverVersion),
                 "protocolVersion": .string(Self.protocolVersion),
                 "biometricWriteUnlockSupported": .bool(allowBiometricWriteUnlock),
+                "authorizationFlow": .string("client-triggered-biometric"),
                 "writeAccessUnlocked": .bool(writeUnlocked),
                 "endpoints": .object([
                     "mcpService": .string("/mcp"),
                     "mcpPage": .string("/mcp.html"),
                     "state": .string("/state"),
+                    "restAuthorize": .string("/api/v1/authorize"),
                     "restStatus": .string("/api/v1/status"),
                     "restTracker": .string("/api/v1/tracker"),
                     "restPreviewJPEG": .string("/api/v1/preview.jpg"),
@@ -631,6 +683,31 @@ public final class CameraDuoMCPRouter: Sendable {
                 body: Data(Self.openAPISpecJSON.utf8)
             )
 
+        case ("POST", "/api/v1/authorize"):
+            guard allowBiometricWriteUnlock || hasValidBearerToken(request) else {
+                return MCPHTTPResponse(
+                    statusCode: 401,
+                    reasonPhrase: "Unauthorized",
+                    body: Data("{\"error\":\"Biometric client authorization is disabled and no valid Bearer token was supplied.\"}".utf8)
+                )
+            }
+            let obj = (try? JSONDecoder().decode(MCPJSONValue.self, from: request.body))?.objectValue ?? [:]
+            let explicitClient = obj["client"]?.stringValue
+            let caller = request.callerDisplayName(initializedClientName: explicitClient ?? currentInitializedClientName())
+            let reason = obj["reason"]?.stringValue ?? "Authorize camera control"
+            let mins = min(max(obj["durationMinutes"]?.intValue ?? 15, 1), 60)
+            let unlock = await handler.requestWriteUnlock(
+                client: caller,
+                reason: reason,
+                durationSeconds: TimeInterval(mins * 60)
+            )
+            let data = (try? JSONEncoder().encode(unlock)) ?? Data("{}".utf8)
+            return MCPHTTPResponse(
+                statusCode: unlock.unlocked ? 200 : 403,
+                reasonPhrase: unlock.unlocked ? "OK" : "Forbidden",
+                body: data
+            )
+
         case ("POST", "/api/v1/command"):
             if !hasValidBearerToken(request) {
                 guard allowBiometricWriteUnlock else {
@@ -641,15 +718,17 @@ public final class CameraDuoMCPRouter: Sendable {
                     )
                 }
                 if !(await handler.isWriteAccessUnlocked()) {
+                    let caller = request.callerDisplayName(initializedClientName: currentInitializedClientName())
                     let unlock = await handler.requestWriteUnlock(
-                        reason: "AI Agent requests permission to control Camera Duo via REST command",
+                        client: caller,
+                        reason: "Run REST camera command",
                         durationSeconds: 900
                     )
                     guard unlock.unlocked else {
                         return MCPHTTPResponse(
                             statusCode: 403,
                             reasonPhrase: "Forbidden",
-                            body: Data("{\"error\":\"Write access locked. Approve Face ID / Touch ID on iPhone.\"}".utf8)
+                            body: Data("{\"error\":\"Authorization pending or denied on iPhone. Approve the Face ID / Touch ID prompt triggered by your client.\"}".utf8)
                         )
                     }
                 }
@@ -691,7 +770,7 @@ public final class CameraDuoMCPRouter: Sendable {
                     body: Data("{\"error\":\"Missing or invalid Authorization Bearer token / X-MCP-Key\"}".utf8)
                 )
             }
-            return await handleJSONRPC(body: request.body, hasValidBearerToken: hasToken)
+            return await handleJSONRPC(body: request.body, hasValidBearerToken: hasToken, request: request)
 
         default:
             return MCPHTTPResponse(
@@ -779,7 +858,7 @@ public final class CameraDuoMCPRouter: Sendable {
     }
 
     /// Processes a single JSON-RPC 2.0 MCP request payload.
-    public func handleJSONRPC(body: Data, hasValidBearerToken: Bool = true) async -> MCPHTTPResponse {
+    public func handleJSONRPC(body: Data, hasValidBearerToken: Bool = true, request: MCPHTTPRequest? = nil) async -> MCPHTTPResponse {
         guard let raw = try? JSONDecoder().decode(MCPJSONValue.self, from: body),
               let obj = raw.objectValue,
               let method = obj["method"]?.stringValue else {
@@ -798,6 +877,9 @@ public final class CameraDuoMCPRouter: Sendable {
             return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: jsonRPCResult(id: id, result: .object([:])))
 
         case "initialize":
+            if let clientName = params["clientInfo"]?.objectValue?["name"]?.stringValue {
+                recordInitializedClientName(clientName)
+            }
             let result: MCPJSONValue = .object([
                 "protocolVersion": .string(Self.protocolVersion),
                 "capabilities": .object([
@@ -826,23 +908,27 @@ public final class CameraDuoMCPRouter: Sendable {
                 )
             }
             let args = params["arguments"]?.objectValue ?? [:]
+            let caller = request?.callerDisplayName(initializedClientName: currentInitializedClientName())
+                ?? currentInitializedClientName()
+                ?? "AI Client"
             if !hasValidBearerToken && !Self.readOnlyToolNames.contains(name) {
                 let alreadyUnlocked = await handler.isWriteAccessUnlocked()
                 if !alreadyUnlocked {
                     let unlock = await handler.requestWriteUnlock(
-                        reason: "AI Agent requests permission to run \(name) on Camera Duo",
+                        client: caller,
+                        reason: "Run \(name) on Camera Duo",
                         durationSeconds: 900
                     )
                     if !unlock.unlocked {
                         let denied: MCPJSONValue = .object([
-                            "content": .array([.object(["type": .string("text"), "text": .string("Write access locked: \(unlock.message) Call request_write_unlock or approve Face ID / Touch ID on iPhone.")])]),
+                            "content": .array([.object(["type": .string("text"), "text": .string("Authorization not granted on iPhone: \(unlock.message) Retry to trigger Face ID / Touch ID prompt on iPhone.")])]),
                             "isError": .bool(true)
                         ])
                         return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: jsonRPCResult(id: id, result: denied))
                     }
                 }
             }
-            let result = await dispatchToolCall(name: name, arguments: args)
+            let result = await dispatchToolCall(name: name, arguments: args, caller: caller)
             return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: jsonRPCResult(id: id, result: result))
 
         case "resources/list":
@@ -943,7 +1029,7 @@ public final class CameraDuoMCPRouter: Sendable {
         return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: jsonRPCResult(id: id, result: result))
     }
 
-    private func dispatchToolCall(name: String, arguments: [String: MCPJSONValue]) async -> MCPJSONValue {
+    private func dispatchToolCall(name: String, arguments: [String: MCPJSONValue], caller: String = "AI Client") async -> MCPJSONValue {
         do {
             let text: String
             switch name {
@@ -1035,9 +1121,9 @@ public final class CameraDuoMCPRouter: Sendable {
                 text = encodeToString(try await handler.togglePauseRecording())
 
             case "request_write_unlock":
-                let reason = arguments["reason"]?.stringValue ?? "AI Agent requests temporary write access to control Camera Duo"
+                let reason = arguments["reason"]?.stringValue ?? "Authorize camera write controls"
                 let mins = min(max(arguments["durationMinutes"]?.intValue ?? 15, 1), 60)
-                let unlockRes = await handler.requestWriteUnlock(reason: reason, durationSeconds: TimeInterval(mins * 60))
+                let unlockRes = await handler.requestWriteUnlock(client: caller, reason: reason, durationSeconds: TimeInterval(mins * 60))
                 text = encodeToString(unlockRes)
 
             default:
@@ -1405,7 +1491,7 @@ public final class CameraDuoMCPRouter: Sendable {
         <body>
           <main>
             <h1>Camera Duo Live Device MCP Page</h1>
-            <p>Connected directly to the running Camera Duo iOS app (<code>POST /mcp</code>). Read-only queries work immediately with <strong>zero token</strong>; write actions automatically trigger <strong>Face ID / Touch ID</strong> approval on your iPhone.</p>
+            <p>Connected directly to the running Camera Duo iOS app (<code>POST /mcp</code>). <strong>No pre-unlock or manual token is needed in the app</strong>: read-only queries work immediately, and any write action or <code>request_write_unlock</code> call automatically wakes your iPhone and prompts <strong>Face ID / Touch ID</strong>.</p>
             <details class="token-bar">
               <summary style="cursor:pointer;font-size:0.875rem;color:var(--muted);">Optional Legacy Bearer Token (not required when using Face ID / Touch ID unlock)</summary>
               <input id="app-token" type="password" autocomplete="off" style="margin-top:0.6rem;width:100%;" placeholder="Optional: paste session token from Camera Duo Settings" />

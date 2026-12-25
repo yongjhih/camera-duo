@@ -463,6 +463,7 @@ final class MCPProtocolTests: XCTestCase {
             var shouldApproveBiometric = false
             var writeUnlocked = false
             var promptCount = 0
+            var lastRequestedClient: String?
 
             func setApprove(_ approve: Bool) { shouldApproveBiometric = approve }
             func getAppState() async -> MCPAppStateSnapshot {
@@ -484,7 +485,11 @@ final class MCPProtocolTests: XCTestCase {
             func controlDockKitGimbal(action: String, arguments: [String: MCPJSONValue]) async throws -> DockKitGimbalState { dockKit }
             func isWriteAccessUnlocked() async -> Bool { writeUnlocked }
             func requestWriteUnlock(reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult {
+                await requestWriteUnlock(client: "AI Client", reason: reason, durationSeconds: durationSeconds)
+            }
+            func requestWriteUnlock(client: String, reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult {
                 promptCount += 1
+                lastRequestedClient = client
                 if shouldApproveBiometric {
                     writeUnlocked = true
                     return MCPWriteUnlockResult(unlocked: true, expiresInSeconds: Int(durationSeconds), method: "device-owner-biometric", message: "Approved")
@@ -500,51 +505,65 @@ final class MCPProtocolTests: XCTestCase {
             allowBiometricWriteUnlock: true
         )
 
+        // 0) Client initializes with clientInfo.name so the iPhone Face ID prompt identifies the caller
+        let initResp = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/mcp",
+            body: Data(#"{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"clientInfo":{"name":"Claude Desktop","version":"1.0"}}}"#.utf8),
+            remoteAddress: "192.168.1.42"
+        ))
+        XCTAssertEqual(initResp.statusCode, 200)
+
         // 1) Token-free read-only tool succeeds with ZERO biometric prompts!
         let readResp = await router.handleHTTP(MCPHTTPRequest(
             method: "POST",
             path: "/mcp",
-            body: Data(#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_camera_state","arguments":{}}}"#.utf8)
+            body: Data(#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_camera_state","arguments":{}}}"#.utf8),
+            remoteAddress: "192.168.1.42"
         ))
         XCTAssertEqual(readResp.statusCode, 200)
         let promptsAfterRead = await handler.promptCount
         XCTAssertEqual(promptsAfterRead, 0, "Read-only MCP tool must work with zero token and zero biometric prompts")
 
-        // 2) Token-free write tool while locked triggers biometric prompt; when denied, write does NOT apply!
+        // 2) Token-free write tool while locked triggers biometric prompt with caller identity; when denied, write does NOT apply!
         let deniedResp = await router.handleHTTP(MCPHTTPRequest(
             method: "POST",
             path: "/mcp",
-            body: Data(#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":-0.7}}}"#.utf8)
+            body: Data(#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":-0.7}}}"#.utf8),
+            remoteAddress: "192.168.1.42"
         ))
         XCTAssertEqual(deniedResp.statusCode, 200)
         let deniedText = String(data: deniedResp.body, encoding: .utf8) ?? ""
         XCTAssertTrue(deniedText.contains("\"isError\":true"))
+        let callerSeen = await handler.lastRequestedClient
+        XCTAssertEqual(callerSeen, "Claude Desktop (192.168.1.42)")
         let evAfterDenied = await handler.tools.exposureBiasEV
         XCTAssertEqual(evAfterDenied, 0.0, accuracy: 0.001, "Denied biometric prompt must block write mutation")
 
-        // 3) User approves Face ID / Touch ID -> write succeeds immediately AND subsequent writes need NO re-prompt!
+        // 3) Client-triggered REST handshake (`POST /api/v1/authorize`) triggers Face ID directly without app pre-unlock
         await handler.setApprove(true)
+        let authResp = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/api/v1/authorize",
+            headers: ["x-client-name": "Gemini CLI"],
+            body: Data(#"{"reason":"Start filming","durationMinutes":20}"#.utf8),
+            remoteAddress: "192.168.1.88"
+        ))
+        XCTAssertEqual(authResp.statusCode, 200)
+        let authCaller = await handler.lastRequestedClient
+        XCTAssertEqual(authCaller, "Gemini CLI (192.168.1.88)")
+
+        // 4) Subsequent write during active lease runs immediately with 0 additional prompts!
         let approvedResp = await router.handleHTTP(MCPHTTPRequest(
             method: "POST",
             path: "/mcp",
-            body: Data(#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":-0.7}}}"#.utf8)
+            body: Data(#"{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":-0.7}}}"#.utf8),
+            remoteAddress: "192.168.1.42"
         ))
         XCTAssertEqual(approvedResp.statusCode, 200)
         let evAfterApproved = await handler.tools.exposureBiasEV
         XCTAssertEqual(evAfterApproved, -0.7, accuracy: 0.001)
         let promptsAfterApprove = await handler.promptCount
-        XCTAssertEqual(promptsAfterApprove, 2)
-
-        // Subsequent write during active lease runs immediately with 0 additional prompts!
-        let cachedResp = await router.handleHTTP(MCPHTTPRequest(
-            method: "POST",
-            path: "/mcp",
-            body: Data(#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":0.4}}}"#.utf8)
-        ))
-        XCTAssertEqual(cachedResp.statusCode, 200)
-        let evAfterCached = await handler.tools.exposureBiasEV
-        XCTAssertEqual(evAfterCached, 0.4, accuracy: 0.001)
-        let promptsAfterCached = await handler.promptCount
-        XCTAssertEqual(promptsAfterCached, 2, "Active biometric lease must allow subsequent writes without re-prompting")
+        XCTAssertEqual(promptsAfterApprove, 2, "Active client-triggered lease must allow subsequent writes without re-prompting")
     }
 }

@@ -186,6 +186,8 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public var mcpSessionToken: String = CameraDuoMCPServer.generateSessionToken()
     @Published public var mcpRecentLogs: [String] = []
     @Published public private(set) var mcpWriteUnlockExpiresAt: Date?
+    @Published public private(set) var mcpPendingAuthClient: String?
+    @Published public private(set) var mcpAuthorizedClientName: String?
     private var pendingMCPUnlockTask: Task<MCPWriteUnlockResult, Never>?
 
     public var isMCPWriteUnlocked: Bool {
@@ -2155,25 +2157,31 @@ public final class SpatialCameraViewModel: ObservableObject {
         """
     }
 
-    /// Prompts native Face ID / Touch ID / Passcode on the iPhone to authorize temporary AI MCP write operations
-    /// (coalescing concurrent requests into a single biometric prompt, eliminating manual Bearer token copy-paste!).
-    public func requestMCPWriteUnlock(reason: String, durationSeconds: TimeInterval = 900) async -> MCPWriteUnlockResult {
+    /// Client-triggered biometric authorization: invoked when an external AI client pokes `POST /mcp`,
+    /// `POST /api/v1/command`, or `POST /api/v1/authorize`. Wakes OLED blackout automatically and presents
+    /// a single coalesced Face ID / Touch ID / Passcode prompt on the iPhone — no pre-unlock in the app required!
+    public func requestMCPWriteUnlock(client: String? = nil, reason: String, durationSeconds: TimeInterval = 900) async -> MCPWriteUnlockResult {
         if isMCPWriteUnlocked {
             return MCPWriteUnlockResult(
                 unlocked: true,
                 expiresInSeconds: mcpWriteUnlockRemainingSeconds,
                 method: "biometric-lease",
-                message: "MCP write access is already unlocked on iPhone."
+                message: "MCP write access is already authorized on iPhone."
             )
         }
         if let existing = pendingMCPUnlockTask {
             return await existing.value
         }
+        let callerLabel = (client?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 } ?? "AI Client"
         let task = Task { @MainActor [weak self] () -> MCPWriteUnlockResult in
             guard let self else {
                 return MCPWriteUnlockResult(unlocked: false, expiresInSeconds: 0, method: "cancelled", message: "App unavailable")
             }
-            defer { self.pendingMCPUnlockTask = nil }
+            self.mcpPendingAuthClient = callerLabel
+            defer {
+                self.pendingMCPUnlockTask = nil
+                self.mcpPendingAuthClient = nil
+            }
             if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
                 return MCPWriteUnlockResult(
                     unlocked: false,
@@ -2182,6 +2190,13 @@ public final class SpatialCameraViewModel: ObservableObject {
                     message: "Biometric prompt skipped in non-interactive XCTest."
                 )
             }
+            // Wake from OLED blackout / dim so the user immediately sees the client's authorization request.
+            if self.isPreviewLayerHiddenForPowerSaving || self.isRecordingDimmingWarning || self.isIdlePreviewDimming {
+                self.wakeFromViewfinderBlackout()
+            }
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            self.statusMessage = "🔐 \(callerLabel) 請求授權操作相機…"
+
             let context = LAContext()
             var error: NSError?
             guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
@@ -2194,7 +2209,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
             let clampedDuration = max(60, min(durationSeconds, 3600))
             let minutes = max(1, Int((clampedDuration / 60.0).rounded()))
-            let localizedReason = "\(reason) (\(minutes) min)"
+            let localizedReason = "\(callerLabel): \(reason) (\(minutes) min)"
             let approved: (Bool, String?) = await withCheckedContinuation { continuation in
                 context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: localizedReason) { ok, err in
                     continuation.resume(returning: (ok, err?.localizedDescription))
@@ -2202,15 +2217,17 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
             if approved.0 {
                 self.mcpWriteUnlockExpiresAt = Date().addingTimeInterval(clampedDuration)
+                self.mcpAuthorizedClientName = callerLabel
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                self.statusMessage = "🔓 AI MCP 寫入已授權（\(minutes) 分鐘）"
+                self.statusMessage = "🔓 已授權 \(callerLabel)（\(minutes) 分鐘）"
                 return MCPWriteUnlockResult(
                     unlocked: true,
                     expiresInSeconds: Int(clampedDuration),
                     method: "device-owner-biometric",
-                    message: "Approved via Face ID / Touch ID / Passcode for \(minutes) minutes."
+                    message: "Authorized \(callerLabel) via Face ID / Touch ID / Passcode for \(minutes) minutes."
                 )
             } else {
+                self.statusMessage = "🔒 已拒絕 \(callerLabel) 的授權請求"
                 return MCPWriteUnlockResult(
                     unlocked: false,
                     expiresInSeconds: 0,
@@ -2225,7 +2242,8 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     public func lockMCPWriteAccess() {
         mcpWriteUnlockExpiresAt = nil
-        statusMessage = "🔒 已鎖定 AI MCP 寫入權限"
+        mcpAuthorizedClientName = nil
+        statusMessage = "🔒 已撤銷 AI 寫入授權"
     }
 
     /// Rich live state snapshot for MCP `get_camera_state` and all mutating MCP tool responses.
@@ -4573,9 +4591,13 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
     }
 
     func requestWriteUnlock(reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult {
+        await requestWriteUnlock(client: "AI Client", reason: reason, durationSeconds: durationSeconds)
+    }
+
+    func requestWriteUnlock(client: String, reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult {
         guard let vm = viewModel else {
             return MCPWriteUnlockResult(unlocked: false, expiresInSeconds: 0, method: "unavailable", message: "App unavailable")
         }
-        return await vm.requestMCPWriteUnlock(reason: reason, durationSeconds: durationSeconds)
+        return await vm.requestMCPWriteUnlock(client: client, reason: reason, durationSeconds: durationSeconds)
     }
 }
