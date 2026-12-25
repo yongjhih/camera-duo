@@ -267,6 +267,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private var lastAutoZoomTimestamp: TimeInterval = 0
     private var lastAutoZoomTarget: Double?
     private var lastExplicitTapFocusAt: TimeInterval = 0
+    private var hasPendingTapFocusReset: Bool = false
     private var lastTrackedAFBox: NormalizedRect?
     private var wasTrackingActivatedByQuickDoubleTap = false
     private var pinRequestGeneration: UInt64 = 0
@@ -430,18 +431,18 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func syncCoolingStabilization() {
-        // ZERO Double-EIS in Spatial 3D:
-        // In Landscape Spatial 3D (Wide + Ultra-Wide), Apple's per-connection `.standard` EIS stabilizes
-        // Left & Right independently (causing Vision Pro stereo swimming + double-crop on top of Metal EIS).
-        // Now that StereoRectifier runs 10-bit HLG HDR + BGRA stereo-locked Metal Dynamic EIS on BOTH eyes,
-        // keep hardware ISP EIS `.off` in Spatial 3D and use Apple ISP EIS ONLY for 2D single-lens Portrait!
+        // ZERO Double-EIS & ZERO 1-Frame Hardware Crop Jolt:
+        // - In Landscape Spatial 3D (Route B), keep hardware ISP EIS `.off` so Metal's smooth 2nd-order
+        //   100Hz gyro Dynamic EIS handles 100% of stabilization with zero L/R stereo swimming.
+        // - In Portrait 2D, NEVER flip hardware ISP EIS on/off dynamically from gentle handheld stillness
+        //   (`.staticTripodDetected`) because Apple's ISP snaps ~10% crop in 1 frame with zero smoothing!
+        //   Only disable ISP EIS on explicit hardware support (DockKit gimbal, user Focus Lock, or warm thermal).
         let enableHardwareEIS: Bool
         if sessionController.isCapturingSpatial3D {
             enableHardwareEIS = false
         } else {
-            let isStabilizedSupport = dockKitState.isDocked || activeDynamicEIS.policy == .staticTripodDetected
             let shouldDisable = ThermalCoolingPolicy.shouldDisableEIS(
-                isDocked: isStabilizedSupport,
+                isDocked: dockKitState.isDocked,
                 isFocusLocked: viewfinderTools.isFocusLocked,
                 thermalLevel: sessionController.thermalLevel,
                 autoDisableEnabled: autoDisableEISForCooling
@@ -799,6 +800,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
         viewfinderTools.focus(at: point, lockAEAF: lockAEAF)
         lastExplicitTapFocusAt = Date().timeIntervalSinceReferenceDate
+        hasPendingTapFocusReset = !lockAEAF
         // Always force immediate hardware one-shot PDAF + AE scan onto the tapped point (Apple AVCam pattern)
         lastAppliedOpticalTools = nil
         syncHardwareOpticalControls(debounced: false, explicitTapFocus: !lockAEAF)
@@ -3104,8 +3106,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
         }
 
-        // Apple Native Camera pattern: after tap-to-focus (`.autoFocus`), once the user pans to a new scene,
-        // automatically resume centered `.continuousAutoFocus` + `.continuousAutoExposure` unless AE/AF is locked!
+        // Apple Native Camera pattern: ONLY after an explicit tap-to-focus (`.autoFocus`), once the user pans
+        // to a new scene, resume centered `.continuousAutoFocus` + `.continuousAutoExposure` ONCE (never re-triggering
+        // on every gentle handheld motion, which would cause repeated optical micro-jolts!).
         NotificationCenter.default.addObserver(
             forName: AVCaptureDevice.subjectAreaDidChangeNotification,
             object: nil,
@@ -3113,11 +3116,13 @@ public final class SpatialCameraViewModel: ObservableObject {
         ) { [weak self] _ in
             guard let viewModel = self else { return }
             Task { @MainActor in
+                guard viewModel.hasPendingTapFocusReset else { return }
                 let elapsed = Date().timeIntervalSinceReferenceDate - viewModel.lastExplicitTapFocusAt
                 guard elapsed >= 2.5,
                       !viewModel.viewfinderTools.isFocusLocked,
                       !viewModel.viewfinderTools.isAEAFLocked,
                       !(viewModel.subjectTracker.isEnabled && viewModel.subjectTracker.isUserPinned) else { return }
+                viewModel.hasPendingTapFocusReset = false
                 viewModel.viewfinderTools.focusPoint = .center
                 viewModel.lastAppliedOpticalTools = nil
                 viewModel.syncHardwareOpticalControls(debounced: false, explicitTapFocus: false)
@@ -3206,10 +3211,6 @@ public final class SpatialCameraViewModel: ObservableObject {
                 || quantizedEIS.marginPercent != activeDynamicEIS.marginPercent
                 || quantizedEIS.isHighShakeWarning != activeDynamicEIS.isHighShakeWarning {
                 activeDynamicEIS = quantizedEIS
-                if policyChanged {
-                    // Auto-Tripod <-> Handheld switches ISP stabilization crop automatically!
-                    syncCoolingStabilization()
-                }
                 refreshSpatialSafetyAlerts()
             }
         }

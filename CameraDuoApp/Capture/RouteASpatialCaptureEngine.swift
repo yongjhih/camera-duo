@@ -138,6 +138,14 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             dualWide.whiteBalanceMode = .continuousAutoWhiteBalance
         }
 
+        // Initialize Dual-Wide zoom cleanly to 1x Wide switchover on configure so the first
+        // optical control sync never triggers an unexpected 1.0 -> 2.0 zoom jump!
+        let initSwitchOver = dualWide.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
+        let initZoom = max(dualWide.minAvailableVideoZoomFactor, min(CGFloat(initSwitchOver), dualWide.activeFormat.videoMaxZoomFactor))
+        if abs(dualWide.videoZoomFactor - initZoom) > 0.005 {
+            dualWide.videoZoomFactor = initZoom
+        }
+
         let targetFPS = Float64(profile.frameRate)
         if let range = dualWide.activeFormat.videoSupportedFrameRateRanges.first(where: { $0.minFrameRate <= targetFPS && targetFPS <= $0.maxFrameRate }) {
             let duration = abs(targetFPS - range.maxFrameRate) < 0.01

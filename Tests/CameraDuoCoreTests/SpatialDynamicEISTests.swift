@@ -72,8 +72,8 @@ final class SpatialDynamicEISTests: XCTestCase {
         var controller = SpatialDynamicEISController(initialScale: 1.03)
         var t = 0.0
 
-        // Fast attack over 0.25s of sudden shake
-        for _ in 0..<25 {
+        // Smooth S-curve attack over 0.35s of sudden shake
+        for _ in 0..<35 {
             t += 0.01
             controller.ingest(GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 2.0, rotationRateY: 1.5, rotationRateZ: 1.0))
             _ = controller.evaluateFrame(pts: t, isDocked: false)
@@ -178,7 +178,7 @@ final class SpatialDynamicEISTests: XCTestCase {
         // Pick up phone off tripod -> immediately switches back to .handheldSafe & attacks smoothly toward 1.10x
         var maxStep = 0.0
         var prevScale = out.cropScale
-        for _ in 0..<25 {
+        for _ in 0..<40 {
             t += 0.01
             controller.ingest(GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 0.25, rotationRateY: 0.20, rotationRateZ: 0.15))
             out = controller.evaluateFrame(pts: t, isDocked: false)
@@ -187,9 +187,9 @@ final class SpatialDynamicEISTests: XCTestCase {
         }
         XCTAssertEqual(out.policy, .handheldSafe)
         XCTAssertGreaterThan(out.cropScale, 1.09)
-        XCTAssertLessThan(maxStep, 0.015, "Transition from tripod/docked to handheld must glide smoothly without single-frame jumps!")
+        XCTAssertLessThan(maxStep, 0.008, "2nd-order S-curve transition from tripod/docked to handheld must glide smoothly without jumps!")
 
-        // Mid-recording DockKit undock (1.03x -> 1.10x) must ALSO ramp smoothly over ~150-200ms with zero jump!
+        // Mid-recording DockKit undock (1.03x -> 1.10x) must ALSO ramp smoothly over ~350ms with C1 continuous velocity!
         controller.reset(isDocked: true)
         t = 10.0
         controller.ingest(GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 0.01, rotationRateY: 0.01, rotationRateZ: 0.01))
@@ -197,15 +197,15 @@ final class SpatialDynamicEISTests: XCTestCase {
         XCTAssertEqual(dockedScale, 1.03, accuracy: 0.005)
 
         var maxUndockStep = 0.0
-        for _ in 0..<20 { // 200ms at 100Hz
+        for _ in 0..<35 { // 350ms at 100Hz
             t += 0.01
             controller.ingest(GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 0.12, rotationRateY: 0.10, rotationRateZ: 0.08))
             let next = controller.evaluateFrame(pts: t, isDocked: false)
             maxUndockStep = max(maxUndockStep, abs(next.cropScale - dockedScale))
             dockedScale = next.cropScale
         }
-        XCTAssertGreaterThan(dockedScale, 1.08, "Undock should reach conservative handheld margin within ~200ms")
-        XCTAssertLessThan(maxUndockStep, 0.012, "Mid-recording undock must NOT jump discontinuously in Vision Pro")
+        XCTAssertGreaterThan(dockedScale, 1.08, "Undock should smoothly reach conservative handheld margin within ~350ms")
+        XCTAssertLessThan(maxUndockStep, 0.006, "Mid-recording undock must NOT jump discontinuously in Vision Pro")
     }
 
     func testManualZoomInRedundancyIsHarvestedForFreeStabilization() {
@@ -371,5 +371,32 @@ final class SpatialDynamicEISTests: XCTestCase {
         XCTAssertLessThan(out.compShiftX, 0.0, "Positive landscapeLeft horizontal pan must produce negative compShiftX to cancel leftward scene shift")
         XCTAssertLessThan(out.compShiftY, 0.0, "Positive vertical tilt must produce negative compShiftY")
         XCTAssertLessThan(out.compRollRadians, 0.0, "Positive roll must produce negative compRollRadians")
+    }
+
+    func testGentleHandheldSwayProducesZeroCropTwitchAndSoftKneeBoundary() {
+        var controller = SpatialDynamicEISController(initialScale: 1.10)
+        var t = 0.0
+        var prevScale = 1.10
+        var maxScaleDelta = 0.0
+        var maxShiftDelta = 0.0
+        var prevShiftX = 0.0
+
+        // Gentle handheld sway (~0.18 rad/s) for 2 seconds at 100Hz: cropScale must stay silky flat (zero twitch!)
+        for i in 0..<200 {
+            t += 0.01
+            let sway = 0.018 * sin(Double(i) * 0.08)
+            let rate = 0.14 * cos(Double(i) * 0.08)
+            let q = GyroQuaternion.fromEuler(roll: sway * 0.4, pitch: sway, yaw: -sway * 0.5)
+            controller.ingest(GyroMotionSample(timestamp: t, attitude: q, rotationRateX: rate, rotationRateY: rate * 0.5, rotationRateZ: rate * 0.3))
+            let out = controller.evaluateFrame(pts: t, isDocked: false, orientation: .landscapeLeft)
+            maxScaleDelta = max(maxScaleDelta, abs(out.cropScale - prevScale))
+            if i > 0 {
+                maxShiftDelta = max(maxShiftDelta, abs(out.compShiftX - prevShiftX))
+            }
+            prevScale = out.cropScale
+            prevShiftX = out.compShiftX
+        }
+        XCTAssertLessThan(maxScaleDelta, 0.0005, "Gentle handheld sway must NEVER trigger momentary EIS crop twitches")
+        XCTAssertLessThan(maxShiftDelta, 0.015, "Soft-knee tanh limiter must keep gentle compensation silky continuous")
     }
 }

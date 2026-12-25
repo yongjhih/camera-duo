@@ -298,8 +298,8 @@ public struct SpatialDynamicEISController: Sendable {
     /// of their existing software crop redundancy for stronger handheld stabilization at zero extra zoom cost!
     public static let maxHarvestedManualZoomEISScale: Double = 1.18
     public static let sharedSpatialCropBudget: Double = 1.15
-    public static let attackTimeConstantSeconds: Double = 0.12
-    public static let releaseTimeConstantSeconds: Double = 2.0
+    public static let attackTimeConstantSeconds: Double = 0.22
+    public static let releaseTimeConstantSeconds: Double = 2.4
     public static let highShakeWarningThresholdRadPerSec: Double = 0.85
     public static let tripodStillnessThresholdRadPerSec: Double = 0.02
     public static let tripodPickupThresholdRadPerSec: Double = 0.06
@@ -309,6 +309,7 @@ public struct SpatialDynamicEISController: Sendable {
     private let maxSamples: Int = 120
     private var smoothedAttitude: GyroQuaternion?
     private var currentCropScale: Double = 1.10
+    private var currentCropVelocity: Double = 0.0
     private var smoothedRMSRadPerSec: Double = 0.0
     private var lastEvaluatedPTS: TimeInterval?
     private var stillnessStartedAt: TimeInterval?
@@ -323,6 +324,7 @@ public struct SpatialDynamicEISController: Sendable {
         smoothedAttitude = nil
         activePolicy = isDocked ? .dockedPro : .handheldSafe
         currentCropScale = isDocked ? Self.dockedSteadyBaseScale : Self.handheldSteadyBaseScale
+        currentCropVelocity = 0.0
         smoothedRMSRadPerSec = 0.0
         lastEvaluatedPTS = nil
         stillnessStartedAt = nil
@@ -415,8 +417,9 @@ public struct SpatialDynamicEISController: Sendable {
         lastEvaluatedPTS = pts
 
         let sample = interpolatedSample(atPTS: pts)
-        let instantaneousSpeed = sample?.angularSpeedRadPerSec ?? 0.0
-        let rms = max(smoothedRMSRadPerSec, instantaneousSpeed)
+        // Use strictly low-pass smoothed gyro RMS (never raw single-sample spikes!) so gentle handheld
+        // micro-tremors never cause sudden momentary zoom/crop twitches!
+        let rms = smoothedRMSRadPerSec
 
         // 1. Resolve Stabilization Policy: DockKit (.dockedPro) > Auto-Tripod (< 0.02 rad/s for >= 2s) > Default Handheld (.handheldSafe)
         let policy: SpatialStabilizationPolicy
@@ -462,25 +465,31 @@ public struct SpatialDynamicEISController: Sendable {
             switch policy {
             case .dockedPro:
                 // DockKit gimbal keeps EIS strictly within 3–5% (`1.03...1.05`) to maximize 4K pixels!
-                let excess = max(0.0, rms - 0.15)
+                let excess = max(0.0, rms - 0.18)
                 return min(max(0.0, Self.dockedPanBaseScale - baseScale), excess * 0.045)
             case .staticTripodDetected:
                 return 0.0
             case .handheldSafe:
-                let excess = max(0.0, rms - 0.18)
+                // Gentle deadband (`0.28 rad/s`) keeps mild handheld sway at a rock-steady 10% crop with ZERO pumping!
+                let excess = max(0.0, rms - 0.28)
                 let maxExtra = max(0.04, dynamicCeiling - Self.handheldSteadyBaseScale)
-                return min(maxExtra, excess * 0.06)
+                return min(maxExtra, excess * 0.055)
             }
         }()
         let policyCeiling = policy == .dockedPro ? Self.dockedPanBaseScale : dynamicCeiling
         let targetScale = min(policyCeiling, max(baseScale, baseScale + shakeContribution))
 
-        // 3. Asymmetric "Fast Attack (~120ms tau / ~180ms smooth undock ramp) / Slow S-Curve Release (~2.0s)" damping
+        // 3. Critically-damped 2nd-order smooth S-curve spring (C1 continuous velocity — ZERO momentary twitch!):
+        //    Silky attack (`tau = 0.22s`) protects edges smoothly; slow release (`tau = 2.4s`) prevents 3D zoom-breathing.
         let tau = targetScale > currentCropScale
             ? Self.attackTimeConstantSeconds
             : Self.releaseTimeConstantSeconds
-        let alpha = 1.0 - exp(-dt / max(0.02, tau))
-        currentCropScale = min(dynamicCeiling, max(1.0, currentCropScale + (targetScale - currentCropScale) * alpha))
+        let omega = 2.0 / max(0.05, tau)
+        let displacement = currentCropScale - targetScale
+        let expFactor = exp(-omega * dt)
+        let nextDisplacement = (displacement + (currentCropVelocity + omega * displacement) * dt) * expFactor
+        currentCropVelocity = (currentCropVelocity - omega * (currentCropVelocity + omega * displacement) * dt) * expFactor
+        currentCropScale = min(dynamicCeiling, max(1.0, targetScale + nextDisplacement))
 
         let zoomSplit = SpatialZoomStabilizationSplit.resolve(
             userZoomFactor: clampedUserZoom,
@@ -507,7 +516,8 @@ public struct SpatialDynamicEISController: Sendable {
             let deviceEuler = residual.toEulerRollPitchYaw()
             let mapped = Self.mapDeviceResidualToSensorAxes(euler: deviceEuler, orientation: orientation)
 
-            // Maximum safe translation & roll strictly bounded inside active crop margin (zero black borders!)
+            // Maximum safe translation & roll strictly bounded inside active crop margin via C∞ soft-knee `tanh`
+            // (zero sudden wall bump / twitch when gentle handheld pan approaches edge of EIS window!)
             let maxNormMargin = max(0.0, 1.0 - (1.0 / currentCropScale))
             let maxShift = maxNormMargin * 0.72
             let maxRoll = min(0.06, maxNormMargin * 0.55)
@@ -515,9 +525,14 @@ public struct SpatialDynamicEISController: Sendable {
             let rawShiftX = (mapped.sensorYaw / (fovRad * 0.5)) * 0.85
             let rawShiftY = (mapped.sensorPitch / (fovRad * 0.32)) * 0.85
 
-            compRoll = min(max(mapped.sensorRoll, -maxRoll), maxRoll)
-            compShiftX = min(max(rawShiftX, -maxShift), maxShift)
-            compShiftY = min(max(rawShiftY, -maxShift), maxShift)
+            func softLimit(_ value: Double, limit: Double) -> Double {
+                guard limit > 1e-6 else { return 0.0 }
+                return limit * tanh(value / limit)
+            }
+
+            compRoll = softLimit(mapped.sensorRoll, limit: maxRoll)
+            compShiftX = softLimit(rawShiftX, limit: maxShift)
+            compShiftY = softLimit(rawShiftY, limit: maxShift)
         }
 
         return DynamicEISFrameOutput(
