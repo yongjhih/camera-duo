@@ -62,6 +62,12 @@ struct LibraryExportView: View {
             .navigationTitle(viewModel.t(.libraryTitle))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(viewModel.t(.doneButton)) {
+                        onSwitchToCapture()
+                    }
+                    .minimumTouchTarget()
+                }
                 if !viewModel.recordedClips.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(isBatchSelecting ? viewModel.t(.doneButton) : viewModel.t(.selectButton)) {

@@ -8,6 +8,7 @@ import UIKit
 /// Dynamic Type, tabular numerals, and accessible slider value readouts.
 struct CalibrationSettingsView: View {
     @EnvironmentObject private var viewModel: SpatialCameraViewModel
+    var onDismiss: (() -> Void)? = nil
     @State private var showResetConfirmation = false
     @State private var copiedLabel: String?
     @State private var isTokenRevealed = false
@@ -506,6 +507,16 @@ struct CalibrationSettingsView: View {
             }
             .navigationTitle(viewModel.t(.opticsTitle))
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                if let onDismiss {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(viewModel.t(.doneButton)) {
+                            onDismiss()
+                        }
+                        .minimumTouchTarget()
+                    }
+                }
+            }
             .onDisappear {
                 concealToken()
             }

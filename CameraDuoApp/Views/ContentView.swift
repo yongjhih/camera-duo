@@ -1,80 +1,63 @@
 import SwiftUI
 
-enum CameraDuoTab: String, Hashable {
-    case capture
+enum CameraDuoSheet: String, Identifiable {
     case library
     case chat
     case optics
+
+    var id: String { rawValue }
 }
 
+/// Full-screen camera-first root container (zero persistent bottom TabBar chrome — matching native
+/// Apple Camera / Spatialify ergonomics). Secondary low-frequency surfaces (Spatial Library, AI Copilot,
+/// Optics & MCP Settings) present as clean native sheets via the bottom-left thumbnail or top-right `⋯` menu.
 struct ContentView: View {
     @EnvironmentObject private var viewModel: SpatialCameraViewModel
     @Environment(\.scenePhase) private var scenePhase
-    @State private var selectedTab: CameraDuoTab = Self.initialTab()
+    @State private var presentedSheet: CameraDuoSheet? = Self.initialSheet()
 
     var body: some View {
-        let lockToCapture = viewModel.sessionController.phase.isRecordingOrPaused
-        let tabSelection = Binding<CameraDuoTab>(
-            get: { lockToCapture ? .capture : selectedTab },
-            set: { newTab in
-                guard !viewModel.sessionController.phase.isRecordingOrPaused else { return }
-                selectedTab = newTab
+        CameraStudioView(onOpenSheet: { sheet in
+            guard !viewModel.sessionController.phase.isRecordingOrPaused else { return }
+            presentedSheet = sheet
+        })
+        .sheet(item: $presentedSheet) { sheet in
+            switch sheet {
+            case .library:
+                LibraryExportView(onSwitchToCapture: { presentedSheet = nil })
+            case .chat:
+                AIChatView(onDismiss: { presentedSheet = nil })
+            case .optics:
+                CalibrationSettingsView(onDismiss: { presentedSheet = nil })
             }
-        )
-        TabView(selection: tabSelection) {
-            CameraStudioView()
-                .tag(CameraDuoTab.capture)
-                .toolbar(lockToCapture ? .hidden : .visible, for: .tabBar)
-                .tabItem {
-                    Label(viewModel.t(.tabCapture), systemImage: "viewfinder")
-                }
-
-            LibraryExportView(onSwitchToCapture: { selectedTab = .capture })
-                .tag(CameraDuoTab.library)
-                .tabItem {
-                    Label(viewModel.t(.tabLibrary), systemImage: "film.stack")
-                }
-
-            AIChatView()
-                .tag(CameraDuoTab.chat)
-                .tabItem {
-                    Label(viewModel.t(.tabAIChat), systemImage: "sparkles")
-                }
-
-            CalibrationSettingsView()
-                .tag(CameraDuoTab.optics)
-                .tabItem {
-                    Label(viewModel.t(.tabOptics), systemImage: "slider.horizontal.3")
-                }
         }
         .onAppear {
-            viewModel.setCaptureTabActive(selectedTab == .capture)
+            viewModel.setCaptureTabActive(presentedSheet == nil)
             #if targetEnvironment(simulator)
             if ProcessInfo.processInfo.arguments.contains("-ui-demo-tour") {
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 6_800_000_000)
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        selectedTab = .library
-                    }
+                    presentedSheet = .library
                     try? await Task.sleep(nanoseconds: 2_200_000_000)
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        selectedTab = .chat
-                    }
+                    presentedSheet = .chat
                     try? await Task.sleep(nanoseconds: 2_200_000_000)
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        selectedTab = .optics
-                    }
+                    presentedSheet = .optics
                 }
             }
             #endif
         }
-        .onChange(of: selectedTab) { _, newTab in
-            viewModel.setCaptureTabActive(newTab == .capture)
+        .onChange(of: presentedSheet) { _, newSheet in
+            viewModel.setCaptureTabActive(newSheet == nil)
+        }
+        .onChange(of: viewModel.sessionController.phase.isRecordingOrPaused) { _, isActive in
+            if isActive && presentedSheet != nil {
+                presentedSheet = nil
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
-                if selectedTab == .capture {
+                if presentedSheet == nil {
                     viewModel.resumeCameraHardwareIfNeeded()
                 }
             case .background:
@@ -85,11 +68,11 @@ struct ContentView: View {
         }
     }
 
-    private static func initialTab() -> CameraDuoTab {
+    private static func initialSheet() -> CameraDuoSheet? {
         let args = ProcessInfo.processInfo.arguments
         if let idx = args.firstIndex(of: "-ui-tab"), idx + 1 < args.count {
-            return CameraDuoTab(rawValue: args[idx + 1]) ?? .capture
+            return CameraDuoSheet(rawValue: args[idx + 1])
         }
-        return .capture
+        return nil
     }
 }

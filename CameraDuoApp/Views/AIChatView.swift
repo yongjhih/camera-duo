@@ -6,6 +6,7 @@ import SwiftUI
 struct AIChatView: View {
     @EnvironmentObject private var viewModel: SpatialCameraViewModel
     @Environment(\.colorScheme) private var colorScheme
+    var onDismiss: (() -> Void)? = nil
 
     @State private var draftMessage = ""
     @State private var showBackendSheet = false
@@ -40,6 +41,14 @@ struct AIChatView: View {
             .navigationTitle(viewModel.t(.aiCopilotTitle))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
+                if let onDismiss {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(viewModel.t(.doneButton)) {
+                            onDismiss()
+                        }
+                        .minimumTouchTarget()
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showBackendSheet = true

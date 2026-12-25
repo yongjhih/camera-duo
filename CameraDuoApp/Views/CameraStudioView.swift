@@ -209,23 +209,31 @@ struct CameraStudioView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var reticleIconSize: CGFloat = 42
 
+    var onOpenSheet: (CameraDuoSheet) -> Void = { _ in }
+
     private enum ProToolsPage {
         case standard
         case cinema
         case tracker
     }
 
+    private struct HUDTooltipInfo: Equatable {
+        let icon: String
+        let title: String
+        let detail: String
+    }
+
     @State private var showProToolsDrawer = false
     @State private var proToolsPage: ProToolsPage = .standard
     @State private var showThermalForecastCard = false
+    @State private var activeHUDTooltip: HUDTooltipInfo?
+    @State private var tooltipAutoHideTask: Task<Void, Never>?
     @State private var showFocusReticle = false
     @State private var isDraggingEV = false
     @State private var evDragStartBias: Double?
     @State private var lastHapticEV: Double = 0
     @State private var focusAutoHideTask: Task<Void, Never>?
     @State private var viewportSize: CGSize = .zero
-    @State private var currentBottomSafeAreaInset: CGFloat = 0
-    @State private var idleBottomSafeAreaInset: CGFloat = 0
     @State private var isPressingPhotoShutter = false
     @State private var didStartHoldRecording = false
     @State private var isShutterPulsing = false
@@ -346,7 +354,6 @@ struct CameraStudioView: View {
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .environment(\.colorScheme, .dark)
-        .liquidGlassViewfinderTabBar()
         .background {
             // Physical Volume Up/Down, Bluetooth HID shutter remotes, AirPods & Camera Control via AVCaptureEventInteraction
             HardwareVolumeShutterRepresentable { source, phase in
@@ -421,7 +428,13 @@ struct CameraStudioView: View {
             }
         }
         .sheet(item: $presentedCapturedMedia) { media in
-            CapturedMediaViewerSheet(media: media)
+            CapturedMediaViewerSheet(media: media) {
+                presentedCapturedMedia = nil
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 120_000_000)
+                    onOpenSheet(.library)
+                }
+            }
         }
         .onAppear {
             #if targetEnvironment(simulator)
@@ -505,12 +518,7 @@ struct CameraStudioView: View {
     private static let fixedBottomDeckHeight: CGFloat = 160
 
     private var portraitStudioLayout: some View {
-        // Compensate for the hidden TabBar height while recording/paused so the shutter button,
-        // Pause/Still buttons, and zoom wheel stay pinned at the EXACT same screen Y position (0pt jump)!
-        let tabBarCompensation: CGFloat = viewModel.sessionController.phase.isRecordingOrPaused
-            ? max(0, idleBottomSafeAreaInset - currentBottomSafeAreaInset)
-            : 0
-        return VStack(spacing: CameraDuoTokens.Spacing.sm) {
+        VStack(spacing: CameraDuoTokens.Spacing.sm) {
             topQuickBar
 
             Spacer(minLength: CameraDuoTokens.Spacing.sm)
@@ -553,6 +561,10 @@ struct CameraStudioView: View {
                     recordingTimerLabel
                         .transition(.opacity)
                 }
+                if let tooltip = activeHUDTooltip {
+                    hudTooltipBanner(tooltip)
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                }
                 if viewModel.cinemaControls.showCinemaHUD {
                     cinemaTelemetryStrip
                         .transition(.opacity)
@@ -579,7 +591,7 @@ struct CameraStudioView: View {
         }
         .padding(.horizontal, CameraDuoTokens.Spacing.md)
         .padding(.top, CameraDuoTokens.Spacing.sm)
-        .padding(.bottom, CameraDuoTokens.Spacing.sm + tabBarCompensation)
+        .padding(.bottom, CameraDuoTokens.Spacing.sm)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -594,6 +606,9 @@ struct CameraStudioView: View {
                         quickResolutionButton
                         quickHDRButton
                         quickBlackoutButton
+                        if !viewModel.sessionController.phase.isRecordingOrPaused {
+                            moreMenuButton
+                        }
                     }
                     thermalAndRateBadge
 
@@ -606,6 +621,11 @@ struct CameraStudioView: View {
 
                 // Center 100% unobstructed optical viewfinder + precision horizon level
                 VStack {
+                    if let tooltip = activeHUDTooltip {
+                        hudTooltipBanner(tooltip)
+                            .frame(maxWidth: 360)
+                            .transition(.opacity)
+                    }
                     if !viewModel.sessionController.warnings.isEmpty || !viewModel.spatialSafetyAlerts.isEmpty {
                         warningStack
                     }
@@ -929,10 +949,11 @@ struct CameraStudioView: View {
                 SpatialTapGesture(coordinateSpace: .local)
                     .onEnded { value in
                         viewModel.registerViewfinderUserInteraction()
-                        if showProToolsDrawer || showThermalForecastCard {
+                        if showProToolsDrawer || showThermalForecastCard || activeHUDTooltip != nil {
                             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
                                 showProToolsDrawer = false
                                 showThermalForecastCard = false
+                                dismissHUDTooltip()
                             }
                         }
                         let nx = value.location.x / max(1, geo.size.width)
@@ -1084,21 +1105,11 @@ struct CameraStudioView: View {
             )
             .onAppear {
                 viewportSize = geo.size
-                currentBottomSafeAreaInset = geo.safeAreaInsets.bottom
-                if !viewModel.sessionController.phase.isRecordingOrPaused {
-                    idleBottomSafeAreaInset = max(idleBottomSafeAreaInset, geo.safeAreaInsets.bottom)
-                }
                 viewModel.updateViewportSize(geo.size)
             }
             .onChange(of: geo.size) { _, newSize in
                 viewportSize = newSize
                 viewModel.updateViewportSize(newSize)
-            }
-            .onChange(of: geo.safeAreaInsets.bottom) { _, newInset in
-                currentBottomSafeAreaInset = newInset
-                if !viewModel.sessionController.phase.isRecordingOrPaused {
-                    idleBottomSafeAreaInset = max(idleBottomSafeAreaInset, newInset)
-                }
             }
         }
     }
@@ -1263,10 +1274,105 @@ struct CameraStudioView: View {
             .opacity(targetOpacity)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: shouldFadeOut)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: p)
-            .allowsHitTesting(false)
+            .contentShape(Circle())
+            .allowsHitTesting(!shouldFadeOut)
+            .onLongPressGesture(minimumDuration: 0.35) {
+                showHUDTooltip(localizedTooltip(
+                    icon: "visionpro.fill",
+                    zhTitle: "空間影片 3D 狀態",
+                    zhDetail: isSpatialReady
+                        ? "已達橫向雙鏡頭 3D 標準，錄影與拍照將以 Vision Pro 原生空間格式儲存。"
+                        : "將 iPhone 打橫即可自動切換為雙鏡頭 3D 空間錄影／拍照；直向則錄製標準 2D。",
+                    enTitle: "Spatial 3D Posture",
+                    enDetail: isSpatialReady
+                        ? "Landscape stereo ready — captures native Vision Pro 3D MV-HEVC / Spatial Photo."
+                        : "Rotate iPhone horizontally for 3D Spatial capture; portrait records standard 2D."
+                ))
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityIdentifier("visionProSpatialIndicator")
             .accessibilityLabel(isSpatialReady ? "Spatial 3D landscape ready" : "Rotate horizontally for Apple Vision Pro 3D Spatial capture")
+    }
+
+    private func localizedTooltip(
+        icon: String,
+        zhTitle: String,
+        zhDetail: String,
+        enTitle: String,
+        enDetail: String
+    ) -> HUDTooltipInfo {
+        if viewModel.language.resolved == .en {
+            return HUDTooltipInfo(icon: icon, title: enTitle, detail: enDetail)
+        }
+        return HUDTooltipInfo(icon: icon, title: zhTitle, detail: zhDetail)
+    }
+
+    private func showHUDTooltip(_ info: HUDTooltipInfo) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        tooltipAutoHideTask?.cancel()
+        if reduceMotion {
+            activeHUDTooltip = info
+        } else {
+            withAnimation(.spring(response: 0.24, dampingFraction: 0.86)) {
+                activeHUDTooltip = info
+            }
+        }
+        tooltipAutoHideTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            guard !Task.isCancelled else { return }
+            dismissHUDTooltip()
+        }
+    }
+
+    private func dismissHUDTooltip() {
+        tooltipAutoHideTask?.cancel()
+        tooltipAutoHideTask = nil
+        if reduceMotion {
+            activeHUDTooltip = nil
+        } else {
+            withAnimation(.easeOut(duration: 0.18)) {
+                activeHUDTooltip = nil
+            }
+        }
+    }
+
+    private func hudTooltipBanner(_ info: HUDTooltipInfo) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: info.icon)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(CameraDuoTokens.accent)
+                .frame(width: 24, height: 24)
+                .padding(.top, 1)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(info.title)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white)
+                Text(info.detail)
+                    .font(.caption2)
+                    .foregroundStyle(Color.white.opacity(0.84))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 4)
+            Image(systemName: "xmark")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(Color.white.opacity(0.55))
+                .padding(.top, 3)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(maxWidth: 340, alignment: .leading)
+        .liquidGlassPanel(
+            cornerRadius: CameraDuoTokens.Radius.control,
+            tint: Color.black.opacity(0.45),
+            interactive: false
+        )
+        .contentShape(RoundedRectangle(cornerRadius: CameraDuoTokens.Radius.control, style: .continuous))
+        .onTapGesture {
+            dismissHUDTooltip()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("hudTooltipBanner")
     }
 
     private var hudRotation: Angle {
@@ -1609,8 +1715,8 @@ struct CameraStudioView: View {
 
     private var topQuickBar: some View {
         let isPhotoMode = viewModel.viewfinderTools.mediaKind == .spatialPhoto && !viewModel.isQuickTakeRecording
-        return LiquidGlassCluster(spacing: 6) {
-            HStack(spacing: 6) {
+        return LiquidGlassCluster(spacing: 4) {
+            HStack(spacing: 4) {
                 quickFlashButton
                 if isPhotoMode {
                     let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D && viewModel.viewfinderTools.zoomFactor >= 0.99
@@ -1632,10 +1738,13 @@ struct CameraStudioView: View {
                     quickResolutionButton
                     quickHDRButton
                 }
-                Spacer(minLength: 4)
+                Spacer(minLength: 2)
                 spatialVisionProIndicator
                 quickBlackoutButton
                 thermalAndRateBadge
+                if !viewModel.sessionController.phase.isRecordingOrPaused {
+                    moreMenuButton
+                }
             }
             .frame(height: CameraDuoTokens.minTouchTarget)
             .background {
@@ -1644,6 +1753,46 @@ struct CameraStudioView: View {
                     .onTapGesture { }
             }
         }
+    }
+
+    /// Single compact Liquid Glass overflow menu (`⋯`) replacing the permanent bottom TabBar:
+    /// opens low-frequency surfaces (Spatial Library, AI Copilot, Optics & MCP Settings) as native sheets
+    /// so the viewfinder stays 100% full-screen and unobstructed.
+    private var moreMenuButton: some View {
+        Menu {
+            Button {
+                onOpenSheet(.library)
+            } label: {
+                let count = viewModel.recordedClips.count
+                let label = count > 0
+                    ? "\(viewModel.t(.tabLibrary)) (\(count))"
+                    : viewModel.t(.tabLibrary)
+                Label(label, systemImage: "film.stack")
+            }
+
+            Button {
+                onOpenSheet(.chat)
+            } label: {
+                Label(viewModel.t(.tabAIChat), systemImage: "sparkles")
+            }
+
+            Button {
+                onOpenSheet(.optics)
+            } label: {
+                Label(viewModel.t(.tabOptics), systemImage: "slider.horizontal.3")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.88))
+                .rotationEffect(hudRotation)
+                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
+                .fixedSize()
+                .liquidGlassCircle(interactive: true)
+        }
+        .accessibilityIdentifier("cameraStudioMoreMenuButton")
+        .accessibilityLabel("Library, AI Copilot, and Settings")
     }
 
     /// Sleek, ultra-slim vertical edge Preview Brightness slider (`0% AOD ↔ 100%`) tucked along the
@@ -1743,9 +1892,20 @@ struct CameraStudioView: View {
     /// 1-tap OLED Viewfinder Blackout toggle (`eye.slash`): hides preview layers & dims OLED to pure black
     /// while keeping recording, Cinematic focus/metering, and DockKit gimbal follow 100% live.
     private var quickBlackoutButton: some View {
-        Button {
-            viewModel.toggleViewfinderBlackout()
-        } label: {
+        HUDTooltipButton(
+            action: {
+                viewModel.toggleViewfinderBlackout()
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: "eye.slash.fill",
+                    zhTitle: "OLED 黑屏省電（Always-On）",
+                    zhDetail: "關閉觀景窗畫面以大幅省電降溫；錄影、電影級追焦與雲台跟隨仍持續運作。點擊黑屏或輕敲機背／側面兩下即可喚醒。",
+                    enTitle: "OLED Always-On Blackout",
+                    enDetail: "Turns off live preview to save OLED power and heat while recording, tracking, and DockKit continue. Tap screen or double-knock to wake."
+                ))
+            }
+        ) {
             Image(systemName: viewModel.isViewfinderBlackoutEnabled ? "eye.slash.fill" : "eye.slash")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(viewModel.isViewfinderBlackoutEnabled ? CameraDuoTokens.accent : Color.white.opacity(0.76))
@@ -1754,7 +1914,6 @@ struct CameraStudioView: View {
                 .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
                 .liquidGlassCircle(tint: viewModel.isViewfinderBlackoutEnabled ? CameraDuoTokens.accent.opacity(0.24) : nil)
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("blackoutPreviewToggle")
         .accessibilityLabel(viewModel.t(.blackoutPreviewButtonLabel))
     }
@@ -1778,9 +1937,6 @@ struct CameraStudioView: View {
             : (viewModel.isScreenDimmedForCooling ? .coolingDimTapToWake : .blackoutPreviewActiveHint)
         let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
         let modeLine = "\(isSpatial3D ? "3D" : "2D") · \(viewModel.activeProfile.dimensions.label) \(viewModel.activeProfile.frameRate)\(viewModel.activeProfile.hdrMode.isHDR ? " HDR" : "")"
-        let tabBarCompensation: CGFloat = isActiveSession
-            ? max(0, idleBottomSafeAreaInset - currentBottomSafeAreaInset)
-            : 0
 
         let aodTimerHero = VStack(spacing: 8) {
             if isActiveSession {
@@ -2013,7 +2169,7 @@ struct CameraStudioView: View {
                 }
                 .padding(.horizontal, CameraDuoTokens.Spacing.md)
                 .padding(.top, CameraDuoTokens.Spacing.sm)
-                .padding(.bottom, CameraDuoTokens.Spacing.sm + tabBarCompensation)
+                .padding(.bottom, CameraDuoTokens.Spacing.sm)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -2030,10 +2186,21 @@ struct CameraStudioView: View {
             case .on: return "bolt.fill"
             }
         }()
-        return Button {
-            UISelectionFeedbackGenerator().selectionChanged()
-            viewModel.cycleTorch()
-        } label: {
+        return HUDTooltipButton(
+            action: {
+                UISelectionFeedbackGenerator().selectionChanged()
+                viewModel.cycleTorch()
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: iconName,
+                    zhTitle: "補光燈／閃光燈（\(mode.label)）",
+                    zhDetail: "點擊循環切換關閉、自動或常亮補光，在低光環境減少超廣角右眼噪點。",
+                    enTitle: "Flash & Torch (\(mode.label))",
+                    enDetail: "Tap to cycle Off, Auto, or On to reduce low-light Ultra-Wide right-eye noise."
+                ))
+            }
+        ) {
             Image(systemName: iconName)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(mode == .on ? Color.yellow : (mode == .auto ? Color.white : Color.white.opacity(0.68)))
@@ -2046,7 +2213,6 @@ struct CameraStudioView: View {
                     interactive: true
                 )
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("quickFlashButton")
         .accessibilityLabel("Flash and torch")
         .accessibilityValue(mode.label)
@@ -2264,15 +2430,26 @@ struct CameraStudioView: View {
     }
 
     private var quickResolutionButton: some View {
-        Button {
-            if reduceMotion {
-                viewModel.cycleQuickResolution()
-            } else {
-                withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+        HUDTooltipButton(
+            action: {
+                if reduceMotion {
                     viewModel.cycleQuickResolution()
+                } else {
+                    withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+                        viewModel.cycleQuickResolution()
+                    }
                 }
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: "4k.tv",
+                    zhTitle: "錄影解析度與幀率（\(viewModel.activeProfile.name)）",
+                    zhDetail: "點擊循環切換 4K 30 / 1080p 60 / 原廠 1080p 30；接上 DockKit 雲台會自動解鎖 4K HDR。",
+                    enTitle: "Resolution & FPS (\(viewModel.activeProfile.name))",
+                    enDetail: "Tap to cycle 4K 30 / 1080p 60 / Native 1080p 30. DockKit gimbal unlocks 4K HDR automatically."
+                ))
             }
-        } label: {
+        ) {
             let tier = viewModel.activeProfile.qualityTier
             let resolvedShort = tier == .uhd4K ? "4K" : (tier == .smooth60fps ? "60" : "1K")
             let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
@@ -2323,7 +2500,6 @@ struct CameraStudioView: View {
                 interactive: true
             )
         }
-        .buttonStyle(.plain)
         .disabled(viewModel.sessionController.phase.isRecordingOrPaused)
         .accessibilityLabel("Resolution and frame rate")
         .accessibilityValue("\(viewModel.activeProfile.dimensions.label), \(viewModel.activeProfile.frameRate) frames per second")
@@ -2332,15 +2508,26 @@ struct CameraStudioView: View {
 
     private var quickHDRButton: some View {
         let isHDR = viewModel.activeProfile.hdrMode.isHDR
-        return Button {
-            if reduceMotion {
-                viewModel.toggleQuickHDR()
-            } else {
-                withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+        return HUDTooltipButton(
+            action: {
+                if reduceMotion {
                     viewModel.toggleQuickHDR()
+                } else {
+                    withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+                        viewModel.toggleQuickHDR()
+                    }
                 }
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: "sun.max.trianglebadge.exclamationmark",
+                    zhTitle: "動態範圍（\(isHDR ? "10-bit HLG HDR" : "標準 SDR")）",
+                    zhDetail: "點擊切換 10-bit HDR 與低發熱 SDR；暗光或長時間手持錄影建議使用 SDR 以減少雙眼噪點落差。",
+                    enTitle: "Dynamic Range (\(isHDR ? "10-bit HLG HDR" : "Standard SDR"))",
+                    enDetail: "Tap to toggle 10-bit HDR vs cool SDR. SDR reduces binocular noise mismatch in low light."
+                ))
             }
-        } label: {
+        ) {
             // Apple Native Camera style: always displays "HDR" — lit yellow when ON, dimmed + diagonal slash when OFF
             ZStack {
                 Text("HDR")
@@ -2366,7 +2553,6 @@ struct CameraStudioView: View {
                 fallbackFill: isHDR ? Color.yellow.opacity(0.28) : Color.white.opacity(0.10)
             )
         }
-        .buttonStyle(.plain)
         .disabled(viewModel.sessionController.phase.isRecordingOrPaused)
         .accessibilityLabel("Dynamic range")
         .accessibilityValue(viewModel.activeProfile.hdrMode.label)
@@ -2387,15 +2573,26 @@ struct CameraStudioView: View {
             }
         }()
         let badgeTint = forecast.riskLevel == .comfortable ? tierColor : thermalColor
-        return Button {
-            if reduceMotion {
-                showThermalForecastCard.toggle()
-            } else {
-                withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+        return HUDTooltipButton(
+            action: {
+                if reduceMotion {
                     showThermalForecastCard.toggle()
+                } else {
+                    withAnimation(.spring(response: 0.24, dampingFraction: 0.84)) {
+                        showThermalForecastCard.toggle()
+                    }
                 }
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: iconName,
+                    zhTitle: "溫控預測與畫質平衡（\(forecast.compactRangeBadge)）",
+                    zhDetail: "點擊展開預估可錄時長、畫質↔低溫滑桿，以及一鍵「原廠標準（Apple Safe）」切換。",
+                    enTitle: "Thermal & Quality Forecast (\(forecast.compactRangeBadge))",
+                    enDetail: "Tap for remaining recordable time, Quality ↔ Cool slider, and 1-tap Apple Safe mode."
+                ))
             }
-        } label: {
+        ) {
             // 1:1 44x44 Liquid Glass circle — inner thermal icon + k-m range rotates smoothly with gravity (zero clip!)
             VStack(spacing: 1) {
                 Image(systemName: iconName)
@@ -2418,7 +2615,6 @@ struct CameraStudioView: View {
                 interactive: true
             )
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("thermalForecastBadge")
         .accessibilityLabel("Thermal forecast: \(forecast.powerTier.localizedLabel(in: viewModel.language)), \(forecast.hotCountdownText(language: viewModel.language)), \(forecast.remainingRecordingText(language: viewModel.language)), \(Int(estimate.megabytesPerMinute)) megabytes per minute")
         .accessibilityHint("Tap to adjust quality versus low heat and inspect remaining recording time")
@@ -3659,10 +3855,21 @@ struct CameraStudioView: View {
     /// Left shutter-row 48×48 circle mirroring Apple iOS 26 Camera's `[f]` circle: 1-tap Manual Focus Lock.
     private var quickFocusLockButton: some View {
         let locked = viewModel.viewfinderTools.isFocusLocked
-        return Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            viewModel.toggleFocusLock()
-        } label: {
+        return HUDTooltipButton(
+            action: {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                viewModel.toggleFocusLock()
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: locked ? "lock.fill" : "camera.metering.center.weighted",
+                    zhTitle: "固定焦距鎖定（MF）",
+                    zhDetail: "點擊鎖定或解除固定對焦距離，防止前景障礙或背景干擾造成拉風箱。",
+                    enTitle: "Manual Focus Lock (MF)",
+                    enDetail: "Tap to lock or unlock lens focus distance to prevent focus hunting."
+                ))
+            }
+        ) {
             Image(systemName: locked ? "lock.fill" : "camera.metering.center.weighted")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(locked ? Color.yellow : Color.white)
@@ -3675,7 +3882,6 @@ struct CameraStudioView: View {
                     interactive: true
                 )
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("quickFocusLockButton")
         .accessibilityLabel(locked ? "Unlock fixed focus" : "Lock fixed focus")
         .accessibilityValue(locked ? viewModel.viewfinderTools.formattedFocusDistance : "Auto")
@@ -3685,10 +3891,21 @@ struct CameraStudioView: View {
     private var quickTimerButton: some View {
         let timer = viewModel.viewfinderTools.timerOption
         let active = timer != .off
-        return Button {
-            UISelectionFeedbackGenerator().selectionChanged()
-            viewModel.viewfinderTools.cycleTimer()
-        } label: {
+        return HUDTooltipButton(
+            action: {
+                UISelectionFeedbackGenerator().selectionChanged()
+                viewModel.viewfinderTools.cycleTimer()
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: "timer",
+                    zhTitle: "倒數快門計時器（\(timer.label)）",
+                    zhDetail: "點擊切換關閉、3 秒或 10 秒倒數自動開拍，適合上架雲台後遠距入鏡。",
+                    enTitle: "Self-Timer (\(timer.label))",
+                    enDetail: "Tap to cycle Off, 3s, or 10s shutter countdown before recording or shooting."
+                ))
+            }
+        ) {
             Group {
                 if active {
                     Text(timer.label)
@@ -3709,7 +3926,6 @@ struct CameraStudioView: View {
                 interactive: true
             )
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("quickTimerButton")
         .accessibilityLabel("Shutter timer")
         .accessibilityValue(timer.label)
@@ -3719,10 +3935,21 @@ struct CameraStudioView: View {
     /// Apple iOS 18+/26 Native Camera-style Pause / Resume button (`50×50` 1:1 circle — zero rotation clip).
     private var pauseResumeButton: some View {
         let isPaused = viewModel.sessionController.phase.isPaused
-        return Button {
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            viewModel.togglePauseRecording()
-        } label: {
+        return HUDTooltipButton(
+            action: {
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                viewModel.togglePauseRecording()
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: isPaused ? "play.fill" : "pause.fill",
+                    zhTitle: isPaused ? "繼續錄影" : "暫停錄影",
+                    zhDetail: "暫停與續錄會無縫寫入同一支 MV-HEVC 空間影片並自動補入關鍵幀。",
+                    enTitle: isPaused ? "Resume Recording" : "Pause Recording",
+                    enDetail: "Pauses and resumes cleanly into the same MV-HEVC spatial clip with IDR keyframe sync."
+                ))
+            }
+        ) {
             ZStack {
                 if isPaused {
                     Circle()
@@ -3743,7 +3970,6 @@ struct CameraStudioView: View {
                 interactive: true
             )
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("pauseResumeRecordingButton")
         .accessibilityLabel(isPaused ? "Resume spatial video recording" : "Pause spatial video recording")
     }
@@ -3751,10 +3977,21 @@ struct CameraStudioView: View {
     /// Apple Camera-style secondary white shutter button for capturing verified StereoPair HEIC Spatial Photos
     /// BOTH during active recording AND while paused (exceeding Apple Native Camera!).
     private var inRecordingSpatialPhotoButton: some View {
-        Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            viewModel.captureSpatialPhoto()
-        } label: {
+        HUDTooltipButton(
+            action: {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                viewModel.captureSpatialPhoto()
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: "camera.fill",
+                    zhTitle: "錄中拍 3D 空間照",
+                    zhDetail: "錄影或暫停途中零掉幀直接擷取一張 StereoPair 空間照片。",
+                    enTitle: "In-Recording Spatial Photo",
+                    enDetail: "Snaps a zero-drop StereoPair 3D HEIC photo while recording or paused."
+                ))
+            }
+        ) {
             ZStack {
                 Circle()
                     .stroke(Color.white, lineWidth: 2.5)
@@ -3771,7 +4008,6 @@ struct CameraStudioView: View {
             .frame(width: 50, height: 50)
             .fixedSize()
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("stillPhotoDuringRecordingButton")
         .accessibilityLabel("Capture spatial photo while recording or paused")
     }
@@ -3787,15 +4023,26 @@ struct CameraStudioView: View {
             || viewModel.viewfinderTools.showFocusPeaking
             || viewModel.cinemaControls.hasActiveOverrides
             || viewModel.subjectTracker.isEnabled
-        return Button {
-            if reduceMotion {
-                showProToolsDrawer.toggle()
-            } else {
-                withAnimation(.easeOut(duration: 0.2)) {
+        return HUDTooltipButton(
+            action: {
+                if reduceMotion {
                     showProToolsDrawer.toggle()
+                } else {
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        showProToolsDrawer.toggle()
+                    }
                 }
+            },
+            onLongPress: {
+                showHUDTooltip(localizedTooltip(
+                    icon: "circle.grid.2x2.fill",
+                    zhTitle: "專業工具列（PRO / CINE / 追蹤）",
+                    zhDetail: "展開曝光 EV、斑馬紋、峰值對焦、電影快門角度／Apple Log 與電影級主體追蹤設定。",
+                    enTitle: "Pro Tools Drawer (PRO / CINE / Track)",
+                    enDetail: "Opens EV bias, Zebra, Focus Peaking, Cinema shutter/Apple Log, and Cinematic tracking controls."
+                ))
             }
-        } label: {
+        ) {
             Image(systemName: showProToolsDrawer ? "xmark" : "circle.grid.2x2.fill")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(showProToolsDrawer || hasActiveAssist ? Color.yellow : Color.white)
@@ -3812,7 +4059,6 @@ struct CameraStudioView: View {
                         .stroke(showProToolsDrawer || hasActiveAssist ? Color.yellow.opacity(0.85) : Color.clear, lineWidth: 1.5)
                 )
         }
-        .buttonStyle(.plain)
         .accessibilityLabel("Pro camera tools")
         .accessibilityValue(showProToolsDrawer ? "Expanded" : "Collapsed")
         .accessibilityHint("Toggle exposure bias, torch, timer, zebra, and focus peaking controls")
@@ -3883,13 +4129,16 @@ struct CameraStudioView: View {
     }
 
     /// Apple iOS 26 Native Camera-style circular bottom-left preview thumbnail of the latest captured
-    /// Spatial Photo (.heic) or Spatial Video (.mov). Tap to inspect, play, verify, or share!
+    /// Spatial Photo (.heic) or Spatial Video (.mov).
+    /// - Tap with latest capture -> instant preview (with 1-tap jump to full Spatial Library)
+    /// - Tap without recent capture -> opens Spatial Library directly
+    /// - Long-press -> quick menu for Library / latest media
     private var cornerPreviewButton: some View {
         Button {
             if let latest = viewModel.latestCapturedMedia {
                 presentedCapturedMedia = latest
             } else {
-                viewModel.statusMessage = viewModel.t(.previewEmptyStatus)
+                onOpenSheet(.library)
             }
         } label: {
             ZStack(alignment: .bottomTrailing) {
@@ -3910,7 +4159,7 @@ struct CameraStudioView: View {
                         .fill(Color.white.opacity(0.10))
                         .frame(width: 46, height: 46)
                         .overlay(
-                            Image(systemName: "photo.on.rectangle")
+                            Image(systemName: viewModel.recordedClips.isEmpty ? "photo.on.rectangle" : "film.stack")
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(.secondary)
                                 .rotationEffect(hudRotation)
@@ -3930,14 +4179,37 @@ struct CameraStudioView: View {
                         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
                         .padding(3.5)
                         .background(Color.black.opacity(0.70), in: Circle())
+                } else if !viewModel.recordedClips.isEmpty {
+                    Text("\(viewModel.recordedClips.count)")
+                        .font(.system(size: 9, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        .padding(.horizontal, 4.5)
+                        .padding(.vertical, 1.5)
+                        .background(Color.black.opacity(0.75), in: Capsule())
                 }
             }
             .frame(width: 46, height: 46)
             .fixedSize()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(viewModel.latestCapturedMedia == nil ? "Recent spatial media preview, empty" : "View latest captured spatial media")
-        .accessibilityHint("Tap to preview and inspect the most recently captured spatial photo or video")
+        .contextMenu {
+            Button {
+                onOpenSheet(.library)
+            } label: {
+                Label(viewModel.t(.tabLibrary), systemImage: "film.stack")
+            }
+            if let latest = viewModel.latestCapturedMedia {
+                Button {
+                    presentedCapturedMedia = latest
+                } label: {
+                    Label(latest.isVideo ? viewModel.t(.previewVideoTitle) : viewModel.t(.previewPhotoTitle), systemImage: latest.isVideo ? "play.circle" : "photo")
+                }
+            }
+        }
+        .accessibilityLabel(viewModel.latestCapturedMedia == nil ? "Open Spatial Library" : "View latest captured spatial media")
+        .accessibilityHint("Tap to preview latest media or open Spatial Library")
     }
 
     private var previewModeMenu: some View {
@@ -4129,11 +4401,33 @@ struct CameraStudioView: View {
     }
 }
 
+/// Zero-conflict HUD button: quick taps execute immediately while holding (>= 0.40s) pops a non-intrusive
+/// Liquid Glass tooltip banner and cancels the inner Button touch so long-press discovery never triggers side effects.
+private struct HUDTooltipButton<Label: View>: View {
+    let action: () -> Void
+    let onLongPress: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button(action: action) {
+            label()
+        }
+        .buttonStyle(.plain)
+        .highPriorityGesture(
+            LongPressGesture(minimumDuration: 0.40)
+                .onEnded { _ in
+                    onLongPress()
+                }
+        )
+    }
+}
+
 /// Native Camera-style full preview sheet presented when tapping the bottom-left corner thumbnail.
 /// Plays real MV-HEVC Spatial Videos via `VideoPlayer` or displays real StereoPair HEIC Spatial Photos
 /// with 1-tap Photos save, ShareLink, and built-in 3D Viewer access.
 private struct CapturedMediaViewerSheet: View {
     let media: LatestCapturedMedia
+    var onOpenLibrary: (() -> Void)? = nil
     @EnvironmentObject private var viewModel: SpatialCameraViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var player: AVPlayer?
@@ -4215,6 +4509,16 @@ private struct CapturedMediaViewerSheet: View {
             .navigationTitle(media.isVideo ? viewModel.t(.previewVideoTitle) : viewModel.t(.previewPhotoTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if let onOpenLibrary {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            onOpenLibrary()
+                        } label: {
+                            Label(viewModel.t(.tabLibrary), systemImage: "film.stack")
+                        }
+                        .minimumTouchTarget()
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(viewModel.t(.doneButton)) { dismiss() }
                         .minimumTouchTarget()
