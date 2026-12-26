@@ -105,20 +105,35 @@ final class RecordingSessionStateTests: XCTestCase {
         XCTAssertTrue(ios18RouteA.isCapturingSpatial3D)
         ios18RouteA.updateZoomFactor(2.0)
         XCTAssertFalse(ios18RouteA.isCapturingSpatial3D, "Landscape zoomed 2x on Route A falls back to 2D")
-        ios18RouteA.updateZoomFactor(0.5)
-        XCTAssertFalse(ios18RouteA.isCapturingSpatial3D, "Landscape zoomed 0.5x on Route A falls back to 2D")
+        // Starting a 2D recording at 2x and zooming through 1x down to 0.5x mid-recording must stay 2D (never lock zoom!)
+        XCTAssertTrue(ios18RouteA.startRecording(at: 1.0))
         ios18RouteA.updateZoomFactor(1.0)
-        XCTAssertTrue(ios18RouteA.isCapturingSpatial3D, "Landscape at 1x on Route A returns to 3D Spatial")
+        XCTAssertFalse(ios18RouteA.isCapturingSpatial3D, "Passing through 1x mid-2D-recording must stay 2D so user can reach 0.5x")
+        ios18RouteA.updateZoomFactor(0.5)
+        XCTAssertFalse(ios18RouteA.isCapturingSpatial3D)
+        _ = ios18RouteA.stopRecording(at: 4.0)
+        ios18RouteA.completeFinishing()
+        ios18RouteA.updateZoomFactor(1.0)
+        XCTAssertTrue(ios18RouteA.isCapturingSpatial3D, "Landscape at 1x on Route A returns to 3D Spatial once idle")
 
-        // Route B Landscape supports 1x-3x 3D Spatial and falls back to 2D at 0.5x Ultra-Wide
+        // Route B Landscape also uses 1x = 3D Spatial and falls back to 2D whenever zoomed (0.5x / 2x / 3x),
+        // latching 2D for the full clip so starting at 2x allows zooming smoothly down to 0.5x mid-recording!
         var routeBCtrl = RecordingSessionController(
             profile: .routeB4K30HDR,
             capabilities: .iPhone15ProIOS18
         )
-        routeBCtrl.updateZoomFactor(2.0)
         XCTAssertTrue(routeBCtrl.isCapturingSpatial3D)
+        routeBCtrl.updateZoomFactor(2.0)
+        XCTAssertFalse(routeBCtrl.isCapturingSpatial3D)
+        XCTAssertTrue(routeBCtrl.startRecording(at: 1.0))
+        routeBCtrl.updateZoomFactor(1.0)
+        XCTAssertFalse(routeBCtrl.isCapturingSpatial3D)
         routeBCtrl.updateZoomFactor(0.5)
         XCTAssertFalse(routeBCtrl.isCapturingSpatial3D)
+        _ = routeBCtrl.stopRecording(at: 3.0)
+        routeBCtrl.completeFinishing()
+        routeBCtrl.updateZoomFactor(1.0)
+        XCTAssertTrue(routeBCtrl.isCapturingSpatial3D)
 
         // Unsupported Multi-Cam + MV-HEVC
         let unsupported = DeviceCapabilities(

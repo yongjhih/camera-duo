@@ -1436,6 +1436,30 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertTrue(vm.supportsManualZoom)
             vm.setZoomFactor(3.0, animated: false)
             XCTAssertEqual(vm.viewfinderTools.zoomFactor, 3.0, accuracy: 0.01)
+
+            // Starting a Landscape 2D recording at 2x (on both Route A and Route B) must keep zoom indicators
+            // visible and allow zooming smoothly through 1x down to 0.5x!
+            vm.setFakeCameraEnabled(true)
+            defer { vm.setFakeCameraEnabled(false) }
+            for profile in [SpatialCaptureProfile.routeANative1080p30, SpatialCaptureProfile.routeB4K30HDR] {
+                vm.selectProfile(profile)
+                vm.sessionController.updateOrientation(.landscapeLeft)
+                vm.setZoomFactor(2.0, animated: false)
+                XCTAssertFalse(vm.sessionController.isCapturingSpatial3D)
+                XCTAssertTrue(vm.sessionController.startRecording(at: 10.0))
+                XCTAssertTrue(vm.sessionController.phase.isRecording)
+                XCTAssertTrue(vm.supportsManualZoom, "2D recording must keep focal-length zoom indicators visible")
+                XCTAssertTrue(vm.supportsUltraWideZoom)
+                vm.setZoomFactor(1.0, animated: false)
+                XCTAssertEqual(vm.viewfinderTools.zoomFactor, 1.0, accuracy: 0.01)
+                XCTAssertFalse(vm.sessionController.isCapturingSpatial3D, "Mid-recording pass through 1x must stay latched 2D")
+                XCTAssertTrue(vm.supportsManualZoom, "Passing 1x mid-2D-recording must NEVER hide zoom indicators")
+                XCTAssertTrue(vm.supportsUltraWideZoom, "0.5x must stay available mid-2D-recording after passing 1x")
+                vm.setZoomFactor(0.5, animated: false)
+                XCTAssertEqual(vm.viewfinderTools.zoomFactor, 0.5, accuracy: 0.01)
+                _ = vm.sessionController.stopRecording(at: 14.0)
+                vm.sessionController.completeFinishing()
+            }
         }
 
         // 4) Route A Rectified Dual-Lens 3D Spatial Photo (.heic StereoPair) verification in both Landscape Left & Right

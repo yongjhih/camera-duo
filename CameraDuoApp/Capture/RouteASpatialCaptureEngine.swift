@@ -299,9 +299,10 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             // tracked AF/AE updates) while still allowing explicit zoom-factor changes.
             supportsConstituentSwitching = dualWide.primaryConstituentDeviceSwitchingBehavior != .unsupported
             if supportsConstituentSwitching {
+                // Allow explicit user zoom (`0.5× <-> 1×–3×`) while still blocking Auto-Macro / close-focus / low-light jumps!
                 dualWide.setPrimaryConstituentDeviceSwitchingBehavior(
                     .restricted,
-                    restrictedSwitchingBehaviorConditions: []
+                    restrictedSwitchingBehaviorConditions: [.videoZoomChanged]
                 )
             }
 
@@ -319,7 +320,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
            movieOutput.isPrimaryConstituentDeviceSwitchingBehaviorForRecordingEnabled {
             movieOutput.setPrimaryConstituentDeviceSwitchingBehaviorForRecording(
                 .restricted,
-                restrictedSwitchingBehaviorConditions: []
+                restrictedSwitchingBehaviorConditions: [.videoZoomChanged]
             )
         }
 

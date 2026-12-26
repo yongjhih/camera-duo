@@ -304,6 +304,9 @@ public struct RecordingSessionController: Equatable, Sendable {
     public private(set) var calibration: StereoCalibrationProfile
     public private(set) var orientation: DeviceOrientation = .landscapeLeft
     public private(set) var zoomFactor: Double = 1.0
+    /// Latched at `startRecording()` so a 2D recording started at e.g. 2× never flips to 3D or locks zoom
+    /// if the user zooms through 1× down to 0.5× mid-recording!
+    public private(set) var activeRecordingIsSpatial3D: Bool?
     public private(set) var thermalLevel: ThermalLevel = .nominal
     public private(set) var capabilities: DeviceCapabilities
     public private(set) var warnings: Set<RecordingGuardrailWarning> = []
@@ -311,22 +314,21 @@ public struct RecordingSessionController: Equatable, Sendable {
     public private(set) var accumulatedPausedSeconds: TimeInterval = 0
     public var allowPortrait2DFallback: Bool
 
-    /// True when the active zoom factor is eligible for dual-lens stereo 3D Spatial capture:
-    /// - Route A (Apple Native Dual-Wide): `1.0×` only (zooming to `0.5× / 2× / 3×` switches seamlessly to 2D).
-    /// - Route B (Multi-Cam Wide + Ultra-Wide): `>= 1.0×` (`1×–3×` stereo 3D; `0.5×` Ultra-Wide is 2D).
+    /// True when the active zoom factor is at native `1.0×` stereo baseline:
+    /// Landscape at `1.0×` captures 3D Spatial Video/Photo; zooming to `0.5× / 2× / 3×`
+    /// seamlessly switches to 2D on both Route A and Route B.
     public var isZoomSpatialEligible: Bool {
-        switch activeProfile.route {
-        case .routeANativeAPI:
-            return abs(zoomFactor - 1.0) <= 0.02
-        case .routeBCustomMultiCam:
-            return zoomFactor >= 0.99
-        }
+        abs(zoomFactor - 1.0) <= 0.02
     }
 
     /// True when held horizontally (Landscape stereo baseline) at a stereo-eligible zoom factor to capture
     /// true 3D Spatial Video/Photo; False in Portrait OR when zoomed away from Spatial focal lengths (2D fallback).
+    /// While actively recording/paused, preserves the latched 2D/3D mode of the in-progress clip.
     public var isCapturingSpatial3D: Bool {
-        orientation.isHorizontalStereoAligned && isZoomSpatialEligible
+        if phase.isRecordingOrPaused, let latched = activeRecordingIsSpatial3D {
+            return latched
+        }
+        return orientation.isHorizontalStereoAligned && isZoomSpatialEligible
     }
 
     public init(
@@ -415,6 +417,7 @@ public struct RecordingSessionController: Equatable, Sendable {
         guard canStartRecording else { return false }
         lastElapsedSeconds = 0
         accumulatedPausedSeconds = 0
+        activeRecordingIsSpatial3D = orientation.isHorizontalStereoAligned && isZoomSpatialEligible
         phase = .recording(startedAt: now)
         return true
     }
@@ -443,10 +446,12 @@ public struct RecordingSessionController: Equatable, Sendable {
         switch phase {
         case .recording(let startedAt):
             lastElapsedSeconds = max(0, now - startedAt - accumulatedPausedSeconds)
+            activeRecordingIsSpatial3D = nil
             phase = .finishing
             return lastElapsedSeconds
         case .paused(let startedAt, let pausedAt):
             lastElapsedSeconds = max(0, pausedAt - startedAt - accumulatedPausedSeconds)
+            activeRecordingIsSpatial3D = nil
             phase = .finishing
             return lastElapsedSeconds
         default:
@@ -456,16 +461,19 @@ public struct RecordingSessionController: Equatable, Sendable {
 
     public mutating func completeFinishing() {
         if phase == .finishing {
+            activeRecordingIsSpatial3D = nil
             phase = .idle
         }
     }
 
     public mutating func fail(reason: String) {
+        activeRecordingIsSpatial3D = nil
         phase = .failed(reason)
     }
 
     public mutating func resetAfterError() {
         if case .failed = phase {
+            activeRecordingIsSpatial3D = nil
             phase = .idle
             reconcileRouteAndWarnings()
         }

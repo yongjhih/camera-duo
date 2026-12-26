@@ -1367,8 +1367,8 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     /// True whenever hardware zoom (`0.5× / 1× / 2× / 3×`) is available:
     /// - Always `true` in Portrait & Landscape (both Video & Photo, Route A & Route B)!
-    ///   On Route A Landscape, `1×` captures 3D Spatial while zooming to `0.5× / 2× / 3×` seamlessly switches to 2D!
-    ///   On Route B Landscape, `1×–3×` captures 3D Spatial while `0.5×` seamlessly switches to 2D!
+    ///   In Landscape, `1×` captures 3D Spatial while zooming to `0.5× / 2× / 3×` seamlessly switches to 2D
+    ///   (latched for the full clip so starting at `2×` allows zooming smoothly down to `0.5×` mid-recording).
     /// - Locked to `1×` ONLY when Apple Safe Guardrail Mode is explicitly enabled in Landscape,
     ///   OR while actively recording a Route A MV-HEVC Spatial Video (where iOS hardware locks zoom).
     public var supportsManualZoom: Bool {
