@@ -183,15 +183,15 @@ final class CameraDuoE2EUITests: XCTestCase {
         let wiggle = app.buttons["Wigglegram"]
         if wiggle.exists { wiggle.tap() }
 
-        // Dismiss sheet
-        app.buttons["Done"].tap()
+        // Dismiss nested 3D viewer sheet (firstMatch targets the top-most modal Done button)
+        app.buttons["Done"].firstMatch.tap()
 
         // Enter multi-select batch convert mode
         let selectBtn = app.buttons["Select"]
         XCTAssertTrue(selectBtn.waitForExistence(timeout: 4))
         selectBtn.tap()
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 3))
-        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Done"].firstMatch.waitForExistence(timeout: 3))
+        app.buttons["Done"].firstMatch.tap()
     }
 
     func testAIChatCopilotExecutesMCPToolLiveE2E() {
@@ -219,28 +219,28 @@ final class CameraDuoE2EUITests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Optics & Calibration"].waitForExistence(timeout: 6))
 
-        // Locate In-App MCP Service toggle via accessibilityIdentifier (language-agnostic & scroll-safe)
+        // In-App MCP Service defaults ON so AI clients can connect immediately
         let mcpToggle = app.switches["mcpServiceToggle"]
         if !mcpToggle.waitForExistence(timeout: 4) {
             app.swipeUp()
         }
         XCTAssertTrue(mcpToggle.waitForExistence(timeout: 4))
-        mcpToggle.tap()
 
-        // Verify endpoint text & Copy button exist (scroll down below Language + Thermal sections)
-        let copyBtn = app.buttons["Copy ai-proxy"]
+        // Verify compact `ai-proxy` copy button exists while MCP service is ON
+        let copyBtn = app.buttons["ai-proxy"]
         if !copyBtn.waitForExistence(timeout: 2) || !copyBtn.isHittable {
             app.swipeUp()
         }
         XCTAssertTrue(copyBtn.waitForExistence(timeout: 4))
         copyBtn.tap()
 
-        // Scroll back to top if the Copy tap shifted the Form on compact physical screens
+        // Toggle MCP service OFF and back ON cleanly
         if !mcpToggle.isHittable {
             app.swipeDown()
             app.swipeDown()
         }
         if mcpToggle.isHittable {
+            mcpToggle.tap()
             mcpToggle.tap()
         }
         XCTAssertEqual(app.state, .runningForeground)
@@ -251,7 +251,8 @@ final class CameraDuoE2EUITests: XCTestCase {
     func testRotatedHUDControlsHaveZeroOverlapAndStayInBoundsE2E() {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-tab", "capture", "-ui-hud-rotate", "90", "-ui-lang", "en"]
+        // Launch with DockKit (Route B 4K HDR) so 1x/2x/3x zoom stops are visible at +90° Landscape!
+        app.launchArguments = ["-ui-tab", "capture", "-ui-demo-dockkit", "-ui-hud-rotate", "90", "-ui-lang", "en"]
         app.launch()
 
         let screen = app.windows.firstMatch.frame
@@ -554,16 +555,19 @@ final class CameraDuoE2EUITests: XCTestCase {
             "Double-tapping plushie in real-Vision FakeCamera mode must pin tracking reticle without opening Pro Tools"
         )
         let startCenter = CGPoint(x: pinnedReticle.frame.midX, y: pinnedReticle.frame.midY)
-        Thread.sleep(forTimeInterval: 1.0)
-        if pinnedReticle.exists {
-            let movedCenter = CGPoint(x: pinnedReticle.frame.midX, y: pinnedReticle.frame.midY)
-            let movedPts = hypot(movedCenter.x - startCenter.x, movedCenter.y - startCenter.y)
-            XCTAssertGreaterThan(
-                movedPts,
-                2.0,
-                "Real Vision tracker must actively glide the pinned reticle along the moving plushie (moved \(movedPts)pt)"
-            )
+        var maxMovedPts: CGFloat = 0
+        for _ in 0..<4 {
+            Thread.sleep(forTimeInterval: 0.45)
+            if pinnedReticle.exists {
+                let movedCenter = CGPoint(x: pinnedReticle.frame.midX, y: pinnedReticle.frame.midY)
+                maxMovedPts = max(maxMovedPts, hypot(movedCenter.x - startCenter.x, movedCenter.y - startCenter.y))
+            }
         }
+        XCTAssertGreaterThan(
+            maxMovedPts,
+            2.0,
+            "Real Vision tracker must actively glide the pinned reticle along the moving plushie (maxMoved=\(maxMovedPts)pt)"
+        )
 
         // Single-tap upper background -> immediately cancels tracking and performs pure Tap-to-Focus!
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: 0.28)).tap()
@@ -571,5 +575,85 @@ final class CameraDuoE2EUITests: XCTestCase {
             pinnedReticle.waitForExistence(timeout: 2.0),
             "Single-tapping empty viewfinder must cleanly unlock tracking"
         )
+    }
+
+    /// Verifies Locked Dark-Screen Mode (same-position Lock -> Slide-to-Unlock with zero overlap in both
+    /// Portrait 0° and Sideways +90°) and independent edge Preview Brightness Lock indicator!
+    func testLockedDarkScreenAndBrightnessLockZeroOverlapE2E() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-tab", "capture", "-ui-lang", "en"]
+        app.launch()
+
+        let screen = app.windows.firstMatch.frame
+
+        // 1) Slide edge Preview Brightness seekbar -> lock indicator appears; tapping lock unlocks cleanly
+        let brightnessBar = app.descendants(matching: .any)["hudPreviewBrightnessSeekbar"].firstMatch
+        XCTAssertTrue(brightnessBar.waitForExistence(timeout: 6))
+        let topPt = brightnessBar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        let midPt = brightnessBar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        topPt.press(forDuration: 0.05, thenDragTo: midPt)
+
+        let brightnessLockBtn = app.buttons["hudPreviewBrightnessLockIndicator"]
+        XCTAssertTrue(brightnessLockBtn.waitForExistence(timeout: 3), "Sliding edge brightness bar must engage manual brightness lock indicator")
+        brightnessLockBtn.tap()
+        XCTAssertFalse(brightnessLockBtn.waitForExistence(timeout: 1.5), "Tapping brightness lock indicator must unlock back to Auto mode")
+
+        // 2) Enter OLED Blackout -> verify Lock button & Start button do NOT overlap, then engage Lock -> verify Slide-to-Unlock sits at the SAME position!
+        let blackoutToggle = app.buttons["blackoutPreviewToggle"]
+        XCTAssertTrue(blackoutToggle.waitForExistence(timeout: 3))
+        blackoutToggle.tap()
+
+        let lockBtn = app.buttons["blackoutEngageLockButton"]
+        let aodShutter = app.buttons["blackoutStartRecordingButton"]
+        XCTAssertTrue(lockBtn.waitForExistence(timeout: 3), "OLED blackout must expose Lock Dark Screen button")
+        XCTAssertTrue(aodShutter.exists)
+        XCTAssertFalse(lockBtn.frame.intersects(aodShutter.frame), "Lock Dark Screen button must NOT overlap primary AOD shutter")
+        XCTAssertTrue(screen.contains(lockBtn.frame), "Lock button must stay strictly inside screen bounds")
+        let lockButtonMidY = lockBtn.frame.midY
+
+        lockBtn.tap()
+
+        let lockedBadge = app.descendants(matching: .any)["darkScreenLockedBadge"].firstMatch
+        let slideTrack = app.descendants(matching: .any)["darkScreenSlideToUnlockTrack"].firstMatch
+        XCTAssertTrue(lockedBadge.waitForExistence(timeout: 3) || app.staticTexts["Dark Screen Locked"].waitForExistence(timeout: 3))
+        XCTAssertTrue(slideTrack.waitForExistence(timeout: 3), "Locked Dark-Screen Mode must present Slide-to-Unlock track")
+        XCTAssertFalse(app.buttons["blackoutStartRecordingButton"].exists, "Locked Dark-Screen Mode must hide primary tap shutter")
+        XCTAssertEqual(slideTrack.frame.midY, lockButtonMidY, accuracy: 8.0, "Slide-to-Unlock track must sit at the exact same vertical position as the Lock button")
+        XCTAssertTrue(screen.contains(slideTrack.frame), "Slide-to-Unlock track must stay strictly inside screen bounds")
+
+        // Single-tapping empty dark screen while locked must NOT unlock!
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap()
+        XCTAssertTrue(slideTrack.exists, "Single tap on locked dark screen must NEVER unlock")
+
+        // Sliding horizontal track past 82% unlocks and restores viewfinder!
+        let slideStart = slideTrack.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5))
+        let slideEnd = slideTrack.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5))
+        slideStart.press(forDuration: 0.05, thenDragTo: slideEnd)
+        XCTAssertTrue(blackoutToggle.waitForExistence(timeout: 3), "Completing Slide-to-Unlock must wake live viewfinder")
+
+        // 3) Sideways (+90° Landscape posture) zero-overlap check for Dark-Screen Lock & Slide-to-Unlock
+        let sidewaysApp = XCUIApplication()
+        sidewaysApp.launchArguments = ["-ui-tab", "capture", "-ui-hud-rotate", "90", "-ui-lang", "en"]
+        sidewaysApp.launch()
+        let sidewaysScreen = sidewaysApp.windows.firstMatch.frame
+        let sidewaysBlackout = sidewaysApp.buttons["blackoutPreviewToggle"]
+        XCTAssertTrue(sidewaysBlackout.waitForExistence(timeout: 6))
+        sidewaysBlackout.tap()
+
+        let sidewaysLockBtn = sidewaysApp.buttons["blackoutEngageLockButton"]
+        let sidewaysShutter = sidewaysApp.buttons["blackoutStartRecordingButton"]
+        XCTAssertTrue(sidewaysLockBtn.waitForExistence(timeout: 3))
+        XCTAssertTrue(sidewaysShutter.exists)
+        XCTAssertFalse(sidewaysLockBtn.frame.intersects(sidewaysShutter.frame), "Sideways +90° Lock button must NEVER overlap AOD shutter")
+        XCTAssertTrue(sidewaysScreen.contains(sidewaysLockBtn.frame), "Sideways +90° Lock button must stay inside screen bounds")
+        let sidewaysLockCenter = CGPoint(x: sidewaysLockBtn.frame.midX, y: sidewaysLockBtn.frame.midY)
+
+        sidewaysLockBtn.tap()
+        let sidewaysSlide = sidewaysApp.descendants(matching: .any)["darkScreenSlideToUnlockTrack"].firstMatch
+        XCTAssertTrue(sidewaysSlide.waitForExistence(timeout: 3))
+        XCTAssertTrue(sidewaysScreen.contains(sidewaysSlide.frame), "Sideways +90° Slide-to-Unlock track must stay inside screen bounds")
+        XCTAssertEqual(sidewaysSlide.frame.midX, sidewaysLockCenter.x, accuracy: 12.0, "Sideways Lock & Unlock must share exact same horizontal rail")
+        XCTAssertEqual(sidewaysSlide.frame.midY, sidewaysLockCenter.y, accuracy: 12.0, "Sideways Lock & Unlock must share exact same vertical center")
     }
 }

@@ -2031,6 +2031,7 @@ struct CameraStudioView: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hudPreviewBrightnessPill")
     }
 
@@ -2485,6 +2486,7 @@ struct CameraStudioView: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("oledViewfinderBlackoutOverlay")
     }
 
@@ -2894,6 +2896,7 @@ struct CameraStudioView: View {
         let badgeTint = forecast.riskLevel == .comfortable ? tierColor : thermalColor
         return HUDTooltipButton(
             action: {
+                viewModel.registerViewfinderUserInteraction()
                 if reduceMotion {
                     showThermalForecastCard.toggle()
                 } else {
@@ -4346,6 +4349,7 @@ struct CameraStudioView: View {
             || viewModel.subjectTracker.isEnabled
         return HUDTooltipButton(
             action: {
+                viewModel.registerViewfinderUserInteraction()
                 if reduceMotion {
                     showProToolsDrawer.toggle()
                 } else {
@@ -4728,16 +4732,29 @@ private struct HUDTooltipButton<Label: View>: View {
     let action: () -> Void
     let onLongPress: () -> Void
     @ViewBuilder let label: () -> Label
+    @State private var didFireLongPress = false
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            if didFireLongPress {
+                didFireLongPress = false
+                return
+            }
+            action()
+        } label: {
             label()
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .highPriorityGesture(
-            LongPressGesture(minimumDuration: 0.40)
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.45)
                 .onEnded { _ in
+                    didFireLongPress = true
                     onLongPress()
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 350_000_000)
+                        didFireLongPress = false
+                    }
                 }
         )
     }
@@ -5158,6 +5175,7 @@ private struct DarkScreenSlideToUnlockTrack: View {
                     }
                 }
         )
+        .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("darkScreenSlideToUnlockTrack")
         .accessibilityLabel(hintText)
         .accessibilityAction(named: hintText) {

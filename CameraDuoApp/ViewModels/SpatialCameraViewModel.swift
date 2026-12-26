@@ -1137,6 +1137,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func cycleQuickResolution() {
+        registerViewfinderUserInteraction()
         guard !sessionController.phase.isRecordingOrPaused else { return }
         UISelectionFeedbackGenerator().selectionChanged()
         if isAppleNativeGuardrailMode {
@@ -1163,6 +1164,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func enableSmartAutoQuality() {
+        registerViewfinderUserInteraction()
         guard !sessionController.phase.isRecordingOrPaused else { return }
         UISelectionFeedbackGenerator().selectionChanged()
         if isAppleNativeGuardrailMode {
@@ -1174,6 +1176,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func toggleQuickHDR() {
+        registerViewfinderUserInteraction()
         guard !sessionController.phase.isRecordingOrPaused else { return }
         UISelectionFeedbackGenerator().selectionChanged()
         let nextHDR = !activeProfile.hdrMode.isHDR
@@ -1209,6 +1212,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func setQualityLadderIndex(_ index: Int) {
+        registerViewfinderUserInteraction()
         guard !sessionController.phase.isRecordingOrPaused else { return }
         let clamped = min(max(index, 0), SpatialCaptureProfile.qualityHeatLadder.count - 1)
         let target = SpatialCaptureProfile.forQualityLadderIndex(clamped)
@@ -1343,6 +1347,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func setExposureBias(_ ev: Double) {
+        registerViewfinderUserInteraction()
         viewfinderTools.setExposureBias(ev)
         syncHardwareOpticalControls()
     }
@@ -1550,6 +1555,22 @@ public final class SpatialCameraViewModel: ObservableObject {
                 let safeCrop = ciCrop.intersection(cleanRect)
                 if safeCrop.width > 16, safeCrop.height > 16 {
                     ciCrop = safeCrop
+                }
+            }
+            if isRouteA && routeAEngine.previewToVideoOutputScaleFactor > 1.005 {
+                // Compensate Apple's ~10% EIS stabilization overscan when `videoOutput` is unstabilized
+                // so the transition snapshot matches `AVCaptureVideoPreviewLayer` 1:1 with ZERO zoom-out!
+                let inv = 1.0 / routeAEngine.previewToVideoOutputScaleFactor
+                let newW = ciCrop.width * inv
+                let newH = ciCrop.height * inv
+                let insetCrop = CGRect(
+                    x: ciCrop.midX - newW / 2.0,
+                    y: ciCrop.midY - newH / 2.0,
+                    width: newW,
+                    height: newH
+                ).intersection(ci.extent)
+                if insetCrop.width > 16, insetCrop.height > 16 {
+                    ciCrop = insetCrop
                 }
             }
             if ciCrop.width > 16, ciCrop.height > 16 {
@@ -2479,16 +2500,26 @@ public final class SpatialCameraViewModel: ObservableObject {
                         baseMbps: activeProfile.targetBitrateMbps,
                         thermalLevel: sessionController.thermalLevel
                     )
-                    // Do NOT cover `AVCaptureVideoPreviewLayer` with an unstabilized `videoOutput` snapshot
-                    // (which has ~10% wider FOV than `.cinematicExtendedEnhanced` preview and caused the brief
-                    // zoom-out -> pop-back!). `AVCaptureVideoPreviewLayer` natively holds its exact last 1:1
-                    // hardware surface during `isSpatialVideoCaptureEnabled` arming with zero black flash!
-                    routeAEngine.onPostSpatialResetReady = nil
+                    // Bridge the ~150ms `isSpatialVideoCaptureEnabled = true` reconfiguration cleanly behind
+                    // a stabilization-matched 1:1 full-screen snapshot (ZERO black flash & ZERO 10% zoom-out!).
+                    let needsSpatialArmBridge = sessionController.orientation.isHorizontalStereoAligned
+                        && routeAEngine.isSpatialCaptureSupportedNow
+                        && !routeAEngine.isSpatialCaptureEnabledNow
+                    if needsSpatialArmBridge {
+                        beginPreviewTransitionSnapshot(fromZoom: 1.0, toZoom: 1.0, maxHoldSeconds: 0.70)
+                    }
+                    let dismissSnapshot: @Sendable () -> Void = { [weak self] in
+                        Task { @MainActor [weak self] in
+                            self?.endPreviewTransitionSnapshot()
+                        }
+                    }
+                    routeAEngine.onPostSpatialResetReady = dismissSnapshot
+                    let onSpatialArmLiveReady: (@Sendable () -> Void)? = needsSpatialArmBridge ? dismissSnapshot : nil
                     routeAEngine.startRecording(
                         to: outputURL,
                         orientation: sessionController.orientation,
                         targetBitrateMbps: thermalSafeRouteABitrate,
-                        onLiveFrameReady: nil
+                        onLiveFrameReady: onSpatialArmLiveReady
                     ) { [weak self] result in
                         Task { @MainActor in
                             self?.handleFinishedClip(result: result)
@@ -2567,6 +2598,9 @@ public final class SpatialCameraViewModel: ObservableObject {
 
         switch activeProfile.route {
         case .routeANativeAPI:
+            if routeAEngine.isSpatialCaptureEnabledNow {
+                beginPreviewTransitionSnapshot(fromZoom: 1.0, toZoom: 1.0, maxHoldSeconds: 0.65)
+            }
             lastAppliedOpticalTools = nil
             routeAEngine.stopRecording()
         case .routeBCustomMultiCam:
@@ -3365,6 +3399,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// and drives both continuous AF/AE focus tracking and stereo-safe DockKit gimbal auto-follow.
     @discardableResult
     public func pinTrackingTarget(at point: NormalizedPoint) -> DetectedSubject? {
+        registerViewfinderUserInteraction()
         guard subjectTracker.isEnabled else { return nil }
         pinRequestGeneration &+= 1
         let capturedPinGen = pinRequestGeneration
@@ -3467,6 +3502,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// and locks onto the exact object/subject under the user's finger!
     @discardableResult
     public func quickDoubleTapPinTarget(at point: NormalizedPoint) -> DetectedSubject? {
+        registerViewfinderUserInteraction()
         if !subjectTracker.isEnabled {
             wasTrackingActivatedByQuickDoubleTap = true
             subjectTracker.isEnabled = true

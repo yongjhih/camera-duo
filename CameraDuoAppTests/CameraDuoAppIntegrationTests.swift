@@ -447,9 +447,16 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
         try await Task.sleep(nanoseconds: 200_000_000)
 
         let base = "http://127.0.0.1:\(port)"
-        // Unauthenticated preview must be rejected on LAN
-        let (_, unauthPreviewResp) = try await URLSession.shared.data(from: URL(string: "\(base)/api/v1/preview.jpg")!)
-        XCTAssertEqual((unauthPreviewResp as? HTTPURLResponse)?.statusCode, 401)
+        // Read-only preview is token-free (WebMCP / MCP Pages), while unauthenticated POST writes MUST be rejected (`401`)!
+        let (_, readOnlyPreviewResp) = try await URLSession.shared.data(from: URL(string: "\(base)/api/v1/preview.jpg")!)
+        XCTAssertEqual((readOnlyPreviewResp as? HTTPURLResponse)?.statusCode, 200)
+        var unauthCmdReq = URLRequest(url: URL(string: "\(base)/api/v1/command")!)
+        unauthCmdReq.httpMethod = "POST"
+        unauthCmdReq.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        unauthCmdReq.httpBody = Data(#"{"action":"zoom","zoomFactor":2.0}"#.utf8)
+        let (_, unauthCmdResp) = try await URLSession.shared.data(for: unauthCmdReq)
+        let unauthCode = (unauthCmdResp as? HTTPURLResponse)?.statusCode ?? 0
+        XCTAssertTrue([401, 403].contains(unauthCode), "Unauthenticated POST /api/v1/command must be blocked with 401/403, got \(unauthCode)")
 
         let (statusData, statusResp) = try await URLSession.shared.data(from: URL(string: "\(base)/api/v1/status?token=\(token)")!)
         XCTAssertEqual((statusResp as? HTTPURLResponse)?.statusCode, 200)
@@ -1066,8 +1073,12 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertTrue(vm.spatialSafetyAlerts.contains { if case .handheldHighShake = $0 { return true }; return false })
         }
 
-        // 2) User manually zooms in to 2.0x during heavy handheld shake -> harvests manual zoom headroom > 14% (up to 18%) at ZERO extra crop!
-        await MainActor.run { vm.setZoomFactor(2.0, animated: false) }
+        // 2) On Route B (where Landscape manual zoom 1x–3x is enabled), zooming to 2.0x during heavy shake
+        //    harvests manual zoom headroom > 14% (up to 18%) at ZERO extra crop!
+        await MainActor.run {
+            vm.selectProfile(.routeB4K30HDR)
+            vm.setZoomFactor(2.0, animated: false)
+        }
         for _ in 0..<65 {
             t += 0.01
             let s = GyroMotionSample(timestamp: t, attitude: .identity, rotationRateX: 1.5, rotationRateY: 1.2, rotationRateZ: 0.9)
@@ -1078,6 +1089,7 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertEqual(vm.activeDynamicEIS.zoomSplit.extraZoomAddedForEIS, 1.0, accuracy: 1e-6)
             XCTAssertGreaterThan(vm.activeDynamicEIS.cropScale, 1.14)
             vm.setZoomFactor(1.0, animated: false)
+            vm.selectProfile(.routeANative1080p30)
         }
 
         // 3) Hold iPhone steadily for >= 4.0s while undocked on Route A -> NEVER auto-switches policy/route,
@@ -1351,6 +1363,89 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertTrue(vm.isAppleNativeGuardrailMode)
             vm.setViewfinderPreviewBrightness(1.0)
             vm.setAppleNativeGuardrailMode(false)
+        }
+    }
+
+    // MARK: - 11. Locked Dark-Screen Mode, Independent Brightness Lock, 3x Rotation Reset & Route A Spatial Photo
+
+    func testLockedDarkScreenModeBrightnessLockZoomCacheResetAndRectifiedSpatialPhoto() async throws {
+        let vm = await MainActor.run { SpatialCameraViewModel() }
+
+        // 1) Independent Manual Preview Brightness Lock:
+        //    sliding sets `isPreviewBrightnessLocked == true`; tapping unlock clears ONLY the lock
+        //    while preserving the exact manual brightness progress (never snapping back to 100%)!
+        await MainActor.run {
+            XCTAssertFalse(vm.isPreviewBrightnessLocked)
+            vm.setViewfinderPreviewBrightness(0.45)
+            XCTAssertTrue(vm.isPreviewBrightnessLocked)
+            XCTAssertEqual(vm.viewfinderPreviewBrightness, 0.45, accuracy: 0.001)
+            vm.unlockPreviewBrightnessToAuto()
+            XCTAssertFalse(vm.isPreviewBrightnessLocked, "Unlocking brightness must clear lock indicator")
+            XCTAssertEqual(vm.viewfinderPreviewBrightness, 0.45, accuracy: 0.001, "Unlocking brightness must preserve current slider level")
+            vm.setViewfinderPreviewBrightness(1.0, lockManual: false)
+        }
+
+        // 2) Locked Dark-Screen Mode (separate from brightness lock):
+        //    blocks single-tap wake and phone-body volume buttons; only Slide-to-Unlock (`unlockDarkScreenAndWake`) wakes!
+        await MainActor.run {
+            vm.enterLockedDarkScreen()
+            XCTAssertTrue(vm.isBlackoutScreenLocked)
+            XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving)
+            vm.wakeFromViewfinderBlackout() // single-tap wake must be blocked!
+            XCTAssertTrue(vm.isBlackoutScreenLocked)
+            XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving)
+            vm.unlockDarkScreenAndWake()
+            XCTAssertFalse(vm.isBlackoutScreenLocked)
+            XCTAssertFalse(vm.isPreviewLayerHiddenForPowerSaving)
+        }
+
+        // 3) Regression test: Portrait 3x -> Landscape Spatial (locks 1x) -> Portrait -> tap 3x MUST succeed!
+        await MainActor.run {
+            vm.selectProfile(.routeANative1080p30)
+            vm.sessionController.updateOrientation(.portrait)
+            vm.syncRouteASpatialVideoEnabledState()
+            XCTAssertTrue(vm.supportsManualZoom)
+            vm.setZoomFactor(3.0, animated: false)
+            XCTAssertEqual(vm.viewfinderTools.zoomFactor, 3.0, accuracy: 0.01)
+
+            // Rotate Portrait (3x) -> Landscape Spatial (auto-ramps to 1.0x & invalidates optical cache)
+            vm.sessionController.updateOrientation(.landscapeLeft)
+            vm.syncRouteASpatialVideoEnabledState()
+            XCTAssertFalse(vm.supportsManualZoom, "Route A Landscape Spatial Video must lock zoom to 1x")
+            XCTAssertEqual(vm.viewfinderTools.zoomFactor, 1.0, accuracy: 0.01)
+
+            // Landscape Spatial Photo on Route A also locks to 1x!
+            vm.viewfinderTools.mediaKind = .spatialPhoto
+            XCTAssertFalse(vm.supportsManualZoom, "Route A Landscape Spatial Photo must also lock zoom to 1x")
+            XCTAssertFalse(vm.supportsUltraWideZoom, "Landscape Spatial Photo must hide 0.5x")
+            vm.viewfinderTools.mediaKind = .spatialVideo
+
+            // Rotate back to Portrait and tap 3x again -> MUST work immediately!
+            vm.sessionController.updateOrientation(.portrait)
+            vm.syncRouteASpatialVideoEnabledState()
+            XCTAssertTrue(vm.supportsManualZoom)
+            vm.setZoomFactor(3.0, animated: false)
+            XCTAssertEqual(vm.viewfinderTools.zoomFactor, 3.0, accuracy: 0.01)
+        }
+
+        // 4) Route A Rectified Dual-Lens 3D Spatial Photo (.heic StereoPair) verification in both Landscape Left & Right
+        let writer = SpatialPhotoWriter()
+        let wide = try makeSyntheticCGImage(width: 640, height: 360, shiftX: -4)
+        let ultraWide = try makeSyntheticCGImage(width: 640, height: 360, shiftX: 4)
+        for orient in [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight] {
+            let outURL = FileManager.default.temporaryDirectory
+                .appendingPathComponent("cameraduo_routea_spatial_\(orient.rawValue)_\(UUID().uuidString).heic")
+            defer { try? FileManager.default.removeItem(at: outURL) }
+            _ = try writer.writeRectifiedSpatialPhoto(
+                wideImage: wide,
+                ultraWideImage: ultraWide,
+                orientation: orient,
+                calibration: .iPhone15ProDefault,
+                to: outURL
+            )
+            let report = try SpatialMediaVerifier.verifySpatialPhoto(at: outURL)
+            XCTAssertTrue(report.isValidSpatialMedia, "Route A rectified spatial photo (\(orient.rawValue)) must pass Apple StereoPair verification")
+            XCTAssertTrue(report.hasLeftEye && report.hasRightEye)
         }
     }
 }
