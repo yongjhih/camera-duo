@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-26T06:28:53.413Z",
+  "generatedAt": "2026-12-26T06:32:54.888Z",
   "currentCommit": {
+    "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+    "shortSha": "91205b3",
+    "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+    "author": "yongjhih",
+    "date": "2026-12-26T06:32:54.826Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
     "shortSha": "a79561a",
     "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
@@ -13,31 +21,23 @@
     "date": "2026-12-26T06:28:53.072Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "72309007fbce79e2c1c4f39420bf5d524d82c392",
-    "shortSha": "7230900",
-    "message": "fix(recording): harden save integrity across rotation, blackout, interruptions, background & swipe-kill",
-    "author": "yongjhih",
-    "date": "2026-12-26T06:25:38.289Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.01,
-    "functionsPct": 0,
+    "linesPct": 0.02,
+    "functionsPct": 0.03,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
-      "total": 7261,
-      "covered": 6479,
+      "total": 7275,
+      "covered": 6493,
       "skipped": 782,
-      "pct": 89.23
+      "pct": 89.25
     },
     "functions": {
-      "total": 951,
-      "covered": 793,
+      "total": 953,
+      "covered": 795,
       "skipped": 158,
-      "pct": 83.39
+      "pct": 83.42
     },
     "branches": {
       "total": 0,
@@ -51,16 +51,16 @@
       "path": "",
       "name": "root",
       "lines": {
-        "total": 7261,
-        "covered": 6479,
+        "total": 7275,
+        "covered": 6493,
         "skipped": 782,
-        "pct": 89.23
+        "pct": 89.25
       },
       "functions": {
-        "total": 951,
-        "covered": 793,
+        "total": 953,
+        "covered": 795,
         "skipped": 158,
-        "pct": 83.39
+        "pct": 83.42
       },
       "branches": {
         "total": 0,
@@ -75,16 +75,16 @@
       "path": "Sources",
       "name": "Sources",
       "lines": {
-        "total": 7261,
-        "covered": 6479,
+        "total": 7275,
+        "covered": 6493,
         "skipped": 782,
-        "pct": 89.23
+        "pct": 89.25
       },
       "functions": {
-        "total": 951,
-        "covered": 793,
+        "total": 953,
+        "covered": 795,
         "skipped": 158,
-        "pct": 83.39
+        "pct": 83.42
       },
       "branches": {
         "total": 0,
@@ -99,16 +99,16 @@
       "path": "Sources/CameraDuoCore",
       "name": "CameraDuoCore",
       "lines": {
-        "total": 7261,
-        "covered": 6479,
+        "total": 7275,
+        "covered": 6493,
         "skipped": 782,
-        "pct": 89.23
+        "pct": 89.25
       },
       "functions": {
-        "total": 951,
-        "covered": 793,
+        "total": 953,
+        "covered": 795,
         "skipped": 158,
-        "pct": 83.39
+        "pct": 83.42
       },
       "branches": {
         "total": 0,
@@ -2575,16 +2575,16 @@
     "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
       "path": "Sources/CameraDuoCore/BlackoutWakeDetectors.swift",
       "lines": {
-        "total": 301,
-        "covered": 264,
+        "total": 315,
+        "covered": 278,
         "skipped": 37,
-        "pct": 87.71
+        "pct": 88.25
       },
       "functions": {
-        "total": 54,
-        "covered": 51,
+        "total": 56,
+        "covered": 53,
         "skipped": 3,
-        "pct": 94.44
+        "pct": 94.64
       },
       "branches": {
         "total": 0,
@@ -3468,6 +3468,48 @@
         },
         "385": {
           "hits": 7
+        },
+        "397": {
+          "hits": 4
+        },
+        "398": {
+          "hits": 4
+        },
+        "399": {
+          "hits": 4
+        },
+        "400": {
+          "hits": 4
+        },
+        "401": {
+          "hits": 4
+        },
+        "416": {
+          "hits": 8
+        },
+        "417": {
+          "hits": 8
+        },
+        "418": {
+          "hits": 8
+        },
+        "419": {
+          "hits": 8
+        },
+        "420": {
+          "hits": 32
+        },
+        "421": {
+          "hits": 32
+        },
+        "422": {
+          "hits": 32
+        },
+        "423": {
+          "hits": 8
+        },
+        "424": {
+          "hits": 8
         }
       },
       "functionDetails": [
@@ -3740,9 +3782,19 @@
           "name": "$s13CameraDuoCore20DarkScreenLockPolicyV10allowsWake6source8isLockedSbAA0deI6SourceO_SbtFZ",
           "line": 377,
           "hits": 10
+        },
+        {
+          "name": "$s13CameraDuoCore25AlwaysOnBrightnessBackoffV4StepV14elapsedSeconds03maxF0012fadeDurationJ0AESd_S2dtcfC",
+          "line": 397,
+          "hits": 4
+        },
+        {
+          "name": "$s13CameraDuoCore25AlwaysOnBrightnessBackoffV06targetF014elapsedSeconds04baseF0S2d_SdtFZ",
+          "line": 416,
+          "hits": 8
         }
       ],
-      "sourceCode": "import Foundation\n\n// MARK: - 1. 100Hz Accelerometer Double-Knock (\"叩叩\") Wake Detector (Default ON)\n\n/// Single 100Hz IMU sample (`CMDeviceMotion.userAcceleration` in G + angular rate in rad/s).\npublic struct KnockMotionSample: Sendable {\n    public let timestamp: TimeInterval\n    public let userAccelX: Double\n    public let userAccelY: Double\n    public let userAccelZ: Double\n    public let angularSpeedRadPerSec: Double\n\n    public init(\n        timestamp: TimeInterval,\n        userAccelX: Double,\n        userAccelY: Double,\n        userAccelZ: Double,\n        angularSpeedRadPerSec: Double = 0.0\n    ) {\n        self.timestamp = timestamp\n        self.userAccelX = userAccelX\n        self.userAccelY = userAccelY\n        self.userAccelZ = userAccelZ\n        self.angularSpeedRadPerSec = angularSpeedRadPerSec\n    }\n\n    public var accelMagnitude: Double {\n        sqrt(userAccelX * userAccelX + userAccelY * userAccelY + userAccelZ * userAccelZ)\n    }\n}\n\n/// Detects an intentional gentle double-knock (\"叩叩\") on ANY surface of the iPhone (back glass,\n/// left/right titanium side rails, top/bottom edges) or DockKit gimbal arm from the existing 100Hz\n/// 3-axis CoreMotion stream — zero audio noise, zero extra sensor power!\n///\n/// Anti-false-trigger gates:\n/// 1. Calm ambient gate: rejects continuous walking/shaking (`angularSpeed > 1.25 rad/s` or sustained high baseline jerk).\n/// 2. Adaptive 3-axis impulse SNR gate: catches whisper-light fingertip taps (`deltaAccel >= 0.065 G` AND\n///    `>= 3.0×` above slow ambient baseline jerk) along ANY axis (X/Y/Z), while smooth 2Hz walking (~0.035 G,\n///    ~1.4× baseline) stays far below both gates!\n/// 3. Crisp settling gate (`<= 110 ms`) — rejects sustained pushes/sway.\n/// 4. Double-knock cadence: two distinct light knocks separated by `85 ms ... 620 ms` + `0.9 s` cooldown.\npublic struct DoubleKnockWakeDetector: Sendable {\n    public var minJerkThresholdG: Double = 0.065\n    public var minSpikeToBaselineRatio: Double = 3.0\n    public var minPeakDeltaFromRestG: Double = 0.045\n    public var quietSettleJerkG: Double = 0.045\n    public var maxImpulseDurationSeconds: TimeInterval = 0.11\n    public var minInterKnockGapSeconds: TimeInterval = 0.085\n    public var maxInterKnockGapSeconds: TimeInterval = 0.62\n    public var maxAllowedAngularSpeedRadPerSec: Double = 1.25\n    public var maxBaselineJerkG: Double = 0.08\n    public var cooldownSeconds: TimeInterval = 0.9\n\n    private var prevAccel: (Double, Double, Double)?\n    private var restAccelEMA: (Double, Double, Double)?\n    private var prevTimestamp: TimeInterval?\n    private var baselineJerkEMA: Double = 0.008\n    private var inImpulse: Bool = false\n    private var impulseStartTime: TimeInterval = 0\n    private var impulsePeakDelta: Double = 0\n    private var impulsePeakJerk: Double = 0\n    private var firstKnockTime: TimeInterval?\n    private var lastTriggerTime: TimeInterval = -.infinity\n\n    public init() {}\n\n    public mutating func reset() {\n        prevAccel = nil\n        restAccelEMA = nil\n        prevTimestamp = nil\n        baselineJerkEMA = 0.008\n        inImpulse = false\n        impulseStartTime = 0\n        impulsePeakDelta = 0\n        impulsePeakJerk = 0\n        firstKnockTime = nil\n    }\n\n    /// Feeds one 100Hz motion sample (either `userAcceleration` or raw total `gravity + userAcceleration`).\n    /// Returns `true` strictly on the completion of a valid light double-knock.\n    @discardableResult\n    public mutating func ingest(_ sample: KnockMotionSample) -> Bool {\n        let t = sample.timestamp\n        if t - lastTriggerTime < cooldownSeconds {\n            prevAccel = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)\n            prevTimestamp = t\n            return false\n        }\n\n        // Expire stale first knock if gap exceeded\n        if let first = firstKnockTime, t - first > maxInterKnockGapSeconds {\n            firstKnockTime = nil\n        }\n\n        guard let prev = prevAccel, let rest = restAccelEMA else {\n            let v = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)\n            prevAccel = v\n            restAccelEMA = v\n            prevTimestamp = t\n            return false\n        }\n\n        let dx = sample.userAccelX - prev.0\n        let dy = sample.userAccelY - prev.1\n        let dz = sample.userAccelZ - prev.2\n        let jerk = sqrt(dx * dx + dy * dy + dz * dz)\n\n        // High-pass deviation from slow resting gravity/baseline vector (works for both raw total accel & userAcceleration!)\n        let rx = sample.userAccelX - rest.0\n        let ry = sample.userAccelY - rest.1\n        let rz = sample.userAccelZ - rest.2\n        let deltaFromRest = sqrt(rx * rx + ry * ry + rz * rz)\n\n        prevAccel = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)\n        prevTimestamp = t\n\n        // Reject heavy handheld shaking / fast panning\n        if sample.angularSpeedRadPerSec > maxAllowedAngularSpeedRadPerSec {\n            inImpulse = false\n            firstKnockTime = nil\n            baselineJerkEMA = min(1.0, baselineJerkEMA * 0.85 + jerk * 0.15)\n            restAccelEMA = (\n                rest.0 * 0.85 + sample.userAccelX * 0.15,\n                rest.1 * 0.85 + sample.userAccelY * 0.15,\n                rest.2 * 0.85 + sample.userAccelZ * 0.15\n            )\n            return false\n        }\n\n        if !inImpulse {\n            let preKnockBaseline = baselineJerkEMA\n            let dynamicThreshold = max(minJerkThresholdG, preKnockBaseline * minSpikeToBaselineRatio)\n\n            if preKnockBaseline <= maxBaselineJerkG,\n               jerk >= dynamicThreshold,\n               deltaFromRest >= minPeakDeltaFromRestG {\n                inImpulse = true\n                impulseStartTime = t\n                impulsePeakDelta = deltaFromRest\n                impulsePeakJerk = jerk\n                return false\n            }\n\n            // Update slow ambient baseline & resting vector only outside candidate impulses\n            baselineJerkEMA = baselineJerkEMA * 0.92 + min(jerk, 0.25) * 0.08\n            restAccelEMA = (\n                rest.0 * 0.92 + sample.userAccelX * 0.08,\n                rest.1 * 0.92 + sample.userAccelY * 0.08,\n                rest.2 * 0.92 + sample.userAccelZ * 0.08\n            )\n            return false\n        } else {\n            impulsePeakDelta = max(impulsePeakDelta, deltaFromRest)\n            impulsePeakJerk = max(impulsePeakJerk, jerk)\n            let elapsed = t - impulseStartTime\n\n            if elapsed > maxImpulseDurationSeconds {\n                // Too long -> sustained push/shake/walk step, NOT a crisp knock!\n                inImpulse = false\n                firstKnockTime = nil\n                return false\n            }\n\n            // Settle once the crisp knock impulse decays cleanly (even a 1-sample 10ms light tap!)\n            let settleThreshold = max(quietSettleJerkG, impulsePeakJerk * 0.45)\n            if jerk <= settleThreshold && elapsed >= 0.010 {\n                inImpulse = false\n                if let first = firstKnockTime {\n                    let gap = impulseStartTime - first\n                    if gap >= minInterKnockGapSeconds && gap <= maxInterKnockGapSeconds {\n                        firstKnockTime = nil\n                        lastTriggerTime = t\n                        return true\n                    } else if gap > maxInterKnockGapSeconds {\n                        firstKnockTime = impulseStartTime\n                    }\n                } else {\n                    firstKnockTime = impulseStartTime\n                }\n            }\n            return false\n        }\n    }\n}\n\n// MARK: - 2. 5-Gate Anti-Wind Double-Puff (\"呼-呼\") Audio Blow Wake Detector (Default OFF / Opt-In)\n\n/// Lightweight pure-Swift DSP detector for intentional close-range double-puff breath (\"呼-呼\")\n/// into the iPhone microphone while rejecting normal ambient air, AC breeze, outdoor wind gusts,\n/// human speech, music, and brief claps/bumps.\n///\n/// 5 Anti-False-Trigger Gates (ALL must pass):\n/// 1. Adaptive 2s ambient noise floor EMA: requires sudden `+16 dB` SNR jump above ambient floor.\n/// 2. Extreme close-range diaphragm pressure: `peak >= -6.5 dBFS` and `rms >= -19.0 dBFS`.\n/// 3. Sub-250 Hz breath turbulence dominance (`lowBandEnergyRatio >= 0.70`) + low zero-crossing rate (`zcr <= 0.14`).\n/// 4. Intentional puff duration window (`120 ms ... 850 ms`) — rejects claps (<120 ms) and sustained wind gusts (>850 ms).\n/// 5. Double-puff cadence: TWO clean intentional puffs separated by a quiet gap (`60 ms ... 950 ms`).\npublic struct BlowWakeDetector: Sendable {\n    public var minSNRDB: Double = 16.0\n    public var minPeakDBFS: Double = -6.5\n    public var minRMSDBFS: Double = -19.0\n    public var minLowBandRatio: Double = 0.70\n    public var maxZeroCrossingRate: Double = 0.14\n    public var minPuffDurationSeconds: TimeInterval = 0.12\n    public var maxPuffDurationSeconds: TimeInterval = 0.85\n    public var minInterPuffGapSeconds: TimeInterval = 0.06\n    public var maxInterPuffGapSeconds: TimeInterval = 0.95\n    public var cooldownSeconds: TimeInterval = 1.5\n\n    private var ambientFloorDB: Double = -55.0\n    private var hasSeededFloor: Bool = false\n    private var lpState: Double = 0.0\n    private var inPuff: Bool = false\n    private var puffStartTime: TimeInterval = 0\n    private var puffLastActiveTime: TimeInterval = 0\n    private var puffQualifyingDuration: TimeInterval = 0\n    private var firstPuffEndTime: TimeInterval?\n    private var lastTriggerTime: TimeInterval = -.infinity\n\n    public init() {}\n\n    public mutating func reset() {\n        ambientFloorDB = -55.0\n        hasSeededFloor = false\n        lpState = 0.0\n        inPuff = false\n        puffStartTime = 0\n        puffLastActiveTime = 0\n        puffQualifyingDuration = 0\n        firstPuffEndTime = nil\n    }\n\n    /// Analyzes one PCM mono audio buffer (`[-1, 1]` float samples).\n    /// Returns `true` strictly when a verified close-range double-puff completes.\n    @discardableResult\n    public mutating func ingest(samples: [Float], sampleRate: Double, timestamp: TimeInterval) -> Bool {\n        guard !samples.isEmpty, sampleRate > 1000 else { return false }\n        let blockDuration = Double(samples.count) / sampleRate\n\n        if timestamp - lastTriggerTime < cooldownSeconds {\n            return false\n        }\n\n        if let firstEnd = firstPuffEndTime, timestamp - firstEnd > maxInterPuffGapSeconds {\n            firstPuffEndTime = nil\n        }\n\n        // 1-pole IIR low-pass filter at 250 Hz to separate breath turbulence (<250 Hz) from speech/noise (>300 Hz)\n        let rc = 1.0 / (2.0 * Double.pi * 250.0)\n        let dt = 1.0 / sampleRate\n        let alpha = dt / (rc + dt)\n\n        var sumSq = 0.0\n        var lowSumSq = 0.0\n        var peakAbs = 0.0\n        var zeroCrossings = 0\n        var prevSign = samples[0] >= 0\n\n        for i in 0..<samples.count {\n            let x = Double(samples[i])\n            let ax = abs(x)\n            if ax > peakAbs { peakAbs = ax }\n            sumSq += x * x\n            lpState += alpha * (x - lpState)\n            lowSumSq += lpState * lpState\n            let sign = x >= 0\n            if i > 0 && sign != prevSign {\n                zeroCrossings += 1\n            }\n            prevSign = sign\n        }\n\n        let n = Double(samples.count)\n        let rms = sqrt(sumSq / n)\n        let rmsDB = 20.0 * log10(max(rms, 1e-6))\n        let peakDB = 20.0 * log10(max(peakAbs, 1e-6))\n        let lowBandRatio = sumSq > 1e-12 ? min(1.0, lowSumSq / sumSq) : 0.0\n        let zcr = Double(zeroCrossings) / max(1.0, n - 1.0)\n\n        if !hasSeededFloor {\n            ambientFloorDB = min(rmsDB, -24.0)\n            hasSeededFloor = true\n        }\n\n        let snrDB = rmsDB - ambientFloorDB\n        let isBlowFrame =\n            snrDB >= minSNRDB\n            && peakDB >= minPeakDBFS\n            && rmsDB >= minRMSDBFS\n            && lowBandRatio >= minLowBandRatio\n            && zcr <= maxZeroCrossingRate\n\n        if isBlowFrame {\n            if !inPuff {\n                inPuff = true\n                puffStartTime = timestamp\n                puffQualifyingDuration = blockDuration\n            } else {\n                puffQualifyingDuration += blockDuration\n            }\n            puffLastActiveTime = timestamp\n\n            // Sustained wind gust (> maxPuffDurationSeconds) -> abort candidate & absorb into ambient floor!\n            if (timestamp - puffStartTime) + blockDuration > maxPuffDurationSeconds {\n                inPuff = false\n                firstPuffEndTime = nil\n                ambientFloorDB = ambientFloorDB * 0.85 + rmsDB * 0.15\n            }\n            return false\n        } else {\n            // Update slow ~2s ambient noise floor when not actively blowing\n            let floorAlpha = min(0.25, blockDuration / 2.0)\n            ambientFloorDB = ambientFloorDB * (1.0 - floorAlpha) + rmsDB * floorAlpha\n\n            if inPuff {\n                let puffDuration = max(puffQualifyingDuration, puffLastActiveTime - puffStartTime)\n                inPuff = false\n                puffQualifyingDuration = 0\n\n                if puffDuration >= minPuffDurationSeconds && puffDuration <= maxPuffDurationSeconds {\n                    if let firstEnd = firstPuffEndTime {\n                        let gap = puffStartTime - firstEnd\n                        if gap >= minInterPuffGapSeconds && gap <= maxInterPuffGapSeconds {\n                            firstPuffEndTime = nil\n                            lastTriggerTime = timestamp\n                            return true\n                        } else {\n                            firstPuffEndTime = timestamp\n                        }\n                    } else {\n                        firstPuffEndTime = timestamp\n                    }\n                } else {\n                    // Too short (clap/bump) or too long (wind) -> discard\n                    if puffDuration > maxPuffDurationSeconds {\n                        firstPuffEndTime = nil\n                    }\n                }\n            }\n            return false\n        }\n    }\n}\n\n// MARK: - 3. Locked Dark-Screen Mode Policy (Slide-to-Unlock Anti-Accidental Wake)\n\n/// Pure state & gesture policy for Locked Dark-Screen Mode (\"鎖定暗屏模式 · 滑動解鎖\").\n/// Prevents accidental wake or accidental stop-recording from palm brushes, pocket touches,\n/// gimbal clamp pressure, walking double-knocks, or wind puffs while keeping OLED at pure `#000000` LTPO 1Hz.\npublic enum DarkScreenWakeSource: Equatable, Sendable {\n    case singleTap\n    case doubleKnock\n    case blowPuff\n    case volumeButton\n    case slideToUnlock\n    case authenticatedMCP\n    case biometricPrompt\n}\n\npublic struct DarkScreenLockPolicy: Equatable, Sendable {\n    /// Minimum normalized horizontal slide fraction (`0.0...1.0`) required to release the screen lock.\n    public static let unlockThreshold: Double = 0.82\n\n    /// Clamps raw drag translation against maximum track travel into `[0.0, 1.0]`.\n    public static func normalizedProgress(translationX: Double, maxTravel: Double) -> Double {\n        guard maxTravel > 1.0, translationX.isFinite else { return 0.0 }\n        return min(max(translationX / maxTravel, 0.0), 1.0)\n    }\n\n    /// Returns `true` strictly when the user slides past `unlockThreshold` (`>= 82%`).\n    public static func shouldUnlock(translationX: Double, maxTravel: Double) -> Bool {\n        normalizedProgress(translationX: translationX, maxTravel: maxTravel) >= unlockThreshold\n    }\n\n    /// Returns whether a given wake/input source is permitted while dark screen is locked.\n    public static func allowsWake(source: DarkScreenWakeSource, isLocked: Bool) -> Bool {\n        if !isLocked { return true }\n        switch source {\n        case .slideToUnlock, .authenticatedMCP, .biometricPrompt:\n            return true\n        case .singleTap, .doubleKnock, .blowPuff, .volumeButton:\n            return false\n        }\n    }\n}\n"
+      "sourceCode": "import Foundation\n\n// MARK: - 1. 100Hz Accelerometer Double-Knock (\"叩叩\") Wake Detector (Default ON)\n\n/// Single 100Hz IMU sample (`CMDeviceMotion.userAcceleration` in G + angular rate in rad/s).\npublic struct KnockMotionSample: Sendable {\n    public let timestamp: TimeInterval\n    public let userAccelX: Double\n    public let userAccelY: Double\n    public let userAccelZ: Double\n    public let angularSpeedRadPerSec: Double\n\n    public init(\n        timestamp: TimeInterval,\n        userAccelX: Double,\n        userAccelY: Double,\n        userAccelZ: Double,\n        angularSpeedRadPerSec: Double = 0.0\n    ) {\n        self.timestamp = timestamp\n        self.userAccelX = userAccelX\n        self.userAccelY = userAccelY\n        self.userAccelZ = userAccelZ\n        self.angularSpeedRadPerSec = angularSpeedRadPerSec\n    }\n\n    public var accelMagnitude: Double {\n        sqrt(userAccelX * userAccelX + userAccelY * userAccelY + userAccelZ * userAccelZ)\n    }\n}\n\n/// Detects an intentional gentle double-knock (\"叩叩\") on ANY surface of the iPhone (back glass,\n/// left/right titanium side rails, top/bottom edges) or DockKit gimbal arm from the existing 100Hz\n/// 3-axis CoreMotion stream — zero audio noise, zero extra sensor power!\n///\n/// Anti-false-trigger gates:\n/// 1. Calm ambient gate: rejects continuous walking/shaking (`angularSpeed > 1.25 rad/s` or sustained high baseline jerk).\n/// 2. Adaptive 3-axis impulse SNR gate: catches whisper-light fingertip taps (`deltaAccel >= 0.065 G` AND\n///    `>= 3.0×` above slow ambient baseline jerk) along ANY axis (X/Y/Z), while smooth 2Hz walking (~0.035 G,\n///    ~1.4× baseline) stays far below both gates!\n/// 3. Crisp settling gate (`<= 110 ms`) — rejects sustained pushes/sway.\n/// 4. Double-knock cadence: two distinct light knocks separated by `85 ms ... 620 ms` + `0.9 s` cooldown.\npublic struct DoubleKnockWakeDetector: Sendable {\n    public var minJerkThresholdG: Double = 0.065\n    public var minSpikeToBaselineRatio: Double = 3.0\n    public var minPeakDeltaFromRestG: Double = 0.045\n    public var quietSettleJerkG: Double = 0.045\n    public var maxImpulseDurationSeconds: TimeInterval = 0.11\n    public var minInterKnockGapSeconds: TimeInterval = 0.085\n    public var maxInterKnockGapSeconds: TimeInterval = 0.62\n    public var maxAllowedAngularSpeedRadPerSec: Double = 1.25\n    public var maxBaselineJerkG: Double = 0.08\n    public var cooldownSeconds: TimeInterval = 0.9\n\n    private var prevAccel: (Double, Double, Double)?\n    private var restAccelEMA: (Double, Double, Double)?\n    private var prevTimestamp: TimeInterval?\n    private var baselineJerkEMA: Double = 0.008\n    private var inImpulse: Bool = false\n    private var impulseStartTime: TimeInterval = 0\n    private var impulsePeakDelta: Double = 0\n    private var impulsePeakJerk: Double = 0\n    private var firstKnockTime: TimeInterval?\n    private var lastTriggerTime: TimeInterval = -.infinity\n\n    public init() {}\n\n    public mutating func reset() {\n        prevAccel = nil\n        restAccelEMA = nil\n        prevTimestamp = nil\n        baselineJerkEMA = 0.008\n        inImpulse = false\n        impulseStartTime = 0\n        impulsePeakDelta = 0\n        impulsePeakJerk = 0\n        firstKnockTime = nil\n    }\n\n    /// Feeds one 100Hz motion sample (either `userAcceleration` or raw total `gravity + userAcceleration`).\n    /// Returns `true` strictly on the completion of a valid light double-knock.\n    @discardableResult\n    public mutating func ingest(_ sample: KnockMotionSample) -> Bool {\n        let t = sample.timestamp\n        if t - lastTriggerTime < cooldownSeconds {\n            prevAccel = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)\n            prevTimestamp = t\n            return false\n        }\n\n        // Expire stale first knock if gap exceeded\n        if let first = firstKnockTime, t - first > maxInterKnockGapSeconds {\n            firstKnockTime = nil\n        }\n\n        guard let prev = prevAccel, let rest = restAccelEMA else {\n            let v = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)\n            prevAccel = v\n            restAccelEMA = v\n            prevTimestamp = t\n            return false\n        }\n\n        let dx = sample.userAccelX - prev.0\n        let dy = sample.userAccelY - prev.1\n        let dz = sample.userAccelZ - prev.2\n        let jerk = sqrt(dx * dx + dy * dy + dz * dz)\n\n        // High-pass deviation from slow resting gravity/baseline vector (works for both raw total accel & userAcceleration!)\n        let rx = sample.userAccelX - rest.0\n        let ry = sample.userAccelY - rest.1\n        let rz = sample.userAccelZ - rest.2\n        let deltaFromRest = sqrt(rx * rx + ry * ry + rz * rz)\n\n        prevAccel = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)\n        prevTimestamp = t\n\n        // Reject heavy handheld shaking / fast panning\n        if sample.angularSpeedRadPerSec > maxAllowedAngularSpeedRadPerSec {\n            inImpulse = false\n            firstKnockTime = nil\n            baselineJerkEMA = min(1.0, baselineJerkEMA * 0.85 + jerk * 0.15)\n            restAccelEMA = (\n                rest.0 * 0.85 + sample.userAccelX * 0.15,\n                rest.1 * 0.85 + sample.userAccelY * 0.15,\n                rest.2 * 0.85 + sample.userAccelZ * 0.15\n            )\n            return false\n        }\n\n        if !inImpulse {\n            let preKnockBaseline = baselineJerkEMA\n            let dynamicThreshold = max(minJerkThresholdG, preKnockBaseline * minSpikeToBaselineRatio)\n\n            if preKnockBaseline <= maxBaselineJerkG,\n               jerk >= dynamicThreshold,\n               deltaFromRest >= minPeakDeltaFromRestG {\n                inImpulse = true\n                impulseStartTime = t\n                impulsePeakDelta = deltaFromRest\n                impulsePeakJerk = jerk\n                return false\n            }\n\n            // Update slow ambient baseline & resting vector only outside candidate impulses\n            baselineJerkEMA = baselineJerkEMA * 0.92 + min(jerk, 0.25) * 0.08\n            restAccelEMA = (\n                rest.0 * 0.92 + sample.userAccelX * 0.08,\n                rest.1 * 0.92 + sample.userAccelY * 0.08,\n                rest.2 * 0.92 + sample.userAccelZ * 0.08\n            )\n            return false\n        } else {\n            impulsePeakDelta = max(impulsePeakDelta, deltaFromRest)\n            impulsePeakJerk = max(impulsePeakJerk, jerk)\n            let elapsed = t - impulseStartTime\n\n            if elapsed > maxImpulseDurationSeconds {\n                // Too long -> sustained push/shake/walk step, NOT a crisp knock!\n                inImpulse = false\n                firstKnockTime = nil\n                return false\n            }\n\n            // Settle once the crisp knock impulse decays cleanly (even a 1-sample 10ms light tap!)\n            let settleThreshold = max(quietSettleJerkG, impulsePeakJerk * 0.45)\n            if jerk <= settleThreshold && elapsed >= 0.010 {\n                inImpulse = false\n                if let first = firstKnockTime {\n                    let gap = impulseStartTime - first\n                    if gap >= minInterKnockGapSeconds && gap <= maxInterKnockGapSeconds {\n                        firstKnockTime = nil\n                        lastTriggerTime = t\n                        return true\n                    } else if gap > maxInterKnockGapSeconds {\n                        firstKnockTime = impulseStartTime\n                    }\n                } else {\n                    firstKnockTime = impulseStartTime\n                }\n            }\n            return false\n        }\n    }\n}\n\n// MARK: - 2. 5-Gate Anti-Wind Double-Puff (\"呼-呼\") Audio Blow Wake Detector (Default OFF / Opt-In)\n\n/// Lightweight pure-Swift DSP detector for intentional close-range double-puff breath (\"呼-呼\")\n/// into the iPhone microphone while rejecting normal ambient air, AC breeze, outdoor wind gusts,\n/// human speech, music, and brief claps/bumps.\n///\n/// 5 Anti-False-Trigger Gates (ALL must pass):\n/// 1. Adaptive 2s ambient noise floor EMA: requires sudden `+16 dB` SNR jump above ambient floor.\n/// 2. Extreme close-range diaphragm pressure: `peak >= -6.5 dBFS` and `rms >= -19.0 dBFS`.\n/// 3. Sub-250 Hz breath turbulence dominance (`lowBandEnergyRatio >= 0.70`) + low zero-crossing rate (`zcr <= 0.14`).\n/// 4. Intentional puff duration window (`120 ms ... 850 ms`) — rejects claps (<120 ms) and sustained wind gusts (>850 ms).\n/// 5. Double-puff cadence: TWO clean intentional puffs separated by a quiet gap (`60 ms ... 950 ms`).\npublic struct BlowWakeDetector: Sendable {\n    public var minSNRDB: Double = 16.0\n    public var minPeakDBFS: Double = -6.5\n    public var minRMSDBFS: Double = -19.0\n    public var minLowBandRatio: Double = 0.70\n    public var maxZeroCrossingRate: Double = 0.14\n    public var minPuffDurationSeconds: TimeInterval = 0.12\n    public var maxPuffDurationSeconds: TimeInterval = 0.85\n    public var minInterPuffGapSeconds: TimeInterval = 0.06\n    public var maxInterPuffGapSeconds: TimeInterval = 0.95\n    public var cooldownSeconds: TimeInterval = 1.5\n\n    private var ambientFloorDB: Double = -55.0\n    private var hasSeededFloor: Bool = false\n    private var lpState: Double = 0.0\n    private var inPuff: Bool = false\n    private var puffStartTime: TimeInterval = 0\n    private var puffLastActiveTime: TimeInterval = 0\n    private var puffQualifyingDuration: TimeInterval = 0\n    private var firstPuffEndTime: TimeInterval?\n    private var lastTriggerTime: TimeInterval = -.infinity\n\n    public init() {}\n\n    public mutating func reset() {\n        ambientFloorDB = -55.0\n        hasSeededFloor = false\n        lpState = 0.0\n        inPuff = false\n        puffStartTime = 0\n        puffLastActiveTime = 0\n        puffQualifyingDuration = 0\n        firstPuffEndTime = nil\n    }\n\n    /// Analyzes one PCM mono audio buffer (`[-1, 1]` float samples).\n    /// Returns `true` strictly when a verified close-range double-puff completes.\n    @discardableResult\n    public mutating func ingest(samples: [Float], sampleRate: Double, timestamp: TimeInterval) -> Bool {\n        guard !samples.isEmpty, sampleRate > 1000 else { return false }\n        let blockDuration = Double(samples.count) / sampleRate\n\n        if timestamp - lastTriggerTime < cooldownSeconds {\n            return false\n        }\n\n        if let firstEnd = firstPuffEndTime, timestamp - firstEnd > maxInterPuffGapSeconds {\n            firstPuffEndTime = nil\n        }\n\n        // 1-pole IIR low-pass filter at 250 Hz to separate breath turbulence (<250 Hz) from speech/noise (>300 Hz)\n        let rc = 1.0 / (2.0 * Double.pi * 250.0)\n        let dt = 1.0 / sampleRate\n        let alpha = dt / (rc + dt)\n\n        var sumSq = 0.0\n        var lowSumSq = 0.0\n        var peakAbs = 0.0\n        var zeroCrossings = 0\n        var prevSign = samples[0] >= 0\n\n        for i in 0..<samples.count {\n            let x = Double(samples[i])\n            let ax = abs(x)\n            if ax > peakAbs { peakAbs = ax }\n            sumSq += x * x\n            lpState += alpha * (x - lpState)\n            lowSumSq += lpState * lpState\n            let sign = x >= 0\n            if i > 0 && sign != prevSign {\n                zeroCrossings += 1\n            }\n            prevSign = sign\n        }\n\n        let n = Double(samples.count)\n        let rms = sqrt(sumSq / n)\n        let rmsDB = 20.0 * log10(max(rms, 1e-6))\n        let peakDB = 20.0 * log10(max(peakAbs, 1e-6))\n        let lowBandRatio = sumSq > 1e-12 ? min(1.0, lowSumSq / sumSq) : 0.0\n        let zcr = Double(zeroCrossings) / max(1.0, n - 1.0)\n\n        if !hasSeededFloor {\n            ambientFloorDB = min(rmsDB, -24.0)\n            hasSeededFloor = true\n        }\n\n        let snrDB = rmsDB - ambientFloorDB\n        let isBlowFrame =\n            snrDB >= minSNRDB\n            && peakDB >= minPeakDBFS\n            && rmsDB >= minRMSDBFS\n            && lowBandRatio >= minLowBandRatio\n            && zcr <= maxZeroCrossingRate\n\n        if isBlowFrame {\n            if !inPuff {\n                inPuff = true\n                puffStartTime = timestamp\n                puffQualifyingDuration = blockDuration\n            } else {\n                puffQualifyingDuration += blockDuration\n            }\n            puffLastActiveTime = timestamp\n\n            // Sustained wind gust (> maxPuffDurationSeconds) -> abort candidate & absorb into ambient floor!\n            if (timestamp - puffStartTime) + blockDuration > maxPuffDurationSeconds {\n                inPuff = false\n                firstPuffEndTime = nil\n                ambientFloorDB = ambientFloorDB * 0.85 + rmsDB * 0.15\n            }\n            return false\n        } else {\n            // Update slow ~2s ambient noise floor when not actively blowing\n            let floorAlpha = min(0.25, blockDuration / 2.0)\n            ambientFloorDB = ambientFloorDB * (1.0 - floorAlpha) + rmsDB * floorAlpha\n\n            if inPuff {\n                let puffDuration = max(puffQualifyingDuration, puffLastActiveTime - puffStartTime)\n                inPuff = false\n                puffQualifyingDuration = 0\n\n                if puffDuration >= minPuffDurationSeconds && puffDuration <= maxPuffDurationSeconds {\n                    if let firstEnd = firstPuffEndTime {\n                        let gap = puffStartTime - firstEnd\n                        if gap >= minInterPuffGapSeconds && gap <= maxInterPuffGapSeconds {\n                            firstPuffEndTime = nil\n                            lastTriggerTime = timestamp\n                            return true\n                        } else {\n                            firstPuffEndTime = timestamp\n                        }\n                    } else {\n                        firstPuffEndTime = timestamp\n                    }\n                } else {\n                    // Too short (clap/bump) or too long (wind) -> discard\n                    if puffDuration > maxPuffDurationSeconds {\n                        firstPuffEndTime = nil\n                    }\n                }\n            }\n            return false\n        }\n    }\n}\n\n// MARK: - 3. Locked Dark-Screen Mode Policy (Slide-to-Unlock Anti-Accidental Wake)\n\n/// Pure state & gesture policy for Locked Dark-Screen Mode (\"鎖定暗屏模式 · 滑動解鎖\").\n/// Prevents accidental wake or accidental stop-recording from palm brushes, pocket touches,\n/// gimbal clamp pressure, walking double-knocks, or wind puffs while keeping OLED at pure `#000000` LTPO 1Hz.\npublic enum DarkScreenWakeSource: Equatable, Sendable {\n    case singleTap\n    case doubleKnock\n    case blowPuff\n    case volumeButton\n    case slideToUnlock\n    case authenticatedMCP\n    case biometricPrompt\n}\n\npublic struct DarkScreenLockPolicy: Equatable, Sendable {\n    /// Minimum normalized horizontal slide fraction (`0.0...1.0`) required to release the screen lock.\n    public static let unlockThreshold: Double = 0.82\n\n    /// Clamps raw drag translation against maximum track travel into `[0.0, 1.0]`.\n    public static func normalizedProgress(translationX: Double, maxTravel: Double) -> Double {\n        guard maxTravel > 1.0, translationX.isFinite else { return 0.0 }\n        return min(max(translationX / maxTravel, 0.0), 1.0)\n    }\n\n    /// Returns `true` strictly when the user slides past `unlockThreshold` (`>= 82%`).\n    public static func shouldUnlock(translationX: Double, maxTravel: Double) -> Bool {\n        normalizedProgress(translationX: translationX, maxTravel: maxTravel) >= unlockThreshold\n    }\n\n    /// Returns whether a given wake/input source is permitted while dark screen is locked.\n    public static func allowsWake(source: DarkScreenWakeSource, isLocked: Bool) -> Bool {\n        if !isLocked { return true }\n        switch source {\n        case .slideToUnlock, .authenticatedMCP, .biometricPrompt:\n            return true\n        case .singleTap, .doubleKnock, .blowPuff, .volumeButton:\n            return false\n        }\n    }\n}\n\n/// 5-minute progressive Always-On OLED display brightness backoff.\n/// Entering pure `#000000` OLED blackout immediately cuts ~95% pixel power while keeping the\n/// recording timer & hairline controls clearly legible, then gradually dims over 5 minutes to `0.03`.\npublic struct AlwaysOnBrightnessBackoff: Equatable, Sendable {\n    public struct Step: Equatable, Sendable {\n        public let elapsedSeconds: TimeInterval\n        public let maxBrightness: Double\n        public let fadeDurationSeconds: TimeInterval\n\n        public init(elapsedSeconds: TimeInterval, maxBrightness: Double, fadeDurationSeconds: TimeInterval) {\n            self.elapsedSeconds = elapsedSeconds\n            self.maxBrightness = maxBrightness\n            self.fadeDurationSeconds = fadeDurationSeconds\n        }\n    }\n\n    public static let totalBackoffSeconds: TimeInterval = 300\n\n    /// Monotonic 5-minute backoff stages (`0s -> 1m -> 2.5m -> 5m`).\n    public static let steps: [Step] = [\n        Step(elapsedSeconds: 0, maxBrightness: 0.42, fadeDurationSeconds: 0.6),\n        Step(elapsedSeconds: 60, maxBrightness: 0.28, fadeDurationSeconds: 2.0),\n        Step(elapsedSeconds: 150, maxBrightness: 0.14, fadeDurationSeconds: 2.0),\n        Step(elapsedSeconds: 300, maxBrightness: 0.03, fadeDurationSeconds: 2.5)\n    ]\n\n    /// Computes target screen brightness at `elapsedSeconds` since entering Always-On,\n    /// never brightening above `baseBrightness`.\n    public static func targetBrightness(elapsedSeconds: TimeInterval, baseBrightness: Double) -> Double {\n        let clampedBase = min(max(baseBrightness.isFinite ? baseBrightness : 0.5, 0.02), 1.0)\n        let elapsed = max(0, elapsedSeconds.isFinite ? elapsedSeconds : 0)\n        var cap = steps[0].maxBrightness\n        for step in steps where elapsed >= step.elapsedSeconds {\n            cap = step.maxBrightness\n        }\n        return min(clampedBase, cap)\n    }\n}\n"
     },
     "Sources/CameraDuoCore/CameraDuoL10n.swift": {
       "path": "Sources/CameraDuoCore/CameraDuoL10n.swift",
@@ -4132,13 +4184,13 @@
           "hits": 1
         },
         "40": {
-          "hits": 101
+          "hits": 100
         },
         "41": {
-          "hits": 101
+          "hits": 100
         },
         "42": {
-          "hits": 101
+          "hits": 100
         },
         "44": {
           "hits": 2
@@ -4633,7 +4685,7 @@
         {
           "name": "$s13CameraDuoCore7HDRModeO5isHDRSbvg",
           "line": 40,
-          "hits": 101
+          "hits": 100
         },
         {
           "name": "$s13CameraDuoCore7HDRModeO8bitDepthSivg",
@@ -7199,28 +7251,28 @@
       },
       "lineDetails": {
         "19": {
-          "hits": 103
+          "hits": 104
         },
         "20": {
-          "hits": 103
+          "hits": 104
         },
         "21": {
-          "hits": 103
+          "hits": 104
         },
         "22": {
-          "hits": 103
+          "hits": 104
         },
         "23": {
-          "hits": 103
+          "hits": 104
         },
         "24": {
-          "hits": 103
+          "hits": 104
         },
         "25": {
-          "hits": 103
+          "hits": 104
         },
         "26": {
-          "hits": 103
+          "hits": 104
         },
         "29": {
           "hits": 3
@@ -7532,49 +7584,49 @@
           "hits": 1
         },
         "163": {
-          "hits": 1923
+          "hits": 1924
         },
         "164": {
-          "hits": 1923
+          "hits": 1924
         },
         "165": {
-          "hits": 1923
+          "hits": 1924
         },
         "166": {
           "hits": 1
         },
         "167": {
-          "hits": 1923
+          "hits": 1924
         },
         "168": {
           "hits": 163
         },
         "169": {
-          "hits": 1923
+          "hits": 1924
         },
         "170": {
-          "hits": 208
+          "hits": 207
         },
         "171": {
-          "hits": 1923
+          "hits": 1924
         },
         "172": {
           "hits": 813
         },
         "173": {
-          "hits": 1923
+          "hits": 1924
         },
         "174": {
           "hits": 96
         },
         "175": {
-          "hits": 1923
+          "hits": 1924
         },
         "176": {
-          "hits": 642
+          "hits": 643
         },
         "177": {
-          "hits": 1923
+          "hits": 1924
         },
         "178": {
           "hits": 1281
@@ -7583,7 +7635,7 @@
           "hits": 1281
         },
         "180": {
-          "hits": 642
+          "hits": 643
         },
         "182": {
           "hits": 3523
@@ -7625,7 +7677,7 @@
           "hits": 306
         },
         "196": {
-          "hits": 1
+          "hits": 0
         },
         "197": {
           "hits": 306
@@ -8378,13 +8430,13 @@
           "hits": 93
         },
         "703": {
-          "hits": 12
+          "hits": 11
         },
         "704": {
-          "hits": 9
+          "hits": 8
         },
         "705": {
-          "hits": 12
+          "hits": 11
         },
         "707": {
           "hits": 5
@@ -9935,19 +9987,19 @@
           "hits": 86
         },
         "1250": {
-          "hits": 45
+          "hits": 46
         },
         "1251": {
           "hits": 0
         },
         "1252": {
-          "hits": 45
+          "hits": 46
         },
         "1253": {
-          "hits": 45
+          "hits": 46
         },
         "1254": {
-          "hits": 45
+          "hits": 46
         },
         "1255": {
           "hits": 86
@@ -10154,25 +10206,25 @@
           "hits": 86
         },
         "1323": {
-          "hits": 83
+          "hits": 84
         },
         "1324": {
-          "hits": 83
+          "hits": 84
         },
         "1325": {
-          "hits": 83
+          "hits": 84
         },
         "1326": {
-          "hits": 83
+          "hits": 84
         },
         "1327": {
-          "hits": 83
+          "hits": 84
         },
         "1328": {
-          "hits": 83
+          "hits": 84
         },
         "1329": {
-          "hits": 83
+          "hits": 84
         },
         "1330": {
           "hits": 86
@@ -10181,10 +10233,10 @@
           "hits": 2
         },
         "1332": {
-          "hits": 2
+          "hits": 18446744073709552000
         },
         "1333": {
-          "hits": 0
+          "hits": 18446744073709552000
         },
         "1335": {
           "hits": 3
@@ -11514,7 +11566,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV6method4path5query7headers4body13remoteAddressACSS_SSSDyS2SGAJ10Foundation4DataVSSSgtcfC",
           "line": 19,
-          "hits": 103
+          "hits": 104
         },
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV5parse_13remoteAddressACSg10Foundation4DataV_SSSgtFZ",
@@ -11564,7 +11616,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 163,
-          "hits": 1923
+          "hits": 1924
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
@@ -13093,13 +13145,13 @@
           "hits": 81
         },
         "407": {
-          "hits": 14
+          "hits": 15
         },
         "408": {
           "hits": 81
         },
         "409": {
-          "hits": 67
+          "hits": 66
         },
         "410": {
           "hits": 81
@@ -13847,12 +13899,12 @@
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu3_",
           "line": 407,
-          "hits": 14
+          "hits": 15
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu4_",
           "line": 409,
-          "hits": 66
+          "hits": 65
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV05startD02atSbSd_tF",
@@ -22524,19 +22576,19 @@
           "hits": 57
         },
         "44": {
-          "hits": 17
+          "hits": 16
         },
         "45": {
-          "hits": 17
+          "hits": 16
         },
         "46": {
-          "hits": 14
+          "hits": 15
         },
         "47": {
-          "hits": 14
+          "hits": 15
         },
         "48": {
-          "hits": 14
+          "hits": 15
         },
         "50": {
           "hits": 0
@@ -22818,28 +22870,28 @@
           "hits": 88
         },
         "209": {
-          "hits": 14
+          "hits": 15
         },
         "210": {
           "hits": 88
         },
         "211": {
-          "hits": 74
+          "hits": 73
         },
         "212": {
-          "hits": 45
+          "hits": 44
         },
         "213": {
-          "hits": 74
+          "hits": 73
         },
         "214": {
           "hits": 28
         },
         "215": {
-          "hits": 74
+          "hits": 73
         },
         "216": {
-          "hits": 46
+          "hits": 45
         },
         "217": {
           "hits": 88
@@ -51063,11 +51115,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+        "shortSha": "91205b3",
+        "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+        "author": "yongjhih",
+        "date": "2026-12-26T06:32:54.826Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7275,
+          "covered": 6493,
+          "skipped": 782,
+          "pct": 89.25
+        },
+        "functions": {
+          "total": 953,
+          "covered": 795,
+          "skipped": 158,
+          "pct": 83.42
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7275,
+            "covered": 6493,
+            "skipped": 782,
+            "pct": 89.25
+          },
+          "functions": {
+            "total": 953,
+            "covered": 795,
+            "skipped": 158,
+            "pct": 83.42
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7275,
+            "covered": 6493,
+            "skipped": 782,
+            "pct": 89.25
+          },
+          "functions": {
+            "total": 953,
+            "covered": 795,
+            "skipped": 158,
+            "pct": 83.42
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7275,
+            "covered": 6493,
+            "skipped": 782,
+            "pct": 89.25
+          },
+          "functions": {
+            "total": 953,
+            "covered": 795,
+            "skipped": 158,
+            "pct": 83.42
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 315,
+            "covered": 278,
+            "skipped": 37,
+            "pct": 88.25
+          },
+          "functions": {
+            "total": 56,
+            "covered": 53,
+            "skipped": 3,
+            "pct": 94.64
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1500,
+            "covered": 1310,
+            "skipped": 190,
+            "pct": 87.33
+          },
+          "functions": {
+            "total": 104,
+            "covered": 65,
+            "skipped": 39,
+            "pct": 62.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 432,
+            "covered": 410,
+            "skipped": 22,
+            "pct": 94.91
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/91/205b358a3de1025125ce606658a5fa5bb46b2c.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/91/205b358a3de1025125ce606658a5fa5bb46b2c.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "a79561ad8148f3fd81b27fec8d857e4f99585427"
+      "main": "91205b358a3de1025125ce606658a5fa5bb46b2c"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -51931,6 +52426,19 @@
         "branchesPct": 100,
         "linesCovered": 6479,
         "linesTotal": 7261
+      },
+      {
+        "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+        "shortSha": "91205b3",
+        "date": "2026-12-26T06:32:54.826Z",
+        "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.25,
+        "functionsPct": 83.42,
+        "branchesPct": 100,
+        "linesCovered": 6493,
+        "linesTotal": 7275
       }
     ],
     "folders": {
@@ -52786,6 +53294,19 @@
           "branchesPct": 100,
           "linesCovered": 6479,
           "linesTotal": 7261
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.25,
+          "functionsPct": 83.42,
+          "branchesPct": 100,
+          "linesCovered": 6493,
+          "linesTotal": 7275
         }
       ],
       "Sources": [
@@ -53640,6 +54161,19 @@
           "branchesPct": 100,
           "linesCovered": 6479,
           "linesTotal": 7261
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.25,
+          "functionsPct": 83.42,
+          "branchesPct": 100,
+          "linesCovered": 6493,
+          "linesTotal": 7275
         }
       ],
       "Sources/SpatiallyCore": [
@@ -54496,6 +55030,19 @@
           "branchesPct": 100,
           "linesCovered": 6479,
           "linesTotal": 7261
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.25,
+          "functionsPct": 83.42,
+          "branchesPct": 100,
+          "linesCovered": 6493,
+          "linesTotal": 7275
         }
       ]
     },
@@ -57509,6 +58056,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -58128,6 +58688,19 @@
           "shortSha": "a79561a",
           "date": "2026-12-26T06:28:53.072Z",
           "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -58761,6 +59334,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -59380,6 +59966,19 @@
           "shortSha": "a79561a",
           "date": "2026-12-26T06:28:53.072Z",
           "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -60013,6 +60612,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -60632,6 +61244,19 @@
           "shortSha": "a79561a",
           "date": "2026-12-26T06:28:53.072Z",
           "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.33,
+          "functionsPct": 62.5,
+          "branchesPct": 100,
+          "linesCovered": 1310,
+          "linesTotal": 1500
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.33,
@@ -61265,6 +61890,19 @@
           "branchesPct": 100,
           "linesCovered": 93,
           "linesTotal": 93
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
         }
       ],
       "Sources/CameraDuoCore/RecordingSessionState.swift": [
@@ -61884,6 +62522,19 @@
           "shortSha": "a79561a",
           "date": "2026-12-26T06:28:53.072Z",
           "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.91,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 410,
+          "linesTotal": 432
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 94.91,
@@ -62517,6 +63168,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 124
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
         }
       ],
       "Sources/CameraDuoCore/StereoExportConfig.swift": [
@@ -63136,6 +63800,19 @@
           "shortSha": "a79561a",
           "date": "2026-12-26T06:28:53.072Z",
           "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -63769,6 +64446,19 @@
           "branchesPct": 100,
           "linesCovered": 1598,
           "linesTotal": 1837
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
         }
       ],
       "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": [
@@ -64388,6 +65078,19 @@
           "shortSha": "a79561a",
           "date": "2026-12-26T06:28:53.072Z",
           "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.71,
@@ -65021,6 +65724,19 @@
           "branchesPct": 100,
           "linesCovered": 261,
           "linesTotal": 263
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
         }
       ],
       "Sources/CameraDuoCore/WatchRemoteProtocol.swift": [
@@ -65647,6 +66363,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -66208,6 +66937,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -66665,6 +67407,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -67031,6 +67786,19 @@
           "branchesPct": 100,
           "linesCovered": 264,
           "linesTotal": 301
+        },
+        {
+          "sha": "91205b358a3de1025125ce606658a5fa5bb46b2c",
+          "shortSha": "91205b3",
+          "date": "2026-12-26T06:32:54.826Z",
+          "message": "feat(aod): use 5-minute progressive brightness backoff on Always-On blackout",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.25,
+          "functionsPct": 94.64,
+          "branchesPct": 100,
+          "linesCovered": 278,
+          "linesTotal": 315
         }
       ]
     }
