@@ -339,6 +339,7 @@ export function ViewfinderStage({
 
     const activeId = tracker?.activeTarget?.id
     const isPinned = Boolean(camera.isSubjectPinned || tracker?.isUserPinned)
+    const isReacquiring = Boolean(tracker?.isReacquiring)
 
     const drawBoxes = (dtSec: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -349,6 +350,9 @@ export function ViewfinderStage({
         const isActive =
           (activeId && item.id === activeId) ||
           (subjects.length === 1 && isPinned)
+        const isPinnedActive = isPinned && isActive
+        const isHintCandidate = !isPinned
+        const isReacquiringGhost = isPinnedActive && isReacquiring
         if (isPinned && !isActive) continue
 
         const key = item.id || item.label || "target"
@@ -368,23 +372,60 @@ export function ViewfinderStage({
         const y = box.y * canvas.height
         const w = Math.max(24, box.width * canvas.width)
         const h = Math.max(24, box.height * canvas.height)
-        ctx.strokeStyle = isPinned && isActive ? "#ffd60a" : "#38ccdb"
-        ctx.lineWidth = isPinned && isActive ? 3.5 : 2.5
-        ctx.beginPath()
-        ctx.roundRect(x, y, w, h, 8)
-        ctx.stroke()
 
-        const tag = item.label || item.category || "Target"
+        // Match iPhone CameraStudioView reticle design language 1:1:
+        // - Unpinned candidate / Reacquiring ghost: dashed Optical Teal frame
+        // - Pinned active target: bold solid Optical Teal frame + 4 edge ticks + center pip
+        ctx.save()
+        ctx.lineCap = "round"
+        if (isHintCandidate || isReacquiringGhost) {
+          ctx.setLineDash([8, 5])
+          ctx.strokeStyle = isReacquiringGhost
+            ? "rgba(56, 204, 219, 0.88)"
+            : item.regionKind === "salientObject"
+              ? "rgba(255, 255, 255, 0.82)"
+              : "rgba(56, 204, 219, 0.80)"
+          ctx.lineWidth = isReacquiringGhost ? 2.4 : 1.8
+          ctx.beginPath()
+          ctx.roundRect(x, y, w, h, 8)
+          ctx.stroke()
+        } else {
+          ctx.setLineDash([])
+          ctx.strokeStyle = "#38ccdb"
+          ctx.lineWidth = 2.8
+          ctx.beginPath()
+          ctx.roundRect(x, y, w, h, 6)
+          ctx.stroke()
+
+          // Precision camera focus-tracking edge ticks + center optical pip
+          const cx = x + w / 2
+          const cy = y + h / 2
+          ctx.fillStyle = "#38ccdb"
+          ctx.fillRect(cx - 1.25, y, 2.5, 7)
+          ctx.fillRect(cx - 1.25, y + h - 7, 2.5, 7)
+          ctx.fillRect(x, cy - 1.25, 7, 2.5)
+          ctx.fillRect(x + w - 7, cy - 1.25, 7, 2.5)
+          ctx.beginPath()
+          ctx.arc(cx, cy, 2.5, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.restore()
+
+        const baseTag = item.label || item.category || "Target"
+        const tag = isPinnedActive
+          ? isReacquiringGhost
+            ? `重尋 · ${baseTag}`
+            : `跟隨 · ${baseTag}`
+          : baseTag
         ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
         const textW = ctx.measureText(tag).width + 14
-        ctx.fillStyle =
-          isPinned && isActive
-            ? "rgba(255, 214, 10, 0.94)"
-            : "rgba(0, 0, 0, 0.72)"
+        ctx.fillStyle = isPinnedActive
+          ? "rgba(56, 204, 219, 0.94)"
+          : "rgba(0, 0, 0, 0.72)"
         ctx.beginPath()
         ctx.roundRect(x, Math.max(4, y - 26), textW, 22, 6)
         ctx.fill()
-        ctx.fillStyle = isPinned && isActive ? "#000000" : "#ffffff"
+        ctx.fillStyle = isPinnedActive ? "#061317" : "#ffffff"
         ctx.fillText(tag, x + 7, Math.max(19, y - 11))
       }
     }

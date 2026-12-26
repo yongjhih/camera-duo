@@ -67,6 +67,7 @@ export interface TrackedSubjectItem {
 export interface TrackerStatus {
   isEnabled: boolean
   isUserPinned?: boolean
+  isReacquiring?: boolean
   activeTarget?: TrackedSubjectItem | null
   detectedSubjects: TrackedSubjectItem[]
 }
@@ -78,6 +79,10 @@ export function isPhotoMediaKind(kind: string | undefined): boolean {
 export interface DockKitStatus {
   isDocked: boolean
   accessoryName?: string
+  trackingMode?: string
+  trackingButtonEnabled?: boolean
+  yawDegrees?: number
+  pitchDegrees?: number
 }
 
 export interface CombinedStatusPayload {
@@ -213,6 +218,8 @@ export function createInitialDemoStatus(): CombinedStatusPayload {
     dockKit: {
       isDocked: true,
       accessoryName: "Insta360 Flow 3 Pro (Demo)",
+      trackingMode: "custom-stereo-tracking",
+      trackingButtonEnabled: true,
     },
   }
 }

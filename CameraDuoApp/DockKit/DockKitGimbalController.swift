@@ -24,6 +24,7 @@ public final class DockKitGimbalController {
     private var lastCommandedDockPitchRad: Double = 0
     private var lastCommandedDockYawRad: Double = 0
     private var lastCommandedVelocityAt: TimeInterval = 0
+    private var manualOverrideSuppressedUntil: TimeInterval = 0
     private var consecutiveOverrideSamples: Int = 0
     private var lastOverrideReportedAt: TimeInterval = 0
 
@@ -73,9 +74,9 @@ public final class DockKitGimbalController {
         let wantSystemTracking = (mode == .systemTracking)
         if mode == .manualLocked {
             await stopVelocityImmediately()
-            // Always send explicit false to hardware so gimbal exits tracking mode even if cached state lagged
+            // Always send explicit false to hardware so Apple dockkitd exits autonomous tracking immediately.
+            // Do NOT overwrite `state.trackingButtonEnabled` — keep reflecting the gimbal's physical green ring!
             try? await DockAccessoryManager.shared.setSystemTrackingEnabled(false)
-            state.trackingButtonEnabled = false
         } else if DockAccessoryManager.shared.isSystemTrackingEnabled != wantSystemTracking {
             try? await DockAccessoryManager.shared.setSystemTrackingEnabled(wantSystemTracking)
         }
@@ -141,17 +142,21 @@ public final class DockKitGimbalController {
 
     public func recenter() async {
         state.lastHardwareEvent = "Recentered gimbal"
+        velocityWatchdogTask?.cancel()
+        velocityWatchdogTask = nil
+        manualOverrideSuppressedUntil = Date().timeIntervalSinceReferenceDate + 1.0
         #if canImport(DockKit)
         if let accessory {
-            let wasSystemTracking = DockAccessoryManager.shared.isSystemTrackingEnabled
-            if wasSystemTracking {
+            if DockAccessoryManager.shared.isSystemTrackingEnabled {
                 try? await DockAccessoryManager.shared.setSystemTrackingEnabled(false)
             }
-            if !DockAccessoryManager.shared.isSystemTrackingEnabled {
-                _ = try? await accessory.setOrientation(Vector3D(x: 0, y: 0, z: 0), duration: .milliseconds(450), relative: false)
+            if state.trackingMode == .systemTracking {
+                state.trackingMode = state.trackingButtonEnabled ? .customStereoTracking : .manualLocked
             }
-            if wasSystemTracking && state.trackingMode == .systemTracking {
-                try? await DockAccessoryManager.shared.setSystemTrackingEnabled(true)
+            if !DockAccessoryManager.shared.isSystemTrackingEnabled {
+                applyStereoSafeLimitsOnHardware()
+                try? await accessory.setAngularVelocity(Vector3D(x: 0, y: 0, z: 0))
+                _ = try? await accessory.setOrientation(Vector3D(x: 0, y: 0, z: 0), duration: .milliseconds(450), relative: false)
             }
         }
         #endif
@@ -254,22 +259,30 @@ public final class DockKitGimbalController {
         #endif
     }
 
-    public func setVelocity(yaw: Double, pitch: Double) async {
+    public func setVelocity(yaw: Double, pitch: Double, isManualRemoteControl: Bool = false) async {
         let clamped = state.clampedVelocity(yaw: yaw, pitch: pitch)
         let isNonZero = abs(clamped.yaw) > 0.001 || abs(clamped.pitch) > 0.001
         state.lastHardwareEvent = String(format: "Velocity yaw %.2f, pitch %.2f rad/s", clamped.yaw, clamped.pitch)
         velocityWatchdogTask?.cancel()
         velocityWatchdogTask = nil
+        if isManualRemoteControl {
+            manualOverrideSuppressedUntil = Date().timeIntervalSinceReferenceDate + 0.90
+            consecutiveOverrideSamples = 0
+        }
         #if canImport(DockKit)
         if let accessory {
             // Apple DockKit ignores `setAngularVelocity` while built-in `isSystemTrackingEnabled` is true!
-            // Automatically hand motor control over to custom velocity mode on manual joystick input.
-            if isNonZero && DockAccessoryManager.shared.isSystemTrackingEnabled {
+            // Always disable autonomous `dockkitd` system tracking for manual joystick or custom follow.
+            if (isNonZero || isManualRemoteControl) && DockAccessoryManager.shared.isSystemTrackingEnabled {
                 try? await DockAccessoryManager.shared.setSystemTrackingEnabled(false)
+            }
+            if isManualRemoteControl && state.trackingMode != .customStereoTracking {
                 state.trackingMode = .customStereoTracking
-                applyStereoSafeLimitsOnHardware()
             }
             if !DockAccessoryManager.shared.isSystemTrackingEnabled {
+                if isManualRemoteControl {
+                    applyStereoSafeLimitsOnHardware()
+                }
                 // DockKit coordinate system is front-screen facing:
                 // For the BACK camera (looking away from screen):
                 // - Tilting BACK camera UP tips top of phone FORWARD -> NEGATIVE DockKit X (`-pitch`)
@@ -363,12 +376,16 @@ public final class DockKitGimbalController {
                 firmware: docked.firmwareVersion,
                 trackingButtonEnabled: change.trackingButtonEnabled
             )
-            let wantSystemTracking = (state.trackingMode == .systemTracking)
-            if DockAccessoryManager.shared.isSystemTrackingEnabled != wantSystemTracking {
-                try? await DockAccessoryManager.shared.setSystemTrackingEnabled(wantSystemTracking)
+            // Never auto-enable Apple's autonomous `dockkitd` system tracking on dock:
+            // otherwise Flow 3 Pro spins wildly on its own chasing ambient faces as soon as its green ring is ON!
+            // Keep motors calm at 0 rad/s in `.customStereoTracking` standby so manual joystick & tap-to-follow work cleanly.
+            state.trackingMode = change.trackingButtonEnabled ? .customStereoTracking : .manualLocked
+            if DockAccessoryManager.shared.isSystemTrackingEnabled {
+                try? await DockAccessoryManager.shared.setSystemTrackingEnabled(false)
             }
-            if !wantSystemTracking && !DockAccessoryManager.shared.isSystemTrackingEnabled {
+            if !DockAccessoryManager.shared.isSystemTrackingEnabled {
                 applyStereoSafeLimitsOnHardware()
+                try? await docked.setAngularVelocity(Vector3D(x: 0, y: 0, z: 0))
             }
             onStateUpdated?(state)
             onHardwareTrackingButtonChanged?(change.trackingButtonEnabled, true)
@@ -406,9 +423,21 @@ public final class DockKitGimbalController {
                 } catch {}
             }
         } else if prevTrackingButton != change.trackingButtonEnabled {
-            // Physical tracking button on the gimbal (e.g. Flow 3 Pro green tracking toggle) was pressed!
+            // Physical tracking button on the gimbal (e.g. Flow 3 Pro green tracking ring) was toggled!
             state.trackingButtonEnabled = change.trackingButtonEnabled
-            state.lastHardwareEvent = change.trackingButtonEnabled ? "Gimbal Tracking ON" : "Gimbal Tracking OFF"
+            state.trackingMode = change.trackingButtonEnabled ? .customStereoTracking : .manualLocked
+            state.lastHardwareEvent = change.trackingButtonEnabled ? "Gimbal Ready (Manual / Tap-Follow)" : "Gimbal Tracking OFF"
+            // Explicitly silence Apple's autonomous `dockkitd` system tracking and zero motor velocity
+            // so turning ON Flow 3 Pro's green ring holds the gimbal rock-steady instead of spinning randomly!
+            if DockAccessoryManager.shared.isSystemTrackingEnabled {
+                try? await DockAccessoryManager.shared.setSystemTrackingEnabled(false)
+            }
+            if !DockAccessoryManager.shared.isSystemTrackingEnabled {
+                if change.trackingButtonEnabled {
+                    applyStereoSafeLimitsOnHardware()
+                }
+                try? await docked.setAngularVelocity(Vector3D(x: 0, y: 0, z: 0))
+            }
             onStateUpdated?(state)
             onHardwareTrackingButtonChanged?(change.trackingButtonEnabled, false)
         }
@@ -421,6 +450,10 @@ public final class DockKitGimbalController {
             return
         }
         let now = Date().timeIntervalSinceReferenceDate
+        if now < manualOverrideSuppressedUntil {
+            consecutiveOverrideSamples = 0
+            return
+        }
         let activeCmd = (now - lastCommandedVelocityAt) <= 0.45
         let cmdPitch = activeCmd ? lastCommandedDockPitchRad : 0
         let cmdYaw = activeCmd ? lastCommandedDockYawRad : 0

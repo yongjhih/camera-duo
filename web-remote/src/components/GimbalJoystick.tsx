@@ -172,6 +172,8 @@ export function GimbalJoystick({
   }
 
   const connected = dockKit.isDocked || isDocked
+  const needsGreenRing = connected && dockKit.trackingButtonEnabled === false
+  const readyForJoystick = connected && dockKit.trackingButtonEnabled === true
 
   return (
     <Card className="border bg-card">
@@ -192,10 +194,28 @@ export function GimbalJoystick({
                   ? "DockKit 已連線"
                   : "待接雲台"}
             </Badge>
+            {needsGreenRing && (
+              <Badge
+                variant="outline"
+                className="border-amber-500/45 bg-amber-500/10 text-[11px] text-amber-700 dark:text-amber-300"
+              >
+                請先開啟穩定器綠燈
+              </Badge>
+            )}
+            {readyForJoystick && (
+              <Badge
+                variant="outline"
+                className="border-[var(--optical-teal)]/45 bg-[var(--optical-teal)]/10 text-[11px] text-[var(--optical-teal)]"
+              >
+                {active ? "手動操控中" : "搖桿待命（手動）"}
+              </Badge>
+            )}
           </div>
 
           <p className="text-xs text-muted-foreground">
-            按住拖曳蘑菇頭平移／俯仰，鬆手自動歸中並停止。
+            {needsGreenRing
+              ? "Flow 3 Pro 硬體需先開啟機身綠燈環才會解鎖馬達控制；開啟後會維持靜止待命，不會自動亂轉。"
+              : "按住拖曳蘑菇頭平移／俯仰，鬆手即停；未點選目標前不會自動亂轉。"}
           </p>
 
           <div className="flex flex-wrap items-center gap-2 pt-0.5">

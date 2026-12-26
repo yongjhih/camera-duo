@@ -3276,21 +3276,38 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     private var dockKitNudgeWatchdogTask: Task<Void, Never>?
 
+    /// Yields motor ownership cleanly to manual remote joystick / recenter without racing
+    /// `setVelocity` against an async `stopVelocityImmediately()` or turning off hardware tracking state.
+    public func yieldAutoFollowForManualGimbalControl() {
+        pinRequestGeneration &+= 1
+        subjectTracker.autoFollowDockKit = false
+        if subjectTracker.isUserPinned {
+            releaseTransientOcclusionFocusFreezeIfNeeded(didStopTracking: true)
+            visionDetector.clearTrackedObject()
+            subjectTracker.clearPinnedTarget()
+            subjectTracker.isReacquiring = false
+            subjectTracker.activeTarget = nil
+            subjectTracker.lastFollowCommand = nil
+            resetDockKitVelocityDamper()
+        }
+    }
+
     public func nudgeDockKitGimbal(yawSpeed: Double, pitchSpeed: Double, durationSeconds: TimeInterval = 0.34) {
         dockKitNudgeWatchdogTask?.cancel()
         dockKitNudgeWatchdogTask = nil
         let isStop = abs(yawSpeed) < 0.005 && abs(pitchSpeed) < 0.005
         dockKitNudgeWatchdogTask = Task { @MainActor [weak self] in
             guard let self else { return }
+            self.yieldAutoFollowForManualGimbalControl()
             if isStop {
                 await self.dockKitController.stopVelocityImmediately()
                 return
             }
-            // Manual joystick takes priority over pinned AI follow so motors don't fight each other
-            if self.subjectTracker.isUserPinned {
-                self.clearPinnedTrackingTarget()
-            }
-            await self.dockKitController.setVelocity(yaw: yawSpeed, pitch: pitchSpeed)
+            await self.dockKitController.setVelocity(
+                yaw: yawSpeed,
+                pitch: pitchSpeed,
+                isManualRemoteControl: true
+            )
             try? await Task.sleep(nanoseconds: UInt64(max(0.08, durationSeconds) * 1_000_000_000))
             guard !Task.isCancelled else { return }
             await self.dockKitController.stopVelocityImmediately()
@@ -3347,6 +3364,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         case .toggleSubjectTracking:
             toggleSubjectTracker()
         case .dockKitRecenter:
+            yieldAutoFollowForManualGimbalControl()
             Task { @MainActor [weak self] in
                 await self?.dockKitController.recenter()
             }
@@ -3535,15 +3553,15 @@ public final class SpatialCameraViewModel: ObservableObject {
             let hasPinnedTarget = subjectTracker.isUserPinned && subjectTracker.activeTarget != nil
             let cmd = subjectTracker.lastFollowCommand
             Task {
-                if hasPinnedTarget {
-                    // Drive gimbal directly onto user's pinned object/figurine/pet
-                    await dockKitController.ensureCustomTrackingEnabledForAIFollow()
-                    if let cmd {
-                        dispatchDockKitFollowIfNeeded(cmd, forceImmediate: true)
-                    }
+                // ALWAYS keep Apple's autonomous `dockkitd` system tracking disabled so turning ON
+                // Flow 3 Pro's green tracking ring NEVER makes the gimbal spin wildly on its own!
+                // Gimbal stays rock-steady in manual/tap-follow standby until either:
+                // (a) a subject is explicitly pinned, or (b) the user drags the Webapp/Watch joystick.
+                await dockKitController.ensureCustomTrackingEnabledForAIFollow()
+                if hasPinnedTarget, let cmd {
+                    dispatchDockKitFollowIfNeeded(cmd, forceImmediate: true)
                 } else {
-                    // Engage native Apple DockKit System Tracking so Flow 3 Pro hardware LED & tracking wake up immediately!
-                    await dockKitController.setTrackingMode(.systemTracking)
+                    await dockKitController.stopVelocityImmediately()
                 }
             }
         } else {
@@ -3594,6 +3612,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             )
         }
         applyAutoFocusFollowIfNeeded(targetBox: subject.boundingBox, force: true)
+        if dockKitState.isDocked && dockKitState.trackingButtonEnabled {
+            subjectTracker.autoFollowDockKit = true
+        }
         if subjectTracker.autoFollowDockKit && dockKitState.isDocked {
             let cmd = subjectTracker.lastFollowCommand
             Task {
@@ -3696,6 +3717,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
         }
         applyAutoFocusFollowIfNeeded(targetBox: target.boundingBox, force: true)
+        if dockKitState.isDocked && dockKitState.trackingButtonEnabled {
+            subjectTracker.autoFollowDockKit = true
+        }
         if subjectTracker.autoFollowDockKit && dockKitState.isDocked {
             let cmd = subjectTracker.lastFollowCommand
             Task {
@@ -3978,19 +4002,21 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     private func dispatchDockKitFollowIfNeeded(_ followCmd: GimbalFollowCommand?, forceImmediate: Bool = false) {
+        // Only drive physical DockKit motors when the user has EXPLICITLY pinned a follow target!
+        // Unpinned background detections must NEVER spin the gimbal autonomously.
         guard subjectTracker.autoFollowDockKit,
+              subjectTracker.isUserPinned,
+              subjectTracker.activeTarget != nil,
               dockKitState.isDocked,
               let cmd = followCmd else { return }
 
         let now = Date().timeIntervalSinceReferenceDate
-        let minInterval = subjectTracker.isUserPinned ? 0.08 : 0.14
+        let minInterval = 0.08
         if !forceImmediate {
             guard now - lastDockKitFollowTimestamp >= minInterval else { return }
         }
         lastDockKitFollowTimestamp = now
 
-        let mode = dockKitState.trackingMode
-        let shouldDriveMotors = subjectTracker.isUserPinned || mode != .systemTracking
         let isSpatial3D = sessionController.isCapturingSpatial3D
         let damped: (yawDegPerSec: Double, pitchDegPerSec: Double)
         if cmd.isCentered {
@@ -4009,19 +4035,15 @@ public final class SpatialCameraViewModel: ObservableObject {
             dynamicEISLock.unlock()
         }
         Task {
-            if shouldDriveMotors {
-                await dockKitController.ensureCustomTrackingEnabledForAIFollow()
-                // Directly drive physical DockKit brushless pan/tilt motors via S-curve damped velocity
-                // to prevent Wide vs Ultra-Wide rolling-shutter stereo skew in Spatial 3D!
-                if cmd.isCentered {
-                    await dockKitController.setVelocity(yaw: 0, pitch: 0)
-                } else {
-                    let yawRad = damped.yawDegPerSec * .pi / 180.0
-                    let pitchRad = damped.pitchDegPerSec * .pi / 180.0
-                    await dockKitController.setVelocity(yaw: yawRad, pitch: pitchRad)
-                }
+            await dockKitController.ensureCustomTrackingEnabledForAIFollow()
+            // Directly drive physical DockKit brushless pan/tilt motors via S-curve damped velocity
+            // to prevent Wide vs Ultra-Wide rolling-shutter stereo skew in Spatial 3D!
+            if cmd.isCentered {
+                await dockKitController.setVelocity(yaw: 0, pitch: 0)
             } else {
-                await dockKitController.selectSubject(at: cmd.targetPoint)
+                let yawRad = damped.yawDegPerSec * .pi / 180.0
+                let pitchRad = damped.pitchDegPerSec * .pi / 180.0
+                await dockKitController.setVelocity(yaw: yawRad, pitch: pitchRad)
             }
         }
     }
@@ -4165,13 +4187,19 @@ public final class SpatialCameraViewModel: ObservableObject {
         dockKitController.onHardwareTrackingButtonChanged = { [weak self] enabled, isInitialDock in
             guard let self else { return }
             if isInitialDock {
-                // Sync App's Follow state to the gimbal's physical tracking switch on connect
+                // Sync App's Follow readiness without letting `dockkitd` or unpinned detections spin motors.
                 self.subjectTracker.autoFollowDockKit = enabled
-                if enabled && self.subjectTracker.isEnabled {
-                    Task { await self.dockKitController.ensureCustomTrackingEnabledForAIFollow() }
+                if enabled {
+                    Task {
+                        await self.dockKitController.ensureCustomTrackingEnabledForAIFollow()
+                        if !self.subjectTracker.isUserPinned {
+                            await self.dockKitController.stopVelocityImmediately()
+                        }
+                    }
                 }
             } else {
-                // Live physical tracking toggle pressed on Flow 3 Pro -> mirror immediately in App UI & motors!
+                // Live physical tracking toggle pressed on Flow 3 Pro -> keep calm standby (zero autonomous spin)
+                // when enabled, or halt tracking cleanly when disabled!
                 self.setDockKitFollowEnabled(enabled, triggeredByHardware: true)
             }
         }
@@ -5415,6 +5443,7 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
         }
         switch action {
         case "recenter":
+            await MainActor.run { vm.yieldAutoFollowForManualGimbalControl() }
             await vm.dockKitController.recenter()
         case "pan_left":
             await MainActor.run { vm.nudgeDockKitGimbal(yawSpeed: -0.55, pitchSpeed: 0) }
@@ -5434,11 +5463,13 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
             let yaw = arguments["yawSpeedRadPerSec"]?.doubleValue ?? 0
             let pitch = arguments["pitchSpeedRadPerSec"]?.doubleValue ?? 0
             await MainActor.run {
-                if (abs(yaw) > 0.005 || abs(pitch) > 0.005), vm.subjectTracker.isUserPinned {
-                    vm.clearPinnedTrackingTarget()
-                }
+                vm.yieldAutoFollowForManualGimbalControl()
             }
-            await vm.dockKitController.setVelocity(yaw: yaw, pitch: pitch)
+            await vm.dockKitController.setVelocity(
+                yaw: yaw,
+                pitch: pitch,
+                isManualRemoteControl: true
+            )
         default:
             throw CameraDuoMCPError.invalidParameter("Unsupported DockKit gimbal action: \(action)")
         }
