@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-26T08:53:24.348Z",
+  "generatedAt": "2026-12-26T09:14:35.081Z",
   "currentCommit": {
+    "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+    "shortSha": "9d64f4c",
+    "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+    "author": "yongjhih",
+    "date": "2026-12-26T09:14:35.008Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "180c4fd81c27c985309fcce7fb6ea7400980aa9f",
     "shortSha": "180c4fd",
     "message": "refactor(watch): replace gimbal sheet with subtle semi-transparent long-press joystick overlay and restore clean bottom-right options button",
@@ -13,25 +21,17 @@
     "date": "2026-12-26T08:53:24.230Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "7c3677166869b230a77fa9b343929f6ff22bdee9",
-    "shortSha": "7c36771",
-    "message": "feat(watch): add vertical drag-to-zoom, 1-tap zoom cycle, live HUD, and 44pt dpad.fill joystick button",
-    "author": "yongjhih",
-    "date": "2026-12-26T08:51:44.128Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0,
+    "linesPct": 0.02,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 7578,
-      "covered": 6759,
-      "skipped": 819,
-      "pct": 89.19
+      "covered": 6760,
+      "skipped": 818,
+      "pct": 89.21
     },
     "functions": {
       "total": 996,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 7578,
-        "covered": 6759,
-        "skipped": 819,
-        "pct": 89.19
+        "covered": 6760,
+        "skipped": 818,
+        "pct": 89.21
       },
       "functions": {
         "total": 996,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 7578,
-        "covered": 6759,
-        "skipped": 819,
-        "pct": 89.19
+        "covered": 6760,
+        "skipped": 818,
+        "pct": 89.21
       },
       "functions": {
         "total": 996,
@@ -100,9 +100,9 @@
       "name": "CameraDuoCore",
       "lines": {
         "total": 7578,
-        "covered": 6759,
-        "skipped": 819,
-        "pct": 89.19
+        "covered": 6760,
+        "skipped": 818,
+        "pct": 89.21
       },
       "functions": {
         "total": 996,
@@ -7417,9 +7417,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1621,
-        "covered": 1418,
-        "skipped": 203,
-        "pct": 87.48
+        "covered": 1419,
+        "skipped": 202,
+        "pct": 87.54
       },
       "functions": {
         "total": 123,
@@ -7894,37 +7894,37 @@
           "hits": 647
         },
         "212": {
-          "hits": 3585
+          "hits": 3584
         },
         "213": {
-          "hits": 3585
+          "hits": 3584
         },
         "214": {
-          "hits": 3585
+          "hits": 3584
         },
         "215": {
-          "hits": 3585
+          "hits": 3584
         },
         "216": {
-          "hits": 3585
+          "hits": 3584
         },
         "217": {
-          "hits": 3585
+          "hits": 3584
         },
         "218": {
-          "hits": 3585
+          "hits": 3584
         },
         "219": {
-          "hits": 3585
+          "hits": 3584
         },
         "220": {
-          "hits": 3585
+          "hits": 3584
         },
         "221": {
-          "hits": 3585
+          "hits": 3584
         },
         "222": {
-          "hits": 3585
+          "hits": 3583
         },
         "224": {
           "hits": 309
@@ -7933,7 +7933,7 @@
           "hits": 309
         },
         "226": {
-          "hits": 0
+          "hits": 1
         },
         "227": {
           "hits": 309
@@ -8704,13 +8704,13 @@
           "hits": 14
         },
         "746": {
-          "hits": 99
+          "hits": 98
         },
         "747": {
-          "hits": 99
+          "hits": 98
         },
         "748": {
-          "hits": 99
+          "hits": 98
         },
         "750": {
           "hits": 5
@@ -12178,7 +12178,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 212,
-          "hits": 3585
+          "hits": 3584
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
@@ -12408,7 +12408,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC30shouldBypassPhoneAuthorization33_5B5962CB85BE1DF69E53F8C0180B9BC3LLySbAA14MCPHTTPRequestVF",
           "line": 746,
-          "hits": 99
+          "hits": 98
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC30shouldBypassPhoneAuthorization33_5B5962CB85BE1DF69E53F8C0180B9BC3LLySbAA14MCPHTTPRequestVFSbyKXEfu_",
@@ -57094,11 +57094,474 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+        "shortSha": "9d64f4c",
+        "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+        "author": "yongjhih",
+        "date": "2026-12-26T09:14:35.008Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7578,
+          "covered": 6760,
+          "skipped": 818,
+          "pct": 89.21
+        },
+        "functions": {
+          "total": 996,
+          "covered": 829,
+          "skipped": 167,
+          "pct": 83.23
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7578,
+            "covered": 6760,
+            "skipped": 818,
+            "pct": 89.21
+          },
+          "functions": {
+            "total": 996,
+            "covered": 829,
+            "skipped": 167,
+            "pct": 83.23
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7578,
+            "covered": 6760,
+            "skipped": 818,
+            "pct": 89.21
+          },
+          "functions": {
+            "total": 996,
+            "covered": 829,
+            "skipped": 167,
+            "pct": 83.23
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7578,
+            "covered": 6760,
+            "skipped": 818,
+            "pct": 89.21
+          },
+          "functions": {
+            "total": 996,
+            "covered": 829,
+            "skipped": 167,
+            "pct": 83.23
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 364,
+            "covered": 321,
+            "skipped": 43,
+            "pct": 88.19
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1621,
+            "covered": 1419,
+            "skipped": 202,
+            "pct": 87.54
+          },
+          "functions": {
+            "total": 123,
+            "covered": 83,
+            "skipped": 40,
+            "pct": 67.48
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 432,
+            "covered": 410,
+            "skipped": 22,
+            "pct": 94.91
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SelfSignedTLSCertificate.swift": {
+          "lines": {
+            "total": 15,
+            "covered": 7,
+            "skipped": 8,
+            "pct": 46.67
+          },
+          "functions": {
+            "total": 2,
+            "covered": 1,
+            "skipped": 1,
+            "pct": 50
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 256,
+            "covered": 234,
+            "skipped": 22,
+            "pct": 91.41
+          },
+          "functions": {
+            "total": 34,
+            "covered": 15,
+            "skipped": 19,
+            "pct": 44.12
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/9d/64f4ca9dc552274deba28b0725bb56ca16f3d3.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/9d/64f4ca9dc552274deba28b0725bb56ca16f3d3.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "180c4fd81c27c985309fcce7fb6ea7400980aa9f"
+      "main": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -58105,6 +58568,19 @@
         "branchesPct": 100,
         "linesCovered": 6759,
         "linesTotal": 7578
+      },
+      {
+        "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+        "shortSha": "9d64f4c",
+        "date": "2026-12-26T09:14:35.008Z",
+        "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.21,
+        "functionsPct": 83.23,
+        "branchesPct": 100,
+        "linesCovered": 6760,
+        "linesTotal": 7578
       }
     ],
     "folders": {
@@ -59103,6 +59579,19 @@
           "branchesPct": 100,
           "linesCovered": 6759,
           "linesTotal": 7578
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.21,
+          "functionsPct": 83.23,
+          "branchesPct": 100,
+          "linesCovered": 6760,
+          "linesTotal": 7578
         }
       ],
       "Sources": [
@@ -60099,6 +60588,19 @@
           "functionsPct": 83.23,
           "branchesPct": 100,
           "linesCovered": 6759,
+          "linesTotal": 7578
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.21,
+          "functionsPct": 83.23,
+          "branchesPct": 100,
+          "linesCovered": 6760,
           "linesTotal": 7578
         }
       ],
@@ -61098,6 +61600,19 @@
           "functionsPct": 83.23,
           "branchesPct": 100,
           "linesCovered": 6759,
+          "linesTotal": 7578
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.21,
+          "functionsPct": 83.23,
+          "branchesPct": 100,
+          "linesCovered": 6760,
           "linesTotal": 7578
         }
       ]
@@ -64255,6 +64770,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -65017,6 +65545,19 @@
           "shortSha": "180c4fd",
           "date": "2026-12-26T08:53:24.230Z",
           "message": "refactor(watch): replace gimbal sheet with subtle semi-transparent long-press joystick overlay and restore clean bottom-right options button",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -65793,6 +66334,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -66555,6 +67109,19 @@
           "shortSha": "180c4fd",
           "date": "2026-12-26T08:53:24.230Z",
           "message": "refactor(watch): replace gimbal sheet with subtle semi-transparent long-press joystick overlay and restore clean bottom-right options button",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -67331,6 +67898,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -68100,6 +68680,19 @@
           "branchesPct": 100,
           "linesCovered": 1418,
           "linesTotal": 1621
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.54,
+          "functionsPct": 67.48,
+          "branchesPct": 100,
+          "linesCovered": 1419,
+          "linesTotal": 1621
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -68862,6 +69455,19 @@
           "shortSha": "180c4fd",
           "date": "2026-12-26T08:53:24.230Z",
           "message": "refactor(watch): replace gimbal sheet with subtle semi-transparent long-press joystick overlay and restore clean bottom-right options button",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -69638,6 +70244,19 @@
           "branchesPct": 100,
           "linesCovered": 410,
           "linesTotal": 432
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.91,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 410,
+          "linesTotal": 432
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -70400,6 +71019,19 @@
           "shortSha": "180c4fd",
           "date": "2026-12-26T08:53:24.230Z",
           "message": "refactor(watch): replace gimbal sheet with subtle semi-transparent long-press joystick overlay and restore clean bottom-right options button",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -71176,6 +71808,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -71938,6 +72583,19 @@
           "shortSha": "180c4fd",
           "date": "2026-12-26T08:53:24.230Z",
           "message": "refactor(watch): replace gimbal sheet with subtle semi-transparent long-press joystick overlay and restore clean bottom-right options button",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -72714,6 +73372,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -73476,6 +74147,19 @@
           "shortSha": "180c4fd",
           "date": "2026-12-26T08:53:24.230Z",
           "message": "refactor(watch): replace gimbal sheet with subtle semi-transparent long-press joystick overlay and restore clean bottom-right options button",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -74252,6 +74936,19 @@
           "branchesPct": 100,
           "linesCovered": 234,
           "linesTotal": 256
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.41,
+          "functionsPct": 44.12,
+          "branchesPct": 100,
+          "linesCovered": 234,
+          "linesTotal": 256
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -74956,6 +75653,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -75556,6 +76266,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -76065,6 +76788,19 @@
           "branchesPct": 100,
           "linesCovered": 321,
           "linesTotal": 364
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.19,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 321,
+          "linesTotal": 364
         }
       ],
       "Sources/CameraDuoCore/SelfSignedTLSCertificate.swift": [
@@ -76099,6 +76835,19 @@
           "shortSha": "180c4fd",
           "date": "2026-12-26T08:53:24.230Z",
           "message": "refactor(watch): replace gimbal sheet with subtle semi-transparent long-press joystick overlay and restore clean bottom-right options button",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 46.67,
+          "functionsPct": 50,
+          "branchesPct": 100,
+          "linesCovered": 7,
+          "linesTotal": 15
+        },
+        {
+          "sha": "9d64f4ca9dc552274deba28b0725bb56ca16f3d3",
+          "shortSha": "9d64f4c",
+          "date": "2026-12-26T09:14:35.008Z",
+          "message": "fix(privacy,camera): prevent stopped Route B preview layers and stale buffers from showing on Route A zoom",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 46.67,
