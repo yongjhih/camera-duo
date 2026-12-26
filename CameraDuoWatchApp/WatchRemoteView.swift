@@ -144,7 +144,10 @@ struct WatchRemoteView: View {
                 } label: {
                     Group {
                         if client.status.isPaused {
-                            Circle().fill(Color.red).frame(width: 14, height: 14)
+                            Image(systemName: "play.fill")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(.yellow)
+                                .offset(x: 1)
                         } else {
                             Image(systemName: "pause.fill")
                                 .font(.system(size: 13, weight: .bold))
@@ -171,27 +174,39 @@ struct WatchRemoteView: View {
                 .accessibilityLabel("3 second timer shutter")
             }
 
-            // Center: Primary Shutter (White for Photo, Red Circle for Video, Red Square for Stop)
+            // Center: Primary Shutter (Red reserved strictly for active recording; White when idle, Yellow ring when paused)
             Button {
                 let haptic: WKHapticType = active ? .stop : .start
                 client.send(.triggerShutter, haptic: haptic)
             } label: {
+                let isActivelyRecording = client.status.isRecording
                 ZStack {
                     Circle()
-                        .stroke(Color.white, lineWidth: 2.5)
+                        .stroke(
+                            isActivelyRecording
+                                ? Color.red
+                                : (client.status.isPaused ? Color.yellow : Color.white),
+                            lineWidth: 2.5
+                        )
                         .frame(width: 48, height: 48)
                     if active {
                         RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(Color.red)
+                            .fill(isActivelyRecording ? Color.red : Color.white)
                             .frame(width: 20, height: 20)
                     } else if isPhoto {
                         Circle()
                             .fill(Color.white)
                             .frame(width: 38, height: 38)
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.black.opacity(0.76))
                     } else {
                         Circle()
-                            .fill(Color.red)
+                            .fill(Color.white)
                             .frame(width: 38, height: 38)
+                        Image(systemName: "video.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.black.opacity(0.76))
                     }
                 }
             }

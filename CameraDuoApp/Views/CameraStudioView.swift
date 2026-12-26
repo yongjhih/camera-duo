@@ -269,7 +269,6 @@ struct CameraStudioView: View {
     @State private var viewportSize: CGSize = .zero
     @State private var isPressingPhotoShutter = false
     @State private var didStartHoldRecording = false
-    @State private var isShutterPulsing = false
     @State private var quickTakeHoldTask: Task<Void, Never>?
     @State private var shutterFlashOpacity: Double = 0
     @State private var presentedCapturedMedia: LatestCapturedMedia?
@@ -419,32 +418,6 @@ struct CameraStudioView: View {
             .opacity(0.001)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-        }
-        .onChange(of: viewModel.sessionController.phase.isRecording) { _, recording in
-            guard !reduceMotion, !viewModel.isPreviewLayerHiddenForPowerSaving else {
-                isShutterPulsing = false
-                return
-            }
-            if recording {
-                withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) {
-                    isShutterPulsing = true
-                }
-            } else {
-                withAnimation(.easeOut(duration: 0.2)) {
-                    isShutterPulsing = false
-                }
-            }
-        }
-        .onChange(of: viewModel.isPreviewLayerHiddenForPowerSaving) { _, isBlackout in
-            // Stop 60/120Hz repeatForever animations during AOD blackout so LTPO ProMotion
-            // drops cleanly to 1Hz–10Hz hardware refresh rate!
-            if isBlackout {
-                isShutterPulsing = false
-            } else if !reduceMotion && viewModel.sessionController.phase.isRecording {
-                withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) {
-                    isShutterPulsing = true
-                }
-            }
         }
         .onChange(of: viewModel.viewfinderTools.mediaKind) { _, _ in
             viewModel.syncRouteASpatialVideoEnabledState()
@@ -1583,7 +1556,7 @@ struct CameraStudioView: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.white.opacity(0.18)).frame(width: 34, height: 5)
                 Capsule()
-                    .fill(audioLevel > 0.85 ? Color.red : (audioLevel > 0.65 ? Color.yellow : Color.green))
+                    .fill(audioLevel > 0.85 ? Color.orange : (audioLevel > 0.65 ? Color.yellow : Color.green))
                     .frame(width: max(3, 34 * CGFloat(audioLevel)), height: 5)
             }
         }
@@ -2284,7 +2257,7 @@ struct CameraStudioView: View {
                 if isPaused {
                     Image(systemName: "play.fill")
                         .font(.system(size: 16, weight: .light))
-                        .foregroundStyle(CameraDuoTokens.tallyRed.opacity(0.72))
+                        .foregroundStyle(Color.yellow.opacity(0.78))
                         .offset(x: 1.5)
                 } else {
                     Image(systemName: "pause.fill")
@@ -2312,15 +2285,20 @@ struct CameraStudioView: View {
         } label: {
             ZStack {
                 Circle()
-                    .stroke(CameraDuoTokens.tallyRed.opacity(isActiveSession ? 0.48 : 0.42), lineWidth: 1.5)
+                    .stroke(
+                        isRecording
+                            ? CameraDuoTokens.tallyRed.opacity(0.52)
+                            : (isPaused ? Color.yellow.opacity(0.55) : Color.white.opacity(0.36)),
+                        lineWidth: 1.5
+                    )
                     .frame(width: 68, height: 68)
                 if isActiveSession {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(CameraDuoTokens.tallyRed.opacity(0.68))
+                        .fill(isRecording ? CameraDuoTokens.tallyRed.opacity(0.72) : Color.white.opacity(0.60))
                         .frame(width: 24, height: 24)
                 } else {
                     Circle()
-                        .stroke(CameraDuoTokens.tallyRed.opacity(0.65), lineWidth: 2.0)
+                        .stroke(Color.white.opacity(0.50), lineWidth: 2.0)
                         .frame(width: 24, height: 24)
                 }
             }
@@ -4288,9 +4266,10 @@ struct CameraStudioView: View {
         ) {
             ZStack {
                 if isPaused {
-                    Circle()
-                        .fill(CameraDuoTokens.tallyRed)
-                        .frame(width: 22, height: 22)
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(Color.yellow)
+                        .offset(x: 1.5)
                 } else {
                     Image(systemName: "pause.fill")
                         .font(.system(size: 18, weight: .bold))
@@ -4302,7 +4281,7 @@ struct CameraStudioView: View {
             .frame(width: 50, height: 50)
             .fixedSize()
             .liquidGlassCircle(
-                tint: isPaused ? CameraDuoTokens.tallyRed.opacity(0.28) : nil,
+                tint: isPaused ? Color.yellow.opacity(0.24) : nil,
                 interactive: true
             )
         }
@@ -4606,7 +4585,6 @@ struct CameraStudioView: View {
                 Circle()
                     .fill(dotColor)
                     .frame(width: 8, height: 8)
-                    .opacity(isRecording && isShutterPulsing ? 0.30 : 1.0)
                     .accessibilityHidden(true)
             }
             Text(text)
@@ -4698,20 +4676,30 @@ struct CameraStudioView: View {
                     }
                 } label: {
                     let isActivelyRecording = viewModel.sessionController.phase.isRecording
+                    let isPaused = viewModel.sessionController.phase.isPaused
                     ZStack {
-                        if isActivelyRecording {
-                            Circle()
-                                .stroke(CameraDuoTokens.tallyRed.opacity(isShutterPulsing ? 0.18 : 0.65), lineWidth: 3)
-                                .frame(width: 72, height: 72)
-                                .scaleEffect(isShutterPulsing ? 1.14 : 1.0)
-                        }
                         Circle()
-                            .stroke(isActivelyRecording ? CameraDuoTokens.tallyRed.opacity(0.95) : Color.white, lineWidth: 3.5)
+                            .stroke(
+                                isActivelyRecording
+                                    ? CameraDuoTokens.tallyRed.opacity(0.95)
+                                    : (isPaused ? Color.yellow.opacity(0.90) : Color.white),
+                                lineWidth: 3.5
+                            )
                             .frame(width: 68, height: 68)
                         RoundedRectangle(cornerRadius: isSessionActive ? 8 : 27, style: .continuous)
-                            .fill(isSessionActive || canStart ? CameraDuoTokens.tallyRed : Color.secondary)
+                            .fill(
+                                isActivelyRecording
+                                    ? CameraDuoTokens.tallyRed
+                                    : (isPaused ? Color.white.opacity(0.90) : (canStart ? Color.white : Color.secondary))
+                            )
                             .frame(width: isSessionActive ? 28 : 54, height: isSessionActive ? 28 : 54)
-                            .scaleEffect(isActivelyRecording && isShutterPulsing ? 0.90 : 1.0)
+                        if !isSessionActive {
+                            Image(systemName: "video.fill")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(.black.opacity(canStart ? 0.76 : 0.42))
+                                .rotationEffect(hudRotation)
+                                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+                        }
                     }
                     .frame(width: 76, height: 76)
                     .contentShape(Circle())
@@ -4728,7 +4716,7 @@ struct CameraStudioView: View {
         case .nominal: return .green
         case .fair: return .yellow
         case .serious: return .orange
-        case .critical: return CameraDuoTokens.tallyRed
+        case .critical: return .orange
         }
     }
 
