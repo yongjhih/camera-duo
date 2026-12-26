@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-26T05:24:07.929Z",
+  "generatedAt": "2026-12-26T05:34:40.894Z",
   "currentCommit": {
+    "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+    "shortSha": "8d5146e",
+    "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+    "author": "yongjhih",
+    "date": "2026-12-26T05:34:40.450Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "e1b938f17441460e2be86826e4167b2f3ee05709",
     "shortSha": "e1b938f",
     "message": "feat(camera,hud): allow landscape zoom across 0.5x-3x with seamless 2D fallback when zoomed away from Spatial focal lengths",
@@ -13,31 +21,23 @@
     "date": "2026-12-26T05:24:07.840Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "31b5953266e77caccb0e3ac6dee411712611e78e",
-    "shortSha": "31b5953",
-    "message": "fix(camera): revert delayed videoOutput EIS and record snapshot overlay to prevent stale tilted frame flash",
-    "author": "yongjhih",
-    "date": "2026-12-26T05:11:33.094Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.02,
-    "functionsPct": 0.07,
+    "linesPct": 0,
+    "functionsPct": 0.02,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
-      "total": 7256,
-      "covered": 6474,
-      "skipped": 782,
+      "total": 7261,
+      "covered": 6478,
+      "skipped": 783,
       "pct": 89.22
     },
     "functions": {
-      "total": 950,
-      "covered": 792,
+      "total": 951,
+      "covered": 793,
       "skipped": 158,
-      "pct": 83.37
+      "pct": 83.39
     },
     "branches": {
       "total": 0,
@@ -51,16 +51,16 @@
       "path": "",
       "name": "root",
       "lines": {
-        "total": 7256,
-        "covered": 6474,
-        "skipped": 782,
+        "total": 7261,
+        "covered": 6478,
+        "skipped": 783,
         "pct": 89.22
       },
       "functions": {
-        "total": 950,
-        "covered": 792,
+        "total": 951,
+        "covered": 793,
         "skipped": 158,
-        "pct": 83.37
+        "pct": 83.39
       },
       "branches": {
         "total": 0,
@@ -75,16 +75,16 @@
       "path": "Sources",
       "name": "Sources",
       "lines": {
-        "total": 7256,
-        "covered": 6474,
-        "skipped": 782,
+        "total": 7261,
+        "covered": 6478,
+        "skipped": 783,
         "pct": 89.22
       },
       "functions": {
-        "total": 950,
-        "covered": 792,
+        "total": 951,
+        "covered": 793,
         "skipped": 158,
-        "pct": 83.37
+        "pct": 83.39
       },
       "branches": {
         "total": 0,
@@ -99,16 +99,16 @@
       "path": "Sources/CameraDuoCore",
       "name": "CameraDuoCore",
       "lines": {
-        "total": 7256,
-        "covered": 6474,
-        "skipped": 782,
+        "total": 7261,
+        "covered": 6478,
+        "skipped": 783,
         "pct": 89.22
       },
       "functions": {
-        "total": 950,
-        "covered": 792,
+        "total": 951,
+        "covered": 793,
         "skipped": 158,
-        "pct": 83.37
+        "pct": 83.39
       },
       "branches": {
         "total": 0,
@@ -4132,13 +4132,13 @@
           "hits": 1
         },
         "40": {
-          "hits": 101
+          "hits": 100
         },
         "41": {
-          "hits": 101
+          "hits": 100
         },
         "42": {
-          "hits": 101
+          "hits": 100
         },
         "44": {
           "hits": 2
@@ -4261,13 +4261,13 @@
           "hits": 18
         },
         "124": {
-          "hits": 251
+          "hits": 255
         },
         "125": {
-          "hits": 251
+          "hits": 255
         },
         "126": {
-          "hits": 251
+          "hits": 255
         },
         "129": {
           "hits": 1
@@ -4279,13 +4279,13 @@
           "hits": 1
         },
         "134": {
-          "hits": 740
+          "hits": 752
         },
         "135": {
-          "hits": 740
+          "hits": 752
         },
         "136": {
-          "hits": 740
+          "hits": 752
         },
         "139": {
           "hits": 10
@@ -4552,61 +4552,61 @@
           "hits": 16
         },
         "459": {
-          "hits": 248
+          "hits": 252
         },
         "460": {
-          "hits": 248
+          "hits": 252
         },
         "461": {
-          "hits": 248
+          "hits": 252
         },
         "462": {
-          "hits": 248
+          "hits": 252
         },
         "463": {
-          "hits": 248
+          "hits": 252
         },
         "464": {
-          "hits": 248
+          "hits": 252
         },
         "465": {
-          "hits": 248
+          "hits": 252
         },
         "466": {
-          "hits": 248
+          "hits": 252
         },
         "467": {
           "hits": 2
         },
         "468": {
-          "hits": 248
+          "hits": 252
         },
         "469": {
-          "hits": 246
+          "hits": 250
         },
         "470": {
-          "hits": 248
+          "hits": 252
         },
         "471": {
-          "hits": 248
+          "hits": 252
         },
         "472": {
-          "hits": 248
+          "hits": 252
         },
         "473": {
-          "hits": 248
+          "hits": 252
         },
         "474": {
-          "hits": 248
+          "hits": 252
         },
         "475": {
-          "hits": 248
+          "hits": 252
         },
         "476": {
-          "hits": 248
+          "hits": 252
         },
         "477": {
-          "hits": 248
+          "hits": 252
         }
       },
       "functionDetails": [
@@ -4633,7 +4633,7 @@
         {
           "name": "$s13CameraDuoCore7HDRModeO5isHDRSbvg",
           "line": 40,
-          "hits": 101
+          "hits": 100
         },
         {
           "name": "$s13CameraDuoCore7HDRModeO8bitDepthSivg",
@@ -4673,7 +4673,7 @@
         {
           "name": "$s13CameraDuoCore21SpatialCaptureProfileV18megabytesPerMinuteSdvg",
           "line": 124,
-          "hits": 251
+          "hits": 255
         },
         {
           "name": "$s13CameraDuoCore21SpatialCaptureProfileV16gigabytesPerHourSdvg",
@@ -4683,7 +4683,7 @@
         {
           "name": "$s13CameraDuoCore21SpatialCaptureProfileV14bytesPerSecondSdvg",
           "line": 134,
-          "hits": 740
+          "hits": 752
         },
         {
           "name": "$s13CameraDuoCore21SpatialCaptureProfileV15withBitrateMbpsyACSdF",
@@ -4753,12 +4753,12 @@
         {
           "name": "$s13CameraDuoCore16StorageEstimatorO8estimate7profile15durationSeconds09availableD5BytesAA0D8EstimateVAA21SpatialCaptureProfileV_Sds6UInt64VtFZ",
           "line": 459,
-          "hits": 248
+          "hits": 252
         },
         {
           "name": "$s13CameraDuoCore16StorageEstimatorO8estimate7profile15durationSeconds09availableD5BytesAA0D8EstimateVAA21SpatialCaptureProfileV_Sds6UInt64VtFZSbyKXEfu_",
           "line": 466,
-          "hits": 246
+          "hits": 250
         }
       ],
       "sourceCode": "import Foundation\n\n/// Recording architecture route for Apple Vision Pro spatial video capture.\npublic enum CaptureRoute: String, Codable, CaseIterable, Sendable, Identifiable {\n    /// Route A: Apple iOS 18+ high-level system API (`AVCaptureMovieFileOutput.isSpatialVideoCaptureEnabled`).\n    /// Locked to 1080p 30fps on iPhone 15 Pro, but system handles stereo alignment and MV-HEVC muxing.\n    case routeANativeAPI = \"route-a-native\"\n\n    /// Route B: Custom dual-camera pipeline (`AVCaptureMultiCamSession` + Metal rectification + VideoToolbox MV-HEVC).\n    /// Unlocks 4K 30fps HDR and 1080p 60fps HDR on iPhone 15 Pro / 16 Pro (iOS 17.0+).\n    case routeBCustomMultiCam = \"route-b-multicam\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .routeANativeAPI:\n            return \"Route A · Native Spatial API (iOS 18+)\"\n        case .routeBCustomMultiCam:\n            return \"Route B · Custom Multi-Cam MV-HEVC (iOS 17+)\"\n        }\n    }\n\n    public var shortLabel: String {\n        switch self {\n        case .routeANativeAPI: return \"Route A\"\n        case .routeBCustomMultiCam: return \"Route B\"\n        }\n    }\n}\n\n/// Dynamic range / bit-depth mode for MV-HEVC encoding.\npublic enum HDRMode: String, Codable, CaseIterable, Sendable, Identifiable {\n    case sdr8Bit = \"sdr-8bit\"\n    case hlg10Bit = \"hlg-10bit\"\n    case dolbyVision10Bit = \"dolby-vision-10bit\"\n\n    public var id: String { rawValue }\n\n    public var isHDR: Bool {\n        self != .sdr8Bit\n    }\n\n    public var bitDepth: Int {\n        isHDR ? 10 : 8\n    }\n\n    public var label: String {\n        switch self {\n        case .sdr8Bit: return \"8-bit SDR\"\n        case .hlg10Bit: return \"10-bit HLG HDR\"\n        case .dolbyVision10Bit: return \"10-bit PQ / Dolby HDR\"\n        }\n    }\n}\n\n/// Resolution descriptor for per-eye stereo output.\npublic struct VideoDimensions: Equatable, Hashable, Codable, Sendable {\n    public let width: Int\n    public let height: Int\n\n    public init(width: Int, height: Int) {\n        self.width = max(16, width)\n        self.height = max(16, height)\n    }\n\n    public var aspectRatio: Double {\n        Double(width) / Double(height)\n    }\n\n    public var pixelCount: Int {\n        width * height\n    }\n\n    public var label: String {\n        switch (width, height) {\n        case (3840, 2160): return \"4K UHD\"\n        case (1920, 1080): return \"1080p HD\"\n        case (8160, 7200): return \"8K Immersive\"\n        default: return \"\\(width)×\\(height)\"\n        }\n    }\n}\n\n/// A concrete spatial video recording preset.\npublic struct SpatialCaptureProfile: Equatable, Hashable, Codable, Sendable, Identifiable {\n    public let id: String\n    public let name: String\n    public let route: CaptureRoute\n    public let dimensions: VideoDimensions\n    public let frameRate: Int\n    public let hdrMode: HDRMode\n    /// Combined stereo MV-HEVC bitrate in megabits per second (Mbps).\n    public let targetBitrateMbps: Double\n    public let minIOSMajorVersion: Int\n    public let recommendedMaxClipMinutes: Int\n    public let summary: String\n\n    public init(\n        id: String,\n        name: String,\n        route: CaptureRoute,\n        dimensions: VideoDimensions,\n        frameRate: Int,\n        hdrMode: HDRMode,\n        targetBitrateMbps: Double,\n        minIOSMajorVersion: Int,\n        recommendedMaxClipMinutes: Int,\n        summary: String\n    ) {\n        self.id = id\n        self.name = name\n        self.route = route\n        self.dimensions = dimensions\n        self.frameRate = max(1, frameRate)\n        self.hdrMode = hdrMode\n        self.targetBitrateMbps = max(1.0, targetBitrateMbps)\n        self.minIOSMajorVersion = minIOSMajorVersion\n        self.recommendedMaxClipMinutes = max(1, recommendedMaxClipMinutes)\n        self.summary = summary\n    }\n\n    /// Approximate megabytes written per minute of recording (decimal MB = 1_000_000 bytes).\n    public var megabytesPerMinute: Double {\n        (targetBitrateMbps * 60.0) / 8.0\n    }\n\n    /// Approximate gigabytes written per hour of recording.\n    public var gigabytesPerHour: Double {\n        (megabytesPerMinute * 60.0) / 1000.0\n    }\n\n    /// Approximate bytes per second.\n    public var bytesPerSecond: Double {\n        (targetBitrateMbps * 1_000_000.0) / 8.0\n    }\n\n    /// Create a copy with a user-tuned bitrate clamped to safe bounds for the profile.\n    public func withBitrateMbps(_ mbps: Double) -> SpatialCaptureProfile {\n        let range = bitrateRangeMbps\n        let clamped = min(max(mbps, range.lowerBound), range.upperBound)\n        return SpatialCaptureProfile(\n            id: id,\n            name: name,\n            route: route,\n            dimensions: dimensions,\n            frameRate: frameRate,\n            hdrMode: hdrMode,\n            targetBitrateMbps: clamped,\n            minIOSMajorVersion: minIOSMajorVersion,\n            recommendedMaxClipMinutes: recommendedMaxClipMinutes,\n            summary: summary\n        )\n    }\n\n    /// Safe bitrate tuning range in Mbps for this profile.\n    public var bitrateRangeMbps: ClosedRange<Double> {\n        switch (dimensions.width >= 3840, frameRate >= 60, hdrMode.isHDR) {\n        case (true, _, true): return 35.0...100.0\n        case (true, _, false): return 25.0...80.0\n        case (false, true, true): return 24.0...70.0\n        case (false, true, false): return 18.0...55.0\n        default: return 12.0...40.0\n        }\n    }\n\n    // MARK: - Built-in Presets\n\n    public static let routeB4K30HDR = SpatialCaptureProfile(\n        id: \"route-b-4k30-hdr\",\n        name: \"4K 30fps HDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 3840, height: 2160),\n        frameRate: 30,\n        hdrMode: .hlg10Bit,\n        targetBitrateMbps: 60.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 5,\n        summary: \"Maximum stereo sharpness and 10-bit HLG HDR for Apple Vision Pro Micro-OLED playback.\"\n    )\n\n    public static let routeB1080p60HDR = SpatialCaptureProfile(\n        id: \"route-b-1080p60-hdr\",\n        name: \"1080p 60fps HDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 60,\n        hdrMode: .hlg10Bit,\n        targetBitrateMbps: 40.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 10,\n        summary: \"Smooth 60fps motion with 10-bit HLG HDR for sports, pets, and handheld scenes.\"\n    )\n\n    public static let routeB4K30SDR = SpatialCaptureProfile(\n        id: \"route-b-4k30-sdr\",\n        name: \"4K 30fps SDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 3840, height: 2160),\n        frameRate: 30,\n        hdrMode: .sdr8Bit,\n        targetBitrateMbps: 45.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 8,\n        summary: \"4K spatial detail with lower thermal load and broad compatibility for 3D SBS export.\"\n    )\n\n    public static let routeB1080p60SDR = SpatialCaptureProfile(\n        id: \"route-b-1080p60-sdr\",\n        name: \"1080p 60fps SDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 60,\n        hdrMode: .sdr8Bit,\n        targetBitrateMbps: 32.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 15,\n        summary: \"Balanced 60fps motion in 8-bit SDR for cooler continuous recording.\"\n    )\n\n    public static let routeB1080p30HDR = SpatialCaptureProfile(\n        id: \"route-b-1080p30-hdr\",\n        name: \"1080p 30fps HDR\",\n        route: .routeBCustomMultiCam,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 30,\n        hdrMode: .hlg10Bit,\n        targetBitrateMbps: 28.0,\n        minIOSMajorVersion: 17,\n        recommendedMaxClipMinutes: 18,\n        summary: \"Balanced 1080p 30fps with 10-bit HLG HDR dynamic range and gentle thermal footprint.\"\n    )\n\n    public static let routeANative1080p30 = SpatialCaptureProfile(\n        id: \"route-a-1080p30-native\",\n        name: \"Native 1080p 30fps\",\n        route: .routeANativeAPI,\n        dimensions: VideoDimensions(width: 1920, height: 1080),\n        frameRate: 30,\n        hdrMode: .sdr8Bit,\n        targetBitrateMbps: 22.0,\n        minIOSMajorVersion: 18,\n        recommendedMaxClipMinutes: 30,\n        summary: \"Official iOS 18+ AVCaptureMovieFileOutput spatial capture with automatic Apple optical alignment.\"\n    )\n\n    public static let allPresets: [SpatialCaptureProfile] = [\n        .routeB4K30HDR,\n        .routeB1080p60HDR,\n        .routeB4K30SDR,\n        .routeANative1080p30\n    ]\n\n    /// Complete 3 × 2 matrix: (4K | 60fps | Standard) × (HDR | !HDR).\n    public static let allMatrixPresets: [SpatialCaptureProfile] = [\n        .routeB4K30HDR,\n        .routeB4K30SDR,\n        .routeB1080p60HDR,\n        .routeB1080p60SDR,\n        .routeB1080p30HDR,\n        .routeANative1080p30\n    ]\n\n    /// Condensed 3-tier resolution/FPS classification (`4K`, `60fps`, `Standard`).\n    public var qualityTier: SpatialQualityTier {\n        if dimensions.width >= 3840 { return .uhd4K }\n        if frameRate >= 60 { return .smooth60fps }\n        return .standard\n    }\n\n    /// Ordered 5-stop Quality ↔ Low-Heat ladder for the single-seekbar controller:\n    /// `0` (Coolest / Low Power) -> `4` (Maximum Quality 4K HDR).\n    public static let qualityHeatLadder: [SpatialCaptureProfile] = [\n        .routeANative1080p30, // 0: 保守低溫 1K 30fps\n        .routeB1080p30HDR,    // 1: 低溫 1K 30fps HDR\n        .routeB1080p60SDR,    // 2: 均衡 60fps SDR\n        .routeB1080p60HDR,    // 3: 高流暢 60fps HDR\n        .routeB4K30HDR        // 4: 最高畫質 4K 30fps HDR\n    ]\n\n    /// Maps this profile to its nearest stop (`0...4`) on the Quality ↔ Low-Heat seekbar.\n    public var qualityLadderIndex: Int {\n        if let exact = Self.qualityHeatLadder.firstIndex(where: { $0.id == id }) {\n            return exact\n        }\n        // 4K SDR sits between 60fps SDR (2) and 60fps HDR (3)\n        if dimensions.width >= 3840 { return hdrMode.isHDR ? 4 : 3 }\n        if frameRate >= 60 { return hdrMode.isHDR ? 3 : 2 }\n        return hdrMode.isHDR ? 1 : 0\n    }\n\n    public static func forQualityLadderIndex(_ index: Int) -> SpatialCaptureProfile {\n        let clamped = min(max(index, 0), qualityHeatLadder.count - 1)\n        return qualityHeatLadder[clamped]\n    }\n\n    /// Maps `(4K | 60fps | Standard) × (HDR | !HDR)` directly to the matching capture profile.\n    public static func forTier(_ tier: SpatialQualityTier, hdr: Bool) -> SpatialCaptureProfile {\n        switch (tier, hdr) {\n        case (.uhd4K, true): return .routeB4K30HDR\n        case (.uhd4K, false): return .routeB4K30SDR\n        case (.smooth60fps, true): return .routeB1080p60HDR\n        case (.smooth60fps, false): return .routeB1080p60SDR\n        case (.standard, true): return .routeB1080p30HDR\n        case (.standard, false): return .routeANative1080p30\n        }\n    }\n}\n\n/// Condensed 3-option resolution/FPS selector orthogonal to HDR / !HDR.\npublic enum SpatialQualityTier: String, CaseIterable, Identifiable, Codable, Sendable {\n    case uhd4K\n    case smooth60fps\n    case standard\n\n    public var id: String { rawValue }\n\n    public var next: SpatialQualityTier {\n        switch self {\n        case .uhd4K: return .smooth60fps\n        case .smooth60fps: return .standard\n        case .standard: return .uhd4K\n        }\n    }\n}\n\n/// Hardware benchmark entry comparing Apple Immersive / VR180 / iPhone Spatial Video workflows.\npublic struct HardwareBenchmarkTier: Equatable, Codable, Sendable, Identifiable {\n    public let id: String\n    public let name: String\n    public let resolutionPerEye: String\n    public let frameRate: Int\n    public let fovDegrees: Int\n    public let gigabytesPerMinute: Double\n    public let approximateBudgetUSD: Int\n    public let workflowNotes: String\n\n    public init(\n        id: String,\n        name: String,\n        resolutionPerEye: String,\n        frameRate: Int,\n        fovDegrees: Int,\n        gigabytesPerMinute: Double,\n        approximateBudgetUSD: Int,\n        workflowNotes: String\n    ) {\n        self.id = id\n        self.name = name\n        self.resolutionPerEye = resolutionPerEye\n        self.frameRate = frameRate\n        self.fovDegrees = fovDegrees\n        self.gigabytesPerMinute = gigabytesPerMinute\n        self.approximateBudgetUSD = approximateBudgetUSD\n        self.workflowNotes = workflowNotes\n    }\n\n    public static let referenceTiers: [HardwareBenchmarkTier] = [\n        HardwareBenchmarkTier(\n            id: \"ursa-cine-immersive\",\n            name: \"Blackmagic URSA Cine Immersive\",\n            resolutionPerEye: \"8160×7200\",\n            frameRate: 90,\n            fovDegrees: 180,\n            gigabytesPerMinute: 215.0,\n            approximateBudgetUSD: 29995,\n            workflowNotes: \"Native Apple Immersive Video (BRAW -> DaVinci Resolve Studio -> Static Foveation MV-HEVC).\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"canon-r5c-dual-fisheye\",\n            name: \"Canon EOS R5 C + RF 5.2mm Dual Fisheye\",\n            resolutionPerEye: \"4096×4096 (8K single sensor)\",\n            frameRate: 60,\n            fovDegrees: 180,\n            gigabytesPerMinute: 19.5,\n            approximateBudgetUSD: 5800,\n            workflowNotes: \"180° VR stereo RAW via Canon EOS VR Utility -> APMP / MV-HEVC.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"canon-r7-rfs-dual\",\n            name: \"Canon EOS R7 + RF-S 3.9mm Dual Fisheye\",\n            resolutionPerEye: \"2048×2048 (4K single sensor)\",\n            frameRate: 30,\n            fovDegrees: 144,\n            gigabytesPerMinute: 1.35,\n            approximateBudgetUSD: 2200,\n            workflowNotes: \"Autofocus APS-C dual fisheye using standard V60/V90 SD cards.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"cameraduo-route-b-4k30\",\n            name: \"iPhone 15 Pro + Camera Duo (Route B 4K30 HDR)\",\n            resolutionPerEye: \"3840×2160\",\n            frameRate: 30,\n            fovDegrees: 63,\n            gigabytesPerMinute: 0.45,\n            approximateBudgetUSD: 0,\n            workflowNotes: \"Custom AVCaptureMultiCamSession + Metal rectification + VideoToolbox 10-bit HLG MV-HEVC.\"\n        ),\n        HardwareBenchmarkTier(\n            id: \"iphone-native-1080p30\",\n            name: \"iPhone 15 Pro Native Camera\",\n            resolutionPerEye: \"1920×1080\",\n            frameRate: 30,\n            fovDegrees: 63,\n            gigabytesPerMinute: 0.13,\n            approximateBudgetUSD: 0,\n            workflowNotes: \"Built-in iOS Camera spatial mode (SDR, 1080p 30fps, ~17 Mbps).\"\n        )\n    ]\n}\n\n/// Storage & recording budget estimator.\npublic struct StorageEstimate: Equatable, Sendable {\n    public let durationSeconds: Double\n    public let estimatedBytes: UInt64\n    public let megabytesPerMinute: Double\n    public let maxMinutesForAvailableStorage: Double\n\n    public var estimatedMegabytes: Double {\n        Double(estimatedBytes) / 1_000_000.0\n    }\n\n    public var estimatedGigabytes: Double {\n        Double(estimatedBytes) / 1_000_000_000.0\n    }\n}\n\n/// Negotiates a safe `CVPixelBuffer` format guaranteed to be present in `availableFormats`\n/// (preventing `AVCaptureVideoDataOutput.setVideoSettings:` NSInvalidArgumentException crashes on hardware).\npublic enum PixelFormatNegotiator {\n    public static let yCbCr10BiPlanarVideoRange: UInt32 = 0x78343230 // 'x420'\n    public static let yCbCr8BiPlanarFullRange: UInt32 = 0x34323066   // '420f'\n    public static let yCbCr8BiPlanarVideoRange: UInt32 = 0x34323076  // '420v'\n    public static let bgra32: UInt32 = 0x42475241                    // 'BGRA'\n\n    /// Selects the highest-fidelity pixel format supported by BOTH the desired HDR mode and `availableFormats`.\n    /// Returns `nil` only when `availableFormats` is empty (caller should leave `videoSettings` empty/default).\n    public static func selectFormat(preferHDR: Bool, availableFormats: [UInt32]) -> UInt32? {\n        guard !availableFormats.isEmpty else { return nil }\n        let preferenceOrder: [UInt32] = preferHDR\n            ? [yCbCr10BiPlanarVideoRange, yCbCr8BiPlanarFullRange, yCbCr8BiPlanarVideoRange, bgra32]\n            : [bgra32, yCbCr8BiPlanarFullRange, yCbCr8BiPlanarVideoRange, yCbCr10BiPlanarVideoRange]\n\n        for candidate in preferenceOrder where availableFormats.contains(candidate) {\n            return candidate\n        }\n        return availableFormats.first\n    }\n}\n\npublic enum StorageEstimator {\n    /// Reserve headroom (bytes) so iOS never runs completely out of disk space during recording.\n    public static let safetyReserveBytes: UInt64 = 1_500_000_000 // 1.5 GB\n\n    public static func estimate(\n        profile: SpatialCaptureProfile,\n        durationSeconds: Double,\n        availableStorageBytes: UInt64\n    ) -> StorageEstimate {\n        let clampedDuration = max(0.0, durationSeconds)\n        let bytes = UInt64((profile.bytesPerSecond * clampedDuration).rounded())\n        let usableBytes = availableStorageBytes > safetyReserveBytes\n            ? availableStorageBytes - safetyReserveBytes\n            : 0\n        let maxMinutes: Double\n        if usableBytes == 0 || profile.bytesPerSecond <= 0 {\n            maxMinutes = 0\n        } else {\n            maxMinutes = (Double(usableBytes) / profile.bytesPerSecond) / 60.0\n        }\n        return StorageEstimate(\n            durationSeconds: clampedDuration,\n            estimatedBytes: bytes,\n            megabytesPerMinute: profile.megabytesPerMinute,\n            maxMinutesForAvailableStorage: maxMinutes\n        )\n    }\n}\n"
@@ -7181,9 +7181,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1500,
-        "covered": 1310,
-        "skipped": 190,
-        "pct": 87.33
+        "covered": 1309,
+        "skipped": 191,
+        "pct": 87.27
       },
       "functions": {
         "total": 104,
@@ -7553,7 +7553,7 @@
           "hits": 1924
         },
         "170": {
-          "hits": 207
+          "hits": 208
         },
         "171": {
           "hits": 1924
@@ -7586,49 +7586,49 @@
           "hits": 643
         },
         "182": {
-          "hits": 3523
+          "hits": 3522
         },
         "183": {
-          "hits": 3523
+          "hits": 3522
         },
         "184": {
-          "hits": 3523
+          "hits": 3522
         },
         "185": {
-          "hits": 3523
+          "hits": 3522
         },
         "186": {
-          "hits": 3523
+          "hits": 3522
         },
         "187": {
-          "hits": 3523
+          "hits": 3522
         },
         "188": {
-          "hits": 3523
+          "hits": 3522
         },
         "189": {
-          "hits": 3523
+          "hits": 3522
         },
         "190": {
-          "hits": 3523
+          "hits": 3522
         },
         "191": {
-          "hits": 3523
+          "hits": 3522
         },
         "192": {
-          "hits": 3523
+          "hits": 3521
         },
         "194": {
-          "hits": 305
+          "hits": 306
         },
         "195": {
-          "hits": 305
+          "hits": 306
         },
         "196": {
-          "hits": 1
+          "hits": 0
         },
         "197": {
-          "hits": 305
+          "hits": 306
         },
         "199": {
           "hits": 10
@@ -9464,7 +9464,7 @@
           "hits": 104
         },
         "1091": {
-          "hits": 87
+          "hits": 88
         },
         "1092": {
           "hits": 1
@@ -9482,22 +9482,22 @@
           "hits": 1
         },
         "1097": {
-          "hits": 86
+          "hits": 87
         },
         "1098": {
-          "hits": 86
+          "hits": 87
         },
         "1099": {
-          "hits": 86
+          "hits": 87
         },
         "1100": {
-          "hits": 86
+          "hits": 87
         },
         "1101": {
           "hits": 22
         },
         "1102": {
-          "hits": 86
+          "hits": 87
         },
         "1103": {
           "hits": 2
@@ -9545,13 +9545,13 @@
           "hits": 1
         },
         "1118": {
-          "hits": 85
+          "hits": 86
         },
         "1119": {
-          "hits": 85
+          "hits": 86
         },
         "1120": {
-          "hits": 85
+          "hits": 86
         },
         "1121": {
           "hits": 104
@@ -11569,12 +11569,12 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 182,
-          "hits": 3523
+          "hits": 3522
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 194,
-          "hits": 305
+          "hits": 306
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -12369,16 +12369,16 @@
     "Sources/CameraDuoCore/RecordingSessionState.swift": {
       "path": "Sources/CameraDuoCore/RecordingSessionState.swift",
       "lines": {
-        "total": 427,
-        "covered": 405,
+        "total": 432,
+        "covered": 410,
         "skipped": 22,
-        "pct": 94.85
+        "pct": 94.91
       },
       "functions": {
-        "total": 66,
-        "covered": 63,
+        "total": 67,
+        "covered": 64,
         "skipped": 3,
-        "pct": 95.45
+        "pct": 95.52
       },
       "branches": {
         "total": 0,
@@ -12388,13 +12388,13 @@
       },
       "lineDetails": {
         "11": {
-          "hits": 467
+          "hits": 476
         },
         "12": {
-          "hits": 467
+          "hits": 476
         },
         "13": {
-          "hits": 467
+          "hits": 476
         },
         "16": {
           "hits": 8
@@ -12838,37 +12838,37 @@
           "hits": 7
         },
         "284": {
-          "hits": 127
+          "hits": 281
         },
         "285": {
-          "hits": 127
+          "hits": 281
         },
         "286": {
-          "hits": 118
+          "hits": 264
         },
         "287": {
-          "hits": 127
+          "hits": 281
         },
         "289": {
-          "hits": 120
+          "hits": 266
         },
         "290": {
-          "hits": 120
+          "hits": 266
         },
         "291": {
-          "hits": 118
+          "hits": 264
         },
         "292": {
-          "hits": 120
+          "hits": 266
         },
         "295": {
-          "hits": 49
+          "hits": 203
         },
         "296": {
-          "hits": 49
+          "hits": 203
         },
         "297": {
-          "hits": 49
+          "hits": 203
         },
         "302": {
           "hits": 15
@@ -12879,56 +12879,44 @@
         "306": {
           "hits": 15
         },
-        "307": {
-          "hits": 15
-        },
-        "309": {
-          "hits": 15
-        },
         "310": {
           "hits": 15
         },
-        "311": {
+        "312": {
           "hits": 15
         },
-        "317": {
-          "hits": 149
+        "313": {
+          "hits": 15
         },
-        "318": {
-          "hits": 149
-        },
-        "319": {
-          "hits": 149
+        "314": {
+          "hits": 15
         },
         "320": {
-          "hits": 28
+          "hits": 152
         },
         "321": {
-          "hits": 149
+          "hits": 152
         },
         "322": {
-          "hits": 121
+          "hits": 152
         },
-        "323": {
-          "hits": 149
-        },
-        "324": {
-          "hits": 149
+        "327": {
+          "hits": 154
         },
         "328": {
-          "hits": 150
+          "hits": 154
         },
         "329": {
-          "hits": 150
+          "hits": 8
         },
         "330": {
-          "hits": 150
+          "hits": 146
         },
-        "337": {
-          "hits": 15
+        "331": {
+          "hits": 146
         },
-        "338": {
-          "hits": 15
+        "332": {
+          "hits": 154
         },
         "339": {
           "hits": 15
@@ -12945,35 +12933,35 @@
         "343": {
           "hits": 15
         },
-        "345": {
-          "hits": 47
+        "344": {
+          "hits": 15
         },
-        "346": {
-          "hits": 47
+        "345": {
+          "hits": 15
         },
         "347": {
-          "hits": 46
+          "hits": 47
         },
         "348": {
-          "hits": 46
+          "hits": 47
         },
         "349": {
           "hits": 46
         },
-        "351": {
-          "hits": 2
+        "350": {
+          "hits": 46
         },
-        "352": {
-          "hits": 2
+        "351": {
+          "hits": 46
         },
         "353": {
           "hits": 2
         },
-        "355": {
-          "hits": 4
+        "354": {
+          "hits": 2
         },
-        "356": {
-          "hits": 4
+        "355": {
+          "hits": 2
         },
         "357": {
           "hits": 4
@@ -12981,20 +12969,20 @@
         "358": {
           "hits": 4
         },
-        "360": {
-          "hits": 5
+        "359": {
+          "hits": 4
         },
-        "361": {
-          "hits": 5
+        "360": {
+          "hits": 4
         },
         "362": {
-          "hits": 5
+          "hits": 8
+        },
+        "363": {
+          "hits": 8
         },
         "364": {
-          "hits": 3
-        },
-        "365": {
-          "hits": 3
+          "hits": 8
         },
         "366": {
           "hits": 3
@@ -13009,19 +12997,19 @@
           "hits": 3
         },
         "370": {
-          "hits": 1
+          "hits": 3
         },
         "371": {
           "hits": 3
         },
         "372": {
+          "hits": 1
+        },
+        "373": {
           "hits": 3
         },
         "374": {
-          "hits": 1
-        },
-        "375": {
-          "hits": 1
+          "hits": 3
         },
         "376": {
           "hits": 1
@@ -13047,104 +13035,104 @@
         "383": {
           "hits": 1
         },
-        "388": {
-          "hits": 86
+        "384": {
+          "hits": 1
         },
-        "389": {
-          "hits": 86
+        "385": {
+          "hits": 1
         },
         "390": {
-          "hits": 83
+          "hits": 88
         },
         "391": {
-          "hits": 81
+          "hits": 88
         },
         "392": {
-          "hits": 81
+          "hits": 85
         },
         "393": {
-          "hits": 81
+          "hits": 83
         },
         "394": {
-          "hits": 81
+          "hits": 83
         },
         "395": {
-          "hits": 81
+          "hits": 83
         },
         "396": {
-          "hits": 81
+          "hits": 83
         },
         "397": {
-          "hits": 80
+          "hits": 83
         },
         "398": {
-          "hits": 80
+          "hits": 83
         },
         "399": {
-          "hits": 1
+          "hits": 82
         },
         "400": {
-          "hits": 1
+          "hits": 82
         },
         "401": {
-          "hits": 79
+          "hits": 1
         },
         "402": {
-          "hits": 79
+          "hits": 1
         },
         "403": {
-          "hits": 79
+          "hits": 81
         },
         "404": {
-          "hits": 79
+          "hits": 81
         },
         "405": {
-          "hits": 13
+          "hits": 81
         },
         "406": {
-          "hits": 79
+          "hits": 81
         },
         "407": {
-          "hits": 66
+          "hits": 15
         },
         "408": {
-          "hits": 79
+          "hits": 81
         },
         "409": {
-          "hits": 79
+          "hits": 66
         },
-        "413": {
-          "hits": 6
+        "410": {
+          "hits": 81
         },
-        "414": {
-          "hits": 6
+        "411": {
+          "hits": 81
         },
         "415": {
-          "hits": 6
+          "hits": 8
         },
         "416": {
-          "hits": 5
+          "hits": 8
         },
         "417": {
-          "hits": 5
+          "hits": 8
         },
         "418": {
-          "hits": 5
+          "hits": 7
         },
         "419": {
-          "hits": 5
+          "hits": 7
         },
         "420": {
-          "hits": 6
+          "hits": 7
         },
-        "424": {
-          "hits": 2
+        "421": {
+          "hits": 7
         },
-        "425": {
-          "hits": 2
+        "422": {
+          "hits": 7
         },
-        "426": {
-          "hits": 2
+        "423": {
+          "hits": 8
         },
         "427": {
           "hits": 2
@@ -13155,14 +13143,14 @@
         "429": {
           "hits": 2
         },
-        "433": {
-          "hits": 1
+        "430": {
+          "hits": 2
         },
-        "434": {
-          "hits": 1
+        "431": {
+          "hits": 2
         },
-        "435": {
-          "hits": 1
+        "432": {
+          "hits": 2
         },
         "436": {
           "hits": 1
@@ -13173,77 +13161,80 @@
         "438": {
           "hits": 1
         },
-        "442": {
-          "hits": 6
+        "439": {
+          "hits": 1
         },
-        "443": {
-          "hits": 6
+        "440": {
+          "hits": 1
         },
-        "444": {
-          "hits": 6
+        "441": {
+          "hits": 1
         },
         "445": {
-          "hits": 4
+          "hits": 8
         },
         "446": {
-          "hits": 4
+          "hits": 8
         },
         "447": {
-          "hits": 4
+          "hits": 8
         },
         "448": {
           "hits": 6
         },
         "449": {
-          "hits": 1
+          "hits": 6
         },
         "450": {
-          "hits": 1
+          "hits": 6
         },
         "451": {
-          "hits": 1
+          "hits": 6
         },
         "452": {
-          "hits": 6
+          "hits": 8
         },
         "453": {
           "hits": 1
         },
         "454": {
-          "hits": 6
+          "hits": 1
         },
         "455": {
-          "hits": 6
+          "hits": 1
+        },
+        "456": {
+          "hits": 1
         },
         "457": {
-          "hits": 4
+          "hits": 8
         },
         "458": {
-          "hits": 4
+          "hits": 1
         },
         "459": {
-          "hits": 4
+          "hits": 8
         },
         "460": {
-          "hits": 4
+          "hits": 8
         },
-        "461": {
-          "hits": 4
+        "462": {
+          "hits": 6
         },
         "463": {
-          "hits": 1
+          "hits": 6
         },
         "464": {
-          "hits": 1
+          "hits": 6
         },
         "465": {
-          "hits": 1
+          "hits": 6
+        },
+        "466": {
+          "hits": 6
         },
         "467": {
-          "hits": 1
-        },
-        "468": {
-          "hits": 1
+          "hits": 6
         },
         "469": {
           "hits": 1
@@ -13258,27 +13249,24 @@
           "hits": 1
         },
         "474": {
-          "hits": 6
+          "hits": 1
         },
         "475": {
-          "hits": 6
+          "hits": 1
         },
         "476": {
-          "hits": 6
+          "hits": 1
         },
         "477": {
-          "hits": 4
+          "hits": 1
         },
         "478": {
-          "hits": 6
+          "hits": 1
         },
         "479": {
           "hits": 1
         },
         "480": {
-          "hits": 6
-        },
-        "481": {
           "hits": 1
         },
         "482": {
@@ -13287,41 +13275,44 @@
         "483": {
           "hits": 6
         },
+        "484": {
+          "hits": 6
+        },
         "485": {
-          "hits": 1
+          "hits": 4
         },
         "486": {
-          "hits": 1
+          "hits": 6
         },
         "487": {
           "hits": 1
         },
         "488": {
-          "hits": 1
+          "hits": 6
         },
         "489": {
           "hits": 1
         },
         "490": {
-          "hits": 1
+          "hits": 6
         },
         "491": {
-          "hits": 1
+          "hits": 6
         },
         "493": {
-          "hits": 76
+          "hits": 1
         },
         "494": {
-          "hits": 76
+          "hits": 1
         },
         "495": {
-          "hits": 76
+          "hits": 1
         },
         "496": {
-          "hits": 76
+          "hits": 1
         },
         "497": {
-          "hits": 76
+          "hits": 1
         },
         "498": {
           "hits": 1
@@ -13329,110 +13320,122 @@
         "499": {
           "hits": 1
         },
-        "500": {
-          "hits": 1
-        },
         "501": {
-          "hits": 1
+          "hits": 78
         },
         "502": {
-          "hits": 76
+          "hits": 78
         },
         "503": {
-          "hits": 76
+          "hits": 78
         },
         "504": {
-          "hits": 76
+          "hits": 78
         },
         "505": {
-          "hits": 64
+          "hits": 78
         },
         "506": {
-          "hits": 2
+          "hits": 1
         },
         "507": {
-          "hits": 64
+          "hits": 1
         },
         "508": {
-          "hits": 64
+          "hits": 1
         },
         "509": {
-          "hits": 2
+          "hits": 1
         },
         "510": {
-          "hits": 64
+          "hits": 78
         },
         "511": {
-          "hits": 76
+          "hits": 78
         },
         "512": {
-          "hits": 76
+          "hits": 78
         },
         "513": {
-          "hits": 76
+          "hits": 65
         },
         "514": {
           "hits": 2
         },
         "515": {
-          "hits": 76
+          "hits": 65
         },
         "516": {
-          "hits": 76
+          "hits": 65
         },
         "517": {
-          "hits": 76
+          "hits": 2
         },
         "518": {
-          "hits": 1
+          "hits": 65
         },
         "519": {
-          "hits": 76
+          "hits": 78
         },
         "520": {
-          "hits": 1
+          "hits": 78
         },
         "521": {
-          "hits": 76
+          "hits": 78
         },
         "522": {
-          "hits": 76
+          "hits": 2
         },
         "523": {
-          "hits": 76
+          "hits": 78
         },
         "524": {
-          "hits": 76
+          "hits": 78
         },
         "525": {
-          "hits": 76
+          "hits": 78
         },
         "526": {
-          "hits": 76
+          "hits": 1
         },
         "527": {
-          "hits": 76
+          "hits": 78
         },
         "528": {
-          "hits": 76
+          "hits": 1
         },
         "529": {
-          "hits": 1
+          "hits": 78
         },
         "530": {
-          "hits": 76
+          "hits": 78
         },
         "531": {
-          "hits": 76
+          "hits": 78
+        },
+        "532": {
+          "hits": 78
+        },
+        "533": {
+          "hits": 78
+        },
+        "534": {
+          "hits": 78
+        },
+        "535": {
+          "hits": 78
+        },
+        "536": {
+          "hits": 78
+        },
+        "537": {
+          "hits": 1
+        },
+        "538": {
+          "hits": 78
         },
         "539": {
-          "hits": 1
-        },
-        "540": {
-          "hits": 1
-        },
-        "545": {
-          "hits": 1
+          "hits": 78
         },
         "547": {
           "hits": 1
@@ -13440,113 +13443,98 @@
         "548": {
           "hits": 1
         },
-        "549": {
+        "553": {
           "hits": 1
         },
-        "551": {
-          "hits": 2
-        },
-        "552": {
-          "hits": 2
-        },
-        "553": {
-          "hits": 2
-        },
-        "554": {
-          "hits": 2
-        },
         "555": {
-          "hits": 2
+          "hits": 1
+        },
+        "556": {
+          "hits": 1
         },
         "557": {
-          "hits": 2
-        },
-        "558": {
-          "hits": 2
+          "hits": 1
         },
         "559": {
           "hits": 2
         },
+        "560": {
+          "hits": 2
+        },
+        "561": {
+          "hits": 2
+        },
         "562": {
-          "hits": 13
+          "hits": 2
         },
         "563": {
-          "hits": 13
-        },
-        "564": {
-          "hits": 13
+          "hits": 2
         },
         "565": {
-          "hits": 1
+          "hits": 2
         },
         "566": {
-          "hits": 1
+          "hits": 2
         },
         "567": {
-          "hits": 12
-        },
-        "568": {
-          "hits": 12
-        },
-        "569": {
-          "hits": 0
+          "hits": 2
         },
         "570": {
-          "hits": 12
+          "hits": 13
         },
         "571": {
-          "hits": 12
+          "hits": 13
         },
         "572": {
-          "hits": 2
+          "hits": 13
         },
         "573": {
-          "hits": 2
+          "hits": 1
         },
         "574": {
-          "hits": 2
+          "hits": 1
         },
         "575": {
-          "hits": 2
+          "hits": 12
         },
         "576": {
-          "hits": 2
+          "hits": 12
         },
         "577": {
-          "hits": 2
+          "hits": 0
         },
         "578": {
-          "hits": 2
+          "hits": 12
         },
         "579": {
-          "hits": 2
+          "hits": 12
         },
         "580": {
-          "hits": 12
+          "hits": 2
         },
         "581": {
-          "hits": 12
+          "hits": 2
         },
         "582": {
-          "hits": 12
+          "hits": 2
         },
         "583": {
-          "hits": 0
+          "hits": 2
         },
         "584": {
-          "hits": 0
+          "hits": 2
         },
         "585": {
-          "hits": 0
+          "hits": 2
         },
         "586": {
-          "hits": 0
+          "hits": 2
         },
         "587": {
-          "hits": 0
+          "hits": 2
         },
         "588": {
-          "hits": 0
+          "hits": 12
         },
         "589": {
           "hits": 12
@@ -13555,69 +13543,93 @@
           "hits": 12
         },
         "591": {
-          "hits": 1
+          "hits": 0
         },
         "592": {
-          "hits": 12
+          "hits": 0
         },
         "593": {
-          "hits": 12
+          "hits": 0
         },
         "594": {
-          "hits": 12
+          "hits": 0
         },
         "595": {
-          "hits": 12
+          "hits": 0
         },
         "596": {
+          "hits": 0
+        },
+        "597": {
+          "hits": 12
+        },
+        "598": {
           "hits": 12
         },
         "599": {
-          "hits": 13
-        },
-        "600": {
-          "hits": 13
-        },
-        "601": {
-          "hits": 13
-        },
-        "602": {
-          "hits": 13
-        },
-        "603": {
-          "hits": 13
-        },
-        "604": {
-          "hits": 13
-        },
-        "605": {
           "hits": 1
         },
-        "606": {
+        "600": {
+          "hits": 12
+        },
+        "601": {
+          "hits": 12
+        },
+        "602": {
+          "hits": 12
+        },
+        "603": {
+          "hits": 12
+        },
+        "604": {
           "hits": 12
         },
         "607": {
-          "hits": 12
+          "hits": 13
         },
         "608": {
-          "hits": 12
+          "hits": 13
         },
         "609": {
-          "hits": 12
+          "hits": 13
         },
         "610": {
-          "hits": 1
+          "hits": 13
         },
         "611": {
-          "hits": 11
+          "hits": 13
         },
         "612": {
-          "hits": 11
+          "hits": 13
         },
         "613": {
-          "hits": 11
+          "hits": 1
         },
         "614": {
+          "hits": 12
+        },
+        "615": {
+          "hits": 12
+        },
+        "616": {
+          "hits": 12
+        },
+        "617": {
+          "hits": 12
+        },
+        "618": {
+          "hits": 1
+        },
+        "619": {
+          "hits": 11
+        },
+        "620": {
+          "hits": 11
+        },
+        "621": {
+          "hits": 11
+        },
+        "622": {
           "hits": 12
         }
       },
@@ -13625,12 +13637,12 @@
         {
           "name": "$s13CameraDuoCore17DeviceOrientationO25isHorizontalStereoAlignedSbvg",
           "line": 11,
-          "hits": 467
+          "hits": 476
         },
         {
           "name": "$s13CameraDuoCore17DeviceOrientationO25isHorizontalStereoAlignedSbvgSbyKXEfu_",
           "line": 12,
-          "hits": 27
+          "hits": 28
         },
         {
           "name": "$s13CameraDuoCore17DeviceOrientationO04backA18VideoRotationAngleSdvg",
@@ -13705,22 +13717,22 @@
         {
           "name": "$s13CameraDuoCore14RecordingPhaseO02isD0Sbvg",
           "line": 284,
-          "hits": 127
+          "hits": 281
         },
         {
           "name": "$s13CameraDuoCore14RecordingPhaseO8isPausedSbvg",
           "line": 289,
-          "hits": 120
+          "hits": 266
         },
         {
           "name": "$s13CameraDuoCore14RecordingPhaseO02isD8OrPausedSbvg",
           "line": 295,
-          "hits": 49
+          "hits": 203
         },
         {
           "name": "$s13CameraDuoCore14RecordingPhaseO02isD8OrPausedSbvgSbyKXEfu_",
           "line": 296,
-          "hits": 47
+          "hits": 193
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV5phaseAA0D5PhaseOvpfi",
@@ -13739,221 +13751,226 @@
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV12thermalLevelAA07ThermalH0Ovpfi",
-          "line": 307,
-          "hits": 15
-        },
-        {
-          "name": "$s13CameraDuoCore26RecordingSessionControllerV8warningsShyAA0D16GuardrailWarningOGvpfi",
-          "line": 309,
-          "hits": 15
-        },
-        {
-          "name": "$s13CameraDuoCore26RecordingSessionControllerV18lastElapsedSecondsSdvpfi",
           "line": 310,
           "hits": 15
         },
         {
+          "name": "$s13CameraDuoCore26RecordingSessionControllerV8warningsShyAA0D16GuardrailWarningOGvpfi",
+          "line": 312,
+          "hits": 15
+        },
+        {
+          "name": "$s13CameraDuoCore26RecordingSessionControllerV18lastElapsedSecondsSdvpfi",
+          "line": 313,
+          "hits": 15
+        },
+        {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV24accumulatedPausedSecondsSdvpfi",
-          "line": 311,
+          "line": 314,
           "hits": 15
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV21isZoomSpatialEligibleSbvg",
-          "line": 317,
-          "hits": 149
+          "line": 320,
+          "hits": 152
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV20isCapturingSpatial3DSbvg",
-          "line": 328,
-          "hits": 150
+          "line": 327,
+          "hits": 154
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV20isCapturingSpatial3DSbvgSbyKXEfu_",
-          "line": 329,
-          "hits": 149
+          "line": 331,
+          "hits": 145
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV7profile11calibration12capabilities23allowPortrait2DFallbackAcA21SpatialCaptureProfileV_AA017StereoCalibrationO0VAA18DeviceCapabilitiesVSbtcfC",
-          "line": 337,
+          "line": 339,
           "hits": 15
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV13selectProfileyyAA014SpatialCaptureH0VF",
-          "line": 345,
+          "line": 347,
           "hits": 47
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV17updateCalibrationyyAA06StereoH7ProfileVF",
-          "line": 351,
+          "line": 353,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV17updateOrientationyyAA06DeviceH0OF",
-          "line": 355,
+          "line": 357,
           "hits": 4
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV16updateZoomFactoryySdF",
-          "line": 360,
-          "hits": 5
+          "line": 362,
+          "hits": 8
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV18updateThermalLevel_3nowyAA0hI0O_SdtF",
-          "line": 364,
+          "line": 366,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV22updateAvailableStorageyys6UInt64VF",
-          "line": 374,
+          "line": 376,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0Sbvg",
-          "line": 388,
-          "hits": 86
+          "line": 390,
+          "hits": 88
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu_",
-          "line": 390,
+          "line": 392,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu0_",
-          "line": 398,
+          "line": 400,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu1_",
-          "line": 400,
+          "line": 402,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu2_",
-          "line": 400,
+          "line": 402,
           "hits": 0
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu3_",
-          "line": 405,
-          "hits": 13
+          "line": 407,
+          "hits": 15
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu4_",
-          "line": 407,
+          "line": 409,
           "hits": 65
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV05startD02atSbSd_tF",
-          "line": 413,
-          "hits": 6
+          "line": 415,
+          "hits": 8
+        },
+        {
+          "name": "$s13CameraDuoCore26RecordingSessionControllerV05startD02atSbSd_tFSbyKXEfu_",
+          "line": 420,
+          "hits": 7
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV05pauseD02atSbSd_tF",
-          "line": 424,
+          "line": 427,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV06resumeD02atSbSd_tF",
-          "line": 433,
+          "line": 436,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV04stopD02atS2d_tF",
-          "line": 442,
-          "hits": 6
+          "line": 445,
+          "hits": 8
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV17completeFinishingyyF",
-          "line": 457,
-          "hits": 4
+          "line": 462,
+          "hits": 6
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV4fail6reasonySS_tF",
-          "line": 463,
+          "line": 469,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV15resetAfterErroryyF",
-          "line": 467,
+          "line": 474,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV14elapsedSeconds2atS2d_tF",
-          "line": 474,
+          "line": 482,
           "hits": 6
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV22currentStorageEstimate2atAA0hI0VSd_tF",
-          "line": 485,
+          "line": 493,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV25reconcileRouteAndWarnings33_FE60904C934E0F8C7FAB03D7F84BE351LLyyF",
-          "line": 493,
-          "hits": 76
+          "line": 501,
+          "hits": 78
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV25reconcileRouteAndWarnings33_FE60904C934E0F8C7FAB03D7F84BE351LLyyFSbyKXEfu_",
-          "line": 497,
-          "hits": 13
+          "line": 505,
+          "hits": 14
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV25reconcileRouteAndWarnings33_FE60904C934E0F8C7FAB03D7F84BE351LLyyFSbyKXEfu_SbyKXEfu0_",
-          "line": 497,
-          "hits": 12
+          "line": 505,
+          "hits": 13
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV25reconcileRouteAndWarnings33_FE60904C934E0F8C7FAB03D7F84BE351LLyyFSbyKXEfu1_",
-          "line": 498,
+          "line": 506,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV25reconcileRouteAndWarnings33_FE60904C934E0F8C7FAB03D7F84BE351LLyyFSbyKXEfu2_",
-          "line": 513,
+          "line": 521,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV8isPausedSbvpfi",
-          "line": 539,
-          "hits": 1
-        },
-        {
-          "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV012pausePendingE4Sync33_FE60904C934E0F8C7FAB03D7F84BE351LLSbvpfi",
-          "line": 540,
-          "hits": 1
-        },
-        {
-          "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV23accumulatedPausedOffsetSdvpfi",
-          "line": 545,
-          "hits": 1
-        },
-        {
-          "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV9frameRateACSi_tcfC",
           "line": 547,
           "hits": 1
         },
         {
+          "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV012pausePendingE4Sync33_FE60904C934E0F8C7FAB03D7F84BE351LLSbvpfi",
+          "line": 548,
+          "hits": 1
+        },
+        {
+          "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV23accumulatedPausedOffsetSdvpfi",
+          "line": 553,
+          "hits": 1
+        },
+        {
+          "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV9frameRateACSi_tcfC",
+          "line": 555,
+          "hits": 1
+        },
+        {
           "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV5pauseyyF",
-          "line": 551,
+          "line": 559,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV6resumeyyF",
-          "line": 557,
+          "line": 565,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV12nextVideoPTS06forRawJ0SdSgSd_tF",
-          "line": 562,
+          "line": 570,
           "hits": 13
         },
         {
           "name": "$s13CameraDuoCore27PauseResumeTimelineAdjusterV12nextAudioPTS06forRawJ0SdSgSd_tF",
-          "line": 599,
+          "line": 607,
           "hits": 13
         }
       ],
-      "sourceCode": "import Foundation\n\n/// Physical device orientation for stereo baseline alignment.\npublic enum DeviceOrientation: String, Codable, Sendable {\n    case portrait\n    case portraitUpsideDown\n    case landscapeLeft\n    case landscapeRight\n\n    /// iPhone 15 Pro's Wide and Ultra-Wide lenses align horizontally only in landscape orientation.\n    public var isHorizontalStereoAligned: Bool {\n        self == .landscapeLeft || self == .landscapeRight\n    }\n\n    /// Corresponding `AVCaptureConnection.videoRotationAngle` (degrees clockwise) for back cameras.\n    public var backCameraVideoRotationAngle: Double {\n        switch self {\n        case .landscapeLeft: return 0\n        case .portrait: return 90\n        case .landscapeRight: return 180\n        case .portraitUpsideDown: return 270\n        }\n    }\n\n    /// Smooth SwiftUI HUD control icon rotation angle (degrees) when the iPhone camera preview\n    /// remains locked to a portrait window (Apple Native Camera & Spatialify UX).\n    public var portraitWindowHUDRotationDegrees: Double {\n        switch self {\n        case .portrait: return 0\n        case .landscapeLeft: return 90\n        case .landscapeRight: return -90\n        case .portraitUpsideDown: return 180\n        }\n    }\n}\n\n/// Normalized gravity vector sampled from CoreMotion accelerometer (`g` units).\npublic struct GravityVector: Equatable, Sendable {\n    public let x: Double\n    public let y: Double\n    public let z: Double\n\n    public init(x: Double, y: Double, z: Double) {\n        self.x = x\n        self.y = y\n        self.z = z\n    }\n}\n\n/// Deterministic multi-sensor orientation resolver that accurately detects physical landscape\n/// posture even when iOS Portrait Orientation Lock is enabled or the phone is tilted flat.\npublic enum OrientationResolver {\n    /// Maps `UIInterfaceOrientation` (which swaps left/right relative to `UIDeviceOrientation` on iOS)\n    /// into physical `DeviceOrientation` so `backCameraVideoRotationAngle` is never inverted 180° upside down.\n    public static func fromUIInterfaceOrientation(\n        isLandscapeLeft: Bool = false,\n        isLandscapeRight: Bool = false,\n        isPortrait: Bool = false,\n        isPortraitUpsideDown: Bool = false\n    ) -> DeviceOrientation? {\n        if isLandscapeRight { return .landscapeLeft }   // Dynamic Island left -> sensor native 0°\n        if isLandscapeLeft { return .landscapeRight }   // Dynamic Island right -> sensor 180°\n        if isPortrait { return .portrait }              // 90°\n        if isPortraitUpsideDown { return .portraitUpsideDown } // 270°\n        return nil\n    }\n\n    public static func resolve(\n        gravity: GravityVector? = nil,\n        interfaceOrientation: DeviceOrientation? = nil,\n        viewportIsLandscape: Bool = false,\n        deviceOrientation: DeviceOrientation? = nil,\n        previous: DeviceOrientation = .landscapeLeft\n    ) -> DeviceOrientation {\n        // 1. If the iOS window scene or SwiftUI viewport is already laid out in landscape,\n        //    trust that immediately so recording is never falsely blocked.\n        if let iface = interfaceOrientation, iface.isHorizontalStereoAligned {\n            return iface\n        }\n        if viewportIsLandscape {\n            if let dev = deviceOrientation, dev.isHorizontalStereoAligned {\n                return dev\n            }\n            return previous.isHorizontalStereoAligned ? previous : .landscapeLeft\n        }\n\n        // 2. Physical accelerometer gravity vector — works even when Portrait Orientation Lock is ON!\n        if let g = gravity {\n            if abs(g.z) < 0.85 {\n                if abs(g.x) >= 0.42 && abs(g.x) >= abs(g.y) {\n                    return g.x < 0 ? .landscapeLeft : .landscapeRight\n                }\n                if abs(g.y) >= 0.55 && abs(g.y) > abs(g.x) {\n                    return g.y > 0 ? .portraitUpsideDown : .portrait\n                }\n            } else {\n                // Held flat (tabletop / overhead): preserve last orientation rather than flipping.\n                return previous\n            }\n        }\n\n        // 3. Explicit UIDeviceOrientation signal (when available and non-flat/non-unknown).\n        if let dev = deviceOrientation {\n            return dev\n        }\n\n        // 4. Interface orientation fallback if known, otherwise preserve previous.\n        return interfaceOrientation ?? previous\n    }\n}\n\n/// Real-time optical spirit-level reading mirroring Apple's native iPhone Camera horizon level.\npublic struct HorizonLevelReading: Equatable, Sendable {\n    /// Roll tilt away from true horizontal in degrees (`-45...45`). Zero means perfectly level.\n    public let rollDegrees: Double\n    /// True when within ±1.0° of perfect horizontal alignment (snaps to yellow + haptic tick).\n    public let isLevel: Bool\n    /// True when phone is held flat pointing straight down/up (`|gravity.z| >= 0.85`).\n    public let isTopDownFlat: Bool\n    /// Normalized X/Y offset (`-1...1`) for the twin-crosshair top-down level indicator.\n    public let topDownOffsetX: Double\n    public let topDownOffsetY: Double\n\n    public init(\n        rollDegrees: Double = 0,\n        isLevel: Bool = true,\n        isTopDownFlat: Bool = false,\n        topDownOffsetX: Double = 0,\n        topDownOffsetY: Double = 0\n    ) {\n        self.rollDegrees = rollDegrees\n        self.isLevel = isLevel\n        self.isTopDownFlat = isTopDownFlat\n        self.topDownOffsetX = topDownOffsetX\n        self.topDownOffsetY = topDownOffsetY\n    }\n\n    public static let level = HorizonLevelReading()\n\n    public static func compute(\n        gravity: GravityVector,\n        orientation: DeviceOrientation\n    ) -> HorizonLevelReading {\n        let isFlat = abs(gravity.z) >= 0.85\n        if isFlat {\n            let ox = min(max(gravity.x * 2.5, -1.0), 1.0)\n            let oy = min(max(gravity.y * 2.5, -1.0), 1.0)\n            let flatLevel = hypot(gravity.x, gravity.y) <= 0.035\n            return HorizonLevelReading(\n                rollDegrees: 0,\n                isLevel: flatLevel,\n                isTopDownFlat: true,\n                topDownOffsetX: ox,\n                topDownOffsetY: oy\n            )\n        }\n\n        // Compute roll relative to the active UI/device orientation so 0° is always level.\n        let angleRad: Double\n        switch orientation {\n        case .landscapeLeft:\n            // Gravity points along -x when level in landscapeLeft\n            angleRad = atan2(gravity.y, -gravity.x)\n        case .landscapeRight:\n            // Gravity points along +x when level in landscapeRight\n            angleRad = atan2(-gravity.y, gravity.x)\n        case .portrait:\n            // Gravity points along -y when level in portrait\n            angleRad = atan2(gravity.x, -gravity.y)\n        case .portraitUpsideDown:\n            angleRad = atan2(-gravity.x, gravity.y)\n        }\n\n        let deg = min(max(angleRad * 180.0 / .pi, -45.0), 45.0)\n        return HorizonLevelReading(\n            rollDegrees: deg,\n            isLevel: abs(deg) <= 1.0,\n            isTopDownFlat: false,\n            topDownOffsetX: 0,\n            topDownOffsetY: 0\n        )\n    }\n}\n\n/// Thermal state abstraction mirroring `ProcessInfo.ThermalState`.\npublic enum ThermalLevel: Int, Comparable, Codable, Sendable {\n    case nominal = 0\n    case fair = 1\n    case serious = 2\n    case critical = 3\n\n    public static func < (lhs: ThermalLevel, rhs: ThermalLevel) -> Bool {\n        lhs.rawValue < rhs.rawValue\n    }\n\n    public var label: String {\n        switch self {\n        case .nominal: return \"Nominal\"\n        case .fair: return \"Warm\"\n        case .serious: return \"Hot\"\n        case .critical: return \"Critical\"\n        }\n    }\n}\n\n/// Hardware & OS capabilities probed from the device.\npublic struct DeviceCapabilities: Equatable, Sendable {\n    public let iosMajorVersion: Int\n    public let supportsMultiCam: Bool\n    public let supportsMVHEVCHardwareEncode: Bool\n    public let supportsNativeSpatialAPI: Bool\n    public let availableStorageBytes: UInt64\n\n    public init(\n        iosMajorVersion: Int,\n        supportsMultiCam: Bool,\n        supportsMVHEVCHardwareEncode: Bool,\n        supportsNativeSpatialAPI: Bool,\n        availableStorageBytes: UInt64\n    ) {\n        self.iosMajorVersion = iosMajorVersion\n        self.supportsMultiCam = supportsMultiCam\n        self.supportsMVHEVCHardwareEncode = supportsMVHEVCHardwareEncode\n        self.supportsNativeSpatialAPI = supportsNativeSpatialAPI\n        self.availableStorageBytes = availableStorageBytes\n    }\n\n    public static let iPhone15ProIOS18 = DeviceCapabilities(\n        iosMajorVersion: 18,\n        supportsMultiCam: true,\n        supportsMVHEVCHardwareEncode: true,\n        supportsNativeSpatialAPI: true,\n        availableStorageBytes: 64_000_000_000\n    )\n\n    public static let iPhone15ProIOS17 = DeviceCapabilities(\n        iosMajorVersion: 17,\n        supportsMultiCam: true,\n        supportsMVHEVCHardwareEncode: true,\n        supportsNativeSpatialAPI: false,\n        availableStorageBytes: 64_000_000_000\n    )\n}\n\n/// Actionable warnings surfaced to the HUD.\npublic enum RecordingGuardrailWarning: String, Equatable, Hashable, Sendable {\n    case portraitOrientationBlocked\n    case thermalWarning\n    case thermalCriticalStop\n    case lowStorageWarning\n    case routeAFallbackToRouteB\n    case mvhevcUnsupported\n    case multiCamUnsupported\n\n    public var message: String {\n        switch self {\n        case .portraitOrientationBlocked:\n            return \"Rotate iPhone to landscape for horizontal stereo baseline.\"\n        case .thermalWarning:\n            return \"Device is warm. Consider keeping 4K HDR clips under 5 minutes.\"\n        case .thermalCriticalStop:\n            return \"Thermal limit reached — recording stopped to protect hardware.\"\n        case .lowStorageWarning:\n            return \"Less than 2 minutes of recording storage remaining.\"\n        case .routeAFallbackToRouteB:\n            return \"Route A requires iOS 18+. Switched automatically to Route B Multi-Cam.\"\n        case .mvhevcUnsupported:\n            return \"Hardware MV-HEVC encoding is unavailable on this device.\"\n        case .multiCamUnsupported:\n            return \"Simultaneous dual-camera capture is unavailable on this device.\"\n        }\n    }\n}\n\n/// Lifecycle phases of a spatial video capture session.\npublic enum RecordingPhase: Equatable, Sendable {\n    case idle\n    case preparing\n    case recording(startedAt: TimeInterval)\n    case paused(startedAt: TimeInterval, pausedAt: TimeInterval)\n    case finishing\n    case failed(String)\n\n    public var isRecording: Bool {\n        if case .recording = self { return true }\n        return false\n    }\n\n    public var isPaused: Bool {\n        if case .paused = self { return true }\n        return false\n    }\n\n    /// True whenever a recording session is open (either actively writing frames or paused).\n    public var isRecordingOrPaused: Bool {\n        isRecording || isPaused\n    }\n}\n\n/// Pure-Swift deterministic state machine coordinating spatial capture guardrails and telemetry.\npublic struct RecordingSessionController: Equatable, Sendable {\n    public private(set) var phase: RecordingPhase = .idle\n    public private(set) var activeProfile: SpatialCaptureProfile\n    public private(set) var calibration: StereoCalibrationProfile\n    public private(set) var orientation: DeviceOrientation = .landscapeLeft\n    public private(set) var zoomFactor: Double = 1.0\n    public private(set) var thermalLevel: ThermalLevel = .nominal\n    public private(set) var capabilities: DeviceCapabilities\n    public private(set) var warnings: Set<RecordingGuardrailWarning> = []\n    public private(set) var lastElapsedSeconds: TimeInterval = 0\n    public private(set) var accumulatedPausedSeconds: TimeInterval = 0\n    public var allowPortrait2DFallback: Bool\n\n    /// True when the active zoom factor is eligible for dual-lens stereo 3D Spatial capture:\n    /// - Route A (Apple Native Dual-Wide): `1.0×` only (zooming to `0.5× / 2× / 3×` switches seamlessly to 2D).\n    /// - Route B (Multi-Cam Wide + Ultra-Wide): `>= 1.0×` (`1×–3×` stereo 3D; `0.5×` Ultra-Wide is 2D).\n    public var isZoomSpatialEligible: Bool {\n        switch activeProfile.route {\n        case .routeANativeAPI:\n            return abs(zoomFactor - 1.0) <= 0.02\n        case .routeBCustomMultiCam:\n            return zoomFactor >= 0.99\n        }\n    }\n\n    /// True when held horizontally (Landscape stereo baseline) at a stereo-eligible zoom factor to capture\n    /// true 3D Spatial Video/Photo; False in Portrait OR when zoomed away from Spatial focal lengths (2D fallback).\n    public var isCapturingSpatial3D: Bool {\n        orientation.isHorizontalStereoAligned && isZoomSpatialEligible\n    }\n\n    public init(\n        profile: SpatialCaptureProfile = .routeB4K30HDR,\n        calibration: StereoCalibrationProfile = .iPhone15ProDefault,\n        capabilities: DeviceCapabilities = .iPhone15ProIOS18,\n        allowPortrait2DFallback: Bool = true\n    ) {\n        self.activeProfile = profile\n        self.calibration = calibration\n        self.capabilities = capabilities\n        self.allowPortrait2DFallback = allowPortrait2DFallback\n        reconcileRouteAndWarnings()\n    }\n\n    public mutating func selectProfile(_ profile: SpatialCaptureProfile) {\n        guard !phase.isRecordingOrPaused else { return }\n        activeProfile = profile\n        reconcileRouteAndWarnings()\n    }\n\n    public mutating func updateCalibration(_ calibration: StereoCalibrationProfile) {\n        self.calibration = calibration\n    }\n\n    public mutating func updateOrientation(_ orientation: DeviceOrientation) {\n        self.orientation = orientation\n        reconcileRouteAndWarnings()\n    }\n\n    public mutating func updateZoomFactor(_ zoom: Double) {\n        self.zoomFactor = zoom\n    }\n\n    public mutating func updateThermalLevel(_ level: ThermalLevel, now: TimeInterval = 0) {\n        self.thermalLevel = level\n        reconcileRouteAndWarnings()\n        // Match Apple Native Camera: warn & reduce thermal load on `.critical`, NEVER hard-block or\n        // forcibly abort the user's take (iOS itself handles true hardware thermal shutdown if ever needed).\n        if level == .critical {\n            warnings.insert(.thermalCriticalStop)\n        }\n    }\n\n    public mutating func updateAvailableStorage(_ bytes: UInt64) {\n        capabilities = DeviceCapabilities(\n            iosMajorVersion: capabilities.iosMajorVersion,\n            supportsMultiCam: capabilities.supportsMultiCam,\n            supportsMVHEVCHardwareEncode: capabilities.supportsMVHEVCHardwareEncode,\n            supportsNativeSpatialAPI: capabilities.supportsNativeSpatialAPI,\n            availableStorageBytes: bytes\n        )\n        reconcileRouteAndWarnings()\n    }\n\n    /// Evaluates whether recording can safely begin right now.\n    /// In Landscape, records true 3D Spatial MV-HEVC; in Portrait (when `allowPortrait2DFallback` is true),\n    /// seamlessly captures standard 2D Video without blocking the shutter.\n    public var canStartRecording: Bool {\n        guard phase == .idle else { return false }\n        guard orientation.isHorizontalStereoAligned || allowPortrait2DFallback else { return false }\n        let estimate = StorageEstimator.estimate(\n            profile: activeProfile,\n            durationSeconds: 10,\n            availableStorageBytes: capabilities.availableStorageBytes\n        )\n        guard estimate.maxMinutesForAvailableStorage > 0.25 else { return false }\n\n        if !orientation.isHorizontalStereoAligned && allowPortrait2DFallback {\n            // Standard 2D Portrait video only needs a camera & storage (does not require MV-HEVC stereo)\n            return capabilities.supportsMultiCam || capabilities.supportsNativeSpatialAPI || capabilities.iosMajorVersion >= 17\n        }\n\n        switch activeProfile.route {\n        case .routeANativeAPI:\n            return capabilities.supportsNativeSpatialAPI && capabilities.iosMajorVersion >= 18\n        case .routeBCustomMultiCam:\n            return capabilities.supportsMultiCam && capabilities.supportsMVHEVCHardwareEncode\n        }\n    }\n\n    /// Attempts to begin recording at timestamp `now`.\n    @discardableResult\n    public mutating func startRecording(at now: TimeInterval) -> Bool {\n        reconcileRouteAndWarnings()\n        guard canStartRecording else { return false }\n        lastElapsedSeconds = 0\n        accumulatedPausedSeconds = 0\n        phase = .recording(startedAt: now)\n        return true\n    }\n\n    /// Pauses an active recording without closing the `.mov` file, freezing elapsed duration.\n    @discardableResult\n    public mutating func pauseRecording(at now: TimeInterval) -> Bool {\n        guard case .recording(let startedAt) = phase else { return false }\n        lastElapsedSeconds = max(0, now - startedAt - accumulatedPausedSeconds)\n        phase = .paused(startedAt: startedAt, pausedAt: now)\n        return true\n    }\n\n    /// Resumes a paused recording, accumulating the paused gap so elapsed time stays continuous.\n    @discardableResult\n    public mutating func resumeRecording(at now: TimeInterval) -> Bool {\n        guard case .paused(let startedAt, let pausedAt) = phase else { return false }\n        accumulatedPausedSeconds += max(0, now - pausedAt)\n        phase = .recording(startedAt: startedAt)\n        return true\n    }\n\n    /// Transitions an active or paused recording into `.finishing` and records elapsed duration.\n    @discardableResult\n    public mutating func stopRecording(at now: TimeInterval) -> TimeInterval {\n        switch phase {\n        case .recording(let startedAt):\n            lastElapsedSeconds = max(0, now - startedAt - accumulatedPausedSeconds)\n            phase = .finishing\n            return lastElapsedSeconds\n        case .paused(let startedAt, let pausedAt):\n            lastElapsedSeconds = max(0, pausedAt - startedAt - accumulatedPausedSeconds)\n            phase = .finishing\n            return lastElapsedSeconds\n        default:\n            return lastElapsedSeconds\n        }\n    }\n\n    public mutating func completeFinishing() {\n        if phase == .finishing {\n            phase = .idle\n        }\n    }\n\n    public mutating func fail(reason: String) {\n        phase = .failed(reason)\n    }\n\n    public mutating func resetAfterError() {\n        if case .failed = phase {\n            phase = .idle\n            reconcileRouteAndWarnings()\n        }\n    }\n\n    public func elapsedSeconds(at now: TimeInterval) -> TimeInterval {\n        switch phase {\n        case .recording(let startedAt):\n            return max(0, now - startedAt - accumulatedPausedSeconds)\n        case .paused(let startedAt, let pausedAt):\n            return max(0, pausedAt - startedAt - accumulatedPausedSeconds)\n        default:\n            return lastElapsedSeconds\n        }\n    }\n\n    public func currentStorageEstimate(at now: TimeInterval) -> StorageEstimate {\n        StorageEstimator.estimate(\n            profile: activeProfile,\n            durationSeconds: elapsedSeconds(at: now),\n            availableStorageBytes: capabilities.availableStorageBytes\n        )\n    }\n\n    private mutating func reconcileRouteAndWarnings() {\n        warnings.removeAll()\n\n        if activeProfile.route == .routeANativeAPI &&\n            (!capabilities.supportsNativeSpatialAPI || capabilities.iosMajorVersion < 18) {\n            if capabilities.supportsMultiCam && capabilities.supportsMVHEVCHardwareEncode {\n                activeProfile = .routeB4K30HDR\n                warnings.insert(.routeAFallbackToRouteB)\n            }\n        }\n\n        if activeProfile.route == .routeBCustomMultiCam {\n            if !capabilities.supportsMultiCam {\n                warnings.insert(.multiCamUnsupported)\n            }\n            if !capabilities.supportsMVHEVCHardwareEncode {\n                warnings.insert(.mvhevcUnsupported)\n            }\n        }\n\n        if !orientation.isHorizontalStereoAligned && !allowPortrait2DFallback {\n            warnings.insert(.portraitOrientationBlocked)\n        }\n\n        if thermalLevel == .serious {\n            warnings.insert(.thermalWarning)\n        } else if thermalLevel == .critical {\n            warnings.insert(.thermalCriticalStop)\n        }\n\n        let est = StorageEstimator.estimate(\n            profile: activeProfile,\n            durationSeconds: 0,\n            availableStorageBytes: capabilities.availableStorageBytes\n        )\n        if est.maxMinutesForAvailableStorage < 2.0 {\n            warnings.insert(.lowStorageWarning)\n        }\n    }\n}\n\n/// Pure-Swift deterministic video/audio timestamp offset calculator across Pause -> Resume cycles.\n/// Guarantees strictly increasing video and audio PTS so `AVAssetWriter` NEVER fails with duplicate PTS\n/// (`-11800 / -16364`) even after multiple pause/photo/resume cycles.\npublic struct PauseResumeTimelineAdjuster: Sendable, Equatable {\n    public let nominalFrameDurationSeconds: Double\n    public private(set) var isPaused: Bool = false\n    private var pausePendingResumeSync: Bool = false\n    public private(set) var sessionStartPTS: Double?\n    public private(set) var lastRawVideoPTS: Double?\n    public private(set) var lastAppendedVideoPTS: Double?\n    public private(set) var lastAppendedAudioPTS: Double?\n    public private(set) var accumulatedPausedOffset: Double = 0\n\n    public init(frameRate: Int) {\n        self.nominalFrameDurationSeconds = 1.0 / Double(max(1, frameRate))\n    }\n\n    public mutating func pause() {\n        guard !isPaused else { return }\n        isPaused = true\n        pausePendingResumeSync = true\n    }\n\n    public mutating func resume() {\n        isPaused = false\n    }\n\n    /// Returns the strictly increasing adjusted video PTS to append, or `nil` if paused / duplicate raw frame.\n    public mutating func nextVideoPTS(forRawPTS rawPTS: Double) -> Double? {\n        guard rawPTS.isFinite else { return nil }\n        if isPaused {\n            pausePendingResumeSync = true\n            return nil\n        }\n        if let lastRaw = lastRawVideoPTS, rawPTS <= lastRaw {\n            return nil\n        }\n        if pausePendingResumeSync {\n            if let lastAppended = lastAppendedVideoPTS {\n                let desiredNext = lastAppended + nominalFrameDurationSeconds\n                let newOffset = rawPTS - desiredNext\n                if newOffset > accumulatedPausedOffset {\n                    accumulatedPausedOffset = newOffset\n                }\n            }\n            pausePendingResumeSync = false\n        }\n        var adjusted = rawPTS - accumulatedPausedOffset\n        if let lastAppended = lastAppendedVideoPTS, adjusted <= lastAppended {\n            let bumped = lastAppended + nominalFrameDurationSeconds\n            let extraOffset = rawPTS - bumped\n            if extraOffset > accumulatedPausedOffset {\n                accumulatedPausedOffset = extraOffset\n            }\n            adjusted = bumped\n        }\n        if sessionStartPTS == nil {\n            sessionStartPTS = adjusted\n        }\n        lastRawVideoPTS = rawPTS\n        lastAppendedVideoPTS = adjusted\n        return adjusted\n    }\n\n    /// Returns the strictly increasing adjusted audio PTS to append, or `nil` if paused / before session start / overlapping.\n    public mutating func nextAudioPTS(forRawPTS rawPTS: Double) -> Double? {\n        guard rawPTS.isFinite,\n              let sessionStart = sessionStartPTS,\n              !isPaused,\n              !pausePendingResumeSync\n        else {\n            return nil\n        }\n        let shifted = rawPTS - accumulatedPausedOffset\n        guard shifted >= sessionStart else { return nil }\n        if let lastAudio = lastAppendedAudioPTS, shifted <= lastAudio {\n            return nil\n        }\n        lastAppendedAudioPTS = shifted\n        return shifted\n    }\n}\n"
+      "sourceCode": "import Foundation\n\n/// Physical device orientation for stereo baseline alignment.\npublic enum DeviceOrientation: String, Codable, Sendable {\n    case portrait\n    case portraitUpsideDown\n    case landscapeLeft\n    case landscapeRight\n\n    /// iPhone 15 Pro's Wide and Ultra-Wide lenses align horizontally only in landscape orientation.\n    public var isHorizontalStereoAligned: Bool {\n        self == .landscapeLeft || self == .landscapeRight\n    }\n\n    /// Corresponding `AVCaptureConnection.videoRotationAngle` (degrees clockwise) for back cameras.\n    public var backCameraVideoRotationAngle: Double {\n        switch self {\n        case .landscapeLeft: return 0\n        case .portrait: return 90\n        case .landscapeRight: return 180\n        case .portraitUpsideDown: return 270\n        }\n    }\n\n    /// Smooth SwiftUI HUD control icon rotation angle (degrees) when the iPhone camera preview\n    /// remains locked to a portrait window (Apple Native Camera & Spatialify UX).\n    public var portraitWindowHUDRotationDegrees: Double {\n        switch self {\n        case .portrait: return 0\n        case .landscapeLeft: return 90\n        case .landscapeRight: return -90\n        case .portraitUpsideDown: return 180\n        }\n    }\n}\n\n/// Normalized gravity vector sampled from CoreMotion accelerometer (`g` units).\npublic struct GravityVector: Equatable, Sendable {\n    public let x: Double\n    public let y: Double\n    public let z: Double\n\n    public init(x: Double, y: Double, z: Double) {\n        self.x = x\n        self.y = y\n        self.z = z\n    }\n}\n\n/// Deterministic multi-sensor orientation resolver that accurately detects physical landscape\n/// posture even when iOS Portrait Orientation Lock is enabled or the phone is tilted flat.\npublic enum OrientationResolver {\n    /// Maps `UIInterfaceOrientation` (which swaps left/right relative to `UIDeviceOrientation` on iOS)\n    /// into physical `DeviceOrientation` so `backCameraVideoRotationAngle` is never inverted 180° upside down.\n    public static func fromUIInterfaceOrientation(\n        isLandscapeLeft: Bool = false,\n        isLandscapeRight: Bool = false,\n        isPortrait: Bool = false,\n        isPortraitUpsideDown: Bool = false\n    ) -> DeviceOrientation? {\n        if isLandscapeRight { return .landscapeLeft }   // Dynamic Island left -> sensor native 0°\n        if isLandscapeLeft { return .landscapeRight }   // Dynamic Island right -> sensor 180°\n        if isPortrait { return .portrait }              // 90°\n        if isPortraitUpsideDown { return .portraitUpsideDown } // 270°\n        return nil\n    }\n\n    public static func resolve(\n        gravity: GravityVector? = nil,\n        interfaceOrientation: DeviceOrientation? = nil,\n        viewportIsLandscape: Bool = false,\n        deviceOrientation: DeviceOrientation? = nil,\n        previous: DeviceOrientation = .landscapeLeft\n    ) -> DeviceOrientation {\n        // 1. If the iOS window scene or SwiftUI viewport is already laid out in landscape,\n        //    trust that immediately so recording is never falsely blocked.\n        if let iface = interfaceOrientation, iface.isHorizontalStereoAligned {\n            return iface\n        }\n        if viewportIsLandscape {\n            if let dev = deviceOrientation, dev.isHorizontalStereoAligned {\n                return dev\n            }\n            return previous.isHorizontalStereoAligned ? previous : .landscapeLeft\n        }\n\n        // 2. Physical accelerometer gravity vector — works even when Portrait Orientation Lock is ON!\n        if let g = gravity {\n            if abs(g.z) < 0.85 {\n                if abs(g.x) >= 0.42 && abs(g.x) >= abs(g.y) {\n                    return g.x < 0 ? .landscapeLeft : .landscapeRight\n                }\n                if abs(g.y) >= 0.55 && abs(g.y) > abs(g.x) {\n                    return g.y > 0 ? .portraitUpsideDown : .portrait\n                }\n            } else {\n                // Held flat (tabletop / overhead): preserve last orientation rather than flipping.\n                return previous\n            }\n        }\n\n        // 3. Explicit UIDeviceOrientation signal (when available and non-flat/non-unknown).\n        if let dev = deviceOrientation {\n            return dev\n        }\n\n        // 4. Interface orientation fallback if known, otherwise preserve previous.\n        return interfaceOrientation ?? previous\n    }\n}\n\n/// Real-time optical spirit-level reading mirroring Apple's native iPhone Camera horizon level.\npublic struct HorizonLevelReading: Equatable, Sendable {\n    /// Roll tilt away from true horizontal in degrees (`-45...45`). Zero means perfectly level.\n    public let rollDegrees: Double\n    /// True when within ±1.0° of perfect horizontal alignment (snaps to yellow + haptic tick).\n    public let isLevel: Bool\n    /// True when phone is held flat pointing straight down/up (`|gravity.z| >= 0.85`).\n    public let isTopDownFlat: Bool\n    /// Normalized X/Y offset (`-1...1`) for the twin-crosshair top-down level indicator.\n    public let topDownOffsetX: Double\n    public let topDownOffsetY: Double\n\n    public init(\n        rollDegrees: Double = 0,\n        isLevel: Bool = true,\n        isTopDownFlat: Bool = false,\n        topDownOffsetX: Double = 0,\n        topDownOffsetY: Double = 0\n    ) {\n        self.rollDegrees = rollDegrees\n        self.isLevel = isLevel\n        self.isTopDownFlat = isTopDownFlat\n        self.topDownOffsetX = topDownOffsetX\n        self.topDownOffsetY = topDownOffsetY\n    }\n\n    public static let level = HorizonLevelReading()\n\n    public static func compute(\n        gravity: GravityVector,\n        orientation: DeviceOrientation\n    ) -> HorizonLevelReading {\n        let isFlat = abs(gravity.z) >= 0.85\n        if isFlat {\n            let ox = min(max(gravity.x * 2.5, -1.0), 1.0)\n            let oy = min(max(gravity.y * 2.5, -1.0), 1.0)\n            let flatLevel = hypot(gravity.x, gravity.y) <= 0.035\n            return HorizonLevelReading(\n                rollDegrees: 0,\n                isLevel: flatLevel,\n                isTopDownFlat: true,\n                topDownOffsetX: ox,\n                topDownOffsetY: oy\n            )\n        }\n\n        // Compute roll relative to the active UI/device orientation so 0° is always level.\n        let angleRad: Double\n        switch orientation {\n        case .landscapeLeft:\n            // Gravity points along -x when level in landscapeLeft\n            angleRad = atan2(gravity.y, -gravity.x)\n        case .landscapeRight:\n            // Gravity points along +x when level in landscapeRight\n            angleRad = atan2(-gravity.y, gravity.x)\n        case .portrait:\n            // Gravity points along -y when level in portrait\n            angleRad = atan2(gravity.x, -gravity.y)\n        case .portraitUpsideDown:\n            angleRad = atan2(-gravity.x, gravity.y)\n        }\n\n        let deg = min(max(angleRad * 180.0 / .pi, -45.0), 45.0)\n        return HorizonLevelReading(\n            rollDegrees: deg,\n            isLevel: abs(deg) <= 1.0,\n            isTopDownFlat: false,\n            topDownOffsetX: 0,\n            topDownOffsetY: 0\n        )\n    }\n}\n\n/// Thermal state abstraction mirroring `ProcessInfo.ThermalState`.\npublic enum ThermalLevel: Int, Comparable, Codable, Sendable {\n    case nominal = 0\n    case fair = 1\n    case serious = 2\n    case critical = 3\n\n    public static func < (lhs: ThermalLevel, rhs: ThermalLevel) -> Bool {\n        lhs.rawValue < rhs.rawValue\n    }\n\n    public var label: String {\n        switch self {\n        case .nominal: return \"Nominal\"\n        case .fair: return \"Warm\"\n        case .serious: return \"Hot\"\n        case .critical: return \"Critical\"\n        }\n    }\n}\n\n/// Hardware & OS capabilities probed from the device.\npublic struct DeviceCapabilities: Equatable, Sendable {\n    public let iosMajorVersion: Int\n    public let supportsMultiCam: Bool\n    public let supportsMVHEVCHardwareEncode: Bool\n    public let supportsNativeSpatialAPI: Bool\n    public let availableStorageBytes: UInt64\n\n    public init(\n        iosMajorVersion: Int,\n        supportsMultiCam: Bool,\n        supportsMVHEVCHardwareEncode: Bool,\n        supportsNativeSpatialAPI: Bool,\n        availableStorageBytes: UInt64\n    ) {\n        self.iosMajorVersion = iosMajorVersion\n        self.supportsMultiCam = supportsMultiCam\n        self.supportsMVHEVCHardwareEncode = supportsMVHEVCHardwareEncode\n        self.supportsNativeSpatialAPI = supportsNativeSpatialAPI\n        self.availableStorageBytes = availableStorageBytes\n    }\n\n    public static let iPhone15ProIOS18 = DeviceCapabilities(\n        iosMajorVersion: 18,\n        supportsMultiCam: true,\n        supportsMVHEVCHardwareEncode: true,\n        supportsNativeSpatialAPI: true,\n        availableStorageBytes: 64_000_000_000\n    )\n\n    public static let iPhone15ProIOS17 = DeviceCapabilities(\n        iosMajorVersion: 17,\n        supportsMultiCam: true,\n        supportsMVHEVCHardwareEncode: true,\n        supportsNativeSpatialAPI: false,\n        availableStorageBytes: 64_000_000_000\n    )\n}\n\n/// Actionable warnings surfaced to the HUD.\npublic enum RecordingGuardrailWarning: String, Equatable, Hashable, Sendable {\n    case portraitOrientationBlocked\n    case thermalWarning\n    case thermalCriticalStop\n    case lowStorageWarning\n    case routeAFallbackToRouteB\n    case mvhevcUnsupported\n    case multiCamUnsupported\n\n    public var message: String {\n        switch self {\n        case .portraitOrientationBlocked:\n            return \"Rotate iPhone to landscape for horizontal stereo baseline.\"\n        case .thermalWarning:\n            return \"Device is warm. Consider keeping 4K HDR clips under 5 minutes.\"\n        case .thermalCriticalStop:\n            return \"Thermal limit reached — recording stopped to protect hardware.\"\n        case .lowStorageWarning:\n            return \"Less than 2 minutes of recording storage remaining.\"\n        case .routeAFallbackToRouteB:\n            return \"Route A requires iOS 18+. Switched automatically to Route B Multi-Cam.\"\n        case .mvhevcUnsupported:\n            return \"Hardware MV-HEVC encoding is unavailable on this device.\"\n        case .multiCamUnsupported:\n            return \"Simultaneous dual-camera capture is unavailable on this device.\"\n        }\n    }\n}\n\n/// Lifecycle phases of a spatial video capture session.\npublic enum RecordingPhase: Equatable, Sendable {\n    case idle\n    case preparing\n    case recording(startedAt: TimeInterval)\n    case paused(startedAt: TimeInterval, pausedAt: TimeInterval)\n    case finishing\n    case failed(String)\n\n    public var isRecording: Bool {\n        if case .recording = self { return true }\n        return false\n    }\n\n    public var isPaused: Bool {\n        if case .paused = self { return true }\n        return false\n    }\n\n    /// True whenever a recording session is open (either actively writing frames or paused).\n    public var isRecordingOrPaused: Bool {\n        isRecording || isPaused\n    }\n}\n\n/// Pure-Swift deterministic state machine coordinating spatial capture guardrails and telemetry.\npublic struct RecordingSessionController: Equatable, Sendable {\n    public private(set) var phase: RecordingPhase = .idle\n    public private(set) var activeProfile: SpatialCaptureProfile\n    public private(set) var calibration: StereoCalibrationProfile\n    public private(set) var orientation: DeviceOrientation = .landscapeLeft\n    public private(set) var zoomFactor: Double = 1.0\n    /// Latched at `startRecording()` so a 2D recording started at e.g. 2× never flips to 3D or locks zoom\n    /// if the user zooms through 1× down to 0.5× mid-recording!\n    public private(set) var activeRecordingIsSpatial3D: Bool?\n    public private(set) var thermalLevel: ThermalLevel = .nominal\n    public private(set) var capabilities: DeviceCapabilities\n    public private(set) var warnings: Set<RecordingGuardrailWarning> = []\n    public private(set) var lastElapsedSeconds: TimeInterval = 0\n    public private(set) var accumulatedPausedSeconds: TimeInterval = 0\n    public var allowPortrait2DFallback: Bool\n\n    /// True when the active zoom factor is at native `1.0×` stereo baseline:\n    /// Landscape at `1.0×` captures 3D Spatial Video/Photo; zooming to `0.5× / 2× / 3×`\n    /// seamlessly switches to 2D on both Route A and Route B.\n    public var isZoomSpatialEligible: Bool {\n        abs(zoomFactor - 1.0) <= 0.02\n    }\n\n    /// True when held horizontally (Landscape stereo baseline) at a stereo-eligible zoom factor to capture\n    /// true 3D Spatial Video/Photo; False in Portrait OR when zoomed away from Spatial focal lengths (2D fallback).\n    /// While actively recording/paused, preserves the latched 2D/3D mode of the in-progress clip.\n    public var isCapturingSpatial3D: Bool {\n        if phase.isRecordingOrPaused, let latched = activeRecordingIsSpatial3D {\n            return latched\n        }\n        return orientation.isHorizontalStereoAligned && isZoomSpatialEligible\n    }\n\n    public init(\n        profile: SpatialCaptureProfile = .routeB4K30HDR,\n        calibration: StereoCalibrationProfile = .iPhone15ProDefault,\n        capabilities: DeviceCapabilities = .iPhone15ProIOS18,\n        allowPortrait2DFallback: Bool = true\n    ) {\n        self.activeProfile = profile\n        self.calibration = calibration\n        self.capabilities = capabilities\n        self.allowPortrait2DFallback = allowPortrait2DFallback\n        reconcileRouteAndWarnings()\n    }\n\n    public mutating func selectProfile(_ profile: SpatialCaptureProfile) {\n        guard !phase.isRecordingOrPaused else { return }\n        activeProfile = profile\n        reconcileRouteAndWarnings()\n    }\n\n    public mutating func updateCalibration(_ calibration: StereoCalibrationProfile) {\n        self.calibration = calibration\n    }\n\n    public mutating func updateOrientation(_ orientation: DeviceOrientation) {\n        self.orientation = orientation\n        reconcileRouteAndWarnings()\n    }\n\n    public mutating func updateZoomFactor(_ zoom: Double) {\n        self.zoomFactor = zoom\n    }\n\n    public mutating func updateThermalLevel(_ level: ThermalLevel, now: TimeInterval = 0) {\n        self.thermalLevel = level\n        reconcileRouteAndWarnings()\n        // Match Apple Native Camera: warn & reduce thermal load on `.critical`, NEVER hard-block or\n        // forcibly abort the user's take (iOS itself handles true hardware thermal shutdown if ever needed).\n        if level == .critical {\n            warnings.insert(.thermalCriticalStop)\n        }\n    }\n\n    public mutating func updateAvailableStorage(_ bytes: UInt64) {\n        capabilities = DeviceCapabilities(\n            iosMajorVersion: capabilities.iosMajorVersion,\n            supportsMultiCam: capabilities.supportsMultiCam,\n            supportsMVHEVCHardwareEncode: capabilities.supportsMVHEVCHardwareEncode,\n            supportsNativeSpatialAPI: capabilities.supportsNativeSpatialAPI,\n            availableStorageBytes: bytes\n        )\n        reconcileRouteAndWarnings()\n    }\n\n    /// Evaluates whether recording can safely begin right now.\n    /// In Landscape, records true 3D Spatial MV-HEVC; in Portrait (when `allowPortrait2DFallback` is true),\n    /// seamlessly captures standard 2D Video without blocking the shutter.\n    public var canStartRecording: Bool {\n        guard phase == .idle else { return false }\n        guard orientation.isHorizontalStereoAligned || allowPortrait2DFallback else { return false }\n        let estimate = StorageEstimator.estimate(\n            profile: activeProfile,\n            durationSeconds: 10,\n            availableStorageBytes: capabilities.availableStorageBytes\n        )\n        guard estimate.maxMinutesForAvailableStorage > 0.25 else { return false }\n\n        if !orientation.isHorizontalStereoAligned && allowPortrait2DFallback {\n            // Standard 2D Portrait video only needs a camera & storage (does not require MV-HEVC stereo)\n            return capabilities.supportsMultiCam || capabilities.supportsNativeSpatialAPI || capabilities.iosMajorVersion >= 17\n        }\n\n        switch activeProfile.route {\n        case .routeANativeAPI:\n            return capabilities.supportsNativeSpatialAPI && capabilities.iosMajorVersion >= 18\n        case .routeBCustomMultiCam:\n            return capabilities.supportsMultiCam && capabilities.supportsMVHEVCHardwareEncode\n        }\n    }\n\n    /// Attempts to begin recording at timestamp `now`.\n    @discardableResult\n    public mutating func startRecording(at now: TimeInterval) -> Bool {\n        reconcileRouteAndWarnings()\n        guard canStartRecording else { return false }\n        lastElapsedSeconds = 0\n        accumulatedPausedSeconds = 0\n        activeRecordingIsSpatial3D = orientation.isHorizontalStereoAligned && isZoomSpatialEligible\n        phase = .recording(startedAt: now)\n        return true\n    }\n\n    /// Pauses an active recording without closing the `.mov` file, freezing elapsed duration.\n    @discardableResult\n    public mutating func pauseRecording(at now: TimeInterval) -> Bool {\n        guard case .recording(let startedAt) = phase else { return false }\n        lastElapsedSeconds = max(0, now - startedAt - accumulatedPausedSeconds)\n        phase = .paused(startedAt: startedAt, pausedAt: now)\n        return true\n    }\n\n    /// Resumes a paused recording, accumulating the paused gap so elapsed time stays continuous.\n    @discardableResult\n    public mutating func resumeRecording(at now: TimeInterval) -> Bool {\n        guard case .paused(let startedAt, let pausedAt) = phase else { return false }\n        accumulatedPausedSeconds += max(0, now - pausedAt)\n        phase = .recording(startedAt: startedAt)\n        return true\n    }\n\n    /// Transitions an active or paused recording into `.finishing` and records elapsed duration.\n    @discardableResult\n    public mutating func stopRecording(at now: TimeInterval) -> TimeInterval {\n        switch phase {\n        case .recording(let startedAt):\n            lastElapsedSeconds = max(0, now - startedAt - accumulatedPausedSeconds)\n            activeRecordingIsSpatial3D = nil\n            phase = .finishing\n            return lastElapsedSeconds\n        case .paused(let startedAt, let pausedAt):\n            lastElapsedSeconds = max(0, pausedAt - startedAt - accumulatedPausedSeconds)\n            activeRecordingIsSpatial3D = nil\n            phase = .finishing\n            return lastElapsedSeconds\n        default:\n            return lastElapsedSeconds\n        }\n    }\n\n    public mutating func completeFinishing() {\n        if phase == .finishing {\n            activeRecordingIsSpatial3D = nil\n            phase = .idle\n        }\n    }\n\n    public mutating func fail(reason: String) {\n        activeRecordingIsSpatial3D = nil\n        phase = .failed(reason)\n    }\n\n    public mutating func resetAfterError() {\n        if case .failed = phase {\n            activeRecordingIsSpatial3D = nil\n            phase = .idle\n            reconcileRouteAndWarnings()\n        }\n    }\n\n    public func elapsedSeconds(at now: TimeInterval) -> TimeInterval {\n        switch phase {\n        case .recording(let startedAt):\n            return max(0, now - startedAt - accumulatedPausedSeconds)\n        case .paused(let startedAt, let pausedAt):\n            return max(0, pausedAt - startedAt - accumulatedPausedSeconds)\n        default:\n            return lastElapsedSeconds\n        }\n    }\n\n    public func currentStorageEstimate(at now: TimeInterval) -> StorageEstimate {\n        StorageEstimator.estimate(\n            profile: activeProfile,\n            durationSeconds: elapsedSeconds(at: now),\n            availableStorageBytes: capabilities.availableStorageBytes\n        )\n    }\n\n    private mutating func reconcileRouteAndWarnings() {\n        warnings.removeAll()\n\n        if activeProfile.route == .routeANativeAPI &&\n            (!capabilities.supportsNativeSpatialAPI || capabilities.iosMajorVersion < 18) {\n            if capabilities.supportsMultiCam && capabilities.supportsMVHEVCHardwareEncode {\n                activeProfile = .routeB4K30HDR\n                warnings.insert(.routeAFallbackToRouteB)\n            }\n        }\n\n        if activeProfile.route == .routeBCustomMultiCam {\n            if !capabilities.supportsMultiCam {\n                warnings.insert(.multiCamUnsupported)\n            }\n            if !capabilities.supportsMVHEVCHardwareEncode {\n                warnings.insert(.mvhevcUnsupported)\n            }\n        }\n\n        if !orientation.isHorizontalStereoAligned && !allowPortrait2DFallback {\n            warnings.insert(.portraitOrientationBlocked)\n        }\n\n        if thermalLevel == .serious {\n            warnings.insert(.thermalWarning)\n        } else if thermalLevel == .critical {\n            warnings.insert(.thermalCriticalStop)\n        }\n\n        let est = StorageEstimator.estimate(\n            profile: activeProfile,\n            durationSeconds: 0,\n            availableStorageBytes: capabilities.availableStorageBytes\n        )\n        if est.maxMinutesForAvailableStorage < 2.0 {\n            warnings.insert(.lowStorageWarning)\n        }\n    }\n}\n\n/// Pure-Swift deterministic video/audio timestamp offset calculator across Pause -> Resume cycles.\n/// Guarantees strictly increasing video and audio PTS so `AVAssetWriter` NEVER fails with duplicate PTS\n/// (`-11800 / -16364`) even after multiple pause/photo/resume cycles.\npublic struct PauseResumeTimelineAdjuster: Sendable, Equatable {\n    public let nominalFrameDurationSeconds: Double\n    public private(set) var isPaused: Bool = false\n    private var pausePendingResumeSync: Bool = false\n    public private(set) var sessionStartPTS: Double?\n    public private(set) var lastRawVideoPTS: Double?\n    public private(set) var lastAppendedVideoPTS: Double?\n    public private(set) var lastAppendedAudioPTS: Double?\n    public private(set) var accumulatedPausedOffset: Double = 0\n\n    public init(frameRate: Int) {\n        self.nominalFrameDurationSeconds = 1.0 / Double(max(1, frameRate))\n    }\n\n    public mutating func pause() {\n        guard !isPaused else { return }\n        isPaused = true\n        pausePendingResumeSync = true\n    }\n\n    public mutating func resume() {\n        isPaused = false\n    }\n\n    /// Returns the strictly increasing adjusted video PTS to append, or `nil` if paused / duplicate raw frame.\n    public mutating func nextVideoPTS(forRawPTS rawPTS: Double) -> Double? {\n        guard rawPTS.isFinite else { return nil }\n        if isPaused {\n            pausePendingResumeSync = true\n            return nil\n        }\n        if let lastRaw = lastRawVideoPTS, rawPTS <= lastRaw {\n            return nil\n        }\n        if pausePendingResumeSync {\n            if let lastAppended = lastAppendedVideoPTS {\n                let desiredNext = lastAppended + nominalFrameDurationSeconds\n                let newOffset = rawPTS - desiredNext\n                if newOffset > accumulatedPausedOffset {\n                    accumulatedPausedOffset = newOffset\n                }\n            }\n            pausePendingResumeSync = false\n        }\n        var adjusted = rawPTS - accumulatedPausedOffset\n        if let lastAppended = lastAppendedVideoPTS, adjusted <= lastAppended {\n            let bumped = lastAppended + nominalFrameDurationSeconds\n            let extraOffset = rawPTS - bumped\n            if extraOffset > accumulatedPausedOffset {\n                accumulatedPausedOffset = extraOffset\n            }\n            adjusted = bumped\n        }\n        if sessionStartPTS == nil {\n            sessionStartPTS = adjusted\n        }\n        lastRawVideoPTS = rawPTS\n        lastAppendedVideoPTS = adjusted\n        return adjusted\n    }\n\n    /// Returns the strictly increasing adjusted audio PTS to append, or `nil` if paused / before session start / overlapping.\n    public mutating func nextAudioPTS(forRawPTS rawPTS: Double) -> Double? {\n        guard rawPTS.isFinite,\n              let sessionStart = sessionStartPTS,\n              !isPaused,\n              !pausePendingResumeSync\n        else {\n            return nil\n        }\n        let shifted = rawPTS - accumulatedPausedOffset\n        guard shifted >= sessionStart else { return nil }\n        if let lastAudio = lastAppendedAudioPTS, shifted <= lastAudio {\n            return nil\n        }\n        lastAppendedAudioPTS = shifted\n        return shifted\n    }\n}\n"
     },
     "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
       "path": "Sources/CameraDuoCore/SpatialDynamicEIS.swift",
@@ -22501,10 +22518,10 @@
           "hits": 88
         },
         "42": {
-          "hits": 58
+          "hits": 57
         },
         "43": {
-          "hits": 58
+          "hits": 57
         },
         "44": {
           "hits": 16
@@ -22513,13 +22530,13 @@
           "hits": 16
         },
         "46": {
-          "hits": 14
+          "hits": 15
         },
         "47": {
-          "hits": 14
+          "hits": 15
         },
         "48": {
-          "hits": 14
+          "hits": 15
         },
         "50": {
           "hits": 0
@@ -22801,25 +22818,25 @@
           "hits": 88
         },
         "209": {
-          "hits": 14
+          "hits": 15
         },
         "210": {
           "hits": 88
         },
         "211": {
-          "hits": 74
+          "hits": 73
         },
         "212": {
           "hits": 44
         },
         "213": {
-          "hits": 74
+          "hits": 73
         },
         "214": {
-          "hits": 29
+          "hits": 28
         },
         "215": {
-          "hits": 74
+          "hits": 73
         },
         "216": {
           "hits": 45
@@ -49274,11 +49291,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+        "shortSha": "8d5146e",
+        "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+        "author": "yongjhih",
+        "date": "2026-12-26T05:34:40.450Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7261,
+          "covered": 6478,
+          "skipped": 783,
+          "pct": 89.22
+        },
+        "functions": {
+          "total": 951,
+          "covered": 793,
+          "skipped": 158,
+          "pct": 83.39
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7261,
+            "covered": 6478,
+            "skipped": 783,
+            "pct": 89.22
+          },
+          "functions": {
+            "total": 951,
+            "covered": 793,
+            "skipped": 158,
+            "pct": 83.39
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7261,
+            "covered": 6478,
+            "skipped": 783,
+            "pct": 89.22
+          },
+          "functions": {
+            "total": 951,
+            "covered": 793,
+            "skipped": 158,
+            "pct": 83.39
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7261,
+            "covered": 6478,
+            "skipped": 783,
+            "pct": 89.22
+          },
+          "functions": {
+            "total": 951,
+            "covered": 793,
+            "skipped": 158,
+            "pct": 83.39
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 301,
+            "covered": 264,
+            "skipped": 37,
+            "pct": 87.71
+          },
+          "functions": {
+            "total": 54,
+            "covered": 51,
+            "skipped": 3,
+            "pct": 94.44
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1500,
+            "covered": 1309,
+            "skipped": 191,
+            "pct": 87.27
+          },
+          "functions": {
+            "total": 104,
+            "covered": 65,
+            "skipped": 39,
+            "pct": 62.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 432,
+            "covered": 410,
+            "skipped": 22,
+            "pct": 94.91
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/8d/5146ee5121cc9ea77d17cb3930fc476cd07f5f.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/8d/5146ee5121cc9ea77d17cb3930fc476cd07f5f.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "e1b938f17441460e2be86826e4167b2f3ee05709"
+      "main": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -50090,6 +50550,19 @@
         "branchesPct": 100,
         "linesCovered": 6474,
         "linesTotal": 7256
+      },
+      {
+        "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+        "shortSha": "8d5146e",
+        "date": "2026-12-26T05:34:40.450Z",
+        "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.22,
+        "functionsPct": 83.39,
+        "branchesPct": 100,
+        "linesCovered": 6478,
+        "linesTotal": 7261
       }
     ],
     "folders": {
@@ -50893,6 +51366,19 @@
           "branchesPct": 100,
           "linesCovered": 6474,
           "linesTotal": 7256
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.22,
+          "functionsPct": 83.39,
+          "branchesPct": 100,
+          "linesCovered": 6478,
+          "linesTotal": 7261
         }
       ],
       "Sources": [
@@ -51695,6 +52181,19 @@
           "branchesPct": 100,
           "linesCovered": 6474,
           "linesTotal": 7256
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.22,
+          "functionsPct": 83.39,
+          "branchesPct": 100,
+          "linesCovered": 6478,
+          "linesTotal": 7261
         }
       ],
       "Sources/SpatiallyCore": [
@@ -52499,6 +52998,19 @@
           "branchesPct": 100,
           "linesCovered": 6474,
           "linesTotal": 7256
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.22,
+          "functionsPct": 83.39,
+          "branchesPct": 100,
+          "linesCovered": 6478,
+          "linesTotal": 7261
         }
       ]
     },
@@ -55460,6 +55972,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -56027,6 +56552,19 @@
           "shortSha": "e1b938f",
           "date": "2026-12-26T05:24:07.840Z",
           "message": "feat(camera,hud): allow landscape zoom across 0.5x-3x with seamless 2D fallback when zoomed away from Spatial focal lengths",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -56608,6 +57146,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -57175,6 +57726,19 @@
           "shortSha": "e1b938f",
           "date": "2026-12-26T05:24:07.840Z",
           "message": "feat(camera,hud): allow landscape zoom across 0.5x-3x with seamless 2D fallback when zoomed away from Spatial focal lengths",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -57756,6 +58320,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -58330,6 +58907,19 @@
           "branchesPct": 100,
           "linesCovered": 1310,
           "linesTotal": 1500
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.27,
+          "functionsPct": 62.5,
+          "branchesPct": 100,
+          "linesCovered": 1309,
+          "linesTotal": 1500
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -58897,6 +59487,19 @@
           "shortSha": "e1b938f",
           "date": "2026-12-26T05:24:07.840Z",
           "message": "feat(camera,hud): allow landscape zoom across 0.5x-3x with seamless 2D fallback when zoomed away from Spatial focal lengths",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -59478,6 +60081,19 @@
           "branchesPct": 100,
           "linesCovered": 405,
           "linesTotal": 427
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.91,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 410,
+          "linesTotal": 432
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -60045,6 +60661,19 @@
           "shortSha": "e1b938f",
           "date": "2026-12-26T05:24:07.840Z",
           "message": "feat(camera,hud): allow landscape zoom across 0.5x-3x with seamless 2D fallback when zoomed away from Spatial focal lengths",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -60626,6 +61255,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -61193,6 +61835,19 @@
           "shortSha": "e1b938f",
           "date": "2026-12-26T05:24:07.840Z",
           "message": "feat(camera,hud): allow landscape zoom across 0.5x-3x with seamless 2D fallback when zoomed away from Spatial focal lengths",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -61774,6 +62429,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -62341,6 +63009,19 @@
           "shortSha": "e1b938f",
           "date": "2026-12-26T05:24:07.840Z",
           "message": "feat(camera,hud): allow landscape zoom across 0.5x-3x with seamless 2D fallback when zoomed away from Spatial focal lengths",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -62922,6 +63603,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -63431,6 +64125,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -63836,6 +64543,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -64143,6 +64863,19 @@
           "shortSha": "e1b938f",
           "date": "2026-12-26T05:24:07.840Z",
           "message": "feat(camera,hud): allow landscape zoom across 0.5x-3x with seamless 2D fallback when zoomed away from Spatial focal lengths",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.71,
+          "functionsPct": 94.44,
+          "branchesPct": 100,
+          "linesCovered": 264,
+          "linesTotal": 301
+        },
+        {
+          "sha": "8d5146ee5121cc9ea77d17cb3930fc476cd07f5f",
+          "shortSha": "8d5146e",
+          "date": "2026-12-26T05:34:40.450Z",
+          "message": "fix(camera): latch 2D/3D mode on record start so 2x->0.5x zoom & indicators stay active",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.71,
