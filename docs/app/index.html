@@ -28,9 +28,14 @@
 
     * { box-sizing: border-box; }
 
+    html {
+      scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    }
+
     body {
       margin: 0;
       min-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
       background:
         radial-gradient(1200px 600px at 15% -10%, rgba(56, 204, 219, 0.12), transparent 60%),
@@ -38,11 +43,13 @@
         var(--bg);
       color: var(--text);
       line-height: 1.45;
+      overflow-wrap: break-word;
       -webkit-font-smoothing: antialiased;
     }
 
-    a { color: var(--accent); text-decoration: none; }
+    a { color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
     a:hover { text-decoration: underline; }
+    code { overflow-wrap: anywhere; }
 
     .topbar {
       position: sticky;
@@ -52,7 +59,7 @@
       -webkit-backdrop-filter: blur(18px);
       background: rgba(7, 9, 13, 0.84);
       border-bottom: 1px solid var(--border);
-      padding: 0.7rem 1rem;
+      padding: max(0.65rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) 0.65rem max(1rem, env(safe-area-inset-left, 0px));
     }
 
     .topbar-inner {
@@ -61,16 +68,31 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.55rem;
       justify-content: space-between;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex: 0 1 auto;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.55rem;
       font-weight: 700;
       letter-spacing: -0.01em;
+      min-width: 0;
+    }
+
+    .conn-toggle-btn {
+      display: none;
+      padding: 0.35rem 0.62rem;
+      font-size: 0.78rem;
     }
 
     .brand-dot {
@@ -175,14 +197,57 @@
     .workspace {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 1rem;
+      padding: 0.9rem max(1rem, env(safe-area-inset-right, 0px)) 1rem max(1rem, env(safe-area-inset-left, 0px));
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
       gap: 1rem;
       align-items: start;
     }
-    @media (max-width: 960px) {
+    @media (max-width: 959px) and (orientation: portrait) {
       .workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 719px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    /* Compact Phone / Small Tablet Landscape: side-by-side remote console */
+    @media (orientation: landscape) and (max-height: 580px) and (min-width: 560px) {
+      .topbar {
+        position: static;
+        padding-top: max(0.35rem, env(safe-area-inset-top, 0px));
+        padding-bottom: 0.4rem;
+      }
+      .workspace {
+        grid-template-columns: minmax(0, 1.25fr) minmax(250px, 0.95fr);
+        gap: 0.75rem;
+        padding-top: 0.65rem;
+      }
+      .card { padding: 0.75rem; }
+      .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    /* Collapsible connection drawer on mobile viewports (Portrait & Compact Landscape) */
+    @media (max-width: 760px), (orientation: landscape) and (max-height: 540px) {
+      .brand-row { width: 100%; }
+      .conn-toggle-btn { display: inline-flex; }
+      .topbar.conn-collapsed .conn-bar { display: none; }
+      .conn-bar {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+      }
+      .url-input { min-width: 160px; max-width: none; flex: 1 1 180px; }
+      .token-input { width: 112px; }
+    }
+    /* Theater / Focus View mode */
+    body.theater-mode .workspace {
+      grid-template-columns: 1fr;
+      max-width: 100%;
+    }
+    body.theater-mode .controls-column,
+    body.theater-mode .log-card,
+    body.theater-mode footer {
+      display: none;
+    }
+    body.theater-mode .stage-shell {
+      --stage-max-h: min(78dvh, 860px);
     }
 
     .card {
@@ -196,6 +261,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 0.5rem;
       margin-bottom: 0.75rem;
     }
@@ -205,29 +271,66 @@
       font-weight: 700;
       letter-spacing: 0.01em;
       color: #dce4f2;
+      text-wrap: balance;
     }
     .muted { color: var(--muted); font-size: 0.8rem; }
 
-    /* Viewfinder Stage */
-    .stage-wrap {
-      position: relative;
+    /* Viewfinder Stage: supports both 16:9 Landscape & 9:16 Portrait cleanly with ZERO cropping */
+    .stage-shell {
+      --stage-max-h: min(62dvh, 640px);
+      container-type: inline-size;
       width: 100%;
-      aspect-ratio: 16 / 9;
+      background: #000;
       border-radius: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 180px;
+    }
+
+    .stage-wrap {
+      --stage-aspect: 16 / 9;
+      --stage-ratio: 1.7778;
+      position: relative;
+      width: min(100cqi, calc(var(--stage-max-h) * var(--stage-ratio)));
+      height: auto;
+      aspect-ratio: var(--stage-aspect);
       overflow: hidden;
       background: #000;
-      border: 1px solid var(--border);
       user-select: none;
       cursor: crosshair;
+      touch-action: manipulation;
+      transition: aspect-ratio 0.18s ease;
     }
-    .stage-wrap.portrait-aspect { aspect-ratio: 4 / 3; }
+    @media (orientation: landscape) and (max-height: 580px) {
+      .stage-shell { --stage-max-h: min(70dvh, 440px); }
+    }
+    @media (orientation: portrait) and (max-width: 640px) {
+      .stage-shell { --stage-max-h: 64dvh; }
+    }
+
+    .stage-media-rotator {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+    }
+    .stage-media-rotator.rotated-90,
+    .stage-media-rotator.rotated-270 {
+      inset: auto;
+      top: 50%;
+      left: 50%;
+    }
 
     #preview-img, #demo-canvas, #tracker-overlay {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
     }
     #preview-img { display: none; }
     #tracker-overlay { pointer-events: none; }
@@ -314,11 +417,12 @@
     /* Shutter & Zoom Deck */
     .shutter-deck {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.9rem;
+      gap: 0.8rem;
       margin: 0.85rem 0;
-      padding: 0.75rem 1rem;
+      padding: 0.75rem 0.9rem;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -327,7 +431,19 @@
     .shutter-cluster {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
+      justify-content: center;
+      gap: 0.8rem;
+      flex: 0 0 auto;
+    }
+    @media (max-width: 520px) {
+      .shutter-deck { justify-content: center; }
+      .zoom-row { flex: 1 1 100%; }
+    }
+    @media (pointer: coarse) {
+      button, select, input[type="text"], input[type="password"] {
+        min-block-size: 38px;
+      }
+      .zoom-stop { min-block-size: 36px; min-width: 44px; }
     }
 
     .shutter-btn {
@@ -524,14 +640,17 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
+  <header id="topbar" class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <span id="status-dot" class="brand-dot"></span>
-        <span>Camera Duo Remote</span>
-        <span id="conn-label" class="muted">Offline</span>
+      <div class="brand-row">
+        <div class="brand">
+          <span id="status-dot" class="brand-dot"></span>
+          <span>Camera Duo Remote</span>
+          <span id="conn-label" class="muted">Offline</span>
+        </div>
+        <button id="conn-toggle-btn" class="conn-toggle-btn" type="button" aria-expanded="true" aria-controls="conn-bar">⚙ 連線</button>
       </div>
-      <div class="conn-bar">
+      <div id="conn-bar" class="conn-bar">
         <button id="discover-btn" class="primary" type="button" title="請求區域網路權限並搜尋附近運行 Camera Duo 的 iPhone">🔍 搜尋裝置</button>
         <input id="endpoint-input" class="url-input" type="text" placeholder="http://127.0.0.1:8790 或 https://iphone.ts.net" aria-label="iPhone Camera Duo MCP URL" />
         <input id="token-input" class="token-input" type="password" placeholder="Token (選填)" aria-label="Optional Bearer Token" />
@@ -555,8 +674,10 @@
     <div class="stack">
       <section class="card" aria-label="即時觀景窗與快門遙控">
         <div class="card-header">
-          <h2 class="card-title">即時觀景窗（單擊對焦 · 雙擊 AI 鎖定追蹤）</h2>
-          <div style="display:flex;gap:0.4rem;align-items:center;">
+          <h2 class="card-title">即時觀景窗（單擊對焦 · 雙擊 AI 鎖定）</h2>
+          <div style="display:flex;gap:0.35rem;align-items:center;flex-wrap:wrap;">
+            <button id="rotate-view-btn" type="button" title="模擬器模式切換直／橫拍攝；實機模式循環旋轉預覽視角">⟳ 直／橫</button>
+            <button id="theater-btn" type="button" title="切換滿版專注預覽模式（適合手機橫向或大螢幕監看）">⛶ 專注</button>
             <select id="preview-fps-select" aria-label="預覽更新頻率">
               <option value="250">4 FPS</option>
               <option value="500" selected>2 FPS</option>
@@ -567,27 +688,31 @@
           </div>
         </div>
 
-        <div id="stage-wrap" class="stage-wrap">
-          <canvas id="demo-canvas" width="960" height="540"></canvas>
-          <img id="preview-img" alt="Camera Duo 即時觀景窗" />
-          <canvas id="tracker-overlay" width="960" height="540"></canvas>
-          <div id="focus-reticle" class="focus-reticle"></div>
-
-          <div class="stage-hud-top">
-            <div class="pill-row">
-              <span id="spatial-pill" class="pill spatial">Vision Pro 3D</span>
-              <span id="profile-pill" class="pill">Native 1080p 30</span>
-              <span id="lens-pill" class="pill">24mm · 1×</span>
+        <div class="stage-shell">
+          <div id="stage-wrap" class="stage-wrap landscape-stage">
+            <div id="stage-media-rotator" class="stage-media-rotator">
+              <canvas id="demo-canvas" width="960" height="540"></canvas>
+              <img id="preview-img" alt="Camera Duo 即時觀景窗" />
+              <canvas id="tracker-overlay" width="960" height="540"></canvas>
             </div>
-            <div class="pill-row">
-              <span id="rec-pill" class="pill" style="display:none;">● REC 00:00</span>
-              <span id="auth-pill" class="pill" style="display:none;">🔓 已授權</span>
-            </div>
-          </div>
+            <div id="focus-reticle" class="focus-reticle"></div>
 
-          <div id="blackout-veil" class="stage-blackout-veil">
-            <div style="font-size:1.1rem;font-weight:700;color:rgba(255,255,255,0.72);" id="blackout-veil-title">iPhone Always-On OLED 黑屏省電中</div>
-            <div class="muted" id="blackout-veil-sub">錄影、對焦測光與雲台跟隨持續運作；可由右側遠端喚醒或維持黑屏省電</div>
+            <div class="stage-hud-top">
+              <div class="pill-row">
+                <span id="spatial-pill" class="pill spatial">Vision Pro 3D</span>
+                <span id="profile-pill" class="pill">Native 1080p 30</span>
+                <span id="lens-pill" class="pill">24mm · 1×</span>
+              </div>
+              <div class="pill-row">
+                <span id="rec-pill" class="pill" style="display:none;">● REC 00:00</span>
+                <span id="auth-pill" class="pill" style="display:none;">🔓 已授權</span>
+              </div>
+            </div>
+
+            <div id="blackout-veil" class="stage-blackout-veil">
+              <div style="font-size:1.1rem;font-weight:700;color:rgba(255,255,255,0.72);" id="blackout-veil-title">iPhone Always-On OLED 黑屏省電中</div>
+              <div class="muted" id="blackout-veil-sub">錄影、對焦測光與雲台跟隨持續運作；可由右側遠端喚醒或維持黑屏省電</div>
+            </div>
           </div>
         </div>
 
@@ -639,7 +764,7 @@
       </section>
 
       <!-- Command Log -->
-      <section class="card" aria-label="即時指令記錄">
+      <section class="card log-card" aria-label="即時指令記錄">
         <div class="card-header">
           <h2 class="card-title">連線與指令記錄</h2>
           <button id="clear-log-btn" type="button">清除</button>
@@ -649,7 +774,7 @@
     </div>
 
     <!-- Right Column: Controls -->
-    <div class="stack">
+    <div class="stack controls-column">
       <!-- Capture Profile & Viewfinder Controls -->
       <section class="card" aria-label="錄影規格與觀景窗控制">
         <div class="card-header">
@@ -834,6 +959,9 @@
       previewObjectUrl: null,
       recStartMs: null,
       lastTapAt: 0,
+      viewRotationDeg: null, // null = Auto (follows iPhone upright orientation); 0 | 90 | 180 | 270
+      naturalPreviewW: 0,
+      naturalPreviewH: 0,
       status: null,
       cinema: null,
       tracker: null,
@@ -1069,6 +1197,11 @@
         img.onload = () => {
           if (state.previewObjectUrl) URL.revokeObjectURL(state.previewObjectUrl);
           state.previewObjectUrl = nextUrl;
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            state.naturalPreviewW = img.naturalWidth;
+            state.naturalPreviewH = img.naturalHeight;
+            syncStageGeometry();
+          }
         };
         img.src = nextUrl;
         img.style.display = 'block';
@@ -1137,6 +1270,9 @@
       stopTimers();
       state.demoMode = true;
       state.connected = false;
+      state.viewRotationDeg = null;
+      state.naturalPreviewW = 0;
+      state.naturalPreviewH = 0;
       state.status = demoState.camera;
       state.cinema = demoState.cinema;
       state.tracker = demoState.tracker;
@@ -1300,10 +1436,90 @@
       return `${m}:${r}`;
     }
 
+    function getEffectiveRotationDeg() {
+      return typeof state.viewRotationDeg === 'number' ? state.viewRotationDeg : 0;
+    }
+
+    function syncStageGeometry() {
+      const wrap = $('stage-wrap');
+      const rotator = $('stage-media-rotator');
+      const demoCanvas = $('demo-canvas');
+      const overlay = $('tracker-overlay');
+      const c = state.status;
+
+      // Determine source stream dimensions (live JPEG natural dims take priority over telemetry)
+      let srcW = 16;
+      let srcH = 9;
+      if (!state.demoMode && state.naturalPreviewW > 0 && state.naturalPreviewH > 0) {
+        srcW = state.naturalPreviewW;
+        srcH = state.naturalPreviewH;
+      } else if (c) {
+        srcW = c.isLandscape ? 16 : 9;
+        srcH = c.isLandscape ? 9 : 16;
+      }
+
+      const deg = getEffectiveRotationDeg();
+      const swapped = deg === 90 || deg === 270;
+      const dispW = swapped ? srcH : srcW;
+      const dispH = swapped ? srcW : srcH;
+      const isPortraitStage = dispH > dispW;
+
+      wrap.style.setProperty('--stage-aspect', `${dispW} / ${dispH}`);
+      wrap.style.setProperty('--stage-ratio', (dispW / dispH).toFixed(4));
+      wrap.classList.toggle('portrait-stage', isPortraitStage);
+      wrap.classList.toggle('landscape-stage', !isPortraitStage);
+
+      // Keep demo & tracker overlay canvas internal buffers crisp and 1:1 with source aspect
+      const targetW = srcW >= srcH ? 960 : 540;
+      const targetH = srcW >= srcH ? 540 : 960;
+      if (demoCanvas.width !== targetW || demoCanvas.height !== targetH) {
+        demoCanvas.width = targetW;
+        demoCanvas.height = targetH;
+      }
+      if (overlay.width !== targetW || overlay.height !== targetH) {
+        overlay.width = targetW;
+        overlay.height = targetH;
+      }
+
+      // Apply optional manual view rotation without CSS container-type collapse
+      rotator.classList.remove('rotated-90', 'rotated-270');
+      if (swapped) {
+        rotator.classList.add(deg === 90 ? 'rotated-90' : 'rotated-270');
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          rotator.style.width = `${rect.height}px`;
+          rotator.style.height = `${rect.width}px`;
+        }
+        rotator.style.transform = `translate(-50%, -50%) rotate(${deg}deg)`;
+      } else {
+        rotator.style.width = '100%';
+        rotator.style.height = '100%';
+        rotator.style.transform = deg ? `rotate(${deg}deg)` : 'none';
+      }
+
+      // Sync rotate button label
+      const rotBtn = $('rotate-view-btn');
+      if (state.demoMode) {
+        rotBtn.textContent = c?.isLandscape ? '⟳ 切直向 9:16' : '⟳ 切橫向 16:9';
+        rotBtn.classList.toggle('active', !c?.isLandscape);
+      } else {
+        rotBtn.textContent = state.viewRotationDeg === null ? '⟳ 視角：自動' : `⟳ 視角：${state.viewRotationDeg}°`;
+        rotBtn.classList.toggle('active', state.viewRotationDeg !== null && state.viewRotationDeg !== 0);
+      }
+
+      // Sync orientation badge (camera orientation + webapp viewport orientation)
+      const webIsLandscape = window.innerWidth >= window.innerHeight;
+      const camOriLabel = isPortraitStage ? '直向 9:16' : '橫向 16:9';
+      const uiOriLabel = webIsLandscape ? '橫式介面' : '直式介面';
+      $('orient-badge').textContent = `鏡頭 ${camOriLabel} · ${uiOriLabel}`;
+    }
+
     function renderAll() {
       renderConnectionBadge();
       const c = state.status;
       if (!c) return;
+
+      syncStageGeometry();
 
       const isRec = Boolean(c.isRecording);
       const isPaused = Boolean(c.isPaused);
@@ -1397,7 +1613,6 @@
       $('metric-battery').textContent = `${bat} · ${gb}`;
 
       // Right controls sync
-      $('orient-badge').textContent = c.orientation || (c.isLandscape ? 'landscape' : 'portrait');
       if (c.activeProfileId) $('profile-select').value = c.activeProfileId;
       $('brightness-slider').value = String(c.previewBrightness ?? 1);
       $('brightness-val').textContent = pct <= 2 ? 'Always-On 0%' : `${pct}%${c.isPreviewBrightnessLocked ? ' (已鎖定)' : ''}`;
@@ -1514,6 +1729,60 @@
     }
 
     // Event wiring
+    $('conn-toggle-btn').addEventListener('click', () => {
+      const tb = $('topbar');
+      const collapsed = tb.classList.toggle('conn-collapsed');
+      $('conn-toggle-btn').setAttribute('aria-expanded', String(!collapsed));
+      $('conn-toggle-btn').textContent = collapsed ? '⚙ 展開連線' : '⚙ 收合連線';
+    });
+
+    $('rotate-view-btn').addEventListener('click', () => {
+      if (state.demoMode) {
+        const c = demoState.camera;
+        c.isLandscape = !c.isLandscape;
+        c.orientation = c.isLandscape ? 'landscapeLeft' : 'portrait';
+        if (!c.isRecording && !c.isPaused) {
+          c.isCapturingSpatial3D = c.isLandscape && Math.abs(c.zoomFactor - 1.0) <= 0.02;
+          c.supportsManualZoom = !(c.appleNativeGuardrailMode && c.isLandscape);
+          c.supportsUltraWideZoom = c.supportsManualZoom;
+        }
+        log(`📱 [Demo] 旋轉模擬器手機至${c.isLandscape ? '橫向 16:9（Vision Pro 3D）' : '直向 9:16（Portrait 2D）'}`);
+        renderAll();
+      } else {
+        const cycle = [null, 90, 180, 270, 0];
+        const idx = cycle.indexOf(state.viewRotationDeg);
+        state.viewRotationDeg = cycle[(idx + 1) % cycle.length];
+        syncStageGeometry();
+        drawTrackerBoxes();
+        log(`⟳ 預覽視角旋轉：${state.viewRotationDeg === null ? '自動跟隨 iPhone' : `${state.viewRotationDeg}°`}`);
+      }
+    });
+
+    $('theater-btn').addEventListener('click', () => {
+      const on = document.body.classList.toggle('theater-mode');
+      $('theater-btn').classList.toggle('active', on);
+      $('theater-btn').textContent = on ? '✕ 退出專注' : '⛶ 專注';
+      requestAnimationFrame(() => { syncStageGeometry(); drawTrackerBoxes(); });
+    });
+
+    const handleViewportResize = () => {
+      syncStageGeometry();
+      drawTrackerBoxes();
+      if (state.demoMode) drawDemoViewfinder();
+    };
+    window.addEventListener('resize', handleViewportResize, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 120), { passive: true });
+    if (screen.orientation && screen.orientation.addEventListener) {
+      screen.orientation.addEventListener('change', () => setTimeout(handleViewportResize, 120));
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (getEffectiveRotationDeg() === 90 || getEffectiveRotationDeg() === 270) {
+          syncStageGeometry();
+        }
+      }).observe($('stage-wrap'));
+    }
+
     $('discover-btn').addEventListener('click', openDiscoverDialog);
     $('close-discover-btn').addEventListener('click', () => { stopDeviceScan(); $('discover-dialog').close(); });
     $('start-scan-btn').addEventListener('click', startAuthorizedDeviceDiscovery);
@@ -1637,7 +1906,7 @@
       sendCommand({ action: 'settings', language: e.target.value });
     });
 
-    // Click to focus / Double-click to pin AI tracking on viewfinder
+    // Click to focus / Double-click to pin AI tracking on viewfinder (rotation-aware!)
     $('stage-wrap').addEventListener('click', (e) => {
       const rect = e.currentTarget.getBoundingClientRect();
       const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -1648,11 +1917,19 @@
       reticle.classList.add('visible');
       setTimeout(() => reticle.classList.remove('visible'), 1200);
 
+      // Map visual tap back to source sensor coordinates when manual view rotation is active
+      const deg = getEffectiveRotationDeg();
+      let sx = nx;
+      let sy = ny;
+      if (deg === 90) { sx = ny; sy = 1 - nx; }
+      else if (deg === 180) { sx = 1 - nx; sy = 1 - ny; }
+      else if (deg === 270) { sx = 1 - ny; sy = nx; }
+
       const now = Date.now();
       if (now - state.lastTapAt < 340) {
-        sendCommand({ action: 'track', enabled: true, pinX: Number(nx.toFixed(3)), pinY: Number(ny.toFixed(3)) });
+        sendCommand({ action: 'track', enabled: true, pinX: Number(sx.toFixed(3)), pinY: Number(sy.toFixed(3)) });
       } else {
-        sendCommand({ action: 'controls', focusX: Number(nx.toFixed(3)), focusY: Number(ny.toFixed(3)) });
+        sendCommand({ action: 'controls', focusX: Number(sx.toFixed(3)), focusY: Number(sy.toFixed(3)) });
       }
       state.lastTapAt = now;
     });
