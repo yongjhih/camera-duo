@@ -486,7 +486,7 @@
           <h1 id="hero-title">讓 Apple 空間影片真正支援「電影級跟焦與跟隨測光」</h1>
           <p class="lead">
             Camera Duo 的核心目標，是補齊 Apple 原廠空間錄影缺少的<strong>「雙擊任意目標電影級跟焦＋即時跟隨測光」</strong>（Apple 原生 <code>CNObjectTracker</code> + <code>ViTTrack</code> 3.5ms 混合追蹤＋DockKit 雲台連動）。
-            <strong>未接雲台時預設 100% 維持 Apple 原廠空間防抖與防暈初衷</strong>（Route A <code>1080p 30fps SDR</code> 原生雙鏡同步防抖＋原生雙鏡 3D 空間照片）；<strong>接上 DockKit 穩定器才自動解放 <code>4K 30fps 10-bit HLG HDR</code></strong>。全機具備 <strong>Always-On OLED 5 分鐘漸暗與鎖定暗屏</strong>、<strong>2 秒分段防滑掉不遺失存檔</strong>、<strong>紅色僅限錄影中極簡快門</strong>、<strong>0.5×–10× 捏合變焦</strong>、暫停續錄、Blackmagic CINE、Apple Watch 遙控與 <strong>20 工具 MCP（Gemini / Claude / LiteLLM + Face ID / Touch ID 解鎖）</strong>。
+            <strong>未接雲台時預設 100% 維持 Apple 原廠空間防抖與防暈初衷</strong>（Route A <code>1080p 30fps SDR</code> 原生雙鏡同步防抖＋原生雙鏡 3D 空間照片）；<strong>接上 DockKit 穩定器才自動解放 <code>4K 30fps 10-bit HLG HDR</code></strong>。全機具備 <strong>無裁切觀景窗＋原廠級拍攝框線遮罩</strong>（iPhone／Watch／Webapp 三端 1:1 視野與追蹤框對齊）、<strong>Always-On OLED 5 分鐘漸暗與鎖定暗屏</strong>、<strong>2 秒分段防滑掉不遺失存檔</strong>、<strong>Web Remote Control Studio（shadcn/ui、雙通道 HTTP :8790 ＋ Self-Signed HTTPS :8791、60fps 補幀與 360° 蘑菇頭搖桿）</strong>、<strong>Apple Watch 原生遙控＋1-tap 360° 蘑菇頭</strong>與 <strong>20 工具 MCP（Gemini / Claude / LiteLLM + Face ID / Touch ID 解鎖）</strong>。
           </p>
           <div class="actions">
             <a class="btn primary" href="sidestore://source?url=https://yongjhih.github.io/camera-duo/source.json">加入 SideStore 一鍵安裝</a>
@@ -614,8 +614,16 @@
           <p>透過 <code>StudioFormFactor</code> 自適應引擎與 <code>TARGETED_DEVICE_FAMILY = "1,2"</code>，折疊機展開自動保留 ≥ 56pt 中央鉸鏈無遮擋區並左右分工操控；iPad 與觸控 MacBook 提供 210pt 右側電影操控條與完整鍵盤快捷鍵。</p>
         </div>
         <div class="feature-item">
-          <h3>Apple Watch 原生遙控＋DockKit 雲台操控＋點擊即時跟隨目標</h3>
-          <p>內嵌原生 <code>CameraDuoWatch.app</code>（watchOS 10+）：透過 <code>WatchConnectivity</code> 串流節能即時預覽，<strong>直接點按手錶畫面即可鎖定跟隨目標並即時驅動 DockKit 雲台（Insta360 Flow 3 Pro）跟拍</strong>，畫面同步繪製即時追蹤框與一鍵取消鍵；內建手錶專屬雲台四向微調與回正頁、數位錶冠 <code>0.5×–10×</code> 變焦、錄影／拍照／暫停續錄與遠端切換 iPhone Always-On 黑屏。</p>
+          <h3>Web Remote Studio（<code>/app</code>）× 雙通道 HTTP :8790 / HTTPS :8791</h3>
+          <p>以 React + TypeScript + Tailwind v4 + shadcn/ui 重新打造並與 <code>DESIGN.md</code> 光學儀器設計完全對齊：固定 <code>1:1</code> 純黑方形舞台即時跟隨手機直橫旋轉零跳動，支援<strong>手勢捏合／滾輪變焦</strong>、<strong>60fps 補幀（一鍵開關）</strong>、<strong>點擊畫面即時跟隨</strong>（未鎖定虛線／鎖定實線 Optical Teal 1:1 對齊手機）、<strong>360° 蘑菇頭雲台搖桿</strong>（含穩定器綠燈狀態提示與防亂轉待命），以及 <code>localhost</code> 免授權與 Token 選填。</p>
+        </div>
+        <div class="feature-item">
+          <h3>Apple Watch 原生遙控＋1-tap 360° 蘑菇頭＋一鍵關跟隨</h3>
+          <p>內嵌原生 <code>CameraDuoWatch.app</code>（watchOS 10+）：透過 <code>WatchConnectivity</code> 串流節能即時預覽，<strong>主畫面點擊即可鎖定目標並即時驅動 DockKit 雲台（Insta360 Flow 2/3 Pro）跟拍</strong>，頂部膠囊一鍵取消追蹤；接上雲台時主畫面右下角與頂部青色「搖桿」鍵 <strong>1-tap 直開 360° 蘑菇頭搖桿</strong>（支援按住連續平移／俯仰與雙擊回正，錄影中亦可用），並具備數位錶冠 <code>0.5×–10×</code> 變焦與遠端 iPhone 黑屏切換。</p>
+        </div>
+        <div class="feature-item">
+          <h3>無裁切觀景窗＋原廠級拍攝遮罩（三端視野 1:1 精準對齊）</h3>
+          <p>iPhone 觀景窗採完整無裁切 <code>resizeAspect</code> 並疊加 Apple 原廠風格拍攝／拍照半透明邊界遮罩，讓 <strong>iPhone、Apple Watch 與 Web Remote 三端可視範圍與 AI 追蹤框座標完全一致</strong>，不再因裁切差異出現框線偏移。</p>
         </div>
         <div class="feature-item">
           <h3>Apple 原廠電影級追蹤（<code>CNObjectTracker</code> + <code>ViTTrack</code> 3.5ms）× DockKit</h3>
@@ -1080,18 +1088,20 @@ ai-proxy doctor --dir docs</code></pre>
         id: 'diagram-mcp',
         code: [
           'flowchart LR',
-          '  subgraph Agents["內建 AI Chat 與外部 AI 代理"]',
+          '  subgraph Agents["Web Remote、Apple Watch 與 AI 代理"]',
+          '    WEB["Web Remote Studio (/app)\\nshadcn/ui · 360° 蘑菇頭 · 60fps 補幀"]',
           '    CHAT["In-App AI Copilot\\n(離線 MCP / Gemini / Claude / LiteLLM)"]',
           '    AI["Claude / Cursor / Antigravity\\n(Streamable HTTP MCP Client)"]',
           '    PROXY["ai-proxy Local Relay\\n(WebMCP Browser Bridge)"]',
           '  end',
-          '  subgraph iPhone["Camera Duo iOS App (NWListener :8790)"]',
-          '    RPC["CameraDuoMCPRouter\\n20 Tools + Passkey Unlock + REST GET"]',
-          '    PAGE["GET /mcp.html + /web/*.mjs\\n內建合規靜態 WebMCP 頁面"]',
-          '    VM["@MainActor SpatialCameraViewModel\\n4K HDR / 動態防抖 / 電影追蹤 / 錄影 / 3D 匯出"]',
-          '    DOCK["DockKitGimbalController\\nApple DockKit (Flow 3 Pro NFC)"]',
+          '  subgraph iPhone["Camera Duo iOS App (HTTP :8790 + HTTPS :8791)"]',
+          '    RPC["CameraDuoMCPRouter\\n20 Tools + Self-Signed TLS + Localhost Bypass"]',
+          '    PAGE["GET /app + /mcp.html + /tls-cert.cer\\n內建 Web Remote 與合規靜態 WebMCP 頁面"]',
+          '    VM["@MainActor SpatialCameraViewModel\\n4K HDR / 動態防抖 / 電影追蹤 / Watch / 3D 匯出"]',
+          '    DOCK["DockKitGimbalController\\nApple DockKit (Flow 2/3 Pro 手動待命＋跟隨)"]',
           '  end',
-          '  GIMBAL["Insta360 Flow 3 Pro 雲台\\n實體快門 · 電影追蹤 · 95°/s² 防暈阻尼"]',
+          '  GIMBAL["Insta360 Flow 2/3 Pro 雲台\\n實體快門 · 蘑菇頭控速 · 95°/s² 防暈阻尼"]',
+          '  WEB -->|HTTP :8790 / HTTPS :8791| RPC',
           '  CHAT --> RPC',
           '  AI -->|POST /mcp| RPC',
           '  PROXY -->|GET /mcp.html| PAGE',

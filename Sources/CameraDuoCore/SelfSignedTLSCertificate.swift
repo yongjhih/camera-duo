@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(Security)
 import Security
+#endif
 
 /// Generated self-signed X.509v3 TLS certificate payload (DER + PEM).
 public struct SelfSignedTLSCertificate: Equatable, Sendable {
@@ -40,6 +42,7 @@ public enum SelfSignedTLSError: Error, LocalizedError {
     }
 }
 
+#if canImport(Security)
 /// Pure-Swift RFC 5280 X.509v3 ECDSA P-256 self-signed certificate builder.
 /// Produces modern browser-compliant SAN certificates (365-day validity, `serverAuth` EKU,
 /// `DNS` + `IPv4` + `IPv6` Subject Alternative Names) with zero external dependencies.
@@ -335,3 +338,4 @@ public enum SelfSignedTLSCertificateBuilder {
         return lines.joined(separator: "\n") + "\n"
     }
 }
+#endif

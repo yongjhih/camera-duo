@@ -677,17 +677,29 @@ final class MCPProtocolTests: XCTestCase {
     }
 
     func testSelfSignedTLSCertificateGenerationAndCertEndpoints() async throws {
-        let (_, cert) = try SelfSignedTLSCertificateBuilder.generateEphemeral(
+        let cert: SelfSignedTLSCertificate
+        #if canImport(Security)
+        let (_, generated) = try SelfSignedTLSCertificateBuilder.generateEphemeral(
             commonName: "Camera Duo (192.168.86.141)",
             dnsNames: ["localhost", "CameraDuo.local"],
             ipAddresses: ["127.0.0.1", "::1", "192.168.86.141"],
             validityDays: 365
         )
-
-        XCTAssertGreaterThan(cert.derData.count, 300)
-        XCTAssertTrue(cert.pemString.hasPrefix("-----BEGIN CERTIFICATE-----\n"))
-        XCTAssertTrue(cert.pemString.hasSuffix("-----END CERTIFICATE-----\n"))
-        XCTAssertNotNil(SecCertificateCreateWithData(nil, cert.derData as CFData))
+        XCTAssertGreaterThan(generated.derData.count, 300)
+        XCTAssertTrue(generated.pemString.hasPrefix("-----BEGIN CERTIFICATE-----\n"))
+        XCTAssertTrue(generated.pemString.hasSuffix("-----END CERTIFICATE-----\n"))
+        XCTAssertNotNil(SecCertificateCreateWithData(nil, generated.derData as CFData))
+        cert = generated
+        #else
+        let mockDER = Data([0x30, 0x82, 0x01, 0x0A, 0x02, 0x01, 0x01])
+        cert = SelfSignedTLSCertificate(
+            derData: mockDER,
+            pemString: "-----BEGIN CERTIFICATE-----\nMIIBCgIBAQ==\n-----END CERTIFICATE-----\n",
+            commonName: "Camera Duo (192.168.86.141)",
+            dnsNames: ["localhost", "CameraDuo.local"],
+            ipAddresses: ["127.0.0.1", "::1", "192.168.86.141"]
+        )
+        #endif
 
         let handler = MockMCPHandler()
         let router = CameraDuoMCPRouter(
