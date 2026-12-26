@@ -6,16 +6,27 @@ public enum WatchRemoteCommand: Equatable, Codable, Sendable {
     case triggerCountdown3s
     case togglePauseRecording
     case captureStillDuringRecording
+    case capturePhoto
     case setMediaKind(CaptureMediaKind)
     case setZoomFactor(Double)
     case toggleHDR
     case toggleFocusLock
+    case pinTrackingTarget(x: Double, y: Double)
+    case clearTrackingTarget
+    case toggleSubjectTracking
+    case dockKitRecenter
+    case dockKitNudge(yawSpeedRadPerSec: Double, pitchSpeedRadPerSec: Double)
+    case toggleViewfinderBlackout
     case requestSync
 
     private enum Keys {
         static let type = "cmd"
         static let mediaKind = "mediaKind"
         static let zoom = "zoom"
+        static let x = "x"
+        static let y = "y"
+        static let yaw = "yaw"
+        static let pitch = "pitch"
     }
 
     /// Serializes into a `WatchConnectivity`-safe property-list dictionary.
@@ -29,6 +40,8 @@ public enum WatchRemoteCommand: Equatable, Codable, Sendable {
             return [Keys.type: "togglePauseRecording"]
         case .captureStillDuringRecording:
             return [Keys.type: "captureStillDuringRecording"]
+        case .capturePhoto:
+            return [Keys.type: "capturePhoto"]
         case .setMediaKind(let kind):
             return [Keys.type: "setMediaKind", Keys.mediaKind: kind.rawValue]
         case .setZoomFactor(let zoom):
@@ -37,6 +50,18 @@ public enum WatchRemoteCommand: Equatable, Codable, Sendable {
             return [Keys.type: "toggleHDR"]
         case .toggleFocusLock:
             return [Keys.type: "toggleFocusLock"]
+        case .pinTrackingTarget(let x, let y):
+            return [Keys.type: "pinTrackingTarget", Keys.x: x, Keys.y: y]
+        case .clearTrackingTarget:
+            return [Keys.type: "clearTrackingTarget"]
+        case .toggleSubjectTracking:
+            return [Keys.type: "toggleSubjectTracking"]
+        case .dockKitRecenter:
+            return [Keys.type: "dockKitRecenter"]
+        case .dockKitNudge(let yaw, let pitch):
+            return [Keys.type: "dockKitNudge", Keys.yaw: yaw, Keys.pitch: pitch]
+        case .toggleViewfinderBlackout:
+            return [Keys.type: "toggleViewfinderBlackout"]
         case .requestSync:
             return [Keys.type: "requestSync"]
         }
@@ -49,6 +74,7 @@ public enum WatchRemoteCommand: Equatable, Codable, Sendable {
         case "triggerCountdown3s": return .triggerCountdown3s
         case "togglePauseRecording": return .togglePauseRecording
         case "captureStillDuringRecording": return .captureStillDuringRecording
+        case "capturePhoto": return .capturePhoto
         case "setMediaKind":
             guard let raw = dict[Keys.mediaKind] as? String,
                   let kind = CaptureMediaKind(rawValue: raw) else { return nil }
@@ -58,6 +84,18 @@ public enum WatchRemoteCommand: Equatable, Codable, Sendable {
             return .setZoomFactor(zoom)
         case "toggleHDR": return .toggleHDR
         case "toggleFocusLock": return .toggleFocusLock
+        case "pinTrackingTarget":
+            guard let x = (dict[Keys.x] as? NSNumber)?.doubleValue,
+                  let y = (dict[Keys.y] as? NSNumber)?.doubleValue else { return nil }
+            return .pinTrackingTarget(x: min(max(x, 0.0), 1.0), y: min(max(y, 0.0), 1.0))
+        case "clearTrackingTarget": return .clearTrackingTarget
+        case "toggleSubjectTracking": return .toggleSubjectTracking
+        case "dockKitRecenter": return .dockKitRecenter
+        case "dockKitNudge":
+            guard let yaw = (dict[Keys.yaw] as? NSNumber)?.doubleValue,
+                  let pitch = (dict[Keys.pitch] as? NSNumber)?.doubleValue else { return nil }
+            return .dockKitNudge(yawSpeedRadPerSec: yaw, pitchSpeedRadPerSec: pitch)
+        case "toggleViewfinderBlackout": return .toggleViewfinderBlackout
         case "requestSync": return .requestSync
         default: return nil
         }
@@ -79,6 +117,13 @@ public struct WatchRemoteStatusSnapshot: Equatable, Codable, Sendable {
     public let thermalCompactBadge: String
     public let isThermalWarning: Bool
     public let supportsUltraWideZoom: Bool
+    public let supportsManualZoom: Bool
+    public let isDockKitConnected: Bool
+    public let isSubjectTrackingEnabled: Bool
+    public let isSubjectPinned: Bool
+    public let trackedTargetLabel: String?
+    public let trackedTargetBox: NormalizedRect?
+    public let isViewfinderBlackoutActive: Bool
 
     public init(
         mediaKind: CaptureMediaKind = .spatialVideo,
@@ -93,7 +138,14 @@ public struct WatchRemoteStatusSnapshot: Equatable, Codable, Sendable {
         isFocusLocked: Bool = false,
         thermalCompactBadge: String = "11-15m",
         isThermalWarning: Bool = false,
-        supportsUltraWideZoom: Bool = false
+        supportsUltraWideZoom: Bool = false,
+        supportsManualZoom: Bool = true,
+        isDockKitConnected: Bool = false,
+        isSubjectTrackingEnabled: Bool = false,
+        isSubjectPinned: Bool = false,
+        trackedTargetLabel: String? = nil,
+        trackedTargetBox: NormalizedRect? = nil,
+        isViewfinderBlackoutActive: Bool = false
     ) {
         self.mediaKind = mediaKind
         self.isSpatial3D = isSpatial3D
@@ -108,6 +160,13 @@ public struct WatchRemoteStatusSnapshot: Equatable, Codable, Sendable {
         self.thermalCompactBadge = thermalCompactBadge
         self.isThermalWarning = isThermalWarning
         self.supportsUltraWideZoom = supportsUltraWideZoom
+        self.supportsManualZoom = supportsManualZoom
+        self.isDockKitConnected = isDockKitConnected
+        self.isSubjectTrackingEnabled = isSubjectTrackingEnabled
+        self.isSubjectPinned = isSubjectPinned
+        self.trackedTargetLabel = trackedTargetLabel
+        self.trackedTargetBox = trackedTargetBox
+        self.isViewfinderBlackoutActive = isViewfinderBlackoutActive
     }
 
     public var isRecordingOrPaused: Bool {
@@ -140,10 +199,24 @@ public struct WatchRemoteStatusSnapshot: Equatable, Codable, Sendable {
             "isFocusLocked": isFocusLocked,
             "thermalCompactBadge": thermalCompactBadge,
             "isThermalWarning": isThermalWarning,
-            "supportsUltraWideZoom": supportsUltraWideZoom
+            "supportsUltraWideZoom": supportsUltraWideZoom,
+            "supportsManualZoom": supportsManualZoom,
+            "isDockKitConnected": isDockKitConnected,
+            "isSubjectTrackingEnabled": isSubjectTrackingEnabled,
+            "isSubjectPinned": isSubjectPinned,
+            "isViewfinderBlackoutActive": isViewfinderBlackoutActive
         ]
         if let cd = activeCountdownSeconds {
             dict["activeCountdownSeconds"] = cd
+        }
+        if let label = trackedTargetLabel {
+            dict["trackedTargetLabel"] = label
+        }
+        if let box = trackedTargetBox {
+            dict["tx"] = box.x
+            dict["ty"] = box.y
+            dict["tw"] = box.width
+            dict["th"] = box.height
         }
         return dict
     }
@@ -153,6 +226,13 @@ public struct WatchRemoteStatusSnapshot: Equatable, Codable, Sendable {
               let rawMedia = dict["mediaKind"] as? String,
               let mediaKind = CaptureMediaKind(rawValue: rawMedia)
         else { return nil }
+        let box: NormalizedRect? = {
+            guard let x = (dict["tx"] as? NSNumber)?.doubleValue,
+                  let y = (dict["ty"] as? NSNumber)?.doubleValue,
+                  let w = (dict["tw"] as? NSNumber)?.doubleValue,
+                  let h = (dict["th"] as? NSNumber)?.doubleValue else { return nil }
+            return NormalizedRect(x: x, y: y, width: w, height: h)
+        }()
         return WatchRemoteStatusSnapshot(
             mediaKind: mediaKind,
             isSpatial3D: (dict["isSpatial3D"] as? Bool) ?? true,
@@ -166,7 +246,14 @@ public struct WatchRemoteStatusSnapshot: Equatable, Codable, Sendable {
             isFocusLocked: (dict["isFocusLocked"] as? Bool) ?? false,
             thermalCompactBadge: (dict["thermalCompactBadge"] as? String) ?? "--",
             isThermalWarning: (dict["isThermalWarning"] as? Bool) ?? false,
-            supportsUltraWideZoom: (dict["supportsUltraWideZoom"] as? Bool) ?? false
+            supportsUltraWideZoom: (dict["supportsUltraWideZoom"] as? Bool) ?? false,
+            supportsManualZoom: (dict["supportsManualZoom"] as? Bool) ?? true,
+            isDockKitConnected: (dict["isDockKitConnected"] as? Bool) ?? false,
+            isSubjectTrackingEnabled: (dict["isSubjectTrackingEnabled"] as? Bool) ?? false,
+            isSubjectPinned: (dict["isSubjectPinned"] as? Bool) ?? false,
+            trackedTargetLabel: dict["trackedTargetLabel"] as? String,
+            trackedTargetBox: box,
+            isViewfinderBlackoutActive: (dict["isViewfinderBlackoutActive"] as? Bool) ?? false
         )
     }
 }

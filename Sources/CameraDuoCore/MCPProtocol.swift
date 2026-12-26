@@ -140,6 +140,7 @@ public struct MCPHTTPResponse: Equatable, Sendable {
         head += "Access-Control-Allow-Origin: *\r\n"
         head += "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
         head += "Access-Control-Allow-Headers: Content-Type, Authorization, X-MCP-Key, Mcp-Session-Id\r\n"
+        head += "Access-Control-Allow-Private-Network: true\r\n"
         for (k, v) in extraHeaders.sorted(by: { $0.key < $1.key }) {
             head += "\(k): \(v)\r\n"
         }
@@ -738,6 +739,7 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
                 "endpoints": .object([
                     "mcpService": .string("/mcp"),
                     "mcpPage": .string("/mcp.html"),
+                    "remoteControl": .string("/app"),
                     "state": .string("/state"),
                     "restAuthorize": .string("/api/v1/authorize"),
                     "restStatus": .string("/api/v1/status"),
@@ -881,6 +883,22 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
                 }
             }
             return await handleRESTCommand(body: request.body)
+
+        case ("GET", "/app"), ("GET", "/app/"), ("GET", "/remote"):
+            if let asset = staticFileProvider?("app/index.html") {
+                return MCPHTTPResponse(
+                    statusCode: 200,
+                    reasonPhrase: "OK",
+                    contentType: asset.contentType,
+                    body: asset.data
+                )
+            }
+            return MCPHTTPResponse(
+                statusCode: 200,
+                reasonPhrase: "OK",
+                contentType: "text/html; charset=utf-8",
+                body: Data(Self.renderInAppMCPPageHTML().utf8)
+            )
 
         case ("GET", "/"), ("GET", "/mcp.html"):
             if let asset = staticFileProvider?("mcp.html") {

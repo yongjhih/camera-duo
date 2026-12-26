@@ -42,8 +42,9 @@ final class WatchRemoteClient: NSObject, ObservableObject {
     }
 
     func handleCrownZoomChange(_ newZoom: Double) {
+        guard status.supportsManualZoom else { return }
         let minAllowed = status.supportsUltraWideZoom ? 0.5 : 1.0
-        let clamped = (min(max(newZoom, minAllowed), 3.0) * 10.0).rounded() / 10.0
+        let clamped = (min(max(newZoom, minAllowed), 10.0) * 10.0).rounded() / 10.0
         guard abs(clamped - status.zoomFactor) >= 0.09 else { return }
         zoomDebounceTask?.cancel()
         zoomDebounceTask = Task { @MainActor [weak self] in

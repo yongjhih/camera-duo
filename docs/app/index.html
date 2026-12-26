@@ -1,0 +1,1867 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Camera Duo — Web Remote Control Studio</title>
+  <meta name="description" content="Camera Duo 網頁遠端遙控台：即時預覽觀景窗、0.5×–10× 變焦、空間 3D / 2D 錄影與拍照、Always-On OLED 黑屏與鎖定暗屏、Blackmagic CINE、DockKit 雲台與 Face ID / Touch ID 一鍵授權。" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07090d;
+      --surface: #11151d;
+      --surface-2: #181e2a;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #f3f6fb;
+      --muted: #8e98ab;
+      --accent: #38ccdb;
+      --accent-deep: #08738a;
+      --tally-red: #ff453a;
+      --warn-yellow: #ffd60a;
+      --warn-orange: #ff9f0a;
+      --ok-green: #32d74b;
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(56, 204, 219, 0.12), transparent 60%),
+        radial-gradient(900px 500px at 90% 10%, rgba(8, 115, 138, 0.12), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(7, 9, 13, 0.84);
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1rem;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--muted);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .brand-dot.connected { background: var(--ok-green); box-shadow: 0 0 10px rgba(50, 215, 75, 0.65); }
+    .brand-dot.demo { background: var(--accent); box-shadow: 0 0 10px rgba(56, 204, 219, 0.65); }
+    .brand-dot.recording { background: var(--tally-red); box-shadow: 0 0 12px rgba(255, 69, 58, 0.85); }
+
+    .conn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      flex: 1 1 460px;
+      justify-content: flex-end;
+    }
+
+    input[type="text"], input[type="password"], select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.45rem 0.7rem;
+      font: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .url-input { min-width: 220px; flex: 1 1 240px; max-width: 340px; }
+    .token-input { width: 135px; }
+
+    button {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.46rem 0.78rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+    button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--border-strong);
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    button.primary {
+      background: linear-gradient(180deg, rgba(56, 204, 219, 0.28), rgba(8, 115, 138, 0.42));
+      border-color: rgba(56, 204, 219, 0.6);
+      color: #e6fbff;
+    }
+    button.active {
+      background: rgba(56, 204, 219, 0.22);
+      border-color: var(--accent);
+      color: #e8fcff;
+    }
+    button.warn-active {
+      background: rgba(255, 214, 10, 0.20);
+      border-color: var(--warn-yellow);
+      color: #fff6cc;
+    }
+
+    .banner {
+      max-width: 1280px;
+      margin: 0.75rem auto 0;
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 159, 10, 0.42);
+      background: rgba(255, 159, 10, 0.11);
+      color: #ffe3b8;
+      font-size: 0.85rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .banner.visible { display: flex; }
+    .banner.info {
+      border-color: rgba(56, 204, 219, 0.4);
+      background: rgba(56, 204, 219, 0.10);
+      color: #d6f7fb;
+    }
+
+    .workspace {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #dce4f2;
+    }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+
+    /* Viewfinder Stage */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+      user-select: none;
+      cursor: crosshair;
+    }
+    .stage-wrap.portrait-aspect { aspect-ratio: 4 / 3; }
+
+    #preview-img, #demo-canvas, #tracker-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #preview-img { display: none; }
+    #tracker-overlay { pointer-events: none; }
+
+    .stage-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .pill-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      color: #fff;
+    }
+    .pill.spatial { border-color: rgba(56, 204, 219, 0.7); color: var(--accent); }
+    .pill.rec { background: rgba(255, 69, 58, 0.88); border-color: var(--tally-red); color: #fff; }
+    .pill.paused { background: rgba(255, 214, 10, 0.24); border-color: var(--warn-yellow); color: var(--warn-yellow); }
+    .pill.warn { border-color: rgba(255, 159, 10, 0.65); color: var(--warn-orange); }
+
+    .stage-blackout-veil {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      text-align: center;
+      padding: 1rem;
+      pointer-events: none;
+    }
+    .stage-blackout-veil.visible { display: flex; }
+
+    .focus-reticle {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      margin: -29px 0 0 -29px;
+      border: 1.8px solid var(--warn-yellow);
+      border-radius: 10px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .focus-reticle.visible { opacity: 1; }
+
+    /* Telemetry Strip */
+    .telemetry-grid {
+      margin-top: 0.8rem;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    @media (max-width: 640px) {
+      .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem;
+    }
+    .metric-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-value { font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 0.12rem; }
+
+    /* Shutter & Zoom Deck */
+    .shutter-deck {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      margin: 0.85rem 0;
+      padding: 0.75rem 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .shutter-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .shutter-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 999px;
+      padding: 0;
+      background: transparent;
+      border: 3.5px solid #fff;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .shutter-btn.spatial-ready { border-color: var(--accent); }
+    .shutter-btn.paused { border-color: var(--warn-yellow); }
+    .shutter-btn.recording { border-color: var(--tally-red); }
+
+    .shutter-core {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: #fff;
+      color: #0b0e13;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      transition: all 0.16s ease;
+    }
+    .shutter-btn.recording .shutter-core {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--tally-red);
+      color: transparent;
+    }
+    .shutter-btn.paused .shutter-core {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      color: transparent;
+    }
+
+    .round-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      padding: 0;
+      font-size: 0.9rem;
+    }
+
+    .zoom-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+      min-width: 180px;
+    }
+    .zoom-stops {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .zoom-stop {
+      min-width: 42px;
+      height: 34px;
+      border-radius: 999px;
+      padding: 0 0.55rem;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .zoom-stop.selected {
+      background: rgba(255, 214, 10, 0.18);
+      border-color: var(--warn-yellow);
+      color: var(--warn-yellow);
+    }
+
+    /* Controls Sidebar */
+    .stack { display: flex; flex-direction: column; gap: 0.9rem; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      margin-bottom: 0.65rem;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      gap: 0.35rem;
+      justify-content: center;
+      margin-top: 0.35rem;
+    }
+    .dpad button { width: 46px; height: 42px; padding: 0; }
+
+    .log-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      background: #090c11;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem;
+      max-height: 150px;
+      overflow-y: auto;
+      color: #b7c4d8;
+      white-space: pre-wrap;
+    }
+
+    dialog.discover-dialog {
+      width: min(560px, calc(100vw - 24px));
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 1.15rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+    dialog.discover-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+    }
+    .device-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 0.75rem 0;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .device-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.65rem 0.8rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .device-card.online { border-color: rgba(56, 204, 219, 0.55); }
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.15s ease;
+    }
+
+    footer {
+      max-width: 1280px;
+      margin: 0.5rem auto 2rem;
+      padding: 0 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.6rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span id="status-dot" class="brand-dot"></span>
+        <span>Camera Duo Remote</span>
+        <span id="conn-label" class="muted">Offline</span>
+      </div>
+      <div class="conn-bar">
+        <button id="discover-btn" class="primary" type="button" title="請求區域網路權限並搜尋附近運行 Camera Duo 的 iPhone">🔍 搜尋裝置</button>
+        <input id="endpoint-input" class="url-input" type="text" placeholder="http://127.0.0.1:8790 或 https://iphone.ts.net" aria-label="iPhone Camera Duo MCP URL" />
+        <input id="token-input" class="token-input" type="password" placeholder="Token (選填)" aria-label="Optional Bearer Token" />
+        <button id="connect-btn" type="button">連線</button>
+        <button id="unlock-btn" type="button" title="觸發 iPhone Face ID / Touch ID 授權寫入（免手抄 Token）">🔓 請求解鎖</button>
+        <button id="demo-btn" type="button" title="免實機直接體驗所有遙控介面與互動">模擬器體驗</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mixed-content-banner" class="banner" role="alert">
+    <span id="banner-text"></span>
+    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+      <a id="open-local-link" class="pill" style="color:var(--accent);text-decoration:none;display:none;" target="_blank" rel="noopener">開啟 iPhone 本機頁</a>
+      <button id="banner-demo-btn" type="button">切換模擬器體驗</button>
+    </div>
+  </div>
+
+  <main class="workspace">
+    <!-- Left Column: Live Viewfinder + Telemetry + Shutter & Zoom -->
+    <div class="stack">
+      <section class="card" aria-label="即時觀景窗與快門遙控">
+        <div class="card-header">
+          <h2 class="card-title">即時觀景窗（單擊對焦 · 雙擊 AI 鎖定追蹤）</h2>
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            <select id="preview-fps-select" aria-label="預覽更新頻率">
+              <option value="250">4 FPS</option>
+              <option value="500" selected>2 FPS</option>
+              <option value="1000">1 FPS（省電）</option>
+              <option value="0">暫停串流</option>
+            </select>
+            <button id="refresh-now-btn" type="button">↻ 同步</button>
+          </div>
+        </div>
+
+        <div id="stage-wrap" class="stage-wrap">
+          <canvas id="demo-canvas" width="960" height="540"></canvas>
+          <img id="preview-img" alt="Camera Duo 即時觀景窗" />
+          <canvas id="tracker-overlay" width="960" height="540"></canvas>
+          <div id="focus-reticle" class="focus-reticle"></div>
+
+          <div class="stage-hud-top">
+            <div class="pill-row">
+              <span id="spatial-pill" class="pill spatial">Vision Pro 3D</span>
+              <span id="profile-pill" class="pill">Native 1080p 30</span>
+              <span id="lens-pill" class="pill">24mm · 1×</span>
+            </div>
+            <div class="pill-row">
+              <span id="rec-pill" class="pill" style="display:none;">● REC 00:00</span>
+              <span id="auth-pill" class="pill" style="display:none;">🔓 已授權</span>
+            </div>
+          </div>
+
+          <div id="blackout-veil" class="stage-blackout-veil">
+            <div style="font-size:1.1rem;font-weight:700;color:rgba(255,255,255,0.72);" id="blackout-veil-title">iPhone Always-On OLED 黑屏省電中</div>
+            <div class="muted" id="blackout-veil-sub">錄影、對焦測光與雲台跟隨持續運作；可由右側遠端喚醒或維持黑屏省電</div>
+          </div>
+        </div>
+
+        <!-- Shutter + Zoom Deck -->
+        <div class="shutter-deck">
+          <div class="shutter-cluster">
+            <button id="pause-btn" class="round-btn" type="button" title="暫停 / 續錄" disabled>⏸</button>
+            <button id="shutter-btn" class="shutter-btn spatial-ready" type="button" aria-label="開始或停止錄影">
+              <span id="shutter-core" class="shutter-core">3D</span>
+            </button>
+            <button id="photo-btn" class="round-btn" type="button" title="拍攝 12MP 空間／2D 照片（錄影與暫停中皆可拍）">📷</button>
+          </div>
+
+          <div class="zoom-row">
+            <div class="field-row">
+              <span id="zoom-label" style="font-weight:700;">焦段 1.0×</span>
+              <span id="zoom-lock-badge" class="pill spatial" style="display:none;">Vision Pro 1× 鎖定</span>
+            </div>
+            <div id="zoom-stops" class="zoom-stops">
+              <button class="zoom-stop" data-zoom="0.5" type="button">.5</button>
+              <button class="zoom-stop selected" data-zoom="1" type="button">1×</button>
+              <button class="zoom-stop" data-zoom="2" type="button">2</button>
+              <button class="zoom-stop" data-zoom="3" type="button">3</button>
+              <span class="muted" style="margin-left:auto;">滑桿可拉至 10×</span>
+            </div>
+            <input id="zoom-slider" type="range" min="0.5" max="10" step="0.1" value="1.0" aria-label="連續變焦 0.5x 至 10x" />
+          </div>
+        </div>
+
+        <!-- Live Telemetry Grid -->
+        <div class="telemetry-grid">
+          <div class="metric">
+            <div class="metric-label">曝光 / 測光</div>
+            <div id="metric-exposure" class="metric-value">ISO -- · --</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">溫控 / 續航</div>
+            <div id="metric-thermal" class="metric-value">Nominal · --</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">螢幕亮度 / AOD</div>
+            <div id="metric-brightness" class="metric-value">100% · Awake</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">電量 / 容量</div>
+            <div id="metric-battery" class="metric-value">--% · -- GB</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Command Log -->
+      <section class="card" aria-label="即時指令記錄">
+        <div class="card-header">
+          <h2 class="card-title">連線與指令記錄</h2>
+          <button id="clear-log-btn" type="button">清除</button>
+        </div>
+        <div id="log-box" class="log-box">準備就緒。輸入 iPhone Camera Duo 位址按「連線」，或按「模擬器體驗」立即試用。</div>
+      </section>
+    </div>
+
+    <!-- Right Column: Controls -->
+    <div class="stack">
+      <!-- Capture Profile & Viewfinder Controls -->
+      <section class="card" aria-label="錄影規格與觀景窗控制">
+        <div class="card-header">
+          <h2 class="card-title">規格與觀景窗控制</h2>
+          <span id="orient-badge" class="muted">Landscape</span>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="profile-select">拍攝規格（Route A / Route B）</label>
+          </div>
+          <select id="profile-select">
+            <option value="route-a-1080p30-native">Route A · Native 1080p 30fps SDR（原廠防抖）</option>
+            <option value="route-b-4k30-hdr">Route B · 4K 30fps 10-bit HLG HDR</option>
+            <option value="route-b-1080p60-hdr">Route B · 1080p 60fps 10-bit HLG HDR</option>
+            <option value="route-b-4k30-sdr">Route B · 4K 30fps 8-bit SDR</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="brightness-slider">觀景窗亮度（0% = Always-On 5m 漸暗）</label>
+            <span id="brightness-val" class="muted">100%</span>
+          </div>
+          <input id="brightness-slider" type="range" min="0" max="1" step="0.05" value="1" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="ev-slider">曝光補償 EV</label>
+            <span id="ev-val" class="muted">0.0 EV</span>
+          </div>
+          <input id="ev-slider" type="range" min="-2" max="2" step="0.1" value="0" />
+        </div>
+
+        <div class="btn-grid">
+          <button id="blackout-btn" type="button">🌙 Always-On 黑屏</button>
+          <button id="lock-dark-btn" type="button">🔒 鎖定暗屏</button>
+          <button id="focus-lock-btn" type="button">🎯 鎖定焦距</button>
+          <button id="guardrail-btn" type="button">🛡 原廠安全護欄</button>
+          <button id="torch-btn" type="button">⚡ 補光燈：關</button>
+          <button id="media-kind-btn" type="button">🎬 模式：錄影</button>
+        </div>
+      </section>
+
+      <!-- Blackmagic CINE & DockKit Gimbal -->
+      <section class="card" aria-label="電影參數與 DockKit 雲台">
+        <div class="card-header">
+          <h2 class="card-title">Blackmagic CINE × DockKit 雲台</h2>
+          <span id="dock-status" class="muted">未連接雲台</span>
+        </div>
+
+        <div class="btn-grid" style="margin-bottom:0.65rem;">
+          <div class="field" style="margin:0;">
+            <label for="shutter-angle-select" class="muted">快門角度</label>
+            <select id="shutter-angle-select">
+              <option value="auto">Auto</option>
+              <option value="180">180°（電影標準）</option>
+              <option value="90">90°（高速清晰）</option>
+              <option value="270">270°（低光）</option>
+              <option value="360">360°（最大進光）</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="wb-select" class="muted">白平衡</label>
+            <select id="wb-select">
+              <option value="auto">Auto AWB</option>
+              <option value="3200">3200K 鎢絲</option>
+              <option value="5600">5600K 日光</option>
+              <option value="6500">6500K 陰天</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-grid" style="margin-bottom:0.75rem;">
+          <button id="apple-log-btn" type="button">🎞 Apple Log：關</button>
+          <button id="tracker-btn" type="button">👁 AI 追蹤：關</button>
+        </div>
+
+        <div class="muted" style="text-align:center;">DockKit 雲台微調（Insta360 Flow 3 Pro）</div>
+        <div class="dpad">
+          <div></div>
+          <button data-gimbal="tilt_up" type="button" aria-label="雲台上仰">▲</button>
+          <div></div>
+          <button data-gimbal="pan_left" type="button" aria-label="雲台左轉">◀</button>
+          <button data-gimbal="recenter" type="button" aria-label="雲台回正">◎</button>
+          <button data-gimbal="pan_right" type="button" aria-label="雲台右轉">▶</button>
+          <div></div>
+          <button data-gimbal="tilt_down" type="button" aria-label="雲台下俯">▼</button>
+          <div></div>
+        </div>
+      </section>
+
+      <!-- In-App Settings -->
+      <section class="card" aria-label="App 設定遠端開關">
+        <div class="card-header">
+          <h2 class="card-title">App 內建設定（即時同步）</h2>
+          <select id="lang-select" aria-label="App 語系">
+            <option value="zh-Hant">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+          </select>
+        </div>
+        <div class="btn-grid">
+          <button data-setting="autoDimScreenDuringRecording" type="button">自動漸暗：開</button>
+          <button data-setting="autoDisableEISForCooling" type="button">高溫降載 EIS：開</button>
+          <button data-setting="autoLockDarkScreenEnabled" type="button">進暗屏自動上鎖：關</button>
+          <button data-setting="doubleKnockToWakeEnabled" type="button">輕敲兩下喚醒：關</button>
+          <button data-setting="blowToWakeEnabled" type="button">吹氣喚醒：關</button>
+          <button data-setting="autoSaveToPhotos" type="button">自動存入照片：開</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div>Camera Duo Web Remote · 透過 <code>GET /api/v1/*</code> + <code>POST /api/v1/command</code> + <code>POST /mcp</code> 與 iPhone 直連</div>
+    <div style="display:flex;gap:0.9rem;">
+      <a href="../index.html">專案首頁</a>
+      <a href="../mcp.html">MCP Page</a>
+      <a href="../covpages/index.html">覆蓋率報告</a>
+    </div>
+  </footer>
+
+  <!-- Device Discovery & Local Network Permission Dialog -->
+  <dialog id="discover-dialog" class="discover-dialog" aria-labelledby="discover-title">
+    <div class="card-header" style="margin-bottom:0.45rem;">
+      <h2 id="discover-title" class="card-title" style="font-size:1.02rem;">🔍 授權並搜尋附近 Camera Duo 裝置</h2>
+      <button id="close-discover-btn" type="button" aria-label="關閉搜尋視窗">✕</button>
+    </div>
+    <p class="muted" style="margin:0 0 0.7rem;">
+      按下「授權並掃描」時，瀏覽器會跳出<strong>區域網路裝置探索權限</strong>（Local Network Access）；授權後將自動偵測本機通道、已連線裝置、Bonjour <code>.local</code> 與區網子網內開啟 Camera Duo（Port 8790）的 iPhone。
+    </p>
+
+    <div class="field-row" style="margin-bottom:0.55rem;flex-wrap:wrap;">
+      <span id="lna-perm-pill" class="pill">區域網路權限：待請求</span>
+      <label class="muted" style="display:flex;align-items:center;gap:0.35rem;">
+        子網前綴
+        <input id="subnet-input" type="text" value="192.168.1" style="width:118px;padding:0.28rem 0.5rem;" aria-label="區網子網前綴" />
+      </label>
+      <label class="muted" style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;">
+        <input id="scan-subnet-chk" type="checkbox" /> 掃描 .1–.254
+      </label>
+    </div>
+
+    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+      <button id="start-scan-btn" class="primary" type="button">📡 授權並開始搜尋</button>
+      <button id="stop-scan-btn" type="button" disabled>停止掃描</button>
+      <button id="probe-mdns-btn" type="button">加入自訂 Host / IP</button>
+    </div>
+
+    <div class="progress-bar"><div id="scan-progress-fill" class="progress-fill"></div></div>
+    <div id="scan-status-text" class="muted">尚未開始掃描。</div>
+
+    <div id="discovered-devices" class="device-list"></div>
+
+    <div id="discover-https-hint" class="muted" style="font-size:0.76rem;padding:0.55rem 0.7rem;background:rgba(255,159,10,0.10);border:1px solid rgba(255,159,10,0.32);border-radius:10px;display:none;">
+      提示：目前在 HTTPS（GitHub Pages）頁面下，瀏覽器可直接授權搜尋 <code>127.0.0.1</code> / <code>localhost</code> 與 HTTPS 通道裝置；若要掃描純 HTTP 區網（<code>192.168.x.x</code>），請開啟 iPhone 本機控制器 <code>http://&lt;iPhone-IP&gt;:8790/app</code> 或透過 Chrome Local Network Access 授權。
+    </div>
+  </dialog>
+
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      baseUrl: '',
+      token: '', // Memory-only; NEVER persisted to localStorage/sessionStorage
+      connected: false,
+      demoMode: false,
+      pollTimer: null,
+      previewTimer: null,
+      previewObjectUrl: null,
+      recStartMs: null,
+      lastTapAt: 0,
+      status: null,
+      cinema: null,
+      tracker: null,
+      dockKit: null
+    };
+
+    // Synthetic demo state so GitHub Pages visitors can test the complete studio offline
+    const demoState = {
+      camera: {
+        activeProfileId: 'route-a-1080p30-native',
+        activeProfileName: 'Native 1080p 30fps',
+        route: 'route-a-native',
+        resolution: '1920x1080',
+        frameRate: 30,
+        hdrMode: '8-bit SDR',
+        isRecording: false,
+        isPaused: false,
+        canStartRecording: true,
+        orientation: 'landscapeLeft',
+        isLandscape: true,
+        isCapturingSpatial3D: true,
+        activeLens: 'wide-1.0x',
+        equivalentFocalLengthMm: 24,
+        liveISO: 125,
+        liveShutterSpeedFormatted: '1/60s',
+        lensApertureFNumber: 1.78,
+        thermalLevel: 'nominal',
+        estimatedSecondsUntilHot: 1620,
+        remainingRecordableSeconds: 2160,
+        mediaKind: 'spatialVideo',
+        exposureBiasEV: 0,
+        isFocusLocked: false,
+        torchMode: 'off',
+        appleNativeGuardrailMode: false,
+        previewBrightness: 1.0,
+        isPreviewBrightnessLocked: false,
+        viewfinderPowerSavePhase: 'awake',
+        isPreviewBlackoutActive: false,
+        isBlackoutScreenLocked: false,
+        autoLockDarkScreenEnabled: false,
+        autoDimScreenDuringRecording: true,
+        autoDisableEISForCooling: true,
+        doubleKnockToWakeEnabled: false,
+        blowToWakeEnabled: false,
+        autoSaveToPhotos: true,
+        language: 'zh-Hant',
+        batteryLevel: 0.86,
+        availableStorageGB: 64.2,
+        zoomFactor: 1.0,
+        supportsManualZoom: true,
+        supportsUltraWideZoom: true,
+        isDocked: true,
+        subjectTrackingEnabled: true,
+        isSubjectPinned: false,
+        mcpWriteUnlocked: true,
+        mcpWriteUnlockRemainingSeconds: 900
+      },
+      cinema: {
+        shutterAngle: 'auto',
+        whiteBalancePreset: 'auto',
+        colorSpace: 'rec709'
+      },
+      tracker: {
+        isEnabled: true,
+        detectedSubjects: [
+          { label: 'Person', category: 'face', boundingBox: { x: 0.42, y: 0.24, width: 0.16, height: 0.34 }, confidence: 0.96 }
+        ]
+      },
+      dockKit: { isDocked: true, accessoryName: 'Insta360 Flow 3 Pro (Demo)' }
+    };
+
+    function log(msg) {
+      const box = $('log-box');
+      const ts = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      box.textContent = `[${ts}] ${msg}\n` + box.textContent;
+      const lines = box.textContent.split('\n');
+      if (lines.length > 60) box.textContent = lines.slice(0, 60).join('\n');
+    }
+
+    function normalizeBaseUrl(raw) {
+      let s = (raw || '').trim().replace(/\/+$/, '');
+      if (!s) return '';
+      if (!/^https?:\/\//i.test(s)) s = 'http://' + s;
+      return s;
+    }
+
+    function isLoopbackHost(urlStr) {
+      try {
+        const u = new URL(urlStr);
+        return u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname === '[::1]';
+      } catch {
+        return false;
+      }
+    }
+
+    function showBanner(text, { isInfo = false, localUrl = null } = {}) {
+      const b = $('mixed-content-banner');
+      $('banner-text').textContent = text;
+      b.classList.toggle('info', isInfo);
+      b.classList.add('visible');
+      const link = $('open-local-link');
+      if (localUrl) {
+        link.href = localUrl;
+        link.style.display = 'inline-flex';
+      } else {
+        link.style.display = 'none';
+      }
+    }
+
+    function hideBanner() {
+      $('mixed-content-banner').classList.remove('visible');
+    }
+
+    function authHeaders(extra = {}) {
+      const h = { ...extra };
+      if (state.token) h['Authorization'] = `Bearer ${state.token}`;
+      return h;
+    }
+
+    async function apiFetch(path, options = {}) {
+      const url = `${state.baseUrl}${path}`;
+      const res = await fetch(url, {
+        ...options,
+        headers: authHeaders(options.headers || {})
+      });
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        let detail = text;
+        try {
+          const parsed = JSON.parse(text);
+          detail = parsed.error || parsed.message || text;
+        } catch {}
+        throw new Error(`HTTP ${res.status}: ${detail || res.statusText}`);
+      }
+      return res;
+    }
+
+    async function sendCommand(payload) {
+      if (state.demoMode) {
+        applyDemoCommand(payload);
+        renderAll();
+        return;
+      }
+      if (!state.connected) {
+        log('⚠️ 尚未連線到 iPhone（可先按「連線」或「模擬器體驗」）');
+        return;
+      }
+      try {
+        log(`→ POST /api/v1/command ${JSON.stringify(payload)}`);
+        await apiFetch('/api/v1/command', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        await pollStatus();
+      } catch (err) {
+        log(`❌ 指令失敗：${err.message}`);
+        if (String(err.message).includes('401') || String(err.message).includes('403')) {
+          showBanner('尚未授權寫入：請點擊上方「🔓 請求解鎖」觸發 iPhone Face ID / Touch ID，或在上方輸入 Token。', { isInfo: true });
+        }
+      }
+    }
+
+    async function requestBiometricUnlock() {
+      if (state.demoMode) {
+        demoState.camera.mcpWriteUnlocked = true;
+        demoState.camera.mcpWriteUnlockRemainingSeconds = 900;
+        log('🔓 模擬器模式已授權寫入（15 分鐘）');
+        renderAll();
+        return;
+      }
+      const base = normalizeBaseUrl($('endpoint-input').value);
+      if (!base) {
+        log('⚠️ 請先輸入 iPhone 位址（例如 http://127.0.0.1:8790）');
+        return;
+      }
+      state.baseUrl = base;
+      try {
+        log('🔓 正在觸發 iPhone Face ID / Touch ID 授權彈窗...');
+        const res = await apiFetch('/api/v1/authorize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client: 'Camera Duo Web Remote',
+            reason: 'Authorize Camera Duo Web Remote Control',
+            durationMinutes: 15
+          })
+        });
+        const data = await res.json();
+        log(`✅ 授權成功：${JSON.stringify(data)}`);
+        hideBanner();
+        await pollStatus();
+      } catch (err) {
+        log(`⚠️ 授權未完成：${err.message}`);
+      }
+    }
+
+    async function pollStatus() {
+      if (state.demoMode) {
+        renderAll();
+        return;
+      }
+      try {
+        const res = await apiFetch('/api/v1/status');
+        const data = await res.json();
+        state.status = data.camera;
+        state.cinema = data.cinema;
+        state.tracker = data.tracker;
+        state.dockKit = data.dockKit;
+        if (!state.connected) {
+          state.connected = true;
+          log(`✅ 已連線 ${state.baseUrl}（${data.camera?.activeProfileName || 'Camera Duo'}）`);
+        }
+        renderAll();
+      } catch (err) {
+        if (state.connected) {
+          log(`⚠️ 狀態輪詢中斷：${err.message}`);
+        }
+        state.connected = false;
+        renderConnectionBadge();
+        throw err;
+      }
+    }
+
+    async function pollPreview() {
+      if (state.demoMode || !state.connected) return;
+      if (state.status?.isPreviewBlackoutActive) return;
+      try {
+        const res = await apiFetch(`/api/v1/preview.jpg?t=${Date.now()}`);
+        const blob = await res.blob();
+        const nextUrl = URL.createObjectURL(blob);
+        const img = $('preview-img');
+        img.onload = () => {
+          if (state.previewObjectUrl) URL.revokeObjectURL(state.previewObjectUrl);
+          state.previewObjectUrl = nextUrl;
+        };
+        img.src = nextUrl;
+        img.style.display = 'block';
+        $('demo-canvas').style.display = 'none';
+      } catch {
+        // Transient 503 while camera is warming up or suspended
+      }
+    }
+
+    function stopTimers() {
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      if (state.previewTimer) clearInterval(state.previewTimer);
+      state.pollTimer = null;
+      state.previewTimer = null;
+    }
+
+    function restartPreviewTimer() {
+      if (state.previewTimer) clearInterval(state.previewTimer);
+      state.previewTimer = null;
+      const ms = Number($('preview-fps-select').value);
+      if (ms > 0 && state.connected && !state.demoMode) {
+        pollPreview();
+        state.previewTimer = setInterval(pollPreview, ms);
+      }
+    }
+
+    async function connectToEndpoint() {
+      stopTimers();
+      state.demoMode = false;
+      state.token = $('token-input').value.trim();
+      const base = normalizeBaseUrl($('endpoint-input').value);
+      if (!base) {
+        log('⚠️ 請輸入 Camera Duo 伺服器位址（例如 http://127.0.0.1:8790）');
+        return;
+      }
+      state.baseUrl = base;
+      try { localStorage.setItem('cameraduo.remote.lastEndpoint', base); } catch {}
+
+      // Detect browser Mixed-Content block on HTTPS GitHub Pages -> LAN http://192.168.x.x
+      if (location.protocol === 'https:' && base.startsWith('http://') && !isLoopbackHost(base)) {
+        showBanner(
+          '瀏覽器在 HTTPS 頁面會阻擋直接連線區域網路 HTTP 位址（Mixed Content）。建議改用 HTTPS 通道、本機 127.0.0.1 埠轉發，或直接開啟 iPhone 本機頁。',
+          { localUrl: `${base}/app` }
+        );
+      } else {
+        hideBanner();
+      }
+
+      log(`⏳ 嘗試連線 ${base}/api/v1/status ...`);
+      try {
+        await pollStatus();
+        state.pollTimer = setInterval(() => { pollStatus().catch(() => {}); }, 1000);
+        restartPreviewTimer();
+      } catch (err) {
+        log(`❌ 無法連線 ${base}：${err.message}`);
+        if (location.protocol === 'https:' && base.startsWith('http://') && !isLoopbackHost(base)) {
+          showBanner(
+            `連線被瀏覽器阻擋或 iPhone 無法觸達（${base}）。可直接開啟 iPhone 本機控制器，或使用 USB/Tailscale HTTPS 連線。`,
+            { localUrl: `${base}/app` }
+          );
+        }
+      }
+    }
+
+    function startDemoMode() {
+      stopTimers();
+      state.demoMode = true;
+      state.connected = false;
+      state.status = demoState.camera;
+      state.cinema = demoState.cinema;
+      state.tracker = demoState.tracker;
+      state.dockKit = demoState.dockKit;
+      $('preview-img').style.display = 'none';
+      $('demo-canvas').style.display = 'block';
+      showBanner('目前為互動模擬器模式：可完整體驗 0.5×–10× 變焦、空間 3D/2D 切換、Always-On 黑屏、鎖定暗屏與雲台操控。', { isInfo: true });
+      log('🧪 已進入互動模擬器模式');
+      renderAll();
+      state.pollTimer = setInterval(() => {
+        drawDemoViewfinder();
+        if (demoState.camera.isRecording) renderAll();
+      }, 250);
+    }
+
+    function applyDemoCommand(payload) {
+      const c = demoState.camera;
+      switch (payload.action) {
+        case 'start_recording':
+          c.isRecording = true;
+          c.isPaused = false;
+          state.recStartMs = Date.now();
+          c.supportsManualZoom = !c.isCapturingSpatial3D;
+          c.supportsUltraWideZoom = !c.isCapturingSpatial3D;
+          log(`🎬 [Demo] 開始錄影（${c.isCapturingSpatial3D ? '3D 空間影片' : '2D 影片'} @ ${c.zoomFactor.toFixed(1)}×）`);
+          break;
+        case 'stop_recording':
+          c.isRecording = false;
+          c.isPaused = false;
+          c.isPreviewBlackoutActive = false;
+          c.isBlackoutScreenLocked = false;
+          c.viewfinderPowerSavePhase = 'awake';
+          c.previewBrightness = 1.0;
+          state.recStartMs = null;
+          c.supportsManualZoom = !(c.appleNativeGuardrailMode && c.isLandscape);
+          c.supportsUltraWideZoom = c.supportsManualZoom;
+          log('💾 [Demo] 停止並封裝 2s 分段 .mov 存入 Apple 照片');
+          break;
+        case 'pause_or_resume':
+          if (c.isRecording) { c.isRecording = false; c.isPaused = true; log('⏸ [Demo] 已暫停錄影'); }
+          else if (c.isPaused) { c.isRecording = true; c.isPaused = false; log('▶ [Demo] 已恢復錄影'); }
+          break;
+        case 'photo':
+          log(`📸 [Demo] 已拍攝 ${c.isCapturingSpatial3D ? '12MP StereoPair 3D 空間照片' : '12MP 2D 照片'}`);
+          break;
+        case 'zoom': {
+          if (!c.supportsManualZoom) break;
+          const z = Math.min(10, Math.max(c.supportsUltraWideZoom ? 0.5 : 1.0, Number(payload.zoomFactor) || 1.0));
+          c.zoomFactor = Math.round(z * 10) / 10;
+          c.equivalentFocalLengthMm = Math.round(24 * c.zoomFactor);
+          c.activeLens = c.zoomFactor < 0.99 ? 'ultra-wide-0.5x' : `wide-${c.zoomFactor.toFixed(1)}x`;
+          if (!c.isRecording && !c.isPaused) {
+            c.isCapturingSpatial3D = c.isLandscape && Math.abs(c.zoomFactor - 1.0) <= 0.02;
+          }
+          log(`🔍 [Demo] 變焦至 ${c.zoomFactor.toFixed(1)}×（${c.isCapturingSpatial3D ? '3D 空間' : '2D'}）`);
+          break;
+        }
+        case 'profile': {
+          const map = {
+            'route-a-1080p30-native': ['Native 1080p 30fps', '1920x1080', 30, '8-bit SDR'],
+            'route-b-4k30-hdr': ['4K 30fps HDR', '3840x2160', 30, '10-bit HLG HDR'],
+            'route-b-1080p60-hdr': ['1080p 60fps HDR', '1920x1080', 60, '10-bit HLG HDR'],
+            'route-b-4k30-sdr': ['4K 30fps SDR', '3840x2160', 30, '8-bit SDR']
+          };
+          const m = map[payload.profileId];
+          if (m) {
+            c.activeProfileId = payload.profileId;
+            [c.activeProfileName, c.resolution, c.frameRate, c.hdrMode] = m;
+            log(`🎞 [Demo] 切換規格：${c.activeProfileName}`);
+          }
+          break;
+        }
+        case 'controls':
+          if (typeof payload.previewBrightness === 'number') {
+            c.previewBrightness = payload.previewBrightness;
+            c.isPreviewBlackoutActive = payload.previewBrightness <= 0.02;
+            c.viewfinderPowerSavePhase = c.isPreviewBlackoutActive ? 'alwaysOn' : 'awake';
+            c.isPreviewBrightnessLocked = !c.isPreviewBlackoutActive;
+          }
+          if (typeof payload.viewfinderBlackout === 'boolean') {
+            c.isPreviewBlackoutActive = payload.viewfinderBlackout;
+            c.viewfinderPowerSavePhase = payload.viewfinderBlackout ? 'alwaysOn' : 'awake';
+            if (!payload.viewfinderBlackout) { c.isBlackoutScreenLocked = false; c.previewBrightness = 1.0; }
+            else { c.previewBrightness = 0.0; }
+          }
+          if (typeof payload.blackoutScreenLocked === 'boolean') {
+            c.isBlackoutScreenLocked = payload.blackoutScreenLocked;
+            c.isPreviewBlackoutActive = payload.blackoutScreenLocked;
+            c.viewfinderPowerSavePhase = payload.blackoutScreenLocked ? 'alwaysOn' : 'awake';
+          }
+          if (typeof payload.exposureBiasEV === 'number') c.exposureBiasEV = payload.exposureBiasEV;
+          if (typeof payload.lockFocus === 'boolean') c.isFocusLocked = payload.lockFocus;
+          if (typeof payload.appleNativeGuardrailMode === 'boolean') {
+            c.appleNativeGuardrailMode = payload.appleNativeGuardrailMode;
+            if (payload.appleNativeGuardrailMode && c.isLandscape) {
+              c.zoomFactor = 1.0;
+              c.isCapturingSpatial3D = true;
+              c.supportsManualZoom = false;
+              c.supportsUltraWideZoom = false;
+            } else if (!c.isRecording) {
+              c.supportsManualZoom = true;
+              c.supportsUltraWideZoom = true;
+            }
+          }
+          if (payload.torchMode) c.torchMode = payload.torchMode;
+          if (payload.mediaKind) c.mediaKind = payload.mediaKind;
+          log(`🎛 [Demo] 更新觀景窗控制：${JSON.stringify(payload)}`);
+          break;
+        case 'cinema':
+          if (payload.shutterAngle) demoState.cinema.shutterAngle = payload.shutterAngle;
+          if (payload.whiteBalancePreset) demoState.cinema.whiteBalancePreset = payload.whiteBalancePreset;
+          if (payload.colorSpace) demoState.cinema.colorSpace = payload.colorSpace;
+          log(`🎥 [Demo] 更新電影參數：${JSON.stringify(payload)}`);
+          break;
+        case 'track':
+          if (typeof payload.enabled === 'boolean') {
+            c.subjectTrackingEnabled = payload.enabled;
+            demoState.tracker.isEnabled = payload.enabled;
+          }
+          if (typeof payload.pinX === 'number') {
+            c.isSubjectPinned = true;
+            demoState.tracker.detectedSubjects[0].boundingBox.x = Math.max(0.05, Math.min(0.8, payload.pinX - 0.08));
+            demoState.tracker.detectedSubjects[0].boundingBox.y = Math.max(0.05, Math.min(0.6, payload.pinY - 0.16));
+          }
+          log(`👁 [Demo] AI 追蹤更新：${JSON.stringify(payload)}`);
+          break;
+        case 'dockkit':
+          log(`🤖 [Demo] DockKit 雲台指令：${payload.gimbalAction || JSON.stringify(payload)}`);
+          break;
+        case 'settings':
+          Object.keys(payload).forEach((k) => {
+            if (k !== 'action' && k in c) c[k] = payload[k];
+          });
+          log(`⚙️ [Demo] 設定已更新：${JSON.stringify(payload)}`);
+          break;
+      }
+    }
+
+    function renderConnectionBadge() {
+      const dot = $('status-dot');
+      const label = $('conn-label');
+      dot.className = 'brand-dot';
+      if (state.status?.isRecording) {
+        dot.classList.add('recording');
+        label.textContent = state.demoMode ? 'Demo · REC' : 'Live · REC';
+      } else if (state.demoMode) {
+        dot.classList.add('demo');
+        label.textContent = 'Demo Simulator';
+      } else if (state.connected) {
+        dot.classList.add('connected');
+        label.textContent = state.baseUrl.replace(/^https?:\/\//, '');
+      } else {
+        label.textContent = 'Offline';
+      }
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
+    }
+
+    function renderAll() {
+      renderConnectionBadge();
+      const c = state.status;
+      if (!c) return;
+
+      const isRec = Boolean(c.isRecording);
+      const isPaused = Boolean(c.isPaused);
+      const isActive = isRec || isPaused;
+      const is3D = Boolean(c.isCapturingSpatial3D);
+
+      // Top Viewfinder Pills
+      const sp = $('spatial-pill');
+      sp.textContent = is3D ? 'Vision Pro 3D' : (c.isLandscape ? 'Landscape 2D' : 'Portrait 2D');
+      sp.className = is3D ? 'pill spatial' : 'pill';
+
+      $('profile-pill').textContent = c.activeProfileName || `${c.resolution} ${c.frameRate}p`;
+      const zoomNum = Number(c.zoomFactor || 1.0);
+      $('lens-pill').textContent = `${c.equivalentFocalLengthMm || Math.round(24 * zoomNum)}mm · ${zoomNum.toFixed(zoomNum % 1 === 0 ? 0 : 1)}×`;
+
+      const recPill = $('rec-pill');
+      if (isActive) {
+        recPill.style.display = 'inline-flex';
+        recPill.className = isRec ? 'pill rec' : 'pill paused';
+        const sec = state.demoMode && state.recStartMs ? (Date.now() - state.recStartMs) / 1000 : 0;
+        recPill.textContent = isRec ? `● REC ${state.demoMode ? formatMMSS(sec) : 'LIVE'}` : '⏸ PAUSED';
+      } else {
+        recPill.style.display = 'none';
+      }
+
+      const authPill = $('auth-pill');
+      if (c.mcpWriteUnlocked) {
+        authPill.style.display = 'inline-flex';
+        const mins = Math.max(1, Math.ceil((c.mcpWriteUnlockRemainingSeconds || 0) / 60));
+        authPill.textContent = `🔓 已授權 (${mins}m)`;
+      } else {
+        authPill.style.display = 'none';
+      }
+
+      // Blackout veil
+      const veil = $('blackout-veil');
+      veil.classList.toggle('visible', Boolean(c.isPreviewBlackoutActive));
+      if (c.isBlackoutScreenLocked) {
+        $('blackout-veil-title').textContent = '🔒 iPhone 鎖定暗屏中（防誤觸）';
+        $('blackout-veil-sub').textContent = '實體鍵與單擊均已鎖定；可於 iPhone 滑動解鎖或點右側按鈕遠端解鎖';
+      } else {
+        $('blackout-veil-title').textContent = '🌙 iPhone Always-On OLED 黑屏省電中（5m 漸暗）';
+        $('blackout-veil-sub').textContent = '錄影、跟焦測光與雲台跟隨持續運作；點右側按鈕可遠端喚醒預覽';
+      }
+
+      // Shutter button (Strict rule: Red ONLY when actively recording!)
+      const sh = $('shutter-btn');
+      sh.className = 'shutter-btn';
+      const core = $('shutter-core');
+      if (isRec) {
+        sh.classList.add('recording');
+        core.textContent = '';
+      } else if (isPaused) {
+        sh.classList.add('paused');
+        core.textContent = '';
+      } else {
+        if (is3D) sh.classList.add('spatial-ready');
+        core.textContent = is3D ? '3D' : (c.mediaKind === 'spatialPhoto' ? '📷' : '●');
+      }
+
+      const pauseBtn = $('pause-btn');
+      pauseBtn.disabled = !isActive;
+      pauseBtn.textContent = isPaused ? '▶' : '⏸';
+      pauseBtn.className = isPaused ? 'round-btn warn-active' : 'round-btn';
+
+      // Zoom
+      const manualZoom = c.supportsManualZoom !== false;
+      $('zoom-label').textContent = `焦段 ${zoomNum.toFixed(1)}×`;
+      $('zoom-lock-badge').style.display = manualZoom ? 'none' : 'inline-flex';
+      $('zoom-slider').disabled = !manualZoom;
+      $('zoom-slider').min = c.supportsUltraWideZoom === false ? '1.0' : '0.5';
+      $('zoom-slider').value = String(zoomNum);
+      document.querySelectorAll('.zoom-stop').forEach((btn) => {
+        const val = Number(btn.dataset.zoom);
+        btn.disabled = !manualZoom || (val < 1 && c.supportsUltraWideZoom === false);
+        const isSel = Math.abs(zoomNum - val) < 0.06 || (val === 3 && zoomNum > 3.05);
+        btn.classList.toggle('selected', isSel);
+        if (val === 3) btn.textContent = zoomNum > 3.05 ? `${zoomNum.toFixed(1)}×` : '3';
+      });
+
+      // Telemetry
+      const isoStr = c.liveISO ? `ISO ${Math.round(c.liveISO)}` : 'ISO Auto';
+      const shutStr = c.liveShutterSpeedFormatted || 'Auto';
+      $('metric-exposure').textContent = `${isoStr} · ${shutStr}`;
+      const minsLeft = Math.round((c.estimatedSecondsUntilHot || 0) / 60);
+      $('metric-thermal').textContent = `${c.thermalLevel || 'nominal'} · ~${minsLeft}m`;
+      const pct = Math.round((c.previewBrightness ?? 1) * 100);
+      $('metric-brightness').textContent = `${pct}%${c.isPreviewBrightnessLocked ? ' 🔒' : ''} · ${c.viewfinderPowerSavePhase || 'awake'}`;
+      const bat = c.batteryLevel >= 0 ? `${Math.round(c.batteryLevel * 100)}%` : '--%';
+      const gb = typeof c.availableStorageGB === 'number' ? `${c.availableStorageGB.toFixed(1)} GB` : '-- GB';
+      $('metric-battery').textContent = `${bat} · ${gb}`;
+
+      // Right controls sync
+      $('orient-badge').textContent = c.orientation || (c.isLandscape ? 'landscape' : 'portrait');
+      if (c.activeProfileId) $('profile-select').value = c.activeProfileId;
+      $('brightness-slider').value = String(c.previewBrightness ?? 1);
+      $('brightness-val').textContent = pct <= 2 ? 'Always-On 0%' : `${pct}%${c.isPreviewBrightnessLocked ? ' (已鎖定)' : ''}`;
+      $('ev-slider').value = String(c.exposureBiasEV ?? 0);
+      $('ev-val').textContent = `${(c.exposureBiasEV ?? 0) >= 0 ? '+' : ''}${Number(c.exposureBiasEV ?? 0).toFixed(1)} EV`;
+
+      $('blackout-btn').classList.toggle('active', Boolean(c.isPreviewBlackoutActive));
+      $('blackout-btn').textContent = c.isPreviewBlackoutActive ? '👁 喚醒觀景窗' : '🌙 Always-On 黑屏';
+      $('lock-dark-btn').classList.toggle('warn-active', Boolean(c.isBlackoutScreenLocked));
+      $('lock-dark-btn').textContent = c.isBlackoutScreenLocked ? '🔓 解除鎖定暗屏' : '🔒 鎖定暗屏';
+      $('focus-lock-btn').classList.toggle('active', Boolean(c.isFocusLocked));
+      $('focus-lock-btn').textContent = c.isFocusLocked ? '🎯 焦距已鎖定' : '🎯 鎖定焦距';
+      $('guardrail-btn').classList.toggle('active', Boolean(c.appleNativeGuardrailMode));
+      const torchMap = { off: '關', auto: '自動', on: '常亮' };
+      $('torch-btn').textContent = `⚡ 補光燈：${torchMap[c.torchMode] || '關'}`;
+      $('media-kind-btn').textContent = c.mediaKind === 'spatialPhoto' ? '📷 模式：照片' : '🎬 模式：錄影';
+
+      // Cinema & DockKit
+      $('dock-status').textContent = state.dockKit?.isDocked
+        ? `已接雲台：${state.dockKit.accessoryName || 'DockKit'}`
+        : (c.isDocked ? '已連接 DockKit 雲台' : '未連接雲台');
+      $('tracker-btn').classList.toggle('active', Boolean(c.subjectTrackingEnabled));
+      $('tracker-btn').textContent = `👁 AI 追蹤：${c.subjectTrackingEnabled ? '開' : '關'}`;
+      const isLog = state.cinema?.colorSpace === 'appleLog';
+      $('apple-log-btn').classList.toggle('active', isLog);
+      $('apple-log-btn').textContent = `🎞 Apple Log：${isLog ? '開' : '關'}`;
+
+      // Settings buttons
+      const settingLabels = {
+        autoDimScreenDuringRecording: '自動漸暗',
+        autoDisableEISForCooling: '高溫降載 EIS',
+        autoLockDarkScreenEnabled: '進暗屏自動上鎖',
+        doubleKnockToWakeEnabled: '輕敲兩下喚醒',
+        blowToWakeEnabled: '吹氣喚醒',
+        autoSaveToPhotos: '自動存入照片'
+      };
+      document.querySelectorAll('[data-setting]').forEach((btn) => {
+        const key = btn.dataset.setting;
+        const on = Boolean(c[key]);
+        btn.classList.toggle('active', on);
+        btn.textContent = `${settingLabels[key]}：${on ? '開' : '關'}`;
+      });
+      if (c.language && ['zh-Hant', 'en', 'ja', 'ko'].includes(c.language)) {
+        $('lang-select').value = c.language;
+      }
+
+      drawTrackerBoxes();
+      if (state.demoMode) drawDemoViewfinder();
+    }
+
+    function drawTrackerBoxes() {
+      const canvas = $('tracker-overlay');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const list = state.tracker?.detectedSubjects || [];
+      if (!state.status?.subjectTrackingEnabled || !list.length) return;
+      for (const item of list) {
+        const b = item.boundingBox;
+        if (!b) continue;
+        const x = b.x * canvas.width;
+        const y = b.y * canvas.height;
+        const w = b.width * canvas.width;
+        const h = b.height * canvas.height;
+        ctx.strokeStyle = state.status?.isSubjectPinned ? '#ffd60a' : '#38ccdb';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(x, Math.max(0, y - 22), 110, 20);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px -apple-system, sans-serif';
+        ctx.fillText(item.label || item.category || 'Target', x + 6, Math.max(14, y - 8));
+      }
+    }
+
+    function drawDemoViewfinder() {
+      const canvas = $('demo-canvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const t = Date.now() / 1000;
+      const z = demoState.camera.zoomFactor || 1.0;
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#0c1b29');
+      grad.addColorStop(0.55, '#132a3c');
+      grad.addColorStop(1, '#0b121c');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Perspective horizon grid scaled by zoom
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      const scale = Math.min(2.6, Math.max(0.65, Math.sqrt(z)));
+      ctx.scale(scale, scale);
+      ctx.strokeStyle = 'rgba(56, 204, 219, 0.16)';
+      ctx.lineWidth = 1;
+      for (let gx = -w; gx <= w; gx += 80) {
+        ctx.beginPath(); ctx.moveTo(gx, -h); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = -h; gy <= h; gy += 60) {
+        ctx.beginPath(); ctx.moveTo(-w, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+      // Animated stereo subject silhouette
+      const sx = Math.sin(t * 0.7) * 90;
+      const sy = Math.cos(t * 0.5) * 18;
+      ctx.fillStyle = 'rgba(56, 204, 219, 0.22)';
+      ctx.beginPath();
+      ctx.arc(sx, sy - 42, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(sx - 52, sy + 2, 104, 96, 24);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Event wiring
+    $('discover-btn').addEventListener('click', openDiscoverDialog);
+    $('close-discover-btn').addEventListener('click', () => { stopDeviceScan(); $('discover-dialog').close(); });
+    $('start-scan-btn').addEventListener('click', startAuthorizedDeviceDiscovery);
+    $('stop-scan-btn').addEventListener('click', stopDeviceScan);
+    $('probe-mdns-btn').addEventListener('click', async () => {
+      const entered = prompt('輸入 iPhone IP 或 Host（例如 192.168.1.42 或 My-iPhone.local）：', '');
+      if (!entered) return;
+      const base = normalizeBaseUrl(entered.includes(':') ? entered : `${entered}:8790`);
+      $('scan-status-text').textContent = `正在探測 ${base} ...`;
+      const found = await probeCameraDuoDevice(base);
+      if (found) {
+        rememberDiscoveredDevice(found);
+        renderDiscoveredDevices([found, ...getRememberedDevices().filter((d) => d.url !== found.url)]);
+        $('scan-status-text').textContent = `✅ 找到裝置：${found.url}`;
+      } else {
+        $('scan-status-text').textContent = `⚠️ 無法連線 ${base}（請確認 iPhone 已開啟 Camera Duo 且與本機在同一 Wi-Fi）`;
+      }
+    });
+    $('connect-btn').addEventListener('click', connectToEndpoint);
+    $('unlock-btn').addEventListener('click', requestBiometricUnlock);
+    $('demo-btn').addEventListener('click', startDemoMode);
+    $('banner-demo-btn').addEventListener('click', startDemoMode);
+    $('refresh-now-btn').addEventListener('click', () => { pollStatus().catch(() => {}); pollPreview(); });
+    $('preview-fps-select').addEventListener('change', restartPreviewTimer);
+    $('clear-log-btn').addEventListener('click', () => { $('log-box').textContent = ''; });
+
+    $('shutter-btn').addEventListener('click', () => {
+      const c = state.status;
+      if (c && (c.isRecording || c.isPaused)) {
+        sendCommand({ action: 'stop_recording' });
+      } else if (c && c.mediaKind === 'spatialPhoto') {
+        sendCommand({ action: 'photo' });
+      } else {
+        sendCommand({ action: 'start_recording' });
+      }
+    });
+    $('pause-btn').addEventListener('click', () => sendCommand({ action: 'pause_or_resume' }));
+    $('photo-btn').addEventListener('click', () => sendCommand({ action: 'photo' }));
+
+    document.querySelectorAll('.zoom-stop').forEach((btn) => {
+      btn.addEventListener('click', () => sendCommand({ action: 'zoom', zoomFactor: Number(btn.dataset.zoom) }));
+    });
+    let zoomDebounce = null;
+    $('zoom-slider').addEventListener('input', (e) => {
+      const z = Number(e.target.value);
+      $('zoom-label').textContent = `焦段 ${z.toFixed(1)}×`;
+      clearTimeout(zoomDebounce);
+      zoomDebounce = setTimeout(() => sendCommand({ action: 'zoom', zoomFactor: z }), 60);
+    });
+
+    $('profile-select').addEventListener('change', (e) => {
+      sendCommand({ action: 'profile', profileId: e.target.value });
+    });
+
+    let brightDebounce = null;
+    $('brightness-slider').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      $('brightness-val').textContent = v <= 0.02 ? 'Always-On 0%' : `${Math.round(v * 100)}%`;
+      clearTimeout(brightDebounce);
+      brightDebounce = setTimeout(() => sendCommand({ action: 'controls', previewBrightness: v }), 80);
+    });
+
+    let evDebounce = null;
+    $('ev-slider').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      $('ev-val').textContent = `${v >= 0 ? '+' : ''}${v.toFixed(1)} EV`;
+      clearTimeout(evDebounce);
+      evDebounce = setTimeout(() => sendCommand({ action: 'controls', exposureBiasEV: v }), 80);
+    });
+
+    $('blackout-btn').addEventListener('click', () => {
+      sendCommand({ action: 'controls', viewfinderBlackout: !state.status?.isPreviewBlackoutActive });
+    });
+    $('lock-dark-btn').addEventListener('click', () => {
+      sendCommand({ action: 'controls', blackoutScreenLocked: !state.status?.isBlackoutScreenLocked });
+    });
+    $('focus-lock-btn').addEventListener('click', () => {
+      sendCommand({ action: 'controls', lockFocus: !state.status?.isFocusLocked });
+    });
+    $('guardrail-btn').addEventListener('click', () => {
+      sendCommand({ action: 'controls', appleNativeGuardrailMode: !state.status?.appleNativeGuardrailMode });
+    });
+    $('torch-btn').addEventListener('click', () => {
+      const order = ['off', 'auto', 'on'];
+      const next = order[(order.indexOf(state.status?.torchMode || 'off') + 1) % order.length];
+      sendCommand({ action: 'controls', torchMode: next });
+    });
+    $('media-kind-btn').addEventListener('click', () => {
+      const next = state.status?.mediaKind === 'spatialPhoto' ? 'spatialVideo' : 'spatialPhoto';
+      sendCommand({ action: 'controls', mediaKind: next });
+    });
+
+    $('shutter-angle-select').addEventListener('change', (e) => sendCommand({ action: 'cinema', shutterAngle: e.target.value }));
+    $('wb-select').addEventListener('change', (e) => sendCommand({ action: 'cinema', whiteBalancePreset: e.target.value }));
+    $('apple-log-btn').addEventListener('click', () => {
+      const next = state.cinema?.colorSpace === 'appleLog' ? 'rec709' : 'appleLog';
+      sendCommand({ action: 'cinema', colorSpace: next });
+    });
+    $('tracker-btn').addEventListener('click', () => {
+      sendCommand({ action: 'track', enabled: !state.status?.subjectTrackingEnabled });
+    });
+
+    document.querySelectorAll('[data-gimbal]').forEach((btn) => {
+      btn.addEventListener('click', () => sendCommand({ action: 'dockkit', gimbalAction: btn.dataset.gimbal }));
+    });
+
+    document.querySelectorAll('[data-setting]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.setting;
+        sendCommand({ action: 'settings', [key]: !state.status?.[key] });
+      });
+    });
+    $('lang-select').addEventListener('change', (e) => {
+      sendCommand({ action: 'settings', language: e.target.value });
+    });
+
+    // Click to focus / Double-click to pin AI tracking on viewfinder
+    $('stage-wrap').addEventListener('click', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      const reticle = $('focus-reticle');
+      reticle.style.left = `${nx * 100}%`;
+      reticle.style.top = `${ny * 100}%`;
+      reticle.classList.add('visible');
+      setTimeout(() => reticle.classList.remove('visible'), 1200);
+
+      const now = Date.now();
+      if (now - state.lastTapAt < 340) {
+        sendCommand({ action: 'track', enabled: true, pinX: Number(nx.toFixed(3)), pinY: Number(ny.toFixed(3)) });
+      } else {
+        sendCommand({ action: 'controls', focusX: Number(nx.toFixed(3)), focusY: Number(ny.toFixed(3)) });
+      }
+      state.lastTapAt = now;
+    });
+
+    // Auto-init from ?host= / same-origin iPhone server / remembered endpoint
+    (function boot() {
+      const params = new URLSearchParams(location.search);
+      const queryHost = params.get('host');
+      if (queryHost) {
+        $('endpoint-input').value = queryHost;
+        connectToEndpoint();
+        return;
+      }
+      if (location.port === '8790' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+        $('endpoint-input').value = location.origin;
+        connectToEndpoint();
+        return;
+      }
+      try {
+        const saved = localStorage.getItem('cameraduo.remote.lastEndpoint');
+        if (saved) $('endpoint-input').value = saved;
+      } catch {}
+      // Start in smooth Demo Simulator Mode on public GitHub Pages until user connects a live iPhone!
+      startDemoMode();
+    })();
+
+    // --- Authorized Local Network Device Discovery ---
+    let scanAbortController = null;
+
+    function getRememberedDevices() {
+      try {
+        const raw = localStorage.getItem('cameraduo.remote.knownDevices');
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function rememberDiscoveredDevice(device) {
+      const existing = getRememberedDevices().filter((d) => d.url !== device.url);
+      const next = [{ url: device.url, label: device.label || 'Camera Duo iPhone', lastSeen: Date.now() }, ...existing].slice(0, 8);
+      try { localStorage.setItem('cameraduo.remote.knownDevices', JSON.stringify(next)); } catch {}
+    }
+
+    async function refreshLocalNetworkPermissionBadge() {
+      const pill = $('lna-perm-pill');
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const res = await navigator.permissions.query({ name: 'local-network-access' });
+          const map = { granted: '✅ 已授權', prompt: '🔔 點擊按鈕請求授權', denied: '⛔ 已拒絕（請至瀏覽器網站設定開啟）' };
+          pill.textContent = `區域網路權限：${map[res.state] || res.state}`;
+          return res.state;
+        }
+      } catch {}
+      pill.textContent = '區域網路權限：點擊「授權並開始搜尋」觸發系統詢問';
+      return 'prompt';
+    }
+
+    function openDiscoverDialog() {
+      const dlg = $('discover-dialog');
+      $('discover-https-hint').style.display = location.protocol === 'https:' ? 'block' : 'none';
+      refreshLocalNetworkPermissionBadge();
+      const remembered = getRememberedDevices().map((d) => ({ ...d, online: false }));
+      renderDiscoveredDevices(remembered);
+      dlg.showModal();
+    }
+
+    function stopDeviceScan() {
+      if (scanAbortController) {
+        scanAbortController.abort();
+        scanAbortController = null;
+      }
+      $('start-scan-btn').disabled = false;
+      $('stop-scan-btn').disabled = true;
+    }
+
+    async function probeCameraDuoDevice(baseUrl, signal) {
+      const url = normalizeBaseUrl(baseUrl);
+      if (!url) return null;
+      const timeoutCtrl = new AbortController();
+      const timer = setTimeout(() => timeoutCtrl.abort(), 900);
+      const onOuterAbort = () => timeoutCtrl.abort();
+      if (signal) signal.addEventListener('abort', onOuterAbort, { once: true });
+      try {
+        const fetchOpts = { method: 'GET', mode: 'cors', signal: timeoutCtrl.signal };
+        // Hint W3C Local Network Access / PNA targetAddressSpace when supported by Chromium browsers
+        fetchOpts.targetAddressSpace = isLoopbackHost(url) ? 'loopback' : 'local';
+        const res = await fetch(`${url}/health`, fetchOpts);
+        if (!res.ok) return null;
+        const health = await res.json();
+        if (!health || health.ok !== true) return null;
+        let stateInfo = null;
+        try {
+          const stRes = await fetch(`${url}/state`, fetchOpts);
+          if (stRes.ok) stateInfo = await stRes.json();
+        } catch {}
+        return {
+          url,
+          online: true,
+          label: health.service || 'Camera Duo',
+          version: health.version || '',
+          writeUnlocked: Boolean(health.writeAccessUnlocked),
+          profile: stateInfo?.activeProfileName || 'Camera Duo',
+          orientation: stateInfo?.isLandscape ? '橫向 3D' : '直向 2D',
+          battery: typeof stateInfo?.batteryLevel === 'number' && stateInfo.batteryLevel >= 0
+            ? `${Math.round(stateInfo.batteryLevel * 100)}%`
+            : null
+        };
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener('abort', onOuterAbort);
+      }
+    }
+
+    function renderDiscoveredDevices(devices) {
+      const list = $('discovered-devices');
+      list.innerHTML = '';
+      if (!devices.length) {
+        list.innerHTML = '<div class="muted" style="padding:0.5rem;">尚無已探索裝置。請確認 iPhone 已開啟 Camera Duo（MCP 預設開啟於 Port 8790），再按上方「授權並開始搜尋」。</div>';
+        return;
+      }
+      for (const dev of devices) {
+        const card = document.createElement('div');
+        card.className = `device-card${dev.online ? ' online' : ''}`;
+
+        const info = document.createElement('div');
+        const title = document.createElement('div');
+        title.style.fontWeight = '700';
+        title.style.fontSize = '0.88rem';
+        title.textContent = `${dev.online ? '🟢' : '⚪️'} ${dev.label || 'Camera Duo'}${dev.profile ? ` · ${dev.profile}` : ''}`;
+        const sub = document.createElement('div');
+        sub.className = 'muted';
+        const parts = [dev.url];
+        if (dev.orientation) parts.push(dev.orientation);
+        if (dev.battery) parts.push(`🔋 ${dev.battery}`);
+        if (dev.online) parts.push(dev.writeUnlocked ? '🔓 已授權' : '🔒 待 Face ID 授權');
+        sub.textContent = parts.join(' · ');
+        info.append(title, sub);
+
+        const btn = document.createElement('button');
+        btn.className = dev.online ? 'primary' : '';
+        btn.type = 'button';
+        btn.textContent = dev.online && !dev.writeUnlocked ? '連線並授權' : '連線';
+        btn.addEventListener('click', async () => {
+          stopDeviceScan();
+          $('endpoint-input').value = dev.url;
+          $('discover-dialog').close();
+          await connectToEndpoint();
+          if (state.connected && !state.status?.mcpWriteUnlocked && !state.token) {
+            await requestBiometricUnlock();
+          }
+        });
+
+        card.append(info, btn);
+        list.append(card);
+      }
+    }
+
+    async function startAuthorizedDeviceDiscovery() {
+      stopDeviceScan();
+      scanAbortController = new AbortController();
+      const { signal } = scanAbortController;
+      $('start-scan-btn').disabled = true;
+      $('stop-scan-btn').disabled = false;
+      $('scan-progress-fill').style.width = '5%';
+      $('scan-status-text').textContent = '正在請求瀏覽器區域網路權限並探測本機與區網裝置...';
+
+      const candidates = new Set([
+        'http://127.0.0.1:8790',
+        'http://localhost:8790'
+      ]);
+      const typed = normalizeBaseUrl($('endpoint-input').value);
+      if (typed) candidates.add(typed);
+      for (const d of getRememberedDevices()) {
+        if (d.url) candidates.add(normalizeBaseUrl(d.url));
+      }
+      if (location.port === '8790') candidates.add(location.origin);
+
+      // Common Bonjour .local names
+      candidates.add('http://iphone.local:8790');
+      candidates.add('http://iPhone.local:8790');
+
+      // Optional LAN subnet sweep (.1 - .254)
+      if ($('scan-subnet-chk').checked) {
+        const prefix = ($('subnet-input').value || '192.168.1').trim().replace(/\.+$/, '');
+        if (/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(prefix)) {
+          for (let i = 1; i <= 254; i++) {
+            candidates.add(`http://${prefix}.${i}:8790`);
+          }
+        }
+      }
+
+      const list = Array.from(candidates);
+      const foundMap = new Map();
+      const batchSize = 24;
+      let done = 0;
+
+      for (let i = 0; i < list.length; i += batchSize) {
+        if (signal.aborted) break;
+        const batch = list.slice(i, i + batchSize);
+        const results = await Promise.all(batch.map((u) => probeCameraDuoDevice(u, signal)));
+        for (const r of results) {
+          if (r) {
+            foundMap.set(r.url, r);
+            rememberDiscoveredDevice(r);
+          }
+        }
+        done += batch.length;
+        const pct = Math.min(100, Math.round((done / list.length) * 100));
+        $('scan-progress-fill').style.width = `${pct}%`;
+        $('scan-status-text').textContent = `掃描進度 ${done}/${list.length} · 已找到 ${foundMap.size} 台 Camera Duo`;
+        renderDiscoveredDevices(Array.from(foundMap.values()));
+      }
+
+      await refreshLocalNetworkPermissionBadge();
+      if (!signal.aborted) {
+        $('scan-status-text').textContent = foundMap.size > 0
+          ? `✅ 搜尋完成：共發現 ${foundMap.size} 台 Camera Duo 裝置（點擊即可連線並觸發 Face ID / Touch ID 授權）`
+          : '搜尋完成：未發現線上的 Camera Duo。請確認 iPhone 已開啟 App，或勾選「掃描 .1–.254」／點「加入自訂 Host」。';
+      }
+      stopDeviceScan();
+    }
+  </script>
+</body>
+</html>

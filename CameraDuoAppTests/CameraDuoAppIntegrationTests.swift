@@ -180,6 +180,18 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
         XCTAssertEqual(snapshot.zoomFactor, 2.0, accuracy: 0.01)
         XCTAssertTrue(snapshot.isFocusLocked)
         XCTAssertEqual(snapshot.isHDR, !wasHDR)
+
+        // DockKit + Tap-to-Follow from Apple Watch remote:
+        vm.dockKitController.simulateFlow3ProDocked()
+        vm.handleWatchRemoteCommand(.pinTrackingTarget(x: 0.48, y: 0.52))
+        let pinnedSnap = vm.makeWatchStatusSnapshot()
+        XCTAssertTrue(pinnedSnap.isDockKitConnected)
+        XCTAssertTrue(pinnedSnap.isSubjectTrackingEnabled)
+        XCTAssertTrue(pinnedSnap.isSubjectPinned)
+        XCTAssertNotNil(pinnedSnap.trackedTargetBox)
+        vm.handleWatchRemoteCommand(.clearTrackingTarget)
+        XCTAssertFalse(vm.makeWatchStatusSnapshot().isSubjectPinned)
+        vm.handleWatchRemoteCommand(.dockKitRecenter)
     }
 
     // MARK: - 2b. Landscape Viewport & Orientation Guardrail Unblock Test

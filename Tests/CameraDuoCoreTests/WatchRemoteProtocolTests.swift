@@ -8,12 +8,20 @@ final class WatchRemoteProtocolTests: XCTestCase {
             .triggerCountdown3s,
             .togglePauseRecording,
             .captureStillDuringRecording,
+            .capturePhoto,
             .setMediaKind(.spatialPhoto),
             .setMediaKind(.spatialVideo),
             .setZoomFactor(2.0),
             .setZoomFactor(0.5),
+            .setZoomFactor(6.5),
             .toggleHDR,
             .toggleFocusLock,
+            .pinTrackingTarget(x: 0.42, y: 0.58),
+            .clearTrackingTarget,
+            .toggleSubjectTracking,
+            .dockKitRecenter,
+            .dockKitNudge(yawSpeedRadPerSec: 0.45, pitchSpeedRadPerSec: -0.20),
+            .toggleViewfinderBlackout,
             .requestSync
         ]
 
@@ -27,9 +35,11 @@ final class WatchRemoteProtocolTests: XCTestCase {
         XCTAssertNil(WatchRemoteCommand.from(messageDictionary: ["cmd": "unknown"]))
         XCTAssertNil(WatchRemoteCommand.from(messageDictionary: ["cmd": "setMediaKind", "mediaKind": "bad"]))
         XCTAssertNil(WatchRemoteCommand.from(messageDictionary: ["cmd": "setZoomFactor"]))
+        XCTAssertNil(WatchRemoteCommand.from(messageDictionary: ["cmd": "pinTrackingTarget", "x": 0.5]))
     }
 
     func testStatusSnapshotRoundTripAndFormatting() {
+        let targetBox = NormalizedRect(x: 0.35, y: 0.25, width: 0.24, height: 0.38)
         let snapshot = WatchRemoteStatusSnapshot(
             mediaKind: .spatialVideo,
             isSpatial3D: true,
@@ -43,7 +53,14 @@ final class WatchRemoteProtocolTests: XCTestCase {
             isFocusLocked: true,
             thermalCompactBadge: "9-12m",
             isThermalWarning: true,
-            supportsUltraWideZoom: true
+            supportsUltraWideZoom: true,
+            supportsManualZoom: false,
+            isDockKitConnected: true,
+            isSubjectTrackingEnabled: true,
+            isSubjectPinned: true,
+            trackedTargetLabel: "Face",
+            trackedTargetBox: targetBox,
+            isViewfinderBlackoutActive: true
         )
 
         XCTAssertTrue(snapshot.isRecordingOrPaused)

@@ -25,6 +25,7 @@
 		A10000100000000000000001 /* CameraDuoApp/MCP/CameraDuoMCPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000100000000000000001 /* CameraDuoApp/MCP/CameraDuoMCPServer.swift */; };
 		A10000110000000000000001 /* CameraDuoApp/Resources/web in Resources */ = {isa = PBXBuildFile; fileRef = A20000110000000000000001 /* CameraDuoApp/Resources/web */; };
 		A100001C0000000000000001 /* CameraDuoApp/Resources/mcp.html in Resources */ = {isa = PBXBuildFile; fileRef = A200001C0000000000000001 /* CameraDuoApp/Resources/mcp.html */; };
+		A100001D0000000000000001 /* docs/app in Resources */ = {isa = PBXBuildFile; fileRef = A200001D0000000000000001 /* docs/app */; };
 		A10000120000000000000001 /* CameraDuoApp/DockKit/DockKitGimbalController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000120000000000000001 /* CameraDuoApp/DockKit/DockKitGimbalController.swift */; };
 		A10000130000000000000001 /* CameraDuoApp/Views/AIChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000130000000000000001 /* CameraDuoApp/Views/AIChatView.swift */; };
 		A10000140000000000000001 /* CameraDuoApp/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000140000000000000001 /* CameraDuoApp/Assets.xcassets */; };
@@ -104,6 +105,7 @@
 		A20000100000000000000001 /* CameraDuoApp/MCP/CameraDuoMCPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDuoApp/MCP/CameraDuoMCPServer.swift; sourceTree = "<group>"; };
 		A20000110000000000000001 /* CameraDuoApp/Resources/web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = CameraDuoApp/Resources/web; sourceTree = "<group>"; };
 		A200001C0000000000000001 /* CameraDuoApp/Resources/mcp.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = CameraDuoApp/Resources/mcp.html; sourceTree = "<group>"; };
+		A200001D0000000000000001 /* docs/app */ = {isa = PBXFileReference; lastKnownFileType = folder; path = docs/app; sourceTree = "<group>"; };
 		A20000120000000000000001 /* CameraDuoApp/DockKit/DockKitGimbalController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDuoApp/DockKit/DockKitGimbalController.swift; sourceTree = "<group>"; };
 		A20000130000000000000001 /* CameraDuoApp/Views/AIChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDuoApp/Views/AIChatView.swift; sourceTree = "<group>"; };
 		A20000140000000000000001 /* CameraDuoApp/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = CameraDuoApp/Assets.xcassets; sourceTree = "<group>"; };
@@ -204,6 +206,7 @@
 				A20000190000000000000001 /* CameraDuoApp/Capture/FakeCameraCaptureEngine.swift */,
 				A20000110000000000000001 /* CameraDuoApp/Resources/web */,
 				A200001C0000000000000001 /* CameraDuoApp/Resources/mcp.html */,
+				A200001D0000000000000001 /* docs/app */,
 				A20000160000000000000001 /* InfoPlist.strings */,
 				A200000D0000000000000001 /* CameraDuoApp/Info.plist */,
 			);
@@ -383,6 +386,7 @@
 			files = (
 				A10000110000000000000001 /* CameraDuoApp/Resources/web in Resources */,
 				A100001C0000000000000001 /* CameraDuoApp/Resources/mcp.html in Resources */,
+				A100001D0000000000000001 /* docs/app in Resources */,
 				A10000140000000000000001 /* CameraDuoApp/Assets.xcassets in Resources */,
 				A10000160000000000000001 /* InfoPlist.strings in Resources */,
 			);

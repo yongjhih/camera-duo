@@ -3221,6 +3221,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         let forecast = thermalForecast
         let tier = activeProfile.qualityTier
         let shortProfile = tier == .uhd4K ? "4K 30" : (tier == .smooth60fps ? "1080p 60" : "1080p 30")
+        let activeTarget = subjectTracker.activeTarget
         return WatchRemoteStatusSnapshot(
             mediaKind: viewfinderTools.mediaKind,
             isSpatial3D: sessionController.isCapturingSpatial3D,
@@ -3234,7 +3235,14 @@ public final class SpatialCameraViewModel: ObservableObject {
             isFocusLocked: viewfinderTools.isFocusLocked,
             thermalCompactBadge: forecast.compactRangeBadge,
             isThermalWarning: forecast.riskLevel != .comfortable,
-            supportsUltraWideZoom: supportsUltraWideZoom
+            supportsUltraWideZoom: supportsUltraWideZoom,
+            supportsManualZoom: supportsManualZoom,
+            isDockKitConnected: dockKitState.isDocked,
+            isSubjectTrackingEnabled: subjectTracker.isEnabled,
+            isSubjectPinned: subjectTracker.isUserPinned,
+            trackedTargetLabel: activeTarget?.category.displayName,
+            trackedTargetBox: activeTarget?.boundingBox,
+            isViewfinderBlackoutActive: isPreviewLayerHiddenForPowerSaving
         )
     }
 
@@ -3244,6 +3252,15 @@ public final class SpatialCameraViewModel: ObservableObject {
             isRecording: sessionController.phase.isRecording
         )
         watchManager.pushStatus(makeWatchStatusSnapshot(), force: force)
+    }
+
+    public func nudgeDockKitGimbal(yawSpeed: Double, pitchSpeed: Double, durationSeconds: TimeInterval = 0.22) {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            await self.dockKitController.setVelocity(yaw: yawSpeed, pitch: pitchSpeed)
+            try? await Task.sleep(nanoseconds: UInt64(max(0.05, durationSeconds) * 1_000_000_000))
+            await self.dockKitController.stopVelocityImmediately()
+        }
     }
 
     public func handleWatchRemoteCommand(_ command: WatchRemoteCommand) {
@@ -3261,7 +3278,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
         case .togglePauseRecording:
             togglePauseRecording()
-        case .captureStillDuringRecording:
+        case .captureStillDuringRecording, .capturePhoto:
             captureSpatialPhoto()
         case .setMediaKind(let kind):
             guard !sessionController.phase.isRecordingOrPaused else { return }
@@ -3272,6 +3289,26 @@ public final class SpatialCameraViewModel: ObservableObject {
             toggleQuickHDR()
         case .toggleFocusLock:
             toggleFocusLock()
+        case .pinTrackingTarget(let x, let y):
+            // Enables CNObjectTracker + ViTTrack and drives DockKit gimbal follow immediately!
+            _ = quickDoubleTapPinTarget(at: NormalizedPoint(x: x, y: y))
+            syncIdlePowerSavingState()
+        case .clearTrackingTarget:
+            clearPinnedTrackingTarget()
+        case .toggleSubjectTracking:
+            toggleSubjectTracker()
+        case .dockKitRecenter:
+            Task { @MainActor [weak self] in
+                await self?.dockKitController.recenter()
+            }
+        case .dockKitNudge(let yaw, let pitch):
+            nudgeDockKitGimbal(yawSpeed: yaw, pitchSpeed: pitch)
+        case .toggleViewfinderBlackout:
+            if isBlackoutScreenLocked {
+                unlockDarkScreenAndWake()
+            } else {
+                toggleViewfinderBlackout()
+            }
         case .requestSync:
             break
         }
@@ -5311,6 +5348,14 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
         switch action {
         case "recenter":
             await vm.dockKitController.recenter()
+        case "pan_left":
+            await MainActor.run { vm.nudgeDockKitGimbal(yawSpeed: -0.55, pitchSpeed: 0) }
+        case "pan_right":
+            await MainActor.run { vm.nudgeDockKitGimbal(yawSpeed: 0.55, pitchSpeed: 0) }
+        case "tilt_up":
+            await MainActor.run { vm.nudgeDockKitGimbal(yawSpeed: 0, pitchSpeed: 0.45) }
+        case "tilt_down":
+            await MainActor.run { vm.nudgeDockKitGimbal(yawSpeed: 0, pitchSpeed: -0.45) }
         case "animate":
             let raw = arguments["animation"]?.stringValue ?? DockKitAnimationPreset.wakeup.rawValue
             guard let preset = DockKitAnimationPreset(rawValue: raw) else {
