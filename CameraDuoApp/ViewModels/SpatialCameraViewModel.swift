@@ -1557,22 +1557,6 @@ public final class SpatialCameraViewModel: ObservableObject {
                     ciCrop = safeCrop
                 }
             }
-            if isRouteA && routeAEngine.previewToVideoOutputScaleFactor > 1.005 {
-                // Compensate Apple's ~10% EIS stabilization overscan when `videoOutput` is unstabilized
-                // so the transition snapshot matches `AVCaptureVideoPreviewLayer` 1:1 with ZERO zoom-out!
-                let inv = 1.0 / routeAEngine.previewToVideoOutputScaleFactor
-                let newW = ciCrop.width * inv
-                let newH = ciCrop.height * inv
-                let insetCrop = CGRect(
-                    x: ciCrop.midX - newW / 2.0,
-                    y: ciCrop.midY - newH / 2.0,
-                    width: newW,
-                    height: newH
-                ).intersection(ci.extent)
-                if insetCrop.width > 16, insetCrop.height > 16 {
-                    ciCrop = insetCrop
-                }
-            }
             if ciCrop.width > 16, ciCrop.height > 16 {
                 ci = ci.cropped(to: ciCrop)
             }
@@ -2500,26 +2484,14 @@ public final class SpatialCameraViewModel: ObservableObject {
                         baseMbps: activeProfile.targetBitrateMbps,
                         thermalLevel: sessionController.thermalLevel
                     )
-                    // Bridge the ~150ms `isSpatialVideoCaptureEnabled = true` reconfiguration cleanly behind
-                    // a stabilization-matched 1:1 full-screen snapshot (ZERO black flash & ZERO 10% zoom-out!).
-                    let needsSpatialArmBridge = sessionController.orientation.isHorizontalStereoAligned
-                        && routeAEngine.isSpatialCaptureSupportedNow
-                        && !routeAEngine.isSpatialCaptureEnabledNow
-                    if needsSpatialArmBridge {
-                        beginPreviewTransitionSnapshot(fromZoom: 1.0, toZoom: 1.0, maxHoldSeconds: 0.70)
-                    }
-                    let dismissSnapshot: @Sendable () -> Void = { [weak self] in
-                        Task { @MainActor [weak self] in
-                            self?.endPreviewTransitionSnapshot()
-                        }
-                    }
-                    routeAEngine.onPostSpatialResetReady = dismissSnapshot
-                    let onSpatialArmLiveReady: (@Sendable () -> Void)? = needsSpatialArmBridge ? dismissSnapshot : nil
+                    // Keep `AVCaptureVideoPreviewLayer` clean without overlaying a delayed `videoOutput`
+                    // snapshot (which can flash stale tilted frames or mismatched EIS scale).
+                    routeAEngine.onPostSpatialResetReady = nil
                     routeAEngine.startRecording(
                         to: outputURL,
                         orientation: sessionController.orientation,
                         targetBitrateMbps: thermalSafeRouteABitrate,
-                        onLiveFrameReady: onSpatialArmLiveReady
+                        onLiveFrameReady: nil
                     ) { [weak self] result in
                         Task { @MainActor in
                             self?.handleFinishedClip(result: result)
@@ -2598,9 +2570,6 @@ public final class SpatialCameraViewModel: ObservableObject {
 
         switch activeProfile.route {
         case .routeANativeAPI:
-            if routeAEngine.isSpatialCaptureEnabledNow {
-                beginPreviewTransitionSnapshot(fromZoom: 1.0, toZoom: 1.0, maxHoldSeconds: 0.65)
-            }
             lastAppliedOpticalTools = nil
             routeAEngine.stopRecording()
         case .routeBCustomMultiCam:

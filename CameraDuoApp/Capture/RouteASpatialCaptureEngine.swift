@@ -54,10 +54,6 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     public private(set) var isSpatialCaptureEnabledNow: Bool = false
     public private(set) var isSpatialPhotoSupportedNow: Bool = false
     public private(set) var activeVideoStabilizationModeRaw: Int = 0
-    /// Ratio between `AVCaptureVideoPreviewLayer` FOV and `videoOutput` pixel buffer FOV:
-    /// `1.0` when `videoOutput` matches `movieOutput`'s stabilization mode; `~1.10` when `videoOutput` is `.off`
-    /// while `movieOutput` runs `.cinematicExtendedEnhanced` EIS (so transition snapshots never zoom out 10%!).
-    public private(set) var previewToVideoOutputScaleFactor: CGFloat = 1.0
     public private(set) var spatialDiagnosticsNote: String = ""
 
     /// Live preview pixel buffer delivered on `videoQueue` when Cinematic subject tracking is enabled
@@ -331,25 +327,20 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         // Condition (1): `activeFormat.isSpatialVideoCaptureSupported == true`
         // Condition (2): `movieOutput.connection(with: .video).activeVideoStabilizationMode` MUST be
         // `.cinematic`, `.cinematicExtended`, or `.cinematicExtendedEnhanced` (NOT `.standard`!).
-        var chosenMovieStab: AVCaptureVideoStabilizationMode = .auto
         if let connection = movieOutput.connection(with: .video), connection.isVideoStabilizationSupported {
             if spatialFormat.isVideoStabilizationModeSupported(.cinematicExtendedEnhanced) {
-                chosenMovieStab = .cinematicExtendedEnhanced
+                connection.preferredVideoStabilizationMode = .cinematicExtendedEnhanced
             } else if spatialFormat.isVideoStabilizationModeSupported(.cinematicExtended) {
-                chosenMovieStab = .cinematicExtended
+                connection.preferredVideoStabilizationMode = .cinematicExtended
             } else if spatialFormat.isVideoStabilizationModeSupported(.cinematic) {
-                chosenMovieStab = .cinematic
+                connection.preferredVideoStabilizationMode = .cinematic
+            } else {
+                connection.preferredVideoStabilizationMode = .auto
             }
-            connection.preferredVideoStabilizationMode = chosenMovieStab
             if connection.isVideoRotationAngleSupported(recordingRotationAngle),
                connection.videoRotationAngle != recordingRotationAngle {
                 connection.videoRotationAngle = recordingRotationAngle
             }
-        }
-        // Try matching `videoOutput` stabilization to `movieOutput` so snapshots & Vision frames have exact 1:1 FOV
-        // with `AVCaptureVideoPreviewLayer` (zero 10% EIS overscan mismatch!). Pass 2 resets to `.off` if needed.
-        if let vConn = videoOutput.connection(with: .video), vConn.isVideoStabilizationSupported {
-            vConn.preferredVideoStabilizationMode = chosenMovieStab
         }
 
         // Commit Pass 1 so AVFoundation resolves `connection.activeVideoStabilizationMode`
@@ -359,14 +350,6 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         // Pass 2: Activate Apple native Spatial Video (MV-HEVC) capture once cinematic stabilization is active!
         session.beginConfiguration()
         var spatialSupported = movieOutput.isSpatialVideoCaptureSupported
-        if !spatialSupported,
-           let vConn = videoOutput.connection(with: .video),
-           vConn.preferredVideoStabilizationMode != .off {
-            vConn.preferredVideoStabilizationMode = .off
-            session.commitConfiguration()
-            session.beginConfiguration()
-            spatialSupported = movieOutput.isSpatialVideoCaptureSupported
-        }
         if !spatialSupported, session.outputs.contains(photoOutput) {
             // Never sacrifice native Spatial Video if photoOutput competes with spatial stabilization negotiation
             session.removeOutput(photoOutput)
@@ -412,13 +395,6 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
 
         isSpatialCaptureSupportedNow = movieOutput.isSpatialVideoCaptureSupported
         isSpatialCaptureEnabledNow = movieOutput.isSpatialVideoCaptureEnabled
-        let movieActiveStab = movieOutput.connection(with: .video)?.activeVideoStabilizationMode ?? .off
-        let videoActiveStab = videoOutput.connection(with: .video)?.activeVideoStabilizationMode ?? .off
-        if movieActiveStab != .off && videoActiveStab == .off {
-            previewToVideoOutputScaleFactor = 1.10
-        } else {
-            previewToVideoOutputScaleFactor = 1.0
-        }
         if spatialDiagnosticsNote.isEmpty {
             let activeStab = movieOutput.connection(with: .video)?.activeVideoStabilizationMode.rawValue ?? -1
             let prefStab = movieOutput.connection(with: .video)?.preferredVideoStabilizationMode.rawValue ?? -1
