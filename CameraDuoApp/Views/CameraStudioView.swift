@@ -2466,7 +2466,49 @@ struct CameraStudioView: View {
     private var floatingZoomSelector: some View {
         if viewModel.supportsManualZoom {
             floatingZoomSelectorBody
+        } else {
+            spatialLockedZoomBadge
         }
+    }
+
+    /// Centered 38×38 Liquid Glass `visionpro.fill / 1×` circle that stays in the exact same dead-center
+    /// slot whenever focal length is locked to `1×` for 3D Spatial capture (active Spatial recording or Apple Safe Guardrail).
+    private var spatialLockedZoomBadge: some View {
+        let showLockedTooltip = {
+            showHUDTooltip(localizedTooltip(
+                icon: "visionpro.fill",
+                zhTitle: "空間影片鎖定 1×",
+                zhDetail: "3D 空間雙鏡頭立體對齊中，焦段固定於 1×。",
+                enTitle: "Spatial 3D Locked at 1×",
+                enDetail: "Dual-lens stereo alignment is active; focal length is locked to 1×."
+            ))
+        }
+        return HUDTooltipButton(action: showLockedTooltip, onLongPress: showLockedTooltip) {
+            VStack(spacing: 0) {
+                Image(systemName: "visionpro.fill")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(CameraDuoTokens.accent)
+                Text("1×")
+                    .font(.system(size: 10.5, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 38, height: 38)
+            .liquidGlassCircle(
+                tint: CameraDuoTokens.accent.opacity(0.24),
+                interactive: false,
+                fallbackFill: Color.black.opacity(0.64)
+            )
+            .overlay(
+                Circle()
+                    .stroke(CameraDuoTokens.accent.opacity(0.65), lineWidth: 1.2)
+            )
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+        }
+        .frame(width: 46, height: 46)
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("spatialLockedZoomBadge")
+        .accessibilityLabel("Spatial 3D locked at 1x")
     }
 
     private var floatingZoomSelectorBody: some View {
