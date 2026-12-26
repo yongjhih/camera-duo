@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-25T18:11:12.398Z",
+  "generatedAt": "2026-12-26T05:06:38.957Z",
   "currentCommit": {
+    "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+    "shortSha": "e0b40cf",
+    "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+    "author": "yongjhih",
+    "date": "2026-12-26T05:06:38.912Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "356cc087e41e9f389144a2f90e8361bb775c5ee5",
     "shortSha": "356cc08",
     "message": "feat(camera,hud): add Route A dual-lens constituent 3D Spatial Photos, lock Landscape Spatial Photo zoom to 1x, and prevent sideways dark-screen lock overlap",
@@ -13,25 +21,17 @@
     "date": "2026-12-25T18:11:12.297Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "acf9ca5a1b257e106dc6c987dbe1ac9b2dad6677",
-    "shortSha": "acf9ca5",
-    "message": "fix(hud): align dark-screen lock button and slide-to-unlock track at the exact same bottom position",
-    "author": "yongjhih",
-    "date": "2026-12-25T18:06:00.626Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.01,
+    "linesPct": -0.01,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 7243,
-      "covered": 6461,
-      "skipped": 782,
-      "pct": 89.2
+      "covered": 6460,
+      "skipped": 783,
+      "pct": 89.19
     },
     "functions": {
       "total": 946,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 7243,
-        "covered": 6461,
-        "skipped": 782,
-        "pct": 89.2
+        "covered": 6460,
+        "skipped": 783,
+        "pct": 89.19
       },
       "functions": {
         "total": 946,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 7243,
-        "covered": 6461,
-        "skipped": 782,
-        "pct": 89.2
+        "covered": 6460,
+        "skipped": 783,
+        "pct": 89.19
       },
       "functions": {
         "total": 946,
@@ -100,9 +100,9 @@
       "name": "CameraDuoCore",
       "lines": {
         "total": 7243,
-        "covered": 6461,
-        "skipped": 782,
-        "pct": 89.2
+        "covered": 6460,
+        "skipped": 783,
+        "pct": 89.19
       },
       "functions": {
         "total": 946,
@@ -7181,9 +7181,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1500,
-        "covered": 1310,
-        "skipped": 190,
-        "pct": 87.33
+        "covered": 1309,
+        "skipped": 191,
+        "pct": 87.27
       },
       "functions": {
         "total": 104,
@@ -7586,37 +7586,37 @@
           "hits": 643
         },
         "182": {
-          "hits": 3523
+          "hits": 3521
         },
         "183": {
-          "hits": 3523
+          "hits": 3521
         },
         "184": {
-          "hits": 3523
+          "hits": 3521
         },
         "185": {
-          "hits": 3523
+          "hits": 3521
         },
         "186": {
-          "hits": 3523
+          "hits": 3521
         },
         "187": {
-          "hits": 3523
+          "hits": 3521
         },
         "188": {
-          "hits": 3523
+          "hits": 3521
         },
         "189": {
-          "hits": 3523
+          "hits": 3521
         },
         "190": {
-          "hits": 3523
+          "hits": 3521
         },
         "191": {
-          "hits": 3523
+          "hits": 3522
         },
         "192": {
-          "hits": 3523
+          "hits": 3522
         },
         "194": {
           "hits": 306
@@ -7685,7 +7685,7 @@
           "hits": 533
         },
         "221": {
-          "hits": 1
+          "hits": 0
         },
         "222": {
           "hits": 533
@@ -8333,19 +8333,19 @@
           "hits": 1
         },
         "680": {
-          "hits": 88
+          "hits": 87
         },
         "681": {
-          "hits": 88
+          "hits": 87
         },
         "682": {
-          "hits": 88
+          "hits": 87
         },
         "683": {
-          "hits": 88
+          "hits": 87
         },
         "684": {
-          "hits": 88
+          "hits": 87
         },
         "692": {
           "hits": 7
@@ -8378,13 +8378,13 @@
           "hits": 93
         },
         "703": {
-          "hits": 11
+          "hits": 12
         },
         "704": {
-          "hits": 8
+          "hits": 9
         },
         "705": {
-          "hits": 11
+          "hits": 12
         },
         "707": {
           "hits": 5
@@ -11569,7 +11569,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 182,
-          "hits": 3523
+          "hits": 3521
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
@@ -11779,7 +11779,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC28currentInitializedClientName33_5B5962CB85BE1DF69E53F8C0180B9BC3LLSSSgyF",
           "line": 680,
-          "hits": 88
+          "hits": 87
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC7handler13requiredToken25allowBiometricWriteUnlock17webModuleProvider010staticFileN0AcA0aB16MCPActionHandler_p_SSSgSb10Foundation4DataVSgSSYbcSgAM4data_SS11contentTypetSgSSYbcSgtcfc",
@@ -47889,11 +47889,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+        "shortSha": "e0b40cf",
+        "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+        "author": "yongjhih",
+        "date": "2026-12-26T05:06:38.912Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7243,
+          "covered": 6460,
+          "skipped": 783,
+          "pct": 89.19
+        },
+        "functions": {
+          "total": 946,
+          "covered": 788,
+          "skipped": 158,
+          "pct": 83.3
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7243,
+            "covered": 6460,
+            "skipped": 783,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 946,
+            "covered": 788,
+            "skipped": 158,
+            "pct": 83.3
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7243,
+            "covered": 6460,
+            "skipped": 783,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 946,
+            "covered": 788,
+            "skipped": 158,
+            "pct": 83.3
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7243,
+            "covered": 6460,
+            "skipped": 783,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 946,
+            "covered": 788,
+            "skipped": 158,
+            "pct": 83.3
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 301,
+            "covered": 264,
+            "skipped": 37,
+            "pct": 87.71
+          },
+          "functions": {
+            "total": 54,
+            "covered": 51,
+            "skipped": 3,
+            "pct": 94.44
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1500,
+            "covered": 1309,
+            "skipped": 191,
+            "pct": 87.27
+          },
+          "functions": {
+            "total": 104,
+            "covered": 65,
+            "skipped": 39,
+            "pct": 62.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 414,
+            "covered": 392,
+            "skipped": 22,
+            "pct": 94.69
+          },
+          "functions": {
+            "total": 62,
+            "covered": 59,
+            "skipped": 3,
+            "pct": 95.16
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/e0/b40cf0c8881cbe51a1115617b5d9ea998a394a.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/e0/b40cf0c8881cbe51a1115617b5d9ea998a394a.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "356cc087e41e9f389144a2f90e8361bb775c5ee5"
+      "main": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -48666,6 +49109,19 @@
         "branchesPct": 100,
         "linesCovered": 6461,
         "linesTotal": 7243
+      },
+      {
+        "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+        "shortSha": "e0b40cf",
+        "date": "2026-12-26T05:06:38.912Z",
+        "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.19,
+        "functionsPct": 83.3,
+        "branchesPct": 100,
+        "linesCovered": 6460,
+        "linesTotal": 7243
       }
     ],
     "folders": {
@@ -49430,6 +49886,19 @@
           "branchesPct": 100,
           "linesCovered": 6461,
           "linesTotal": 7243
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.3,
+          "branchesPct": 100,
+          "linesCovered": 6460,
+          "linesTotal": 7243
         }
       ],
       "Sources": [
@@ -50192,6 +50661,19 @@
           "functionsPct": 83.3,
           "branchesPct": 100,
           "linesCovered": 6461,
+          "linesTotal": 7243
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.3,
+          "branchesPct": 100,
+          "linesCovered": 6460,
           "linesTotal": 7243
         }
       ],
@@ -50957,6 +51439,19 @@
           "functionsPct": 83.3,
           "branchesPct": 100,
           "linesCovered": 6461,
+          "linesTotal": 7243
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.3,
+          "branchesPct": 100,
+          "linesCovered": 6460,
           "linesTotal": 7243
         }
       ]
@@ -53880,6 +54375,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -54408,6 +54916,19 @@
           "shortSha": "356cc08",
           "date": "2026-12-25T18:11:12.297Z",
           "message": "feat(camera,hud): add Route A dual-lens constituent 3D Spatial Photos, lock Landscape Spatial Photo zoom to 1x, and prevent sideways dark-screen lock overlap",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -54950,6 +55471,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -55478,6 +56012,19 @@
           "shortSha": "356cc08",
           "date": "2026-12-25T18:11:12.297Z",
           "message": "feat(camera,hud): add Route A dual-lens constituent 3D Spatial Photos, lock Landscape Spatial Photo zoom to 1x, and prevent sideways dark-screen lock overlap",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -56020,6 +56567,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -56555,6 +57115,19 @@
           "branchesPct": 100,
           "linesCovered": 1310,
           "linesTotal": 1500
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.27,
+          "functionsPct": 62.5,
+          "branchesPct": 100,
+          "linesCovered": 1309,
+          "linesTotal": 1500
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -57083,6 +57656,19 @@
           "shortSha": "356cc08",
           "date": "2026-12-25T18:11:12.297Z",
           "message": "feat(camera,hud): add Route A dual-lens constituent 3D Spatial Photos, lock Landscape Spatial Photo zoom to 1x, and prevent sideways dark-screen lock overlap",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -57625,6 +58211,19 @@
           "branchesPct": 100,
           "linesCovered": 392,
           "linesTotal": 414
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.69,
+          "functionsPct": 95.16,
+          "branchesPct": 100,
+          "linesCovered": 392,
+          "linesTotal": 414
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -58153,6 +58752,19 @@
           "shortSha": "356cc08",
           "date": "2026-12-25T18:11:12.297Z",
           "message": "feat(camera,hud): add Route A dual-lens constituent 3D Spatial Photos, lock Landscape Spatial Photo zoom to 1x, and prevent sideways dark-screen lock overlap",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -58695,6 +59307,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -59223,6 +59848,19 @@
           "shortSha": "356cc08",
           "date": "2026-12-25T18:11:12.297Z",
           "message": "feat(camera,hud): add Route A dual-lens constituent 3D Spatial Photos, lock Landscape Spatial Photo zoom to 1x, and prevent sideways dark-screen lock overlap",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -59765,6 +60403,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -60293,6 +60944,19 @@
           "shortSha": "356cc08",
           "date": "2026-12-25T18:11:12.297Z",
           "message": "feat(camera,hud): add Route A dual-lens constituent 3D Spatial Photos, lock Landscape Spatial Photo zoom to 1x, and prevent sideways dark-screen lock overlap",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -60835,6 +61499,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -61305,6 +61982,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -61671,6 +62361,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -61939,6 +62642,19 @@
           "shortSha": "356cc08",
           "date": "2026-12-25T18:11:12.297Z",
           "message": "feat(camera,hud): add Route A dual-lens constituent 3D Spatial Photos, lock Landscape Spatial Photo zoom to 1x, and prevent sideways dark-screen lock overlap",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.71,
+          "functionsPct": 94.44,
+          "branchesPct": 100,
+          "linesCovered": 264,
+          "linesTotal": 301
+        },
+        {
+          "sha": "e0b40cf0c8881cbe51a1115617b5d9ea998a394a",
+          "shortSha": "e0b40cf",
+          "date": "2026-12-26T05:06:38.912Z",
+          "message": "fix(camera,hud,test): stabilization-matched 1:1 record snapshot (no black flash or zoom-out), HUDTooltipButton tap fix, idle-dim reset, and 119 green Simulator tests",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.71,
