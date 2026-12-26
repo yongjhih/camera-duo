@@ -1482,4 +1482,152 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertTrue(report.hasLeftEye && report.hasRightEye)
         }
     }
+
+    // MARK: - 12. Recording Save-Integrity Torture Test (Rotate -> Blackout -> Lock -> Wake -> Pause -> Background -> Save)
+
+    func testRecordingSurvivesRotationBlackoutLockWakePauseAndAlwaysSavesFile() async throws {
+        let vm = await MainActor.run {
+            let m = SpatialCameraViewModel()
+            m.setFakeCameraEnabled(true)
+            m.sessionController.updateOrientation(.landscapeLeft)
+            return m
+        }
+        defer {
+            Task { @MainActor in vm.setFakeCameraEnabled(false) }
+        }
+
+        // Give FakeCameraCaptureEngine a brief warmup so synthetic frames flow immediately
+        try await Task.sleep(nanoseconds: 250_000_000)
+
+        let initialClipCount = await MainActor.run { vm.recordedClips.count }
+
+        // Scenario A: Start recording -> Rotate -> Blackout -> Lock -> Blocked tap -> Unlock/Wake -> Pause -> Resume -> Blackout -> Stop -> Verify saved `.mov`!
+        await MainActor.run {
+            vm.setZoomFactor(2.0, animated: false)
+            vm.startRecording()
+            XCTAssertTrue(vm.sessionController.phase.isRecording)
+        }
+
+        try await Task.sleep(nanoseconds: 350_000_000)
+
+        await MainActor.run {
+            // Rotate through Portrait -> LandscapeRight -> LandscapeLeft mid-recording
+            vm.sessionController.updateOrientation(.portrait)
+            vm.sessionController.updateOrientation(.landscapeRight)
+            vm.sessionController.updateOrientation(.landscapeLeft)
+            // Zoom 2x -> 1x -> 0.5x mid-recording
+            vm.setZoomFactor(1.0, animated: false)
+            vm.setZoomFactor(0.5, animated: false)
+            XCTAssertEqual(vm.viewfinderTools.zoomFactor, 0.5, accuracy: 0.01)
+            // Brightness dim -> unlock -> OLED Blackout -> Lock Dark Screen -> blocked tap -> Slide-to-Unlock wake
+            vm.setViewfinderPreviewBrightness(0.45)
+            vm.unlockPreviewBrightnessToAuto()
+            vm.setViewfinderBlackoutEnabled(true)
+            vm.lockActiveBlackoutScreen()
+            vm.wakeFromViewfinderBlackout() // must remain locked
+            XCTAssertTrue(vm.isBlackoutScreenLocked)
+            XCTAssertTrue(vm.sessionController.phase.isRecording)
+            vm.unlockDarkScreenAndWake()
+            XCTAssertFalse(vm.isBlackoutScreenLocked)
+            // Transient willResignActive + didBecomeActive must NOT abort recording!
+            NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+            NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+            XCTAssertTrue(vm.sessionController.phase.isRecording)
+            // Pause -> enter blackout -> Resume -> enter blackout again -> Stop from blackout!
+            vm.togglePauseRecording()
+            XCTAssertTrue(vm.sessionController.phase.isPaused)
+            vm.setViewfinderBlackoutEnabled(true)
+            vm.togglePauseRecording()
+            XCTAssertTrue(vm.sessionController.phase.isRecording)
+        }
+
+        try await Task.sleep(nanoseconds: 350_000_000)
+
+        await MainActor.run {
+            vm.stopRecording()
+        }
+
+        // Wait up to 4s for async writer finalization + handleFinishedClip
+        var savedClip: RecordedSpatialClip?
+        for _ in 0..<40 {
+            if let clip = await MainActor.run(body: { vm.recordedClips.count > initialClipCount ? vm.recordedClips.first : nil }),
+               await MainActor.run(body: { vm.sessionController.phase == .idle }) {
+                savedClip = clip
+                break
+            }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+
+        let clipA = try XCTUnwrap(savedClip, "Recording after rotate->blackout->lock->wake->pause->stop MUST save a clip and return to .idle!")
+        defer { try? FileManager.default.removeItem(at: clipA.url) }
+        let attrsA = try FileManager.default.attributesOfItem(atPath: clipA.url.path)
+        let sizeA = (attrsA[.size] as? NSNumber)?.int64Value ?? 0
+        XCTAssertGreaterThan(sizeA, 1024, "Saved .mov file must be non-empty on disk")
+        let tracksA = try await AVURLAsset(url: clipA.url).loadTracks(withMediaType: .video)
+        XCTAssertFalse(tracksA.isEmpty, "Saved .mov file must contain a valid playable video track")
+
+        // Scenario B: App enters background mid-recording -> auto-finalizes & saves valid `.mov` file instead of losing it!
+        let countBeforeBg = await MainActor.run { vm.recordedClips.count }
+        await MainActor.run {
+            vm.startRecording()
+            XCTAssertTrue(vm.sessionController.phase.isRecording)
+        }
+        try await Task.sleep(nanoseconds: 450_000_000)
+        await MainActor.run {
+            NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        }
+
+        var bgSavedClip: RecordedSpatialClip?
+        for _ in 0..<40 {
+            if let clip = await MainActor.run(body: { vm.recordedClips.count > countBeforeBg ? vm.recordedClips.first : nil }),
+               await MainActor.run(body: { vm.sessionController.phase == .idle }) {
+                bgSavedClip = clip
+                break
+            }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+
+        let clipB = try XCTUnwrap(bgSavedClip, "Backgrounding mid-recording MUST auto-finalize and save the .mov clip!")
+        defer { try? FileManager.default.removeItem(at: clipB.url) }
+        let attrsB = try FileManager.default.attributesOfItem(atPath: clipB.url.path)
+        let sizeB = (attrsB[.size] as? NSNumber)?.int64Value ?? 0
+        XCTAssertGreaterThan(sizeB, 1024, "Background-saved .mov file must be non-empty on disk")
+        let tracksB = try await AVURLAsset(url: clipB.url).loadTracks(withMediaType: .video)
+        XCTAssertFalse(tracksB.isEmpty, "Background-saved .mov file must contain a valid playable video track")
+
+        // Scenario C: Swipe-away termination (`willTerminateNotification`) + launch-time pending Photos recovery!
+        let countBeforeTerm = await MainActor.run { vm.recordedClips.count }
+        await MainActor.run {
+            vm.startRecording()
+            XCTAssertTrue(vm.sessionController.phase.isRecording)
+        }
+        try await Task.sleep(nanoseconds: 450_000_000)
+        await MainActor.run {
+            NotificationCenter.default.post(name: UIApplication.willTerminateNotification, object: nil)
+        }
+
+        var termSavedClip: RecordedSpatialClip?
+        for _ in 0..<40 {
+            if let clip = await MainActor.run(body: { vm.recordedClips.count > countBeforeTerm ? vm.recordedClips.first : nil }),
+               await MainActor.run(body: { vm.sessionController.phase == .idle }) {
+                termSavedClip = clip
+                break
+            }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+
+        let clipC = try XCTUnwrap(termSavedClip, "Swiping app away (willTerminate) mid-recording MUST save the .mov clip!")
+        defer { try? FileManager.default.removeItem(at: clipC.url) }
+
+        // Verify pending Photos recovery finds valid unimported `.mov` AND prunes missing stale entries
+        await MainActor.run {
+            vm.markFilenamePendingPhotosImport(clipC.url.lastPathComponent)
+            vm.markFilenamePendingPhotosImport("CameraDuo_stale_missing_000000.mov")
+        }
+        let recovered = await vm.recoverPendingPhotosImportsOnLaunch(skipPhotosUploadForTests: true)
+        XCTAssertTrue(recovered.contains(clipC.url), "Launch recovery must recover valid unimported .mov files left behind by swipe-kill")
+        await MainActor.run {
+            vm.clearFilenamePendingPhotosImport(clipC.url.lastPathComponent)
+        }
+    }
 }

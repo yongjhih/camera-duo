@@ -523,9 +523,13 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             self.lastPowerState = next
             self.isPreviewingUltraWide = previewingUltraWide
 
-            // Audio output runs on its own device — safe to gate cleanly off when idle!
-            if let audioConn = self.audioOutput.connection(with: .audio), audioConn.isEnabled != needsAudio {
-                audioConn.isEnabled = needsAudio
+            // Audio output runs on its own device — safe to gate cleanly off when idle,
+            // but NEVER disable audio while a writer is actively recording/paused!
+            let effectiveNeedsAudio = needsAudio || self.isSpatialRecordingActive
+            if let audioConn = self.audioOutput.connection(with: .audio), audioConn.isEnabled != effectiveNeedsAudio {
+                if effectiveNeedsAudio || self.videoQueue.sync(execute: { self.writer == nil }) {
+                    audioConn.isEnabled = effectiveNeedsAudio
+                }
             }
             // Always guarantee both preview connections stay enabled so 0.5x <-> 1x switches never black-screen!
             if let widePrev = self.previewConnection, !widePrev.isEnabled {
@@ -1096,6 +1100,19 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         }
         guard let activeWriter else { return nil }
         return try await activeWriter.finish()
+    }
+
+    /// Best-effort synchronous stop used strictly on `UIApplication.willTerminateNotification`
+    /// when the user swipes the app away mid-recording.
+    @discardableResult
+    public func stopRecordingSynchronously(timeoutSeconds: TimeInterval = 1.5) -> URL? {
+        self.isSpatialRecordingActive = false
+        let activeWriter: MVHEVCSpatialWriter? = videoQueue.sync {
+            let current = self.writer
+            self.writer = nil
+            return current
+        }
+        return activeWriter?.finishSynchronously(timeoutSeconds: timeoutSeconds)
     }
 
     private func configureCamerasWithCostGuard(

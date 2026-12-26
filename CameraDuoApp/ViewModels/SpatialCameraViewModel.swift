@@ -374,6 +374,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private static let mcpServerEnabledDefaultsKey = "cameraduo.mcpServerEnabled"
     private static let mcpAllowLANDefaultsKey = "cameraduo.mcpAllowLAN"
     private static let mcpSessionTokenDefaultsKey = "cameraduo.mcpSessionToken"
+    private static let pendingPhotosImportDefaultsKey = "cameraduo.pendingPhotosImportFilenames"
     private static let aiChatModeDefaultsKey = "cameraduo.aiChat.mode"
     private static let aiChatEndpointPrefixKey = "cameraduo.aiChat.endpoint."
     private static let aiChatModelPrefixKey = "cameraduo.aiChat.model."
@@ -412,6 +413,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private let spatialPhotoWriter = SpatialPhotoWriter()
     private var mcpServer: CameraDuoMCPServer?
     private var configureTask: Task<Void, Never>?
+    private var recordingSaveBackgroundTask: UIBackgroundTaskIdentifier = .invalid
     private var opticalSyncTask: Task<Void, Never>?
     private var orientationDebounceTask: Task<Void, Never>?
     private var pendingOrientationCandidate: DeviceOrientation?
@@ -1372,12 +1374,15 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// - Locked to `1×` ONLY when Apple Safe Guardrail Mode is explicitly enabled in Landscape,
     ///   OR while actively recording a Route A MV-HEVC Spatial Video (where iOS hardware locks zoom).
     public var supportsManualZoom: Bool {
-        if isAppleNativeGuardrailMode && sessionController.orientation.isHorizontalStereoAligned {
-            return false
+        if sessionController.phase.isRecordingOrPaused {
+            // While actively recording 2D (even if user rotates into Landscape mid-recording!),
+            // NEVER lock or hide zoom! Only active Route A 3D Spatial Video locks zoom at 1x.
+            if activeProfile.route == .routeANativeAPI && sessionController.isCapturingSpatial3D {
+                return false
+            }
+            return true
         }
-        if sessionController.phase.isRecordingOrPaused
-            && activeProfile.route == .routeANativeAPI
-            && sessionController.isCapturingSpatial3D {
+        if isAppleNativeGuardrailMode && sessionController.orientation.isHorizontalStereoAligned {
             return false
         }
         return true
@@ -2484,6 +2489,11 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
 
         let outputURL = makeClipURL(profile: activeProfile)
+        let isRunningTestsOrFake = isFakeCameraActive
+            || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        if !isRunningTestsOrFake && (autoSaveToPhotos || viewfinderTools.saveDestination == .photosLibrary) {
+            markFilenamePendingPhotosImport(outputURL.lastPathComponent)
+        }
         do {
             if isFakeCameraActive {
                 if !fakeCameraEngine.isRunning {
@@ -2548,7 +2558,26 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
     }
 
+    private func beginRecordingSaveBackgroundTask() {
+        let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        guard !isRunningTests, recordingSaveBackgroundTask == .invalid else { return }
+        recordingSaveBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "CameraDuo.FinalizeAndSaveClip") { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.endRecordingSaveBackgroundTask()
+            }
+        }
+    }
+
+    private func endRecordingSaveBackgroundTask() {
+        guard recordingSaveBackgroundTask != .invalid else { return }
+        let id = recordingSaveBackgroundTask
+        recordingSaveBackgroundTask = .invalid
+        UIApplication.shared.endBackgroundTask(id)
+    }
+
     public func stopRecording() {
+        guard sessionController.phase.isRecordingOrPaused else { return }
+        beginRecordingSaveBackgroundTask()
         stopElapsedTimer()
         hardwareLongPressTask?.cancel()
         hardwareLongPressTask = nil
@@ -2575,6 +2604,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                         handleFinishedClip(result: .success(url))
                     } else {
                         sessionController.completeFinishing()
+                        endRecordingSaveBackgroundTask()
                     }
                 } catch {
                     handleFinishedClip(result: .failure(error))
@@ -2594,6 +2624,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                         handleFinishedClip(result: .success(url))
                     } else {
                         sessionController.completeFinishing()
+                        endRecordingSaveBackgroundTask()
                     }
                 } catch {
                     handleFinishedClip(result: .failure(error))
@@ -2603,14 +2634,67 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func saveClipToPhotos(_ clip: RecordedSpatialClip) {
+        beginRecordingSaveBackgroundTask()
         Task {
+            defer { endRecordingSaveBackgroundTask() }
             do {
                 try await exporter.saveToPhotosLibrary(videoURL: clip.url)
+                clearFilenamePendingPhotosImport(clip.url.lastPathComponent)
                 statusMessage = nil
             } catch {
                 statusMessage = "⚠️ 無法存入「照片」：\(error.localizedDescription)"
             }
         }
+    }
+
+    public func markFilenamePendingPhotosImport(_ filename: String) {
+        var pending = Set(UserDefaults.standard.stringArray(forKey: Self.pendingPhotosImportDefaultsKey) ?? [])
+        pending.insert(filename)
+        UserDefaults.standard.set(Array(pending), forKey: Self.pendingPhotosImportDefaultsKey)
+    }
+
+    public func clearFilenamePendingPhotosImport(_ filename: String) {
+        var pending = Set(UserDefaults.standard.stringArray(forKey: Self.pendingPhotosImportDefaultsKey) ?? [])
+        guard pending.remove(filename) != nil else { return }
+        UserDefaults.standard.set(Array(pending), forKey: Self.pendingPhotosImportDefaultsKey)
+    }
+
+    /// Scans Documents on launch for any valid fragmented `.mov` left behind if the user swiped the app away
+    /// or lost power before `PHPhotoLibrary` import completed, and automatically finishes importing them!
+    public func recoverPendingPhotosImportsOnLaunch(
+        skipPhotosUploadForTests: Bool = false
+    ) async -> [URL] {
+        let pending = UserDefaults.standard.stringArray(forKey: Self.pendingPhotosImportDefaultsKey) ?? []
+        guard !pending.isEmpty else { return [] }
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        var recovered: [URL] = []
+
+        for filename in pending {
+            let url = docs.appendingPathComponent(filename)
+            guard FileManager.default.fileExists(atPath: url.path),
+                  let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+                  let size = attrs[.size] as? NSNumber,
+                  size.int64Value > 1024 else {
+                // Prune missing or empty 0-byte stubs from aborted starts
+                clearFilenamePendingPhotosImport(filename)
+                continue
+            }
+            let tracks = (try? await AVURLAsset(url: url).loadTracks(withMediaType: .video)) ?? []
+            guard !tracks.isEmpty else {
+                clearFilenamePendingPhotosImport(filename)
+                continue
+            }
+            recovered.append(url)
+            if !skipPhotosUploadForTests {
+                do {
+                    try await exporter.saveToPhotosLibrary(videoURL: url)
+                    clearFilenamePendingPhotosImport(filename)
+                } catch {
+                    // Keep in pending list so a subsequent launch (after Photos permission is granted) retries!
+                }
+            }
+        }
+        return recovered
     }
 
     public var mcpBaseURLString: String {
@@ -4188,6 +4272,24 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     private func handleFinishedClip(result: Result<URL, Error>) {
+        // If iOS stopped the recording asynchronously (e.g. session interruption / phone call / background)
+        // before `stopRecording()` was called, clean up recording timers & state so phase NEVER gets stuck!
+        if sessionController.phase.isRecordingOrPaused {
+            stopElapsedTimer()
+            hardwareLongPressTask?.cancel()
+            hardwareLongPressTask = nil
+            hardwareSingleClickTask?.cancel()
+            hardwareSingleClickTask = nil
+            hardwareShutterStateMachine.onRecordingStopped()
+            UIApplication.shared.isIdleTimerDisabled = false
+            if isViewfinderBlackoutEnabled {
+                setViewfinderBlackoutEnabled(false)
+            }
+            cancelPausedViewfinderSleep()
+            restoreScreenBrightnessAfterCoolingDim()
+            elapsedDisplay = sessionController.stopRecording(at: Date().timeIntervalSince1970)
+            syncIdlePowerSavingState()
+        }
         sessionController.completeFinishing()
         switch result {
         case .success(let url):
@@ -4221,11 +4323,14 @@ public final class SpatialCameraViewModel: ObservableObject {
                 || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
             if !isRunningTestsOrFake && (autoSaveToPhotos || viewfinderTools.saveDestination == .photosLibrary) {
                 saveClipToPhotos(clip)
+            } else {
+                endRecordingSaveBackgroundTask()
             }
         case .failure(let error):
             sessionController.fail(reason: error.localizedDescription)
             sessionController.resetAfterError()
             statusMessage = "⚠️ 錄影失敗：\(error.localizedDescription)"
+            endRecordingSaveBackgroundTask()
         }
     }
 
@@ -4234,7 +4339,8 @@ public final class SpatialCameraViewModel: ObservableObject {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withYear, .withMonth, .withDay, .withTime]
         let stamp = formatter.string(from: Date()).replacingOccurrences(of: ":", with: "")
-        return docs.appendingPathComponent("CameraDuo_\(profile.id)_\(stamp).mov")
+        let unique = UUID().uuidString.prefix(6)
+        return docs.appendingPathComponent("CameraDuo_\(profile.id)_\(stamp)_\(unique).mov")
     }
 
     private func refreshClipLibrary() {
@@ -4311,6 +4417,12 @@ public final class SpatialCameraViewModel: ObservableObject {
             ]
         }
         #endif
+        let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        if !isRunningTests {
+            Task { @MainActor [weak self] in
+                _ = await self?.recoverPendingPhotosImportsOnLaunch(skipPhotosUploadForTests: false)
+            }
+        }
     }
 
     public func savePhotoFileToPhotos(_ url: URL) {
@@ -4395,9 +4507,78 @@ public final class SpatialCameraViewModel: ObservableObject {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.cancelPausedViewfinderSleep()
-                self?.restoreScreenBrightnessAfterCoolingDim()
-                UIApplication.shared.isIdleTimerDisabled = false
+                guard let self else { return }
+                // During active recording/blackout, do NOT clear `isIdleTimerDisabled` on transient system
+                // banners/Control Center pulls (otherwise iOS auto-locks 30s later and interrupts the clip!).
+                if !self.sessionController.phase.isRecordingOrPaused {
+                    self.cancelPausedViewfinderSleep()
+                    self.restoreScreenBrightnessAfterCoolingDim()
+                    UIApplication.shared.isIdleTimerDisabled = false
+                }
+            }
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.sessionController.phase.isRecordingOrPaused || self.isViewfinderBlackoutEnabled {
+                    UIApplication.shared.isIdleTimerDisabled = true
+                }
+            }
+        }
+
+        // Safely finalize & save any active recording (both Route A MovieFileOutput and Route B AVAssetWriter)
+        // under a UIBackgroundTask if the user locks the phone, switches apps, or receives a phone call!
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.sessionController.phase.isRecordingOrPaused {
+                    self.stopRecording()
+                } else {
+                    self.cancelPausedViewfinderSleep()
+                    self.restoreScreenBrightnessAfterCoolingDim()
+                    UIApplication.shared.isIdleTimerDisabled = false
+                }
+            }
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.willTerminateNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            MainActor.assumeIsolated {
+                guard self.sessionController.phase.isRecordingOrPaused else { return }
+                if !self.isFakeCameraActive && self.activeProfile.route == .routeBCustomMultiCam {
+                    // Flush trailing fragment synchronously before iOS terminates the process!
+                    _ = self.routeBEngine.stopRecordingSynchronously(timeoutSeconds: 1.5)
+                }
+                self.stopRecording()
+            }
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: AVCaptureSession.wasInterruptedNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            let interruptedSession = notification.object as? AVCaptureSession
+            Task { @MainActor in
+                guard let self, self.sessionController.phase.isRecordingOrPaused else { return }
+                let activeSession: AVCaptureSession = (self.activeProfile.route == .routeANativeAPI)
+                    ? self.routeAEngine.session
+                    : self.routeBEngine.session
+                guard interruptedSession == nil || interruptedSession === activeSession else { return }
+                self.stopRecording()
             }
         }
 
@@ -4700,11 +4881,8 @@ public final class SpatialCameraViewModel: ObservableObject {
             dynamicEISLock.lock()
             cachedOrientationForMotion = resolved
             dynamicEISLock.unlock()
-            if !supportsManualZoom && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
-                // Let `syncRouteASpatialVideoEnabledState()` run the LIVE optical zoom ramp to 1.0x FIRST,
-                // then silently arm `isSpatialVideoCaptureEnabled = true` at matched 1.0x FOV!
-                syncRouteASpatialVideoEnabledState()
-            } else {
+            // Never alter Route A spatial state or snap zoom while a recording is actively in progress!
+            if !sessionController.phase.isRecordingOrPaused {
                 syncRouteASpatialVideoEnabledState()
             }
             syncCoolingStabilization()

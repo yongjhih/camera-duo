@@ -37,6 +37,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     /// from launch and Portrait ↔ Landscape rotation NEVER reallocates `movieOutput` buffers!
     private var recordingRotationAngle: CGFloat = 0
     private var completionHandler: ((Result<URL, Error>) -> Void)?
+    private var pendingOutputURL: URL?
     private var isVisionFrameCallbackEnabled: Bool = false
     private var isBlowWakeCallbackEnabled: Bool = false
     private var desiredSpatialVideoEnabled: Bool = false
@@ -222,6 +223,9 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
 
         if session.canAddOutput(movieOutput) {
             session.addOutput(movieOutput)
+            // Crash- & swipe-kill-proof 2-second QuickTime fragment commits (down from Apple's 10s default)
+            // so even an instant swipe-away or power loss preserves up to the last 2 seconds cleanly on disk!
+            movieOutput.movieFragmentInterval = CMTime(seconds: 2, preferredTimescale: 600)
         }
 
         if session.canAddOutput(photoOutput) {
@@ -531,6 +535,9 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
         }
         sessionQueue.async { [weak self] in
             guard let self else { return }
+            // Never mutate an AVCaptureConnection's `isEnabled` state while `movieOutput` is actively recording
+            // (changing audio connections mid-recording can drop audio or interrupt file finalization!).
+            guard !self.movieOutput.isRecording else { return }
             if let conn = self.audioDataOutput.connection(with: .audio), conn.isEnabled != enabled {
                 conn.isEnabled = enabled
             }
@@ -970,6 +977,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                     self.movieOutput.setOutputSettings(customSettings, for: connection)
                 }
             }
+            self.pendingOutputURL = outputURL
             self.completionHandler = completion
             self.movieOutput.startRecording(to: outputURL, recordingDelegate: self)
             // Arm frame readiness AFTER `movieOutput.startRecording()` so Apple's spatial + EIS lookahead crop
@@ -1011,9 +1019,31 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
 
     public func stopRecording() {
         sessionQueue.async { [weak self] in
-            guard let self, self.movieOutput.isRecording else { return }
-            self.movieOutput.stopRecording()
+            guard let self else { return }
+            if self.movieOutput.isRecording {
+                self.movieOutput.stopRecording()
+            } else if let handler = self.completionHandler {
+                // Prevent phase from ever hanging forever in `.finishing` if recording had already ended
+                // or failed to start; recover any valid non-empty `.mov` at `pendingOutputURL`!
+                let pendingURL = self.pendingOutputURL
+                self.completionHandler = nil
+                self.pendingOutputURL = nil
+                if let url = pendingURL, Self.isNonEmptyRecordingFile(at: url) {
+                    handler(.success(url))
+                } else {
+                    handler(.failure(RouteACaptureError.spatialFormatUnavailable))
+                }
+            }
         }
+    }
+
+    private static func isNonEmptyRecordingFile(at url: URL) -> Bool {
+        guard FileManager.default.fileExists(atPath: url.path),
+              let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let size = attrs[.size] as? NSNumber else {
+            return false
+        }
+        return size.int64Value > 0
     }
 
     /// Captures a simultaneous Wide (1×) + Ultra-Wide (0.5×) constituent stereo photo pair from
@@ -1179,12 +1209,21 @@ extension RouteASpatialCaptureEngine: AVCaptureFileOutputRecordingDelegate {
         from connections: [AVCaptureConnection],
         error: Error?
     ) {
-        if let error {
-            completionHandler?(.failure(error))
-        } else {
-            completionHandler?(.success(outputFileURL))
-        }
+        let nsError = error as NSError?
+        // Apple AVFoundation contract: when recording stops due to session interruption, backgrounding,
+        // or limit, `error` is non-nil even though `AVErrorRecordingSuccessfullyFinishedKey == true`
+        // and the `.mov` file is 100% valid on disk — NEVER discard a successfully finished recording!
+        let finishedSuccessfully = (nsError?.userInfo[AVErrorRecordingSuccessfullyFinishedKey] as? Bool) == true
+        let hasValidFile = Self.isNonEmptyRecordingFile(at: outputFileURL)
+        let handler = completionHandler
         completionHandler = nil
+        pendingOutputURL = nil
+
+        if error == nil || (finishedSuccessfully && hasValidFile) {
+            handler?(.success(outputFileURL))
+        } else {
+            handler?(.failure(error!))
+        }
         // Return Route A preview to unlocked dual-lens simultaneous zoom mode after Spatial recording finishes
         if !desiredSpatialVideoEnabled {
             let resetCb = onPostSpatialResetReady

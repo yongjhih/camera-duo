@@ -78,6 +78,10 @@ public final class MVHEVCSpatialWriter {
 
         do {
             self.assetWriter = try AVAssetWriter(outputURL: outputURL, fileType: .mov)
+            // Crash- & swipe-kill-proof fragmented QuickTime `.mov`: flush a self-contained movie fragment
+            // (`moof` + `mdat`) to disk every 2 seconds so even an abrupt SIGKILL / app swipe-away or
+            // sudden power loss leaves a 100% playable `.mov` file up to the last 2 seconds!
+            self.assetWriter.movieFragmentInterval = CMTime(seconds: 2, preferredTimescale: 600)
         } catch {
             throw MVHEVCWriterError.writerInitializationFailed(error.localizedDescription)
         }
@@ -425,5 +429,19 @@ public final class MVHEVCSpatialWriter {
             throw error
         }
         return outputURL
+    }
+
+    /// Best-effort synchronous flush used strictly inside `UIApplication.willTerminateNotification`
+    /// so swiping the app away from the App Switcher finalizes the trailing fragment before exit.
+    public func finishSynchronously(timeoutSeconds: TimeInterval = 1.5) -> URL? {
+        guard hasStartedSession, assetWriter.status == .writing else { return nil }
+        videoInput.markAsFinished()
+        audioInput?.markAsFinished()
+        let sem = DispatchSemaphore(value: 0)
+        assetWriter.finishWriting {
+            sem.signal()
+        }
+        _ = sem.wait(timeout: .now() + timeoutSeconds)
+        return FileManager.default.fileExists(atPath: outputURL.path) ? outputURL : nil
     }
 }
