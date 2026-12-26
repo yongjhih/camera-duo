@@ -344,7 +344,7 @@ public struct MCPAppStateSnapshot: Equatable, Codable, Sendable {
         isIdleTimerDisabled: Bool = false,
         autoDimScreenDuringRecording: Bool = true,
         autoDisableEISForCooling: Bool = true,
-        doubleKnockToWakeEnabled: Bool = true,
+        doubleKnockToWakeEnabled: Bool = false,
         blowToWakeEnabled: Bool = false,
         autoSaveToPhotos: Bool = true,
         isAutoQualityEnabled: Bool = true,

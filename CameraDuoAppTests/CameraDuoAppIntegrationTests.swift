@@ -1279,7 +1279,7 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertFalse(vm.isViewfinderBlackoutEnabled)
             XCTAssertFalse(vm.isPreviewLayerHiddenForPowerSaving)
             XCTAssertTrue(vm.mcpServerEnabled, "In-App MCP Service & MCP Pages must default to ON")
-            XCTAssertTrue(vm.doubleKnockToWakeEnabled, "100Hz double-knock wake must default to ON")
+            XCTAssertFalse(vm.doubleKnockToWakeEnabled, "100Hz double-knock wake must default to OFF (opt-in) to avoid sway false-wakes & save IMU power")
             XCTAssertFalse(vm.blowToWakeEnabled, "Anti-wind blow-to-wake must default to OFF (opt-in)")
 
             // 1) Pin a Cinematic target and start recording, then activate 1-tap OLED Viewfinder Blackout!

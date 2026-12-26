@@ -259,9 +259,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             syncCoolingStabilization()
         }
     }
-    /// Default ON: gentle 100Hz accelerometer double-knock ("叩叩") on phone back or DockKit gimbal wakes OLED blackout
-    /// with zero audio noise and zero extra sensor power.
-    @Published public var doubleKnockToWakeEnabled: Bool = true {
+    /// Default OFF (opt-in): gentle 100Hz accelerometer double-knock ("叩叩") on phone back or side rails wakes OLED blackout.
+    /// Keeping it OFF by default eliminates handheld-sway false wakes and allows CoreMotion to throttle from 100Hz -> 4Hz during blackout!
+    @Published public var doubleKnockToWakeEnabled: Bool = false {
         didSet {
             UserDefaults.standard.set(doubleKnockToWakeEnabled, forKey: Self.doubleKnockWakeDefaultsKey)
             syncBlackoutWakeDetectorState()
@@ -367,7 +367,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private static let languageDefaultsKey = "cameraduo.preferredLanguage"
     private static let autoDimDefaultsKey = "cameraduo.autoDimScreenDuringRecording"
     private static let autoEISDefaultsKey = "cameraduo.autoDisableEISForCooling"
-    private static let doubleKnockWakeDefaultsKey = "cameraduo.doubleKnockToWakeEnabled"
+    private static let doubleKnockWakeDefaultsKey = "cameraduo.doubleKnockToWakeEnabled.v2"
     private static let blowWakeDefaultsKey = "cameraduo.blowToWakeEnabled"
     private static let autoLockDarkScreenDefaultsKey = "cameraduo.autoLockDarkScreenEnabled"
     private static let nativeGuardrailDefaultsKey = "cameraduo.appleNativeGuardrailMode"
@@ -600,6 +600,17 @@ public final class SpatialCameraViewModel: ObservableObject {
             blowWakeDetector.reset()
         }
         wakeDetectorLock.unlock()
+
+        // Power/CPU win during OLED blackout: when double-knock wake is OFF and Route B 100Hz Metal Dynamic EIS
+        // isn't actively recording, throttle CoreMotion from 100Hz -> 4Hz (96% fewer IMU wakeups)!
+        let needs100HzIMU = !hidden
+            || knockOn
+            || (sessionController.phase.isRecording && activeProfile.route == .routeBCustomMultiCam)
+        let targetIMUInterval: TimeInterval = needs100HzIMU ? 0.01 : 0.25
+        if motionManager.isDeviceMotionActive,
+           abs(motionManager.deviceMotionUpdateInterval - targetIMUInterval) > 0.005 {
+            motionManager.deviceMotionUpdateInterval = targetIMUInterval
+        }
     }
 
     public func t(_ key: L10nKey) -> String {
@@ -2590,6 +2601,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             UIApplication.shared.isIdleTimerDisabled = true
             scheduleCoolingScreenDim()
             syncCoolingStabilization()
+            syncBlackoutWakeDetectorState()
             syncIdlePowerSavingState()
             statusMessage = nil
         } catch {

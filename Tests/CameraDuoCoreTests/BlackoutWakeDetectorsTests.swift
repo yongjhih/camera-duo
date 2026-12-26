@@ -55,8 +55,8 @@ final class BlackoutWakeDetectorsTests: XCTestCase {
             t += 0.01
         }
 
-        // Whisper-light fingertip tap #1 on titanium side rail (0.08G on X-axis + 1.0G resting gravity on Y!)
-        _ = detector.ingest(KnockMotionSample(timestamp: t, userAccelX: 0.08, userAccelY: -1.0, userAccelZ: 0.0))
+        // Light fingertip tap #1 on titanium side rail (0.12G on X-axis + 1.0G resting gravity on Y!)
+        _ = detector.ingest(KnockMotionSample(timestamp: t, userAccelX: 0.12, userAccelY: -1.0, userAccelZ: 0.0))
         t += 0.01
         _ = detector.ingest(KnockMotionSample(timestamp: t, userAccelX: 0.01, userAccelY: -1.0, userAccelZ: 0.0))
         t += 0.01
@@ -68,14 +68,14 @@ final class BlackoutWakeDetectorsTests: XCTestCase {
             t += 0.01
         }
 
-        // Whisper-light fingertip tap #2 (0.075G on X-axis!)
-        _ = detector.ingest(KnockMotionSample(timestamp: t, userAccelX: -0.075, userAccelY: -1.0, userAccelZ: 0.0))
+        // Light fingertip tap #2 (0.115G on X-axis!)
+        _ = detector.ingest(KnockMotionSample(timestamp: t, userAccelX: -0.115, userAccelY: -1.0, userAccelZ: 0.0))
         t += 0.01
         if detector.ingest(KnockMotionSample(timestamp: t, userAccelX: -0.01, userAccelY: -1.0, userAccelZ: 0.0)) { triggered = true }
         t += 0.01
         if detector.ingest(KnockMotionSample(timestamp: t, userAccelX: 0.0, userAccelY: -1.0, userAccelZ: 0.0)) { triggered = true }
 
-        XCTAssertTrue(triggered, "Whisper-light titanium side-rail double knock (0.075G X-axis with 1G gravity) must wake AOD blackout!")
+        XCTAssertTrue(triggered, "Light titanium side-rail double knock (0.115G X-axis with 1G gravity) must wake AOD blackout!")
     }
 
     func testDoubleKnockRejectsWalkingSwayAndHeavyShaking() {
@@ -93,6 +93,35 @@ final class BlackoutWakeDetectorsTests: XCTestCase {
                 angularSpeedRadPerSec: 0.65
             )
             XCTAssertFalse(detector.ingest(sample), "Smooth walking motion must NEVER false-trigger knock wake!")
+            t += 0.01
+        }
+
+        // 2 seconds of handheld wrist wobble / tilt with sinusoidal angular-speed zero-crossings + gravity shift!
+        for _ in 0..<200 {
+            let angle = 0.28 * sin(2.0 * .pi * 1.8 * t) // ~16 deg tilt wobble
+            let angRate = abs(0.28 * 2.0 * .pi * 1.8 * cos(2.0 * .pi * 1.8 * t)) // drops to 0 at turning points!
+            let sample = KnockMotionSample(
+                timestamp: t,
+                userAccelX: sin(angle) + 0.09 * sin(2.0 * .pi * 3.6 * t),
+                userAccelY: -cos(angle),
+                userAccelZ: 0.06 * cos(2.0 * .pi * 1.8 * t),
+                angularSpeedRadPerSec: angRate
+            )
+            XCTAssertFalse(detector.ingest(sample), "Handheld wrist wobble & tilt zero-crossings must NEVER false-trigger knock wake!")
+            t += 0.01
+        }
+
+        // 1 second of low-angular-rate bumpy handheld jostling without calm inter-knock plateaus
+        for i in 0..<100 {
+            let bump = (i % 8 < 4) ? 0.14 : -0.12
+            let sample = KnockMotionSample(
+                timestamp: t,
+                userAccelX: bump,
+                userAccelY: -1.0 + bump * 0.4,
+                userAccelZ: bump * 0.5,
+                angularSpeedRadPerSec: 0.35
+            )
+            XCTAssertFalse(detector.ingest(sample), "Continuous bumpy handheld jostling must NEVER false-trigger knock wake!")
             t += 0.01
         }
 

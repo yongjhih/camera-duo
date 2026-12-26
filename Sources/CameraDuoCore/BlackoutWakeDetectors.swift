@@ -34,33 +34,41 @@ public struct KnockMotionSample: Sendable {
 /// 3-axis CoreMotion stream — zero audio noise, zero extra sensor power!
 ///
 /// Anti-false-trigger gates:
-/// 1. Calm ambient gate: rejects continuous walking/shaking (`angularSpeed > 1.25 rad/s` or sustained high baseline jerk).
-/// 2. Adaptive 3-axis impulse SNR gate: catches whisper-light fingertip taps (`deltaAccel >= 0.065 G` AND
-///    `>= 3.0×` above slow ambient baseline jerk) along ANY axis (X/Y/Z), while smooth 2Hz walking (~0.035 G,
-///    ~1.4× baseline) stays far below both gates!
-/// 3. Crisp settling gate (`<= 110 ms`) — rejects sustained pushes/sway.
-/// 4. Double-knock cadence: two distinct light knocks separated by `85 ms ... 620 ms` + `0.9 s` cooldown.
+/// 1. Calm angular-velocity envelope: tracks fast-attack / slow-decay `recentAngularSpeed` (~250ms decay)
+///    so handheld sway, wrist tilting, and sinusoidal wobble turning points (`> 0.55 rad/s`) NEVER sneak through!
+/// 2. Adaptive 3-axis impulse SNR gate: requires a crisp fingertip tap (`deltaAccel >= 0.105 G`,
+///    `>= 4.5×` above slow ambient baseline jerk, `>= 0.075 G` from rest) along ANY axis (X/Y/Z).
+/// 3. Crisp settling + elastic snap-back gate (`<= 75 ms`): knocks return near their pre-knock resting vector
+///    within 75 ms, whereas tilting/swaying shifts gravity without snapping back.
+/// 4. Calm inter-knock plateau: requires `>= 40 ms` (`>= 4` calm samples) between Knock #1 and Knock #2
+///    so continuous walking/jostling can never masquerade as two distinct knocks.
+/// 5. Double-knock cadence: two distinct crisp knocks separated by `100 ms ... 550 ms` + `0.9 s` cooldown.
 public struct DoubleKnockWakeDetector: Sendable {
-    public var minJerkThresholdG: Double = 0.065
-    public var minSpikeToBaselineRatio: Double = 3.0
-    public var minPeakDeltaFromRestG: Double = 0.045
-    public var quietSettleJerkG: Double = 0.045
-    public var maxImpulseDurationSeconds: TimeInterval = 0.11
-    public var minInterKnockGapSeconds: TimeInterval = 0.085
-    public var maxInterKnockGapSeconds: TimeInterval = 0.62
-    public var maxAllowedAngularSpeedRadPerSec: Double = 1.25
-    public var maxBaselineJerkG: Double = 0.08
+    public var minJerkThresholdG: Double = 0.105
+    public var minSpikeToBaselineRatio: Double = 4.5
+    public var minPeakDeltaFromRestG: Double = 0.075
+    public var quietSettleJerkG: Double = 0.040
+    public var maxImpulseDurationSeconds: TimeInterval = 0.075
+    public var minQuietGapSamples: Int = 4
+    public var minInterKnockGapSeconds: TimeInterval = 0.10
+    public var maxInterKnockGapSeconds: TimeInterval = 0.55
+    public var maxAllowedAngularSpeedRadPerSec: Double = 0.65
+    public var maxRecentAngularSpeedRadPerSec: Double = 0.55
+    public var maxBaselineJerkG: Double = 0.055
     public var cooldownSeconds: TimeInterval = 0.9
 
     private var prevAccel: (Double, Double, Double)?
     private var restAccelEMA: (Double, Double, Double)?
     private var prevTimestamp: TimeInterval?
     private var baselineJerkEMA: Double = 0.008
+    private var recentAngularSpeedEnvelope: Double = 0.0
     private var inImpulse: Bool = false
     private var impulseStartTime: TimeInterval = 0
+    private var preKnockAccel: (Double, Double, Double) = (0, 0, 0)
     private var impulsePeakDelta: Double = 0
     private var impulsePeakJerk: Double = 0
     private var firstKnockTime: TimeInterval?
+    private var quietGapSampleCount: Int = 0
     private var lastTriggerTime: TimeInterval = -.infinity
 
     public init() {}
@@ -70,18 +78,27 @@ public struct DoubleKnockWakeDetector: Sendable {
         restAccelEMA = nil
         prevTimestamp = nil
         baselineJerkEMA = 0.008
+        recentAngularSpeedEnvelope = 0.0
         inImpulse = false
         impulseStartTime = 0
+        preKnockAccel = (0, 0, 0)
         impulsePeakDelta = 0
         impulsePeakJerk = 0
         firstKnockTime = nil
+        quietGapSampleCount = 0
     }
 
     /// Feeds one 100Hz motion sample (either `userAcceleration` or raw total `gravity + userAcceleration`).
-    /// Returns `true` strictly on the completion of a valid light double-knock.
+    /// Returns `true` strictly on the completion of a valid crisp double-knock while held relatively steady.
     @discardableResult
     public mutating func ingest(_ sample: KnockMotionSample) -> Bool {
         let t = sample.timestamp
+        let dt = prevTimestamp.map { max(0.001, min(t - $0, 0.25)) } ?? 0.01
+
+        // Fast-attack / slow-decay angular-rate envelope (tau ~ 220ms) catches wobble turning points!
+        let decay = exp(-dt / 0.22)
+        recentAngularSpeedEnvelope = max(sample.angularSpeedRadPerSec, recentAngularSpeedEnvelope * decay)
+
         if t - lastTriggerTime < cooldownSeconds {
             prevAccel = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)
             prevTimestamp = t
@@ -91,6 +108,7 @@ public struct DoubleKnockWakeDetector: Sendable {
         // Expire stale first knock if gap exceeded
         if let first = firstKnockTime, t - first > maxInterKnockGapSeconds {
             firstKnockTime = nil
+            quietGapSampleCount = 0
         }
 
         guard let prev = prevAccel, let rest = restAccelEMA else {
@@ -115,15 +133,17 @@ public struct DoubleKnockWakeDetector: Sendable {
         prevAccel = (sample.userAccelX, sample.userAccelY, sample.userAccelZ)
         prevTimestamp = t
 
-        // Reject heavy handheld shaking / fast panning
-        if sample.angularSpeedRadPerSec > maxAllowedAngularSpeedRadPerSec {
+        // Reject handheld sway, wrist tilting, panning, and shaking (both instantaneous & recent envelope!)
+        if sample.angularSpeedRadPerSec > maxAllowedAngularSpeedRadPerSec
+            || recentAngularSpeedEnvelope > maxRecentAngularSpeedRadPerSec {
             inImpulse = false
             firstKnockTime = nil
+            quietGapSampleCount = 0
             baselineJerkEMA = min(1.0, baselineJerkEMA * 0.85 + jerk * 0.15)
             restAccelEMA = (
-                rest.0 * 0.85 + sample.userAccelX * 0.15,
-                rest.1 * 0.85 + sample.userAccelY * 0.15,
-                rest.2 * 0.85 + sample.userAccelZ * 0.15
+                rest.0 * 0.82 + sample.userAccelX * 0.18,
+                rest.1 * 0.82 + sample.userAccelY * 0.18,
+                rest.2 * 0.82 + sample.userAccelZ * 0.18
             )
             return false
         }
@@ -135,19 +155,35 @@ public struct DoubleKnockWakeDetector: Sendable {
             if preKnockBaseline <= maxBaselineJerkG,
                jerk >= dynamicThreshold,
                deltaFromRest >= minPeakDeltaFromRestG {
+                // If awaiting knock #2, require a genuine calm plateau between knock #1 and knock #2!
+                if firstKnockTime != nil && quietGapSampleCount < minQuietGapSamples {
+                    firstKnockTime = nil
+                    quietGapSampleCount = 0
+                    baselineJerkEMA = min(1.0, baselineJerkEMA * 0.85 + jerk * 0.15)
+                    return false
+                }
                 inImpulse = true
                 impulseStartTime = t
+                preKnockAccel = rest
                 impulsePeakDelta = deltaFromRest
                 impulsePeakJerk = jerk
                 return false
             }
 
+            if firstKnockTime != nil {
+                if jerk <= quietSettleJerkG && deltaFromRest <= minPeakDeltaFromRestG * 0.75 {
+                    quietGapSampleCount += 1
+                } else {
+                    quietGapSampleCount = 0
+                }
+            }
+
             // Update slow ambient baseline & resting vector only outside candidate impulses
-            baselineJerkEMA = baselineJerkEMA * 0.92 + min(jerk, 0.25) * 0.08
+            baselineJerkEMA = baselineJerkEMA * 0.90 + min(jerk, 0.25) * 0.10
             restAccelEMA = (
-                rest.0 * 0.92 + sample.userAccelX * 0.08,
-                rest.1 * 0.92 + sample.userAccelY * 0.08,
-                rest.2 * 0.92 + sample.userAccelZ * 0.08
+                rest.0 * 0.88 + sample.userAccelX * 0.12,
+                rest.1 * 0.88 + sample.userAccelY * 0.12,
+                rest.2 * 0.88 + sample.userAccelZ * 0.12
             )
             return false
         } else {
@@ -159,24 +195,34 @@ public struct DoubleKnockWakeDetector: Sendable {
                 // Too long -> sustained push/shake/walk step, NOT a crisp knock!
                 inImpulse = false
                 firstKnockTime = nil
+                quietGapSampleCount = 0
                 return false
             }
 
-            // Settle once the crisp knock impulse decays cleanly (even a 1-sample 10ms light tap!)
-            let settleThreshold = max(quietSettleJerkG, impulsePeakJerk * 0.45)
-            if jerk <= settleThreshold && elapsed >= 0.010 {
+            // Settle once the crisp knock impulse decays cleanly AND snaps back near pre-knock resting vector
+            let settleThreshold = max(quietSettleJerkG, impulsePeakJerk * 0.40)
+            let sx = sample.userAccelX - preKnockAccel.0
+            let sy = sample.userAccelY - preKnockAccel.1
+            let sz = sample.userAccelZ - preKnockAccel.2
+            let snapBackResidual = sqrt(sx * sx + sy * sy + sz * sz)
+            let maxAllowedResidual = max(0.045, impulsePeakDelta * 0.48)
+
+            if jerk <= settleThreshold && elapsed >= 0.010 && snapBackResidual <= maxAllowedResidual {
                 inImpulse = false
                 if let first = firstKnockTime {
                     let gap = impulseStartTime - first
                     if gap >= minInterKnockGapSeconds && gap <= maxInterKnockGapSeconds {
                         firstKnockTime = nil
+                        quietGapSampleCount = 0
                         lastTriggerTime = t
                         return true
                     } else if gap > maxInterKnockGapSeconds {
                         firstKnockTime = impulseStartTime
+                        quietGapSampleCount = 0
                     }
                 } else {
                     firstKnockTime = impulseStartTime
+                    quietGapSampleCount = 0
                 }
             }
             return false

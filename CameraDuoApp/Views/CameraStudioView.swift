@@ -280,8 +280,6 @@ struct CameraStudioView: View {
     @State private var modeDragStartProgress: CGFloat?
     @State private var lastViewfinderTapAt: TimeInterval = 0
     @State private var lastViewfinderTapLocation: CGPoint = .zero
-    @State private var isPhotoCaptureFadingIndicator = false
-    @State private var indicatorFadeRestoreTask: Task<Void, Never>?
     @State private var transitionFrostActive = false
     @State private var lockedTapPromptBoost = false
     @State private var lockedTapBoostTask: Task<Void, Never>?
@@ -429,17 +427,6 @@ struct CameraStudioView: View {
             }
         }
         .onChange(of: viewModel.captureFlashToken) { _, _ in
-            indicatorFadeRestoreTask?.cancel()
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.20)) {
-                isPhotoCaptureFadingIndicator = true
-            }
-            indicatorFadeRestoreTask = Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 1_100_000_000)
-                guard !Task.isCancelled else { return }
-                withAnimation(reduceMotion ? nil : .easeIn(duration: 0.35)) {
-                    isPhotoCaptureFadingIndicator = false
-                }
-            }
             guard !reduceMotion, !viewModel.isPreviewLayerHiddenForPowerSaving else { return }
             shutterFlashOpacity = 0.72
             withAnimation(.easeOut(duration: 0.22)) {
@@ -1291,84 +1278,6 @@ struct CameraStudioView: View {
         .position(x: pt.x * size.width, y: pt.y * size.height)
     }
 
-    /// Continuous gravity-driven Apple Vision Pro posture indicator aligned directly inside `topQuickBar`:
-    /// Always displays a bold, unmistakable solid `visionpro.fill` inside a `44×44` circle matching all
-    /// sibling top controls — dashed border in Portrait 2D, continuously rotating & brightening toward
-    /// a solid luminous cyan halo in Horizontal Landscape 3D, and smoothly fading out when capturing.
-    private var spatialVisionProIndicator: some View {
-        let shouldFadeOut = viewModel.sessionController.phase.isRecordingOrPaused
-            || isPhotoCaptureFadingIndicator
-            || viewModel.activeCountdownSeconds != nil
-        let p = viewModel.spatialLandscapeProximity
-        let zoomSupportsSpatial = viewModel.sessionController.isZoomSpatialEligible
-        let isLandscapePosture = p >= 0.85
-        let isSpatialReady = isLandscapePosture && zoomSupportsSpatial
-        let iconColor: Color = isSpatialReady
-            ? CameraDuoTokens.accent
-            : Color.white.opacity(isLandscapePosture ? 0.52 : (0.88 + 0.12 * p))
-        let borderStyle: StrokeStyle = isSpatialReady
-            ? StrokeStyle(lineWidth: 1.8)
-            : StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 3])
-        let borderColor: Color = isSpatialReady
-            ? CameraDuoTokens.accent
-            : Color.white.opacity(isLandscapePosture ? 0.42 : (0.68 + 0.32 * p))
-        let glowOpacity = zoomSupportsSpatial ? (p * p * 0.90) : 0.0
-        let targetOpacity = shouldFadeOut ? 0.0 : 1.0
-
-        return Image(systemName: "visionpro.fill")
-            .font(.system(size: 18, weight: .semibold))
-            .foregroundStyle(iconColor)
-            .shadow(color: CameraDuoTokens.accent.opacity(glowOpacity), radius: 2 + 8 * p)
-            .rotationEffect(.degrees(viewModel.continuousTiltDegrees))
-            .animation(reduceMotion ? nil : .interactiveSpring(response: 0.16, dampingFraction: 0.85), value: viewModel.continuousTiltDegrees)
-            .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
-            .fixedSize()
-            .liquidGlassCircle(
-                tint: isSpatialReady ? CameraDuoTokens.accent.opacity(0.28) : nil,
-                interactive: isLandscapePosture && !zoomSupportsSpatial,
-                fallbackFill: isSpatialReady ? CameraDuoTokens.accent.opacity(0.26) : Color.white.opacity(0.14)
-            )
-            .overlay(
-                Circle()
-                    .stroke(borderColor, style: borderStyle)
-            )
-            .shadow(color: CameraDuoTokens.accent.opacity(glowOpacity), radius: 4 + 10 * p)
-            .opacity(targetOpacity)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.28), value: shouldFadeOut)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: p)
-            .contentShape(Circle())
-            .allowsHitTesting(!shouldFadeOut)
-            .onTapGesture {
-                // 1-tap shortcut: when zoomed into 2D in Landscape, tapping Vision Pro icon smoothly returns to 1× 3D Spatial!
-                if isLandscapePosture && !zoomSupportsSpatial {
-                    UISelectionFeedbackGenerator().selectionChanged()
-                    withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
-                        viewModel.setZoomFactor(1.0, animated: true)
-                    }
-                }
-            }
-            .onLongPressGesture(minimumDuration: 0.35) {
-                showHUDTooltip(localizedTooltip(
-                    icon: "visionpro.fill",
-                    zhTitle: isSpatialReady ? "空間影片 3D 就緒" : (isLandscapePosture ? "已縮放（2D 拍攝）" : "空間影片 3D 狀態"),
-                    zhDetail: isSpatialReady
-                        ? "已達橫向雙鏡頭 3D 標準，錄影與拍照將以 Vision Pro 原生空間格式儲存。"
-                        : (isLandscapePosture
-                            ? "橫向縮放後會自動以 2D 錄影／拍照；點回 1×（或輕觸此圖示）即可恢復 3D 空間拍攝。"
-                            : "將 iPhone 打橫（1×）即可自動切換為雙鏡頭 3D 空間錄影／拍照；直向則錄製標準 2D。"),
-                    enTitle: isSpatialReady ? "Spatial 3D Ready" : (isLandscapePosture ? "Zoomed (2D Capture)" : "Spatial 3D Posture"),
-                    enDetail: isSpatialReady
-                        ? "Landscape stereo ready — captures native Vision Pro 3D MV-HEVC / Spatial Photo."
-                        : (isLandscapePosture
-                            ? "Zoomed landscape records crisp 2D. Tap 1× (or tap this icon) to return to 3D Spatial capture."
-                            : "Rotate iPhone horizontally at 1× for 3D Spatial capture; portrait records standard 2D.")
-                ))
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityIdentifier("visionProSpatialIndicator")
-            .accessibilityLabel(isSpatialReady ? "Spatial 3D landscape ready" : "Rotate horizontally for Apple Vision Pro 3D Spatial capture")
-    }
-
     private func localizedTooltip(
         icon: String,
         zhTitle: String,
@@ -1814,7 +1723,6 @@ struct CameraStudioView: View {
                     quickHDRButton
                 }
                 Spacer(minLength: 2)
-                spatialVisionProIndicator
                 quickBlackoutButton
                 thermalAndRateBadge
                 if viewModel.sessionController.phase.isRecordingOrPaused {
@@ -4609,23 +4517,24 @@ struct CameraStudioView: View {
         let isPhoto = viewModel.viewfinderTools.mediaKind == .spatialPhoto
         let isSessionActive = viewModel.sessionController.phase.isRecordingOrPaused
         let canStart = viewModel.sessionController.canStartRecording
+        let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
 
         return Group {
             if isPhoto && !isSessionActive {
-                // Photo shutter with persistent Hold-to-Record (Landscape -> 3D Spatial, Portrait -> 2D Standard):
+                // Photo shutter with persistent Hold-to-Record (Landscape 1× -> 3D Spatial, Portrait/Zoomed -> 2D):
                 // - Quick tap -> HEIC Photo saved to Photos / Google Photos
                 // - Press & hold (>= 0.32s) -> enters FULL continuous video recording (does NOT stop on release,
                 //   unlocking Pause/Resume and in-recording/in-pause Still Photo immediately!)
                 ZStack {
                     Circle()
-                        .stroke(Color.white, lineWidth: 3.5)
+                        .stroke(isSpatial3D ? CameraDuoTokens.accent : Color.white, lineWidth: 3.5)
                         .frame(width: 68, height: 68)
                     Circle()
                         .fill(Color.white)
                         .frame(width: isPressingPhotoShutter ? 48 : 54, height: isPressingPhotoShutter ? 48 : 54)
-                    Image(systemName: "camera.fill")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(.black.opacity(0.72))
+                    Image(systemName: isSpatial3D ? "visionpro.fill" : "camera.fill")
+                        .font(.system(size: isSpatial3D ? 19 : 18, weight: .semibold))
+                        .foregroundStyle(.black.opacity(0.76))
                         .rotationEffect(hudRotation)
                         .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
                 }
@@ -4682,7 +4591,9 @@ struct CameraStudioView: View {
                             .stroke(
                                 isActivelyRecording
                                     ? CameraDuoTokens.tallyRed.opacity(0.95)
-                                    : (isPaused ? Color.yellow.opacity(0.90) : Color.white),
+                                    : (isPaused
+                                        ? Color.yellow.opacity(0.90)
+                                        : (isSpatial3D ? CameraDuoTokens.accent : Color.white)),
                                 lineWidth: 3.5
                             )
                             .frame(width: 68, height: 68)
@@ -4694,8 +4605,8 @@ struct CameraStudioView: View {
                             )
                             .frame(width: isSessionActive ? 28 : 54, height: isSessionActive ? 28 : 54)
                         if !isSessionActive {
-                            Image(systemName: "video.fill")
-                                .font(.system(size: 18, weight: .semibold))
+                            Image(systemName: isSpatial3D ? "visionpro.fill" : "video.fill")
+                                .font(.system(size: isSpatial3D ? 19 : 18, weight: .semibold))
                                 .foregroundStyle(.black.opacity(canStart ? 0.76 : 0.42))
                                 .rotationEffect(hudRotation)
                                 .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
