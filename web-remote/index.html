@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <title>Camera Duo — Optical Bench Remote</title>
+    <meta
+      name="description"
+      content="Camera Duo 網頁遠端遙控台：固定正方形觀景窗實時跟隨直橫旋轉、0.5×–10× 變焦、Vision Pro 空間 3D / 2D 錄影與拍照、Always-On OLED 黑屏與鎖定暗屏、Blackmagic CINE、DockKit 雲台與 Face ID / Touch ID 免 Token 授權。"
+    />
+    <script>
+      ;(function () {
+        try {
+          var pref = localStorage.getItem("cameraduo.remote.theme")
+          var dark =
+            pref === "dark" ||
+            (pref !== "light" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches)
+          document.documentElement.classList.toggle("dark", dark)
+        } catch {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,209 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --shadow-xs: 0 0 #0000;
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Geist Variable", "Segoe UI", sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-optical-teal: var(--optical-teal);
+  --color-tally-red: var(--tally-red);
+  --color-optic-amber: var(--optic-amber);
+  --color-optic-green: var(--optic-green);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 9999px;
+}
+
+/* Camera Duo DESIGN.md — "The Optical Bench" (Light Mode) */
+:root {
+  --background: #f6f8fa;
+  --foreground: #1f2328;
+  --card: #ffffff;
+  --card-foreground: #1f2328;
+  --popover: #ffffff;
+  --popover-foreground: #1f2328;
+  --primary: #08738a;
+  --primary-foreground: #ffffff;
+  --secondary: #eaeef2;
+  --secondary-foreground: #1f2328;
+  --muted: #eaeef2;
+  --muted-foreground: #59636e;
+  --accent: #e4f3f6;
+  --accent-foreground: #08738a;
+  --destructive: #d62929;
+  --border: #d0d7de;
+  --input: #d0d7de;
+  --ring: #08738a;
+
+  --optical-teal: #08738a;
+  --tally-red: #d62929;
+  --optic-amber: #b87c00;
+  --optic-green: #1a7f37;
+  --radius: 10px;
+}
+
+/* Camera Duo DESIGN.md — "The Optical Bench" (Dark Mode) */
+.dark {
+  --background: #0d1117;
+  --foreground: #e6edf3;
+  --card: #161b22;
+  --card-foreground: #e6edf3;
+  --popover: #161b22;
+  --popover-foreground: #e6edf3;
+  --primary: #38ccdb;
+  --primary-foreground: #061317;
+  --secondary: #21262d;
+  --secondary-foreground: #e6edf3;
+  --muted: #21262d;
+  --muted-foreground: #8b949e;
+  --accent: #132c33;
+  --accent-foreground: #38ccdb;
+  --destructive: #ff453a;
+  --border: #30363d;
+  --input: #30363d;
+  --ring: #38ccdb;
+
+  --optical-teal: #38ccdb;
+  --tally-red: #ff453a;
+  --optic-amber: #ffd60a;
+  --optic-green: #32d74b;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans antialiased;
+    scroll-padding-top: calc(4.25rem + env(safe-area-inset-top, 0px));
+  }
+
+  body {
+    @apply bg-background text-foreground min-h-dvh;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow-wrap: break-word;
+    caret-color: var(--primary);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 26%, transparent);
+    color: var(--foreground);
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Safe-area utilities */
+.safe-topbar {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+  padding-left: max(0.875rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.875rem, env(safe-area-inset-right, 0px));
+  padding-bottom: 0.5rem;
+}
+
+.safe-workspace {
+  padding-left: max(0.875rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.875rem, env(safe-area-inset-right, 0px));
+}
+
+/* Fixed 1:1 Pure-Black Optical Viewfinder Arena — iPhone rotates live with ZERO layout shift */
+.optical-stage-shell {
+  --stage-max: min(58dvh, 540px);
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.optical-stage-square {
+  position: relative;
+  width: min(100%, calc(100dvw - 1.75rem), var(--stage-max));
+  aspect-ratio: 1 / 1;
+  height: auto;
+  background: #000000;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.optical-stage-frame {
+  position: relative;
+  overflow: hidden;
+  background: #000000;
+  border-radius: 6px;
+  user-select: none;
+  cursor: crosshair;
+  touch-action: manipulation;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .optical-stage-frame {
+    transition: none;
+  }
+}
+
+.theater-active .optical-stage-shell {
+  --stage-max: min(74dvh, 760px);
+}
+
+/* Compact phone/tablet landscape: keep topbar non-sticky & maximize side-by-side console */
+@media (orientation: landscape) and (max-height: 580px) and (min-width: 560px) {
+  .compact-landscape-topbar {
+    position: static !important;
+  }
+  .compact-landscape-grid {
+    grid-template-columns: minmax(0, 1.12fr) minmax(260px, 0.98fr) !important;
+    gap: 0.75rem !important;
+  }
+  .optical-stage-shell {
+    --stage-max: min(70dvh, 380px);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 640px) {
+  .optical-stage-shell {
+    --stage-max: 52dvh;
+  }
+}
