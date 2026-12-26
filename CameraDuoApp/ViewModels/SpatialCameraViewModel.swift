@@ -4621,6 +4621,10 @@ public final class SpatialCameraViewModel: ObservableObject {
                 if self.sessionController.phase.isRecordingOrPaused || self.isViewfinderBlackoutEnabled {
                     UIApplication.shared.isIdleTimerDisabled = true
                 }
+                // iOS suspends/cancels NWListener sockets after backgrounding; cleanly re-bind on foreground!
+                if self.mcpServerEnabled, self.mcpServer?.isListening != true {
+                    self.restartMCPServer()
+                }
             }
         }
 

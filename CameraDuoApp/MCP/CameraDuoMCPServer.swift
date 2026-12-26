@@ -78,6 +78,8 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
         return (data, contentType)
     }
 
+    public private(set) var isListening: Bool = false
+
     public func start() throws {
         stop()
 
@@ -92,6 +94,22 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
         }
 
         let listener = try NWListener(using: params, on: nwPort)
+        if allowLAN {
+            // Advertising Bonjour `_mcp._tcp` (declared in Info.plist NSBonjourServices) triggers
+            // iOS's Local Network Privacy permission dialog so incoming Wi-Fi LAN connections to port 8790
+            // are allowed instead of silently dropped by iOS!
+            listener.service = NWListener.Service(name: "CameraDuo", type: "_mcp._tcp")
+        }
+        listener.stateUpdateHandler = { [weak self] newState in
+            switch newState {
+            case .ready:
+                self?.isListening = true
+            case .failed, .cancelled:
+                self?.isListening = false
+            default:
+                break
+            }
+        }
         listener.newConnectionHandler = { [weak self] connection in
             self?.handleConnection(connection)
         }
@@ -100,6 +118,7 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
     }
 
     public func stop() {
+        isListening = false
         listener?.cancel()
         listener = nil
     }
