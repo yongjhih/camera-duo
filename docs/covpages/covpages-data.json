@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-26T06:25:38.366Z",
+  "generatedAt": "2026-12-26T06:28:53.413Z",
   "currentCommit": {
+    "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+    "shortSha": "a79561a",
+    "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+    "author": "yongjhih",
+    "date": "2026-12-26T06:28:53.072Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "72309007fbce79e2c1c4f39420bf5d524d82c392",
     "shortSha": "7230900",
     "message": "fix(recording): harden save integrity across rotation, blackout, interruptions, background & swipe-kill",
@@ -13,25 +21,17 @@
     "date": "2026-12-26T06:25:38.289Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "98e4656f18a57cc8a0e06d0bf435ee1e2f2c9a5d",
-    "shortSha": "98e4656",
-    "message": "fix(aod): rotate Always-On timer and wake hint as one stack to prevent landscape overlap",
-    "author": "yongjhih",
-    "date": "2026-12-26T06:12:16.414Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": -0.01,
+    "linesPct": 0.01,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 7261,
-      "covered": 6478,
-      "skipped": 783,
-      "pct": 89.22
+      "covered": 6479,
+      "skipped": 782,
+      "pct": 89.23
     },
     "functions": {
       "total": 951,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 7261,
-        "covered": 6478,
-        "skipped": 783,
-        "pct": 89.22
+        "covered": 6479,
+        "skipped": 782,
+        "pct": 89.23
       },
       "functions": {
         "total": 951,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 7261,
-        "covered": 6478,
-        "skipped": 783,
-        "pct": 89.22
+        "covered": 6479,
+        "skipped": 782,
+        "pct": 89.23
       },
       "functions": {
         "total": 951,
@@ -100,9 +100,9 @@
       "name": "CameraDuoCore",
       "lines": {
         "total": 7261,
-        "covered": 6478,
-        "skipped": 783,
-        "pct": 89.22
+        "covered": 6479,
+        "skipped": 782,
+        "pct": 89.23
       },
       "functions": {
         "total": 951,
@@ -4132,13 +4132,13 @@
           "hits": 1
         },
         "40": {
-          "hits": 100
+          "hits": 101
         },
         "41": {
-          "hits": 100
+          "hits": 101
         },
         "42": {
-          "hits": 100
+          "hits": 101
         },
         "44": {
           "hits": 2
@@ -4633,7 +4633,7 @@
         {
           "name": "$s13CameraDuoCore7HDRModeO5isHDRSbvg",
           "line": 40,
-          "hits": 100
+          "hits": 101
         },
         {
           "name": "$s13CameraDuoCore7HDRModeO8bitDepthSivg",
@@ -7181,9 +7181,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1500,
-        "covered": 1309,
-        "skipped": 191,
-        "pct": 87.27
+        "covered": 1310,
+        "skipped": 190,
+        "pct": 87.33
       },
       "functions": {
         "total": 104,
@@ -7199,28 +7199,28 @@
       },
       "lineDetails": {
         "19": {
-          "hits": 104
+          "hits": 103
         },
         "20": {
-          "hits": 104
+          "hits": 103
         },
         "21": {
-          "hits": 104
+          "hits": 103
         },
         "22": {
-          "hits": 104
+          "hits": 103
         },
         "23": {
-          "hits": 104
+          "hits": 103
         },
         "24": {
-          "hits": 104
+          "hits": 103
         },
         "25": {
-          "hits": 104
+          "hits": 103
         },
         "26": {
-          "hits": 104
+          "hits": 103
         },
         "29": {
           "hits": 3
@@ -7532,49 +7532,49 @@
           "hits": 1
         },
         "163": {
-          "hits": 1924
+          "hits": 1923
         },
         "164": {
-          "hits": 1924
+          "hits": 1923
         },
         "165": {
-          "hits": 1924
+          "hits": 1923
         },
         "166": {
           "hits": 1
         },
         "167": {
-          "hits": 1924
+          "hits": 1923
         },
         "168": {
           "hits": 163
         },
         "169": {
-          "hits": 1924
+          "hits": 1923
         },
         "170": {
           "hits": 208
         },
         "171": {
-          "hits": 1924
+          "hits": 1923
         },
         "172": {
           "hits": 813
         },
         "173": {
-          "hits": 1924
+          "hits": 1923
         },
         "174": {
           "hits": 96
         },
         "175": {
-          "hits": 1924
+          "hits": 1923
         },
         "176": {
-          "hits": 643
+          "hits": 642
         },
         "177": {
-          "hits": 1924
+          "hits": 1923
         },
         "178": {
           "hits": 1281
@@ -7583,7 +7583,7 @@
           "hits": 1281
         },
         "180": {
-          "hits": 643
+          "hits": 642
         },
         "182": {
           "hits": 3523
@@ -7625,7 +7625,7 @@
           "hits": 306
         },
         "196": {
-          "hits": 0
+          "hits": 1
         },
         "197": {
           "hits": 306
@@ -7679,16 +7679,16 @@
           "hits": 1
         },
         "219": {
-          "hits": 533
+          "hits": 532
         },
         "220": {
-          "hits": 533
+          "hits": 18446744073709552000
         },
         "221": {
-          "hits": 0
+          "hits": 18446744073709552000
         },
         "222": {
-          "hits": 533
+          "hits": 532
         },
         "241": {
           "hits": 3
@@ -8378,13 +8378,13 @@
           "hits": 93
         },
         "703": {
-          "hits": 11
+          "hits": 12
         },
         "704": {
-          "hits": 8
+          "hits": 9
         },
         "705": {
-          "hits": 11
+          "hits": 12
         },
         "707": {
           "hits": 5
@@ -9935,19 +9935,19 @@
           "hits": 86
         },
         "1250": {
-          "hits": 46
+          "hits": 45
         },
         "1251": {
           "hits": 0
         },
         "1252": {
-          "hits": 46
+          "hits": 45
         },
         "1253": {
-          "hits": 46
+          "hits": 45
         },
         "1254": {
-          "hits": 46
+          "hits": 45
         },
         "1255": {
           "hits": 86
@@ -10154,25 +10154,25 @@
           "hits": 86
         },
         "1323": {
-          "hits": 84
+          "hits": 83
         },
         "1324": {
-          "hits": 84
+          "hits": 83
         },
         "1325": {
-          "hits": 84
+          "hits": 83
         },
         "1326": {
-          "hits": 84
+          "hits": 83
         },
         "1327": {
-          "hits": 84
+          "hits": 83
         },
         "1328": {
-          "hits": 84
+          "hits": 83
         },
         "1329": {
-          "hits": 84
+          "hits": 83
         },
         "1330": {
           "hits": 86
@@ -10181,10 +10181,10 @@
           "hits": 2
         },
         "1332": {
-          "hits": 18446744073709552000
+          "hits": 2
         },
         "1333": {
-          "hits": 18446744073709552000
+          "hits": 0
         },
         "1335": {
           "hits": 3
@@ -11514,7 +11514,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV6method4path5query7headers4body13remoteAddressACSS_SSSDyS2SGAJ10Foundation4DataVSSSgtcfC",
           "line": 19,
-          "hits": 104
+          "hits": 103
         },
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV5parse_13remoteAddressACSg10Foundation4DataV_SSSgtFZ",
@@ -11564,7 +11564,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 163,
-          "hits": 1924
+          "hits": 1923
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
@@ -11599,7 +11599,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 219,
-          "hits": 533
+          "hits": 532
         },
         {
           "name": "$s13CameraDuoCore14MCPClipSummaryV2id8filename9profileId0H4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -13093,13 +13093,13 @@
           "hits": 81
         },
         "407": {
-          "hits": 15
+          "hits": 14
         },
         "408": {
           "hits": 81
         },
         "409": {
-          "hits": 66
+          "hits": 67
         },
         "410": {
           "hits": 81
@@ -13847,12 +13847,12 @@
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu3_",
           "line": 407,
-          "hits": 15
+          "hits": 14
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu4_",
           "line": 409,
-          "hits": 65
+          "hits": 66
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV05startD02atSbSd_tF",
@@ -22524,19 +22524,19 @@
           "hits": 57
         },
         "44": {
-          "hits": 16
+          "hits": 17
         },
         "45": {
-          "hits": 16
+          "hits": 17
         },
         "46": {
-          "hits": 15
+          "hits": 14
         },
         "47": {
-          "hits": 15
+          "hits": 14
         },
         "48": {
-          "hits": 15
+          "hits": 14
         },
         "50": {
           "hits": 0
@@ -22818,28 +22818,28 @@
           "hits": 88
         },
         "209": {
-          "hits": 15
+          "hits": 14
         },
         "210": {
           "hits": 88
         },
         "211": {
-          "hits": 73
+          "hits": 74
         },
         "212": {
-          "hits": 44
+          "hits": 45
         },
         "213": {
-          "hits": 73
+          "hits": 74
         },
         "214": {
           "hits": 28
         },
         "215": {
-          "hits": 73
+          "hits": 74
         },
         "216": {
-          "hits": 45
+          "hits": 46
         },
         "217": {
           "hits": 88
@@ -50620,11 +50620,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+        "shortSha": "a79561a",
+        "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+        "author": "yongjhih",
+        "date": "2026-12-26T06:28:53.072Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7261,
+          "covered": 6479,
+          "skipped": 782,
+          "pct": 89.23
+        },
+        "functions": {
+          "total": 951,
+          "covered": 793,
+          "skipped": 158,
+          "pct": 83.39
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7261,
+            "covered": 6479,
+            "skipped": 782,
+            "pct": 89.23
+          },
+          "functions": {
+            "total": 951,
+            "covered": 793,
+            "skipped": 158,
+            "pct": 83.39
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7261,
+            "covered": 6479,
+            "skipped": 782,
+            "pct": 89.23
+          },
+          "functions": {
+            "total": 951,
+            "covered": 793,
+            "skipped": 158,
+            "pct": 83.39
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7261,
+            "covered": 6479,
+            "skipped": 782,
+            "pct": 89.23
+          },
+          "functions": {
+            "total": 951,
+            "covered": 793,
+            "skipped": 158,
+            "pct": 83.39
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 301,
+            "covered": 264,
+            "skipped": 37,
+            "pct": 87.71
+          },
+          "functions": {
+            "total": 54,
+            "covered": 51,
+            "skipped": 3,
+            "pct": 94.44
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1500,
+            "covered": 1310,
+            "skipped": 190,
+            "pct": 87.33
+          },
+          "functions": {
+            "total": 104,
+            "covered": 65,
+            "skipped": 39,
+            "pct": 62.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 432,
+            "covered": 410,
+            "skipped": 22,
+            "pct": 94.91
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/a7/9561ad8148f3fd81b27fec8d857e4f99585427.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/a7/9561ad8148f3fd81b27fec8d857e4f99585427.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "72309007fbce79e2c1c4f39420bf5d524d82c392"
+      "main": "a79561ad8148f3fd81b27fec8d857e4f99585427"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -51475,6 +51918,19 @@
         "branchesPct": 100,
         "linesCovered": 6478,
         "linesTotal": 7261
+      },
+      {
+        "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+        "shortSha": "a79561a",
+        "date": "2026-12-26T06:28:53.072Z",
+        "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.23,
+        "functionsPct": 83.39,
+        "branchesPct": 100,
+        "linesCovered": 6479,
+        "linesTotal": 7261
       }
     ],
     "folders": {
@@ -52317,6 +52773,19 @@
           "branchesPct": 100,
           "linesCovered": 6478,
           "linesTotal": 7261
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.23,
+          "functionsPct": 83.39,
+          "branchesPct": 100,
+          "linesCovered": 6479,
+          "linesTotal": 7261
         }
       ],
       "Sources": [
@@ -53157,6 +53626,19 @@
           "functionsPct": 83.39,
           "branchesPct": 100,
           "linesCovered": 6478,
+          "linesTotal": 7261
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.23,
+          "functionsPct": 83.39,
+          "branchesPct": 100,
+          "linesCovered": 6479,
           "linesTotal": 7261
         }
       ],
@@ -54000,6 +54482,19 @@
           "functionsPct": 83.39,
           "branchesPct": 100,
           "linesCovered": 6478,
+          "linesTotal": 7261
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.23,
+          "functionsPct": 83.39,
+          "branchesPct": 100,
+          "linesCovered": 6479,
           "linesTotal": 7261
         }
       ]
@@ -57001,6 +57496,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -57607,6 +58115,19 @@
           "shortSha": "7230900",
           "date": "2026-12-26T06:25:38.289Z",
           "message": "fix(recording): harden save integrity across rotation, blackout, interruptions, background & swipe-kill",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -58227,6 +58748,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -58833,6 +59367,19 @@
           "shortSha": "7230900",
           "date": "2026-12-26T06:25:38.289Z",
           "message": "fix(recording): harden save integrity across rotation, blackout, interruptions, background & swipe-kill",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -59453,6 +60000,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -60066,6 +60626,19 @@
           "branchesPct": 100,
           "linesCovered": 1309,
           "linesTotal": 1500
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.33,
+          "functionsPct": 62.5,
+          "branchesPct": 100,
+          "linesCovered": 1310,
+          "linesTotal": 1500
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -60672,6 +61245,19 @@
           "shortSha": "7230900",
           "date": "2026-12-26T06:25:38.289Z",
           "message": "fix(recording): harden save integrity across rotation, blackout, interruptions, background & swipe-kill",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -61292,6 +61878,19 @@
           "branchesPct": 100,
           "linesCovered": 410,
           "linesTotal": 432
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.91,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 410,
+          "linesTotal": 432
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -61898,6 +62497,19 @@
           "shortSha": "7230900",
           "date": "2026-12-26T06:25:38.289Z",
           "message": "fix(recording): harden save integrity across rotation, blackout, interruptions, background & swipe-kill",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -62518,6 +63130,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -63124,6 +63749,19 @@
           "shortSha": "7230900",
           "date": "2026-12-26T06:25:38.289Z",
           "message": "fix(recording): harden save integrity across rotation, blackout, interruptions, background & swipe-kill",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -63744,6 +64382,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -64350,6 +65001,19 @@
           "shortSha": "7230900",
           "date": "2026-12-26T06:25:38.289Z",
           "message": "fix(recording): harden save integrity across rotation, blackout, interruptions, background & swipe-kill",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -64970,6 +65634,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -65518,6 +66195,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -65962,6 +66652,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -66308,6 +67011,19 @@
           "shortSha": "7230900",
           "date": "2026-12-26T06:25:38.289Z",
           "message": "fix(recording): harden save integrity across rotation, blackout, interruptions, background & swipe-kill",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.71,
+          "functionsPct": 94.44,
+          "branchesPct": 100,
+          "linesCovered": 264,
+          "linesTotal": 301
+        },
+        {
+          "sha": "a79561ad8148f3fd81b27fec8d857e4f99585427",
+          "shortSha": "a79561a",
+          "date": "2026-12-26T06:28:53.072Z",
+          "message": "style(ui): reserve red exclusively for active recording and remove shutter pulse ripple",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.71,
