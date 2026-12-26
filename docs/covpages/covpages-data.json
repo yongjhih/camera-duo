@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-26T06:41:36.001Z",
+  "generatedAt": "2026-12-26T06:49:00.678Z",
   "currentCommit": {
+    "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+    "shortSha": "0480053",
+    "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+    "author": "yongjhih",
+    "date": "2026-12-26T06:49:00.626Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "e59cfc89c27bfdec2f6071cd1ce990e6a90ab448",
     "shortSha": "e59cfc8",
     "message": "feat(ui): keep spatial Vision Pro 1x locked badge in zoom slot during 3D Spatial recording",
@@ -13,25 +21,17 @@
     "date": "2026-12-26T06:41:35.914Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "323a6e3f7cb5378ab329a685fb30a16585b3709c",
-    "shortSha": "323a6e3",
-    "message": "feat(ux): default double-knock wake OFF with 4Hz IMU throttle, harden anti-sway, and move 3D indicator onto shutter",
-    "author": "yongjhih",
-    "date": "2026-12-26T06:38:50.019Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.02,
+    "linesPct": -0.02,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 7324,
-      "covered": 6537,
-      "skipped": 787,
-      "pct": 89.25
+      "covered": 6535,
+      "skipped": 789,
+      "pct": 89.23
     },
     "functions": {
       "total": 964,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 7324,
-        "covered": 6537,
-        "skipped": 787,
-        "pct": 89.25
+        "covered": 6535,
+        "skipped": 789,
+        "pct": 89.23
       },
       "functions": {
         "total": 964,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 7324,
-        "covered": 6537,
-        "skipped": 787,
-        "pct": 89.25
+        "covered": 6535,
+        "skipped": 789,
+        "pct": 89.23
       },
       "functions": {
         "total": 964,
@@ -100,9 +100,9 @@
       "name": "CameraDuoCore",
       "lines": {
         "total": 7324,
-        "covered": 6537,
-        "skipped": 787,
-        "pct": 89.25
+        "covered": 6535,
+        "skipped": 789,
+        "pct": 89.23
       },
       "functions": {
         "total": 964,
@@ -7417,9 +7417,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1500,
-        "covered": 1311,
-        "skipped": 189,
-        "pct": 87.4
+        "covered": 1309,
+        "skipped": 191,
+        "pct": 87.27
       },
       "functions": {
         "total": 104,
@@ -7768,58 +7768,58 @@
           "hits": 1
         },
         "163": {
-          "hits": 1923
+          "hits": 1922
         },
         "164": {
-          "hits": 1923
+          "hits": 1922
         },
         "165": {
-          "hits": 1923
+          "hits": 1922
         },
         "166": {
           "hits": 1
         },
         "167": {
-          "hits": 1923
+          "hits": 1922
         },
         "168": {
           "hits": 163
         },
         "169": {
-          "hits": 1923
+          "hits": 1922
         },
         "170": {
           "hits": 208
         },
         "171": {
-          "hits": 1923
+          "hits": 1922
         },
         "172": {
           "hits": 813
         },
         "173": {
-          "hits": 1923
+          "hits": 1922
         },
         "174": {
           "hits": 96
         },
         "175": {
-          "hits": 1923
+          "hits": 1922
         },
         "176": {
-          "hits": 642
+          "hits": 643
         },
         "177": {
-          "hits": 1923
+          "hits": 1922
         },
         "178": {
-          "hits": 1281
+          "hits": 1279
         },
         "179": {
-          "hits": 1281
+          "hits": 1279
         },
         "180": {
-          "hits": 642
+          "hits": 643
         },
         "182": {
           "hits": 3523
@@ -7855,16 +7855,16 @@
           "hits": 3523
         },
         "194": {
-          "hits": 305
+          "hits": 306
         },
         "195": {
-          "hits": 18446744073709552000
+          "hits": 306
         },
         "196": {
-          "hits": 18446744073709552000
+          "hits": 0
         },
         "197": {
-          "hits": 305
+          "hits": 306
         },
         "199": {
           "hits": 10
@@ -7915,16 +7915,16 @@
           "hits": 1
         },
         "219": {
-          "hits": 532
+          "hits": 533
         },
         "220": {
-          "hits": 18446744073709552000
+          "hits": 533
         },
         "221": {
-          "hits": 18446744073709552000
+          "hits": 0
         },
         "222": {
-          "hits": 532
+          "hits": 533
         },
         "241": {
           "hits": 3
@@ -11800,7 +11800,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 163,
-          "hits": 1923
+          "hits": 1922
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
@@ -11810,7 +11810,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 194,
-          "hits": 305
+          "hits": 306
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -11835,7 +11835,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 219,
-          "hits": 532
+          "hits": 533
         },
         {
           "name": "$s13CameraDuoCore14MCPClipSummaryV2id8filename9profileId0H4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -24220,12 +24220,6 @@
         "195": {
           "hits": 9
         },
-        "216": {
-          "hits": 9
-        },
-        "217": {
-          "hits": 9
-        },
         "218": {
           "hits": 9
         },
@@ -24268,56 +24262,56 @@
         "231": {
           "hits": 9
         },
-        "233": {
-          "hits": 8
+        "232": {
+          "hits": 9
         },
-        "234": {
-          "hits": 8
+        "233": {
+          "hits": 9
         },
         "235": {
-          "hits": 8
+          "hits": 9
+        },
+        "236": {
+          "hits": 9
         },
         "237": {
-          "hits": 5
-        },
-        "238": {
-          "hits": 5
+          "hits": 9
         },
         "239": {
-          "hits": 1
+          "hits": 7
         },
         "240": {
-          "hits": 4
+          "hits": 7
         },
         "241": {
-          "hits": 4
-        },
-        "242": {
-          "hits": 3
-        },
-        "243": {
-          "hits": 3
-        },
-        "244": {
           "hits": 1
         },
+        "242": {
+          "hits": 6
+        },
+        "243": {
+          "hits": 6
+        },
+        "244": {
+          "hits": 5
+        },
         "245": {
-          "hits": 4
+          "hits": 5
+        },
+        "246": {
+          "hits": 1
         },
         "247": {
-          "hits": 8
-        },
-        "248": {
-          "hits": 8
+          "hits": 6
         },
         "249": {
           "hits": 8
         },
-        "251": {
-          "hits": 2
+        "250": {
+          "hits": 8
         },
-        "252": {
-          "hits": 2
+        "251": {
+          "hits": 8
         },
         "253": {
           "hits": 2
@@ -24331,11 +24325,11 @@
         "256": {
           "hits": 2
         },
-        "258": {
-          "hits": 1
+        "257": {
+          "hits": 2
         },
-        "259": {
-          "hits": 1
+        "258": {
+          "hits": 2
         },
         "260": {
           "hits": 1
@@ -24350,22 +24344,22 @@
           "hits": 1
         },
         "264": {
-          "hits": 0
-        },
-        "265": {
-          "hits": 0
-        },
-        "266": {
           "hits": 1
         },
+        "265": {
+          "hits": 1
+        },
+        "266": {
+          "hits": 0
+        },
         "267": {
+          "hits": 0
+        },
+        "268": {
           "hits": 1
         },
         "269": {
-          "hits": 4
-        },
-        "270": {
-          "hits": 4
+          "hits": 1
         },
         "271": {
           "hits": 4
@@ -24376,11 +24370,11 @@
         "273": {
           "hits": 4
         },
-        "275": {
-          "hits": 1
+        "274": {
+          "hits": 4
         },
-        "276": {
-          "hits": 1
+        "275": {
+          "hits": 4
         },
         "277": {
           "hits": 1
@@ -24391,10 +24385,10 @@
         "279": {
           "hits": 1
         },
-        "281": {
+        "280": {
           "hits": 1
         },
-        "282": {
+        "281": {
           "hits": 1
         },
         "283": {
@@ -24409,11 +24403,11 @@
         "286": {
           "hits": 1
         },
-        "288": {
-          "hits": 5
+        "287": {
+          "hits": 1
         },
-        "289": {
-          "hits": 5
+        "288": {
+          "hits": 1
         },
         "290": {
           "hits": 5
@@ -24436,46 +24430,46 @@
         "296": {
           "hits": 5
         },
-        "298": {
-          "hits": 3
+        "297": {
+          "hits": 5
         },
-        "299": {
-          "hits": 3
+        "298": {
+          "hits": 5
         },
         "300": {
+          "hits": 3
+        },
+        "301": {
           "hits": 3
         },
         "302": {
           "hits": 3
         },
-        "303": {
+        "304": {
           "hits": 3
         },
-        "304": {
+        "305": {
           "hits": 3
         },
         "306": {
           "hits": 3
         },
-        "307": {
-          "hits": 3
-        },
         "308": {
-          "hits": 1
+          "hits": 3
         },
         "309": {
-          "hits": 2
+          "hits": 3
         },
         "310": {
-          "hits": 2
+          "hits": 1
         },
         "311": {
-          "hits": 3
+          "hits": 2
         },
-        "314": {
-          "hits": 3
+        "312": {
+          "hits": 2
         },
-        "315": {
+        "313": {
           "hits": 3
         },
         "316": {
@@ -24487,11 +24481,11 @@
         "318": {
           "hits": 3
         },
-        "328": {
-          "hits": 4
+        "319": {
+          "hits": 3
         },
-        "329": {
-          "hits": 4
+        "320": {
+          "hits": 3
         },
         "330": {
           "hits": 4
@@ -24505,10 +24499,10 @@
         "333": {
           "hits": 4
         },
-        "340": {
+        "334": {
           "hits": 4
         },
-        "341": {
+        "335": {
           "hits": 4
         },
         "342": {
@@ -24523,17 +24517,17 @@
         "345": {
           "hits": 4
         },
-        "348": {
+        "346": {
           "hits": 4
         },
-        "349": {
+        "347": {
           "hits": 4
         },
         "350": {
           "hits": 4
         },
         "351": {
-          "hits": 1
+          "hits": 4
         },
         "352": {
           "hits": 4
@@ -24557,13 +24551,13 @@
           "hits": 4
         },
         "359": {
+          "hits": 1
+        },
+        "360": {
           "hits": 4
         },
-        "362": {
-          "hits": 5
-        },
-        "363": {
-          "hits": 5
+        "361": {
+          "hits": 4
         },
         "364": {
           "hits": 5
@@ -24581,25 +24575,25 @@
           "hits": 5
         },
         "369": {
-          "hits": 14
-        },
-        "370": {
-          "hits": 1
-        },
-        "371": {
-          "hits": 4
-        },
-        "372": {
-          "hits": 4
-        },
-        "373": {
           "hits": 5
         },
-        "375": {
-          "hits": 21
+        "370": {
+          "hits": 5
         },
-        "376": {
-          "hits": 21
+        "371": {
+          "hits": 14
+        },
+        "372": {
+          "hits": 1
+        },
+        "373": {
+          "hits": 4
+        },
+        "374": {
+          "hits": 4
+        },
+        "375": {
+          "hits": 5
         },
         "377": {
           "hits": 21
@@ -24607,11 +24601,11 @@
         "378": {
           "hits": 21
         },
-        "380": {
-          "hits": 14
+        "379": {
+          "hits": 21
         },
-        "381": {
-          "hits": 14
+        "380": {
+          "hits": 21
         },
         "382": {
           "hits": 14
@@ -24619,17 +24613,23 @@
         "383": {
           "hits": 14
         },
-        "385": {
-          "hits": 17
+        "384": {
+          "hits": 14
         },
-        "386": {
-          "hits": 17
+        "385": {
+          "hits": 14
         },
         "387": {
-          "hits": 17
+          "hits": 18
         },
         "388": {
-          "hits": 17
+          "hits": 18
+        },
+        "389": {
+          "hits": 18
+        },
+        "390": {
+          "hits": 18
         }
       },
       "functionDetails": [
@@ -24830,136 +24830,136 @@
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV9mediaKind14exposureBiasEV12isAEAFLocked0L11FocusLocked18manualLensPosition10focusPoint21showZebraOverexposure0uN7Peaking0U11HorizonGrid0uY5Level11timerOption9torchMode15saveDestination10zoomFactorAcA012CaptureMediaH0O_SdS2bSdAA010NormalizedT0VS4bAA18ShutterTimerOptionOAA15TorchAssistModeOAA15SaveDestinationOSdtcfC",
-          "line": 216,
+          "line": 218,
           "hits": 9
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV9mediaKind14exposureBiasEV12isAEAFLocked0L11FocusLocked18manualLensPosition10focusPoint21showZebraOverexposure0uN7Peaking0U11HorizonGrid0uY5Level11timerOption9torchMode15saveDestination10zoomFactorAcA012CaptureMediaH0O_SdS2bSdAA010NormalizedT0VS4bAA18ShutterTimerOptionOAA15TorchAssistModeOAA15SaveDestinationOSdtcfcSbyKXEfu_",
-          "line": 220,
+          "line": 222,
           "hits": 9
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV13setZoomFactoryySdF",
-          "line": 233,
-          "hits": 8
+          "line": 235,
+          "hits": 9
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV13formattedZoomSSvg",
-          "line": 237,
-          "hits": 5
+          "line": 239,
+          "hits": 7
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV15setExposureBiasyySdF",
-          "line": 247,
+          "line": 249,
           "hits": 8
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV5focus2at8lockAEAFyAA15NormalizedPointV_SbtF",
-          "line": 251,
+          "line": 253,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV9lockFocus12lensPositionySdSg_tF",
-          "line": 258,
+          "line": 260,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV21setManualLensPositionyySdF",
-          "line": 269,
+          "line": 271,
           "hits": 4
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV11unlockFocusyyF",
-          "line": 275,
+          "line": 277,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV10unlockAEAFyyF",
-          "line": 281,
+          "line": 283,
           "hits": 1
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV22formattedFocusDistanceSSvg",
-          "line": 288,
+          "line": 290,
           "hits": 5
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV10cycleTimeryyF",
-          "line": 298,
+          "line": 300,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV10cycleTorchyyF",
-          "line": 302,
+          "line": 304,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV11formattedEVSSvg",
-          "line": 306,
+          "line": 308,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV26normalizedExposureProgressSdvg",
-          "line": 314,
+          "line": 316,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV27exposureBiasFromReticleDrag7startEV12translationX0N1Y18hudRotationDegrees09pointsPerM0S2d_S4dtFZ",
-          "line": 328,
+          "line": 330,
           "hits": 4
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV29shouldPlaceEVBarOnLeadingSide10focusPoint18hudRotationDegreesSbAA010NormalizedN0V_SdtFZ",
-          "line": 340,
+          "line": 342,
           "hits": 4
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV29shouldPlaceEVBarOnLeadingSide10focusPoint18hudRotationDegreesSbAA010NormalizedN0V_SdtFZSbyKXEfu_",
-          "line": 344,
+          "line": 346,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV29shouldPlaceEVBarOnLeadingSide10focusPoint18hudRotationDegreesSbAA010NormalizedN0V_SdtFZSbyKXEfu0_",
-          "line": 344,
+          "line": 346,
           "hits": 3
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV29shouldPlaceEVBarOnLeadingSide10focusPoint18hudRotationDegreesSbAA010NormalizedN0V_SdtFZSbyKXEfu1_",
-          "line": 344,
+          "line": 346,
           "hits": 2
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV11togglingHDR4fromAA21SpatialCaptureProfileVAG_tFZ",
-          "line": 348,
+          "line": 350,
           "hits": 4
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV18cyclingQuickPreset4fromAA21SpatialCaptureProfileVAG_tFZ",
-          "line": 362,
+          "line": 364,
           "hits": 5
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV18cyclingQuickPreset4fromAA21SpatialCaptureProfileVAG_tFZSbAGXEfU_",
-          "line": 369,
+          "line": 371,
           "hits": 14
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV7clampEV33_2B1A4D9633B5BD8034D1755F8B8B2C84LLyS2dFZ",
-          "line": 375,
+          "line": 377,
           "hits": 21
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV17clampLensPosition33_2B1A4D9633B5BD8034D1755F8B8B2C84LLyS2dFZ",
-          "line": 380,
+          "line": 382,
           "hits": 14
         },
         {
           "name": "$s13CameraDuoCore20ViewfinderToolsStateV9clampZoom33_2B1A4D9633B5BD8034D1755F8B8B2C84LLyS2dFZ",
-          "line": 385,
-          "hits": 17
+          "line": 387,
+          "hits": 18
         }
       ],
-      "sourceCode": "import Foundation\n\n/// Capture media mode switched directly above the shutter (Spatialify / iOS Camera style).\npublic enum CaptureMediaKind: String, Codable, CaseIterable, Sendable, Identifiable {\n    case spatialVideo = \"spatial-video\"\n    case spatialPhoto = \"spatial-photo\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .spatialVideo: return \"SPATIAL VIDEO\"\n        case .spatialPhoto: return \"SPATIAL PHOTO\"\n        }\n    }\n\n    public var accessibilityName: String {\n        switch self {\n        case .spatialVideo: return \"Spatial Video\"\n        case .spatialPhoto: return \"Spatial Photo, 12 megapixel HDR\"\n        }\n    }\n}\n\n/// Self-timer countdown options for tripod or handheld stereo capture.\npublic enum ShutterTimerOption: Int, Codable, CaseIterable, Sendable, Identifiable {\n    case off = 0\n    case threeSeconds = 3\n    case tenSeconds = 10\n\n    public var id: Int { rawValue }\n\n    public var label: String {\n        switch self {\n        case .off: return \"Off\"\n        case .threeSeconds: return \"3s\"\n        case .tenSeconds: return \"10s\"\n        }\n    }\n\n    public var next: ShutterTimerOption {\n        switch self {\n        case .off: return .threeSeconds\n        case .threeSeconds: return .tenSeconds\n        case .tenSeconds: return .off\n        }\n    }\n}\n\n/// Torch / Flash assistance mode for low-light Ultra-Wide f/2.2 scenes.\npublic enum TorchAssistMode: String, Codable, CaseIterable, Sendable, Identifiable {\n    case off\n    case auto\n    case on\n\n    public var id: String { rawValue }\n\n    public var label: String {\n        switch self {\n        case .off: return \"Off\"\n        case .auto: return \"Auto\"\n        case .on: return \"On\"\n        }\n    }\n\n    public var next: TorchAssistMode {\n        switch self {\n        case .off: return .auto\n        case .auto: return .on\n        case .on: return .off\n        }\n    }\n}\n\n/// Output storage target (inspired by Spatialify's custom destination & external storage support).\npublic enum SaveDestination: String, Codable, CaseIterable, Sendable, Identifiable {\n    case photosLibrary = \"photos-library\"\n    case appFiles = \"app-files\"\n    case externalUSB = \"external-usb\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .photosLibrary: return \"Photos (iCloud -> Vision Pro)\"\n        case .appFiles: return \"On My iPhone (Files)\"\n        case .externalUSB: return \"External USB-C Storage\"\n        }\n    }\n\n    public var shortLabel: String {\n        switch self {\n        case .photosLibrary: return \"Photos\"\n        case .appFiles: return \"Files\"\n        case .externalUSB: return \"USB-C\"\n        }\n    }\n}\n\n/// Built-in 3D spatial media playback modes when viewing directly on iPhone without Vision Pro.\npublic enum SpatialPlaybackMode: String, Codable, CaseIterable, Sendable, Identifiable {\n    case parallel = \"parallel\"\n    case crossEyed = \"cross-eyed\"\n    case anaglyphRedCyan = \"anaglyph\"\n    case wigglegram = \"wigglegram\"\n    case cardboardVR = \"cardboard\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .parallel: return \"Parallel\"\n        case .crossEyed: return \"Cross-Eyed\"\n        case .anaglyphRedCyan: return \"Anaglyph\"\n        case .wigglegram: return \"Wigglegram\"\n        case .cardboardVR: return \"Cardboard\"\n        }\n    }\n\n    public var subtitle: String {\n        switch self {\n        case .parallel: return \"Relax eyes behind the screen (Left | Right)\"\n        case .crossEyed: return \"Cross eyes gently to fuse stereo pair (Right | Left)\"\n        case .anaglyphRedCyan: return \"Red-Cyan 3D glasses composite\"\n        case .wigglegram: return \"Alternating left/right eye motion depth preview\"\n        case .cardboardVR: return \"Barrel-centered dual viewport for mobile VR viewers\"\n        }\n    }\n}\n\n/// Normalized 2D focus point on the camera viewfinder (`0...1` in both axes).\npublic struct NormalizedPoint: Equatable, Codable, Sendable {\n    public let x: Double\n    public let y: Double\n\n    public init(x: Double, y: Double) {\n        self.x = min(max(x, 0.0), 1.0)\n        self.y = min(max(y, 0.0), 1.0)\n    }\n\n    public static let center = NormalizedPoint(x: 0.5, y: 0.5)\n}\n\n/// Adaptive device form-factor class supporting iPhone, foldable iPhone Duo, iPad, and Touch MacBook.\npublic enum StudioFormFactor: String, Codable, CaseIterable, Sendable {\n    case phonePortrait\n    case phoneLandscape\n    case foldableUnfolded\n    case tabletOrTouchMac\n\n    public static func classify(\n        width: Double,\n        height: Double,\n        isRegularWidth: Bool,\n        isRegularHeight: Bool,\n        isMac: Bool = false\n    ) -> StudioFormFactor {\n        if isMac {\n            return .tabletOrTouchMac\n        }\n        let minDim = min(width, height)\n        let maxDim = max(width, height)\n        let aspect = maxDim > 0 ? (width / max(1, height)) : 1.0\n\n        // Unfolded foldable (iPhone Duo / Ultra): wide inner screen with near-square aspect ratio\n        if isRegularWidth && isRegularHeight && minDim >= 520 && aspect >= 0.72 && aspect <= 1.38 && maxDim < 1020 {\n            return .foldableUnfolded\n        }\n        // iPad / Touch MacBook wide canvas\n        if isRegularWidth && isRegularHeight && maxDim >= 740 {\n            return .tabletOrTouchMac\n        }\n        return width > height ? .phoneLandscape : .phonePortrait\n    }\n}\n\n/// Pro camera viewfinder tool state inspired by Spatialify & Apple Camera:\n/// quick EV bias, tap-to-focus / long-press AE/AF lock, zebra overexposure warning,\n/// focus peaking, horizon grid, precision spirit level, timer, torch, and save destination.\npublic struct ViewfinderToolsState: Equatable, Codable, Sendable {\n    public var mediaKind: CaptureMediaKind = .spatialVideo\n    public var exposureBiasEV: Double = 0.0\n    public var isAEAFLocked: Bool = false\n    public var isFocusLocked: Bool = false\n    public var useManualLensPosition: Bool = false\n    public var manualLensPosition: Double = 0.75\n    public var focusPoint: NormalizedPoint = .center\n    public var showZebraOverexposure: Bool = false\n    public var showFocusPeaking: Bool = false\n    public var showHorizonGrid: Bool = true\n    public var showHorizonLevel: Bool = true\n    public var timerOption: ShutterTimerOption = .off\n    public var torchMode: TorchAssistMode = .off\n    public var saveDestination: SaveDestination = .photosLibrary\n    public var zoomFactor: Double = 1.0\n\n    public static let evRange: ClosedRange<Double> = -2.0...2.0\n    public static let lensPositionRange: ClosedRange<Double> = 0.0...1.0\n    public static let zoomRange: ClosedRange<Double> = 0.5...3.0\n\n    public init(\n        mediaKind: CaptureMediaKind = .spatialVideo,\n        exposureBiasEV: Double = 0.0,\n        isAEAFLocked: Bool = false,\n        isFocusLocked: Bool = false,\n        manualLensPosition: Double = 0.75,\n        focusPoint: NormalizedPoint = .center,\n        showZebraOverexposure: Bool = false,\n        showFocusPeaking: Bool = false,\n        showHorizonGrid: Bool = true,\n        showHorizonLevel: Bool = true,\n        timerOption: ShutterTimerOption = .off,\n        torchMode: TorchAssistMode = .off,\n        saveDestination: SaveDestination = .photosLibrary,\n        zoomFactor: Double = 1.0\n    ) {\n        self.mediaKind = mediaKind\n        self.exposureBiasEV = Self.clampEV(exposureBiasEV)\n        self.isAEAFLocked = isAEAFLocked\n        self.isFocusLocked = isFocusLocked || isAEAFLocked\n        self.manualLensPosition = Self.clampLensPosition(manualLensPosition)\n        self.focusPoint = focusPoint\n        self.showZebraOverexposure = showZebraOverexposure\n        self.showFocusPeaking = showFocusPeaking\n        self.showHorizonGrid = showHorizonGrid\n        self.showHorizonLevel = showHorizonLevel\n        self.timerOption = timerOption\n        self.torchMode = torchMode\n        self.saveDestination = saveDestination\n        self.zoomFactor = Self.clampZoom(zoomFactor)\n    }\n\n    public mutating func setZoomFactor(_ zoom: Double) {\n        zoomFactor = Self.clampZoom(zoom)\n    }\n\n    public var formattedZoom: String {\n        if abs(zoomFactor - 0.5) < 0.05 {\n            return \".5×\"\n        }\n        if abs(zoomFactor - zoomFactor.rounded()) < 0.05 {\n            return \"\\(Int(zoomFactor.rounded()))×\"\n        }\n        return String(format: \"%.1f×\", zoomFactor)\n    }\n\n    public mutating func setExposureBias(_ ev: Double) {\n        exposureBiasEV = Self.clampEV(ev)\n    }\n\n    public mutating func focus(at point: NormalizedPoint, lockAEAF: Bool) {\n        focusPoint = point\n        isAEAFLocked = lockAEAF\n        isFocusLocked = lockAEAF\n        useManualLensPosition = false\n    }\n\n    public mutating func lockFocus(lensPosition: Double? = nil) {\n        isFocusLocked = true\n        if let lensPosition {\n            manualLensPosition = Self.clampLensPosition(lensPosition)\n            useManualLensPosition = true\n        } else {\n            // Freeze BOTH lenses at their current sharp autofocus distance — never jump to a hardcoded lensPosition!\n            useManualLensPosition = false\n        }\n    }\n\n    public mutating func setManualLensPosition(_ position: Double) {\n        manualLensPosition = Self.clampLensPosition(position)\n        isFocusLocked = true\n        useManualLensPosition = true\n    }\n\n    public mutating func unlockFocus() {\n        isFocusLocked = false\n        isAEAFLocked = false\n        useManualLensPosition = false\n    }\n\n    public mutating func unlockAEAF() {\n        isAEAFLocked = false\n        isFocusLocked = false\n        useManualLensPosition = false\n        focusPoint = .center\n    }\n\n    public var formattedFocusDistance: String {\n        switch manualLensPosition {\n        case ..<0.20: return String(format: \"Macro %.2f\", manualLensPosition)\n        case ..<0.45: return String(format: \"Near %.2f\", manualLensPosition)\n        case ..<0.75: return String(format: \"Mid %.2f\", manualLensPosition)\n        case ..<0.93: return String(format: \"Far %.2f\", manualLensPosition)\n        default: return String(format: \"∞ %.2f\", manualLensPosition)\n        }\n    }\n\n    public mutating func cycleTimer() {\n        timerOption = timerOption.next\n    }\n\n    public mutating func cycleTorch() {\n        torchMode = torchMode.next\n    }\n\n    public var formattedEV: String {\n        if abs(exposureBiasEV) < 0.05 {\n            return \"0.0 EV\"\n        }\n        return String(format: \"%+.1f EV\", exposureBiasEV)\n    }\n\n    /// Normalized exposure position in `0.0...1.0` (`0.5` = `0.0 EV`) for the focus-reticle vertical EV scrollbar.\n    public var normalizedExposureProgress: Double {\n        let span = Self.evRange.upperBound - Self.evRange.lowerBound\n        guard span > 0 else { return 0.5 }\n        return min(max((exposureBiasEV - Self.evRange.lowerBound) / span, 0.0), 1.0)\n    }\n\n    /// Maps a viewfinder drag translation into a clamped exposure bias, projecting onto the user's\n    /// visual vertical \"up\" axis (`hudRotationDegrees` aware so landscape drags feel natural).\n    public static func exposureBiasFromReticleDrag(\n        startEV: Double,\n        translationX: Double,\n        translationY: Double,\n        hudRotationDegrees: Double = 0,\n        pointsPerEV: Double = 45.0\n    ) -> Double {\n        let radians = hudRotationDegrees * .pi / 180.0\n        let deltaAlongVisualUp = translationX * sin(radians) - translationY * cos(radians)\n        let deltaEV = deltaAlongVisualUp / max(1.0, pointsPerEV)\n        return clampEV(startEV + deltaEV)\n    }\n\n    /// Flips the focus-reticle EV scrollbar to the leading side whenever placing it on the trailing\n    /// side would approach the viewport edge (in either portrait or rotated landscape HUD posture).\n    public static func shouldPlaceEVBarOnLeadingSide(\n        focusPoint: NormalizedPoint,\n        hudRotationDegrees: Double = 0\n    ) -> Bool {\n        let radians = hudRotationDegrees * .pi / 180.0\n        let projectedX = focusPoint.x + cos(radians) * 0.26\n        let projectedY = focusPoint.y + sin(radians) * 0.26\n        return projectedX > 1.0 || projectedX < 0.0 || projectedY > 1.0 || projectedY < 0.0\n    }\n\n    /// Toggles HDR on the current Route B profile (or switches Route A -> Route B 1080p60 HDR).\n    public static func togglingHDR(from profile: SpatialCaptureProfile) -> SpatialCaptureProfile {\n        switch profile.id {\n        case SpatialCaptureProfile.routeB4K30HDR.id:\n            return .routeB4K30SDR\n        case SpatialCaptureProfile.routeB4K30SDR.id:\n            return .routeB4K30HDR\n        case SpatialCaptureProfile.routeB1080p60HDR.id:\n            return .routeANative1080p30\n        default:\n            return .routeB4K30HDR\n        }\n    }\n\n    /// Cycles quick resolution/FPS pill right from the top camera HUD.\n    public static func cyclingQuickPreset(from profile: SpatialCaptureProfile) -> SpatialCaptureProfile {\n        let cycle: [SpatialCaptureProfile] = [\n            .routeB4K30HDR,\n            .routeB1080p60HDR,\n            .routeB4K30SDR,\n            .routeANative1080p30\n        ]\n        guard let idx = cycle.firstIndex(where: { $0.id == profile.id }) else {\n            return .routeB4K30HDR\n        }\n        return cycle[(idx + 1) % cycle.count]\n    }\n\n    private static func clampEV(_ ev: Double) -> Double {\n        let clamped = min(max(ev, evRange.lowerBound), evRange.upperBound)\n        return (clamped * 10.0).rounded() / 10.0\n    }\n\n    private static func clampLensPosition(_ pos: Double) -> Double {\n        let clamped = min(max(pos, lensPositionRange.lowerBound), lensPositionRange.upperBound)\n        return (clamped * 100.0).rounded() / 100.0\n    }\n\n    private static func clampZoom(_ zoom: Double) -> Double {\n        let clamped = min(max(zoom, zoomRange.lowerBound), zoomRange.upperBound)\n        return (clamped * 10.0).rounded() / 10.0\n    }\n}\n"
+      "sourceCode": "import Foundation\n\n/// Capture media mode switched directly above the shutter (Spatialify / iOS Camera style).\npublic enum CaptureMediaKind: String, Codable, CaseIterable, Sendable, Identifiable {\n    case spatialVideo = \"spatial-video\"\n    case spatialPhoto = \"spatial-photo\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .spatialVideo: return \"SPATIAL VIDEO\"\n        case .spatialPhoto: return \"SPATIAL PHOTO\"\n        }\n    }\n\n    public var accessibilityName: String {\n        switch self {\n        case .spatialVideo: return \"Spatial Video\"\n        case .spatialPhoto: return \"Spatial Photo, 12 megapixel HDR\"\n        }\n    }\n}\n\n/// Self-timer countdown options for tripod or handheld stereo capture.\npublic enum ShutterTimerOption: Int, Codable, CaseIterable, Sendable, Identifiable {\n    case off = 0\n    case threeSeconds = 3\n    case tenSeconds = 10\n\n    public var id: Int { rawValue }\n\n    public var label: String {\n        switch self {\n        case .off: return \"Off\"\n        case .threeSeconds: return \"3s\"\n        case .tenSeconds: return \"10s\"\n        }\n    }\n\n    public var next: ShutterTimerOption {\n        switch self {\n        case .off: return .threeSeconds\n        case .threeSeconds: return .tenSeconds\n        case .tenSeconds: return .off\n        }\n    }\n}\n\n/// Torch / Flash assistance mode for low-light Ultra-Wide f/2.2 scenes.\npublic enum TorchAssistMode: String, Codable, CaseIterable, Sendable, Identifiable {\n    case off\n    case auto\n    case on\n\n    public var id: String { rawValue }\n\n    public var label: String {\n        switch self {\n        case .off: return \"Off\"\n        case .auto: return \"Auto\"\n        case .on: return \"On\"\n        }\n    }\n\n    public var next: TorchAssistMode {\n        switch self {\n        case .off: return .auto\n        case .auto: return .on\n        case .on: return .off\n        }\n    }\n}\n\n/// Output storage target (inspired by Spatialify's custom destination & external storage support).\npublic enum SaveDestination: String, Codable, CaseIterable, Sendable, Identifiable {\n    case photosLibrary = \"photos-library\"\n    case appFiles = \"app-files\"\n    case externalUSB = \"external-usb\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .photosLibrary: return \"Photos (iCloud -> Vision Pro)\"\n        case .appFiles: return \"On My iPhone (Files)\"\n        case .externalUSB: return \"External USB-C Storage\"\n        }\n    }\n\n    public var shortLabel: String {\n        switch self {\n        case .photosLibrary: return \"Photos\"\n        case .appFiles: return \"Files\"\n        case .externalUSB: return \"USB-C\"\n        }\n    }\n}\n\n/// Built-in 3D spatial media playback modes when viewing directly on iPhone without Vision Pro.\npublic enum SpatialPlaybackMode: String, Codable, CaseIterable, Sendable, Identifiable {\n    case parallel = \"parallel\"\n    case crossEyed = \"cross-eyed\"\n    case anaglyphRedCyan = \"anaglyph\"\n    case wigglegram = \"wigglegram\"\n    case cardboardVR = \"cardboard\"\n\n    public var id: String { rawValue }\n\n    public var displayName: String {\n        switch self {\n        case .parallel: return \"Parallel\"\n        case .crossEyed: return \"Cross-Eyed\"\n        case .anaglyphRedCyan: return \"Anaglyph\"\n        case .wigglegram: return \"Wigglegram\"\n        case .cardboardVR: return \"Cardboard\"\n        }\n    }\n\n    public var subtitle: String {\n        switch self {\n        case .parallel: return \"Relax eyes behind the screen (Left | Right)\"\n        case .crossEyed: return \"Cross eyes gently to fuse stereo pair (Right | Left)\"\n        case .anaglyphRedCyan: return \"Red-Cyan 3D glasses composite\"\n        case .wigglegram: return \"Alternating left/right eye motion depth preview\"\n        case .cardboardVR: return \"Barrel-centered dual viewport for mobile VR viewers\"\n        }\n    }\n}\n\n/// Normalized 2D focus point on the camera viewfinder (`0...1` in both axes).\npublic struct NormalizedPoint: Equatable, Codable, Sendable {\n    public let x: Double\n    public let y: Double\n\n    public init(x: Double, y: Double) {\n        self.x = min(max(x, 0.0), 1.0)\n        self.y = min(max(y, 0.0), 1.0)\n    }\n\n    public static let center = NormalizedPoint(x: 0.5, y: 0.5)\n}\n\n/// Adaptive device form-factor class supporting iPhone, foldable iPhone Duo, iPad, and Touch MacBook.\npublic enum StudioFormFactor: String, Codable, CaseIterable, Sendable {\n    case phonePortrait\n    case phoneLandscape\n    case foldableUnfolded\n    case tabletOrTouchMac\n\n    public static func classify(\n        width: Double,\n        height: Double,\n        isRegularWidth: Bool,\n        isRegularHeight: Bool,\n        isMac: Bool = false\n    ) -> StudioFormFactor {\n        if isMac {\n            return .tabletOrTouchMac\n        }\n        let minDim = min(width, height)\n        let maxDim = max(width, height)\n        let aspect = maxDim > 0 ? (width / max(1, height)) : 1.0\n\n        // Unfolded foldable (iPhone Duo / Ultra): wide inner screen with near-square aspect ratio\n        if isRegularWidth && isRegularHeight && minDim >= 520 && aspect >= 0.72 && aspect <= 1.38 && maxDim < 1020 {\n            return .foldableUnfolded\n        }\n        // iPad / Touch MacBook wide canvas\n        if isRegularWidth && isRegularHeight && maxDim >= 740 {\n            return .tabletOrTouchMac\n        }\n        return width > height ? .phoneLandscape : .phonePortrait\n    }\n}\n\n/// Pro camera viewfinder tool state inspired by Spatialify & Apple Camera:\n/// quick EV bias, tap-to-focus / long-press AE/AF lock, zebra overexposure warning,\n/// focus peaking, horizon grid, precision spirit level, timer, torch, and save destination.\npublic struct ViewfinderToolsState: Equatable, Codable, Sendable {\n    public var mediaKind: CaptureMediaKind = .spatialVideo\n    public var exposureBiasEV: Double = 0.0\n    public var isAEAFLocked: Bool = false\n    public var isFocusLocked: Bool = false\n    public var useManualLensPosition: Bool = false\n    public var manualLensPosition: Double = 0.75\n    public var focusPoint: NormalizedPoint = .center\n    public var showZebraOverexposure: Bool = false\n    public var showFocusPeaking: Bool = false\n    public var showHorizonGrid: Bool = true\n    public var showHorizonLevel: Bool = true\n    public var timerOption: ShutterTimerOption = .off\n    public var torchMode: TorchAssistMode = .off\n    public var saveDestination: SaveDestination = .photosLibrary\n    public var zoomFactor: Double = 1.0\n\n    public static let evRange: ClosedRange<Double> = -2.0...2.0\n    public static let lensPositionRange: ClosedRange<Double> = 0.0...1.0\n    /// Quick-tap presets stay compact at `.5 / 1 / 2 / 3`, while pinch-to-zoom continues smoothly up to `10×`\n    /// (clamped per-device to real hardware `videoMaxZoomFactor`, matching Apple Native Camera!).\n    public static let zoomRange: ClosedRange<Double> = 0.5...10.0\n\n    public init(\n        mediaKind: CaptureMediaKind = .spatialVideo,\n        exposureBiasEV: Double = 0.0,\n        isAEAFLocked: Bool = false,\n        isFocusLocked: Bool = false,\n        manualLensPosition: Double = 0.75,\n        focusPoint: NormalizedPoint = .center,\n        showZebraOverexposure: Bool = false,\n        showFocusPeaking: Bool = false,\n        showHorizonGrid: Bool = true,\n        showHorizonLevel: Bool = true,\n        timerOption: ShutterTimerOption = .off,\n        torchMode: TorchAssistMode = .off,\n        saveDestination: SaveDestination = .photosLibrary,\n        zoomFactor: Double = 1.0\n    ) {\n        self.mediaKind = mediaKind\n        self.exposureBiasEV = Self.clampEV(exposureBiasEV)\n        self.isAEAFLocked = isAEAFLocked\n        self.isFocusLocked = isFocusLocked || isAEAFLocked\n        self.manualLensPosition = Self.clampLensPosition(manualLensPosition)\n        self.focusPoint = focusPoint\n        self.showZebraOverexposure = showZebraOverexposure\n        self.showFocusPeaking = showFocusPeaking\n        self.showHorizonGrid = showHorizonGrid\n        self.showHorizonLevel = showHorizonLevel\n        self.timerOption = timerOption\n        self.torchMode = torchMode\n        self.saveDestination = saveDestination\n        self.zoomFactor = Self.clampZoom(zoomFactor)\n    }\n\n    public mutating func setZoomFactor(_ zoom: Double) {\n        zoomFactor = Self.clampZoom(zoom)\n    }\n\n    public var formattedZoom: String {\n        if abs(zoomFactor - 0.5) < 0.05 {\n            return \".5×\"\n        }\n        if abs(zoomFactor - zoomFactor.rounded()) < 0.05 {\n            return \"\\(Int(zoomFactor.rounded()))×\"\n        }\n        return String(format: \"%.1f×\", zoomFactor)\n    }\n\n    public mutating func setExposureBias(_ ev: Double) {\n        exposureBiasEV = Self.clampEV(ev)\n    }\n\n    public mutating func focus(at point: NormalizedPoint, lockAEAF: Bool) {\n        focusPoint = point\n        isAEAFLocked = lockAEAF\n        isFocusLocked = lockAEAF\n        useManualLensPosition = false\n    }\n\n    public mutating func lockFocus(lensPosition: Double? = nil) {\n        isFocusLocked = true\n        if let lensPosition {\n            manualLensPosition = Self.clampLensPosition(lensPosition)\n            useManualLensPosition = true\n        } else {\n            // Freeze BOTH lenses at their current sharp autofocus distance — never jump to a hardcoded lensPosition!\n            useManualLensPosition = false\n        }\n    }\n\n    public mutating func setManualLensPosition(_ position: Double) {\n        manualLensPosition = Self.clampLensPosition(position)\n        isFocusLocked = true\n        useManualLensPosition = true\n    }\n\n    public mutating func unlockFocus() {\n        isFocusLocked = false\n        isAEAFLocked = false\n        useManualLensPosition = false\n    }\n\n    public mutating func unlockAEAF() {\n        isAEAFLocked = false\n        isFocusLocked = false\n        useManualLensPosition = false\n        focusPoint = .center\n    }\n\n    public var formattedFocusDistance: String {\n        switch manualLensPosition {\n        case ..<0.20: return String(format: \"Macro %.2f\", manualLensPosition)\n        case ..<0.45: return String(format: \"Near %.2f\", manualLensPosition)\n        case ..<0.75: return String(format: \"Mid %.2f\", manualLensPosition)\n        case ..<0.93: return String(format: \"Far %.2f\", manualLensPosition)\n        default: return String(format: \"∞ %.2f\", manualLensPosition)\n        }\n    }\n\n    public mutating func cycleTimer() {\n        timerOption = timerOption.next\n    }\n\n    public mutating func cycleTorch() {\n        torchMode = torchMode.next\n    }\n\n    public var formattedEV: String {\n        if abs(exposureBiasEV) < 0.05 {\n            return \"0.0 EV\"\n        }\n        return String(format: \"%+.1f EV\", exposureBiasEV)\n    }\n\n    /// Normalized exposure position in `0.0...1.0` (`0.5` = `0.0 EV`) for the focus-reticle vertical EV scrollbar.\n    public var normalizedExposureProgress: Double {\n        let span = Self.evRange.upperBound - Self.evRange.lowerBound\n        guard span > 0 else { return 0.5 }\n        return min(max((exposureBiasEV - Self.evRange.lowerBound) / span, 0.0), 1.0)\n    }\n\n    /// Maps a viewfinder drag translation into a clamped exposure bias, projecting onto the user's\n    /// visual vertical \"up\" axis (`hudRotationDegrees` aware so landscape drags feel natural).\n    public static func exposureBiasFromReticleDrag(\n        startEV: Double,\n        translationX: Double,\n        translationY: Double,\n        hudRotationDegrees: Double = 0,\n        pointsPerEV: Double = 45.0\n    ) -> Double {\n        let radians = hudRotationDegrees * .pi / 180.0\n        let deltaAlongVisualUp = translationX * sin(radians) - translationY * cos(radians)\n        let deltaEV = deltaAlongVisualUp / max(1.0, pointsPerEV)\n        return clampEV(startEV + deltaEV)\n    }\n\n    /// Flips the focus-reticle EV scrollbar to the leading side whenever placing it on the trailing\n    /// side would approach the viewport edge (in either portrait or rotated landscape HUD posture).\n    public static func shouldPlaceEVBarOnLeadingSide(\n        focusPoint: NormalizedPoint,\n        hudRotationDegrees: Double = 0\n    ) -> Bool {\n        let radians = hudRotationDegrees * .pi / 180.0\n        let projectedX = focusPoint.x + cos(radians) * 0.26\n        let projectedY = focusPoint.y + sin(radians) * 0.26\n        return projectedX > 1.0 || projectedX < 0.0 || projectedY > 1.0 || projectedY < 0.0\n    }\n\n    /// Toggles HDR on the current Route B profile (or switches Route A -> Route B 1080p60 HDR).\n    public static func togglingHDR(from profile: SpatialCaptureProfile) -> SpatialCaptureProfile {\n        switch profile.id {\n        case SpatialCaptureProfile.routeB4K30HDR.id:\n            return .routeB4K30SDR\n        case SpatialCaptureProfile.routeB4K30SDR.id:\n            return .routeB4K30HDR\n        case SpatialCaptureProfile.routeB1080p60HDR.id:\n            return .routeANative1080p30\n        default:\n            return .routeB4K30HDR\n        }\n    }\n\n    /// Cycles quick resolution/FPS pill right from the top camera HUD.\n    public static func cyclingQuickPreset(from profile: SpatialCaptureProfile) -> SpatialCaptureProfile {\n        let cycle: [SpatialCaptureProfile] = [\n            .routeB4K30HDR,\n            .routeB1080p60HDR,\n            .routeB4K30SDR,\n            .routeANative1080p30\n        ]\n        guard let idx = cycle.firstIndex(where: { $0.id == profile.id }) else {\n            return .routeB4K30HDR\n        }\n        return cycle[(idx + 1) % cycle.count]\n    }\n\n    private static func clampEV(_ ev: Double) -> Double {\n        let clamped = min(max(ev, evRange.lowerBound), evRange.upperBound)\n        return (clamped * 10.0).rounded() / 10.0\n    }\n\n    private static func clampLensPosition(_ pos: Double) -> Double {\n        let clamped = min(max(pos, lensPositionRange.lowerBound), lensPositionRange.upperBound)\n        return (clamped * 100.0).rounded() / 100.0\n    }\n\n    private static func clampZoom(_ zoom: Double) -> Double {\n        let clamped = min(max(zoom, zoomRange.lowerBound), zoomRange.upperBound)\n        return (clamped * 10.0).rounded() / 10.0\n    }\n}\n"
     },
     "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
       "path": "Sources/CameraDuoCore/WatchRemoteProtocol.swift",
@@ -52628,11 +52628,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+        "shortSha": "0480053",
+        "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+        "author": "yongjhih",
+        "date": "2026-12-26T06:49:00.626Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7324,
+          "covered": 6535,
+          "skipped": 789,
+          "pct": 89.23
+        },
+        "functions": {
+          "total": 964,
+          "covered": 806,
+          "skipped": 158,
+          "pct": 83.61
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7324,
+            "covered": 6535,
+            "skipped": 789,
+            "pct": 89.23
+          },
+          "functions": {
+            "total": 964,
+            "covered": 806,
+            "skipped": 158,
+            "pct": 83.61
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7324,
+            "covered": 6535,
+            "skipped": 789,
+            "pct": 89.23
+          },
+          "functions": {
+            "total": 964,
+            "covered": 806,
+            "skipped": 158,
+            "pct": 83.61
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7324,
+            "covered": 6535,
+            "skipped": 789,
+            "pct": 89.23
+          },
+          "functions": {
+            "total": 964,
+            "covered": 806,
+            "skipped": 158,
+            "pct": 83.61
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 364,
+            "covered": 321,
+            "skipped": 43,
+            "pct": 88.19
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1500,
+            "covered": 1309,
+            "skipped": 191,
+            "pct": 87.27
+          },
+          "functions": {
+            "total": 104,
+            "covered": 65,
+            "skipped": 39,
+            "pct": 62.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 432,
+            "covered": 410,
+            "skipped": 22,
+            "pct": 94.91
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 138,
+            "covered": 126,
+            "skipped": 12,
+            "pct": 91.3
+          },
+          "functions": {
+            "total": 23,
+            "covered": 11,
+            "skipped": 12,
+            "pct": 47.83
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/04/80053d1182a71c68142b29d70cbad91dc76f9e.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/04/80053d1182a71c68142b29d70cbad91dc76f9e.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "e59cfc89c27bfdec2f6071cd1ce990e6a90ab448"
+      "main": "0480053d1182a71c68142b29d70cbad91dc76f9e"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -53535,6 +53978,19 @@
         "branchesPct": 100,
         "linesCovered": 6537,
         "linesTotal": 7324
+      },
+      {
+        "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+        "shortSha": "0480053",
+        "date": "2026-12-26T06:49:00.626Z",
+        "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.23,
+        "functionsPct": 83.61,
+        "branchesPct": 100,
+        "linesCovered": 6535,
+        "linesTotal": 7324
       }
     ],
     "folders": {
@@ -54429,6 +54885,19 @@
           "branchesPct": 100,
           "linesCovered": 6537,
           "linesTotal": 7324
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.23,
+          "functionsPct": 83.61,
+          "branchesPct": 100,
+          "linesCovered": 6535,
+          "linesTotal": 7324
         }
       ],
       "Sources": [
@@ -55321,6 +55790,19 @@
           "functionsPct": 83.61,
           "branchesPct": 100,
           "linesCovered": 6537,
+          "linesTotal": 7324
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.23,
+          "functionsPct": 83.61,
+          "branchesPct": 100,
+          "linesCovered": 6535,
           "linesTotal": 7324
         }
       ],
@@ -56216,6 +56698,19 @@
           "functionsPct": 83.61,
           "branchesPct": 100,
           "linesCovered": 6537,
+          "linesTotal": 7324
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.23,
+          "functionsPct": 83.61,
+          "branchesPct": 100,
+          "linesCovered": 6535,
           "linesTotal": 7324
         }
       ]
@@ -59269,6 +59764,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -59927,6 +60435,19 @@
           "shortSha": "e59cfc8",
           "date": "2026-12-26T06:41:35.914Z",
           "message": "feat(ui): keep spatial Vision Pro 1x locked badge in zoom slot during 3D Spatial recording",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -60599,6 +61120,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -61257,6 +61791,19 @@
           "shortSha": "e59cfc8",
           "date": "2026-12-26T06:41:35.914Z",
           "message": "feat(ui): keep spatial Vision Pro 1x locked badge in zoom slot during 3D Spatial recording",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -61929,6 +62476,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -62594,6 +63154,19 @@
           "branchesPct": 100,
           "linesCovered": 1311,
           "linesTotal": 1500
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.27,
+          "functionsPct": 62.5,
+          "branchesPct": 100,
+          "linesCovered": 1309,
+          "linesTotal": 1500
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -63252,6 +63825,19 @@
           "shortSha": "e59cfc8",
           "date": "2026-12-26T06:41:35.914Z",
           "message": "feat(ui): keep spatial Vision Pro 1x locked badge in zoom slot during 3D Spatial recording",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -63924,6 +64510,19 @@
           "branchesPct": 100,
           "linesCovered": 410,
           "linesTotal": 432
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.91,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 410,
+          "linesTotal": 432
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -64582,6 +65181,19 @@
           "shortSha": "e59cfc8",
           "date": "2026-12-26T06:41:35.914Z",
           "message": "feat(ui): keep spatial Vision Pro 1x locked badge in zoom slot during 3D Spatial recording",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -65254,6 +65866,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -65912,6 +66537,19 @@
           "shortSha": "e59cfc8",
           "date": "2026-12-26T06:41:35.914Z",
           "message": "feat(ui): keep spatial Vision Pro 1x locked badge in zoom slot during 3D Spatial recording",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -66584,6 +67222,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -67242,6 +67893,19 @@
           "shortSha": "e59cfc8",
           "date": "2026-12-26T06:41:35.914Z",
           "message": "feat(ui): keep spatial Vision Pro 1x locked badge in zoom slot during 3D Spatial recording",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -67914,6 +68578,19 @@
           "branchesPct": 100,
           "linesCovered": 126,
           "linesTotal": 138
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.3,
+          "functionsPct": 47.83,
+          "branchesPct": 100,
+          "linesCovered": 126,
+          "linesTotal": 138
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -68514,6 +69191,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -69010,6 +69700,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -69408,6 +70111,19 @@
           "shortSha": "e59cfc8",
           "date": "2026-12-26T06:41:35.914Z",
           "message": "feat(ui): keep spatial Vision Pro 1x locked badge in zoom slot during 3D Spatial recording",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.19,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 321,
+          "linesTotal": 364
+        },
+        {
+          "sha": "0480053d1182a71c68142b29d70cbad91dc76f9e",
+          "shortSha": "0480053",
+          "date": "2026-12-26T06:49:00.626Z",
+          "message": "feat(zoom,docs): allow pinch zoom beyond 3x up to 10x hardware max and refresh GitHub Pages & MCP Page",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.19,
