@@ -92,24 +92,43 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
                 // OLED Viewfinder Blackout: hide ALL preview layers immediately to stop GPU display compositing
                 // and EDR/P3 tone-mapping without disturbing any AVCaptureSession connection!
                 CATransaction.setDisableActions(true)
+                routeBWideLayer.removeAllAnimations()
+                routeBUltraWideLayer.removeAllAnimations()
                 routeALayer.isHidden = true
                 routeBWideLayer.isHidden = true
                 routeBUltraWideLayer.isHidden = true
-            } else if routeChanged || !hadPriorLens || hiddenChanged {
+            } else if route == .routeANativeAPI {
+                // Route A uses Apple's native virtual Dual-Wide camera on `routeALayer` for ALL focal lengths
+                // (0.5x / 1x / 2x / 3x..10x). NEVER unhide stopped Route B preview layers when zooming in Route A —
+                // otherwise stale frozen GPU frames from a prior Route B session cover the live viewfinder!
                 CATransaction.setDisableActions(true)
-                routeALayer.isHidden = (route != .routeANativeAPI)
-                routeBWideLayer.isHidden = (route != .routeBCustomMultiCam || useUltraWide)
-                routeBUltraWideLayer.isHidden = (route != .routeBCustomMultiCam || !useUltraWide)
+                routeBWideLayer.removeAllAnimations()
+                routeBUltraWideLayer.removeAllAnimations()
+                routeALayer.isHidden = false
+                routeBWideLayer.isHidden = true
+                routeBUltraWideLayer.isHidden = true
                 routeBWideLayer.transform = CATransform3DIdentity
                 routeBUltraWideLayer.transform = CATransform3DIdentity
-                routeBWideLayer.opacity = (route == .routeBCustomMultiCam && !useUltraWide) ? 1.0 : 0.0
-                routeBUltraWideLayer.opacity = (route == .routeBCustomMultiCam && useUltraWide) ? 1.0 : 0.0
+                routeBWideLayer.opacity = 0.0
+                routeBUltraWideLayer.opacity = 0.0
+            } else if routeChanged || !hadPriorLens || hiddenChanged {
+                CATransaction.setDisableActions(true)
+                routeBWideLayer.removeAllAnimations()
+                routeBUltraWideLayer.removeAllAnimations()
+                routeALayer.isHidden = true
+                routeBWideLayer.isHidden = useUltraWide
+                routeBUltraWideLayer.isHidden = !useUltraWide
+                routeBWideLayer.transform = CATransform3DIdentity
+                routeBUltraWideLayer.transform = CATransform3DIdentity
+                routeBWideLayer.opacity = useUltraWide ? 0.0 : 1.0
+                routeBUltraWideLayer.opacity = useUltraWide ? 1.0 : 0.0
             } else if lensChanged {
-                // True simultaneous dual-lens live optical scale-swap between Ultra-Wide (0.5x) and Wide (1x):
+                // Route B ONLY: true simultaneous dual-lens live optical scale-swap between Ultra-Wide (0.5x) and Wide (1x):
                 // both preview layers stay live while scaling seamlessly to match each other's FOV,
                 // then hide the inactive 4K preview layer immediately to cut GPU compositing power in half!
                 CATransaction.begin()
                 CATransaction.setDisableActions(true)
+                routeALayer.isHidden = true
                 routeBWideLayer.isHidden = false
                 routeBUltraWideLayer.isHidden = false
                 if useUltraWide {
@@ -131,7 +150,10 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
                 CATransaction.setAnimationDuration(0.30)
                 CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeInEaseOut))
                 CATransaction.setCompletionBlock { [weak self] in
-                    guard let self, self.lastUseUltraWide == useUltraWide, self.lastPreviewHidden != true else { return }
+                    guard let self,
+                          self.lastRoute == .routeBCustomMultiCam,
+                          self.lastUseUltraWide == useUltraWide,
+                          self.lastPreviewHidden != true else { return }
                     CATransaction.begin()
                     CATransaction.setDisableActions(true)
                     self.routeBWideLayer.transform = CATransform3DIdentity

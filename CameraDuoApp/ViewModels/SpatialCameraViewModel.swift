@@ -1585,6 +1585,9 @@ public final class SpatialCameraViewModel: ObservableObject {
 
     private func capturePreviewTransitionSnapshot() -> UIImage? {
         let isRouteA = activeProfile.route == .routeANativeAPI
+        guard isRouteA ? routeAEngine.session.isRunning : routeBEngine.session.isRunning else {
+            return nil
+        }
         let activeBuffer: CVPixelBuffer? = isRouteA
             ? routeAEngine.latestCapturedBuffer()
             : (routeBEngine.latestCapturedWideBuffer() ?? routeBEngine.latestCapturedStereoBuffers()?.0)
@@ -4701,12 +4704,15 @@ public final class SpatialCameraViewModel: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }
+                self.endPreviewTransitionSnapshot()
                 if self.sessionController.phase.isRecordingOrPaused {
                     self.stopRecording()
                 } else {
                     self.cancelPausedViewfinderSleep()
                     self.restoreScreenBrightnessAfterCoolingDim()
                     UIApplication.shared.isIdleTimerDisabled = false
+                    self.routeAEngine.clearCachedFrames()
+                    self.routeBEngine.clearCachedFrames()
                 }
             }
         }

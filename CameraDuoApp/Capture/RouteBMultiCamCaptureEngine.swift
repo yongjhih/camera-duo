@@ -991,6 +991,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                     }
                     // Rebuild cleanly if returning from Route A; Route B <-> Route B never calls stopRunning().
                     self.isGraphBuilt = false
+                    self.clearCachedFrames()
                 }
                 continuation.resume()
             }
@@ -1000,16 +1001,28 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Scrubs retained Wide / Ultra-Wide / Stereo pixel buffers from RAM (called on session stop / backgrounding for privacy).
+    public func clearCachedFrames() {
+        videoQueue.async { [weak self] in
+            self?.latestWideFrame = nil
+            self?.latestUltraWideFrame = nil
+            self?.latestStereoPair = nil
+        }
+    }
+
     public func latestCapturedStereoBuffers() -> (CVPixelBuffer, CVPixelBuffer)? {
-        videoQueue.sync { latestStereoPair }
+        guard session.isRunning else { return nil }
+        return videoQueue.sync { latestStereoPair }
     }
 
     public func latestCapturedWideBuffer() -> CVPixelBuffer? {
-        videoQueue.sync { latestWideFrame?.buffer }
+        guard session.isRunning else { return nil }
+        return videoQueue.sync { latestWideFrame?.buffer }
     }
 
     public func latestCapturedUltraWideBuffer() -> CVPixelBuffer? {
-        videoQueue.sync { latestUltraWideFrame?.buffer }
+        guard session.isRunning else { return nil }
+        return videoQueue.sync { latestUltraWideFrame?.buffer }
     }
 
     public func startRecording(

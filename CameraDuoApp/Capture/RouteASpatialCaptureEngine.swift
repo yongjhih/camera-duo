@@ -552,7 +552,15 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     }
 
     public func latestCapturedBuffer() -> CVPixelBuffer? {
-        videoQueue.sync { latestVideoBuffer }
+        guard session.isRunning else { return nil }
+        return videoQueue.sync { latestVideoBuffer }
+    }
+
+    /// Scrubs retained camera pixel buffers from RAM (called on session stop / app backgrounding for privacy).
+    public func clearCachedFrames() {
+        videoQueue.async { [weak self] in
+            self?.latestVideoBuffer = nil
+        }
     }
 
     public func currentLensPosition() -> Double? {
@@ -618,6 +626,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                 if let self, self.session.isRunning {
                     self.session.stopRunning()
                 }
+                self?.clearCachedFrames()
                 continuation.resume()
             }
         }
