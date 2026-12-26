@@ -9,7 +9,7 @@ import WatchKit
 struct WatchRemoteView: View {
     @EnvironmentObject private var client: WatchRemoteClient
     @State private var showOptionsSheet = false
-    @State private var showGimbalSheet = false
+    @State private var showGimbalOverlay = false
     @State private var tapReticlePoint: CGPoint?
     @State private var reticleHideTask: Task<Void, Never>?
     @State private var dragZoomStartFactor: Double?
@@ -162,7 +162,9 @@ struct WatchRemoteView: View {
                 .contentShape(Rectangle())
                 .onLongPressGesture(minimumDuration: 0.35) {
                     WKInterfaceDevice.current().play(.click)
-                    showGimbalSheet = true
+                    withAnimation(.easeOut(duration: 0.16)) {
+                        showGimbalOverlay.toggle()
+                    }
                 }
                 .simultaneousGesture(
                     DragGesture(minimumDistance: 14)
@@ -236,17 +238,33 @@ struct WatchRemoteView: View {
                 }
             }
 
-            // Top & Bottom minimal Apple Watch Camera Remote HUD
-            VStack(spacing: 4) {
-                topStatusBar
-                if client.status.isSubjectPinned || client.status.isSubjectTrackingEnabled {
-                    pinnedTargetBanner
-                }
-                Spacer()
-                bottomControlsBar
+            // Semi-transparent 360° Gimbal Thumbstick Overlay (invoked by long-pressing viewfinder)
+            if showGimbalOverlay {
+                WatchTranslucentGimbalOverlay(
+                    onDismiss: {
+                        withAnimation(.easeOut(duration: 0.16)) {
+                            showGimbalOverlay = false
+                        }
+                    }
+                )
+                .environmentObject(client)
+                .transition(.opacity)
+                .zIndex(10)
             }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 4)
+
+            // Top & Bottom minimal Apple Watch Camera Remote HUD
+            if !showGimbalOverlay {
+                VStack(spacing: 4) {
+                    topStatusBar
+                    if client.status.isSubjectPinned || client.status.isSubjectTrackingEnabled {
+                        pinnedTargetBanner
+                    }
+                    Spacer()
+                    bottomControlsBar
+                }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 4)
+            }
         }
         .focusable(true)
         .digitalCrownRotation(
@@ -268,16 +286,9 @@ struct WatchRemoteView: View {
             WatchRemoteOptionsSheet(openGimbal: {
                 showOptionsSheet = false
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                    showGimbalSheet = true
-                }
-            })
-            .environmentObject(client)
-        }
-        .sheet(isPresented: $showGimbalSheet) {
-            WatchDockKitGimbalSheet(openOptions: {
-                showGimbalSheet = false
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                    showOptionsSheet = true
+                    withAnimation(.easeOut(duration: 0.16)) {
+                        showGimbalOverlay = true
+                    }
                 }
             })
             .environmentObject(client)
@@ -510,33 +521,18 @@ struct WatchRemoteView: View {
             .disabled(!client.isPhoneReachable && !active)
             .accessibilityLabel(active ? "Stop recording" : (isPhoto ? "Capture photo" : "Start recording"))
 
-            // Right: Prominent 44×44pt 蘑菇頭 Joystick button whenever DockKit is connected (idle OR recording!),
-            // else Still Photo (recording) or Options (idle).
-            if client.status.isDockKitConnected {
-                Button {
-                    WKInterfaceDevice.current().play(.click)
-                    showGimbalSheet = true
-                } label: {
-                    Image(systemName: "dpad.fill")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(.cyan)
-                        .frame(width: 44, height: 44)
-                        .background(Color.cyan.opacity(0.22), in: Circle())
-                        .overlay(Circle().stroke(Color.cyan.opacity(0.85), lineWidth: 1.5))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("開啟 DockKit 雲台蘑菇頭搖桿")
-            } else if active {
+            // Right: Still Photo while recording/paused, else clean Options (•••).
+            // (Long-press anywhere on the live viewfinder calls up the semi-transparent 360° gimbal joystick!)
+            if active {
                 Button {
                     client.send(.captureStillDuringRecording, haptic: .success)
                 } label: {
                     Circle()
                         .fill(Color.white)
-                        .frame(width: 26, height: 26)
-                        .frame(width: 40, height: 40)
-                        .background(Color.black.opacity(0.68), in: Circle())
-                        .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                        .frame(width: 24, height: 24)
+                        .frame(width: 38, height: 38)
+                        .background(Color.black.opacity(0.55), in: Circle())
+                        .overlay(Circle().stroke(Color.white.opacity(0.85), lineWidth: 1.5))
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -547,9 +543,9 @@ struct WatchRemoteView: View {
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 40, height: 40)
-                        .background(Color.black.opacity(0.68), in: Circle())
+                        .foregroundStyle(.white.opacity(0.92))
+                        .frame(width: 38, height: 38)
+                        .background(Color.black.opacity(0.55), in: Circle())
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -560,20 +556,20 @@ struct WatchRemoteView: View {
     }
 }
 
-/// Dedicated Apple Watch DockKit Virtual Analog Joystick (蘑菇頭) with live viewfinder backdrop.
-private struct WatchDockKitGimbalSheet: View {
+/// Subtle, semi-transparent 360° DockKit Virtual Analog Joystick (蘑菇頭) floating directly over
+/// the live viewfinder so the user sees the full-brightness camera feed while panning/tilting.
+private struct WatchTranslucentGimbalOverlay: View {
     @EnvironmentObject private var client: WatchRemoteClient
-    let openOptions: () -> Void
+    let onDismiss: () -> Void
     @State private var stickOffset: CGSize = .zero
     @State private var isDraggingStick = false
     @State private var lastSendAt: TimeInterval = 0
     @State private var activeVelocity: (yaw: Double, pitch: Double) = (0, 0)
     @State private var heartbeatTask: Task<Void, Never>?
-    @State private var liveVelocityText = "拖曳蘑菇頭控制雲台"
 
-    private let wellDiameter: CGFloat = 114
-    private let puckDiameter: CGFloat = 44
-    private let maxRadius: CGFloat = 35
+    private let wellDiameter: CGFloat = 112
+    private let puckDiameter: CGFloat = 42
+    private let maxRadius: CGFloat = 34
     private let deadzone: CGFloat = 0.14
     private let maxYawRad: Double = 0.85
     private let maxPitchRad: Double = 0.65
@@ -587,75 +583,99 @@ private struct WatchDockKitGimbalSheet: View {
 
     var body: some View {
         ZStack {
-            // Subtle live camera preview backdrop so the user sees gimbal pan/tilt in real time!
-            if let frame = client.livePreviewImage {
-                Image(uiImage: frame)
-                    .resizable()
-                    .scaledToFit()
-                    .opacity(0.32)
-                    .ignoresSafeArea()
-            } else {
-                Color.black.ignoresSafeArea()
-            }
+            // Very light dim backdrop — tap outside joystick well to dismiss cleanly
+            Color.black.opacity(0.18)
+                .ignoresSafeArea()
+                .onTapGesture {
+                    onDismiss()
+                }
 
             VStack(spacing: 6) {
-                HStack(spacing: 4) {
-                    Image(systemName: "dpad.fill")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(client.status.isDockKitConnected ? .cyan : .secondary)
-                    Text(liveVelocityText)
-                        .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(isDraggingStick ? .cyan : .white.opacity(0.85))
-                        .lineLimit(1)
+                // Minimal top dismiss + recenter bar
+                HStack(spacing: 6) {
+                    Button {
+                        client.send(.dockKitRecenter, haptic: .success)
+                    } label: {
+                        Image(systemName: "scope")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(Color.black.opacity(0.38), in: Capsule())
+                            .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.8))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("雲台回正")
+
+                    Spacer(minLength: 4)
+
+                    Button {
+                        onDismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(Color.black.opacity(0.38), in: Capsule())
+                            .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 0.8))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("關閉搖桿")
                 }
                 .padding(.horizontal, 8)
-                .padding(.vertical, 2)
-                .background(Color.black.opacity(0.62), in: Capsule())
 
-                // 360° Virtual Analog Thumbstick (蘑菇頭)
+                Spacer(minLength: 0)
+
+                // Semi-transparent 360° Virtual Analog Thumbstick (蘑菇頭)
                 ZStack {
                     Circle()
-                        .fill(Color.black.opacity(0.58))
+                        .fill(Color.black.opacity(isDraggingStick ? 0.30 : 0.20))
                         .frame(width: wellDiameter, height: wellDiameter)
                         .overlay(
                             Circle()
-                                .stroke(isDraggingStick ? Color.cyan : Color.white.opacity(0.28), lineWidth: 1.5)
+                                .stroke(
+                                    isDraggingStick ? Color.cyan.opacity(0.65) : Color.white.opacity(0.28),
+                                    lineWidth: 1.2
+                                )
                         )
 
                     Circle()
-                        .stroke(Color.white.opacity(0.16), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                        .frame(width: wellDiameter - 30, height: wellDiameter - 30)
+                        .stroke(Color.white.opacity(0.14), style: StrokeStyle(lineWidth: 0.9, dash: [3, 3]))
+                        .frame(width: wellDiameter - 32, height: wellDiameter - 32)
 
-                    // Subtle N/S/E/W directional chevrons
                     Image(systemName: "chevron.up")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .font(.system(size: 8, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.38))
                         .offset(y: -(wellDiameter / 2 - 10))
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .font(.system(size: 8, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.38))
                         .offset(y: wellDiameter / 2 - 10)
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .font(.system(size: 8, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.38))
                         .offset(x: -(wellDiameter / 2 - 10))
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .font(.system(size: 8, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.38))
                         .offset(x: wellDiameter / 2 - 10)
 
-                    // Draggable Thumbstick Puck (44×44 pt touch target)
+                    // Subtle translucent thumbstick puck
                     ZStack {
                         Circle()
-                            .fill(isDraggingStick ? Color.cyan : Color.white.opacity(0.18))
+                            .fill(isDraggingStick ? Color.cyan.opacity(0.55) : Color.white.opacity(0.22))
                             .frame(width: puckDiameter, height: puckDiameter)
                             .overlay(
                                 Circle()
-                                    .stroke(isDraggingStick ? Color.white : Color.cyan.opacity(0.75), lineWidth: 2)
+                                    .stroke(
+                                        isDraggingStick ? Color.cyan.opacity(0.85) : Color.white.opacity(0.45),
+                                        lineWidth: 1.5
+                                    )
                             )
                         Circle()
-                            .fill(isDraggingStick ? Color.black : Color.cyan)
-                            .frame(width: 10, height: 10)
+                            .fill(isDraggingStick ? Color.white.opacity(0.9) : Color.cyan.opacity(0.7))
+                            .frame(width: 7, height: 7)
                     }
                     .offset(stickOffset)
                     .animation(isDraggingStick ? nil : .spring(response: 0.22, dampingFraction: 0.72), value: stickOffset)
@@ -663,7 +683,6 @@ private struct WatchDockKitGimbalSheet: View {
                 .contentShape(Circle())
                 .onTapGesture(count: 2) {
                     client.send(.dockKitRecenter, haptic: .success)
-                    liveVelocityText = "已回正"
                 }
                 .gesture(
                     DragGesture(minimumDistance: 0)
@@ -695,11 +714,10 @@ private struct WatchDockKitGimbalSheet: View {
                             stickOffset = CGSize(width: dx, height: dy)
 
                             let normX = Double(dx / maxRadius)
-                            let normY = Double(-dy / maxRadius) // Up = positive pitch
+                            let normY = Double(-dy / maxRadius)
                             let yaw = curvedSpeed(normX, maxSpeed: maxYawRad)
                             let pitch = curvedSpeed(normY, maxSpeed: maxPitchRad)
                             activeVelocity = (yaw, pitch)
-                            liveVelocityText = String(format: "Y %+.2f · P %+.2f", yaw, pitch)
 
                             let now = Date().timeIntervalSinceReferenceDate
                             if now - lastSendAt >= 0.12 {
@@ -714,62 +732,14 @@ private struct WatchDockKitGimbalSheet: View {
                             activeVelocity = (0, 0)
                             stickOffset = .zero
                             lastSendAt = 0
-                            liveVelocityText = "拖曳蘑菇頭控制雲台"
                             client.send(.dockKitNudge(yawSpeedRadPerSec: 0, pitchSpeedRadPerSec: 0), haptic: .click)
                         }
                 )
-                .accessibilityLabel("DockKit 雲台蘑菇頭搖桿，拖曳調整方向，雙擊回正")
+                .accessibilityLabel("半透明雲台蘑菇頭搖桿，拖曳控制方向，雙擊回正")
 
-                // Compact Quick Action Row: Recenter + Follow/Close + Options
-                HStack(spacing: 5) {
-                    Button {
-                        client.send(.dockKitRecenter, haptic: .success)
-                        liveVelocityText = "已回正"
-                    } label: {
-                        Label("回正", systemImage: "scope")
-                            .font(.system(size: 10, weight: .semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                            .background(Color.white.opacity(0.16), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-
-                    let trackingActive = client.status.isSubjectPinned || client.status.isSubjectTrackingEnabled
-                    Button {
-                        if trackingActive {
-                            client.send(.clearTrackingTarget, haptic: .click)
-                        } else {
-                            client.send(.pinTrackingTarget(x: 0.5, y: 0.5), haptic: .directionUp)
-                        }
-                    } label: {
-                        Label(
-                            trackingActive ? "關跟隨" : "跟中心",
-                            systemImage: trackingActive ? "xmark.circle.fill" : "viewfinder"
-                        )
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(trackingActive ? .black : .cyan)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                        .background(
-                            trackingActive ? Color.cyan : Color.cyan.opacity(0.22),
-                            in: Capsule()
-                        )
-                    }
-                    .buttonStyle(.plain)
-
-                    Button(action: openOptions) {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 28, height: 26)
-                            .background(Color.white.opacity(0.16), in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("相機選項")
-                }
-                .padding(.horizontal, 4)
+                Spacer(minLength: 4)
             }
-            .padding(.vertical, 2)
+            .padding(.vertical, 4)
         }
         .onDisappear {
             heartbeatTask?.cancel()
@@ -780,7 +750,6 @@ private struct WatchDockKitGimbalSheet: View {
                 client.send(.dockKitNudge(yawSpeedRadPerSec: 0, pitchSpeedRadPerSec: 0), haptic: nil)
             }
         }
-        .navigationTitle("雲台搖桿")
     }
 }
 
