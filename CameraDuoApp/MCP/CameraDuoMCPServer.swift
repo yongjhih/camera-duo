@@ -21,6 +21,7 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
     private let queue = DispatchQueue(label: "dev.cameraduo.mcp.server", qos: .userInitiated)
     private var listener: NWListener?
     private var httpsListener: NWListener?
+    private var listenerGeneration: Int = 0
     private let certLock = NSLock()
     private var activeCertificate: SelfSignedTLSCertificate?
     private let onRequestLogged: (@Sendable (String) -> Void)?
@@ -146,13 +147,14 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
         listener.start(queue: queue)
         self.listener = listener
 
-        // 2. Secondary Self-Signed HTTPS listener (8791)
+        // 2. Secondary Self-Signed HTTPS listener (8791) with auto-retry on transient EADDRINUSE / resume
         if let httpsPort {
-            startHTTPSListener(on: httpsPort)
+            let gen = listenerGeneration
+            startHTTPSListener(on: httpsPort, generation: gen, attempt: 1)
         }
     }
 
-    private func startHTTPSListener(on port: UInt16) {
+    private func startHTTPSListener(on port: UInt16, generation: Int, attempt: Int) {
         guard let nwPort = NWEndpoint.Port(rawValue: port) else { return }
         let lanIP = Self.localIPv4Address(preferLAN: allowLAN)
         do {
@@ -178,15 +180,23 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
 
             let tlsListener = try NWListener(using: httpsParams, on: nwPort)
             tlsListener.stateUpdateHandler = { [weak self] newState in
+                guard let self else { return }
                 switch newState {
                 case .ready:
-                    self?.isHTTPSListening = true
-                    self?.onRequestLogged?("HTTPS:\(port) ready (self-signed TLS for \(lanIP))")
+                    self.isHTTPSListening = true
+                    self.onRequestLogged?("HTTPS:\(port) ready (self-signed TLS for \(lanIP))")
                 case .failed(let err):
-                    self?.isHTTPSListening = false
-                    self?.onRequestLogged?("HTTPS:\(port) failed: \(err.localizedDescription)")
+                    self.isHTTPSListening = false
+                    self.onRequestLogged?("HTTPS:\(port) failed (attempt \(attempt)): \(err.localizedDescription)")
+                    if generation == self.listenerGeneration, attempt < 4 {
+                        tlsListener.cancel()
+                        self.queue.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                            guard let self, generation == self.listenerGeneration else { return }
+                            self.startHTTPSListener(on: port, generation: generation, attempt: attempt + 1)
+                        }
+                    }
                 case .cancelled:
-                    self?.isHTTPSListening = false
+                    self.isHTTPSListening = false
                 default:
                     break
                 }
@@ -203,6 +213,7 @@ public final class CameraDuoMCPServer: @unchecked Sendable {
     }
 
     public func stop() {
+        listenerGeneration += 1
         isListening = false
         isHTTPSListening = false
         listener?.cancel()

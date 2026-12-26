@@ -10,6 +10,7 @@ import {
   RefreshCwIcon,
   RotateCwIcon,
   ShieldCheckIcon,
+  SparklesIcon,
   XIcon,
   ZapIcon,
 } from "lucide-react"
@@ -50,9 +51,11 @@ interface ViewfinderStageProps {
   onTapFocus: (nx: number, ny: number) => void
   onDoubleTapPin: (nx: number, ny: number) => void
   onClearPin: () => void
+  onZoomChange: (zoom: number) => void
 }
 
 const FPS_ITEMS = [
+  { value: "125", label: "8 FPS" },
   { value: "250", label: "4 FPS" },
   { value: "500", label: "2 FPS" },
   { value: "1000", label: "1 FPS" },
@@ -75,10 +78,42 @@ export function ViewfinderStage({
   onTapFocus,
   onDoubleTapPin,
   onClearPin,
+  onZoomChange,
 }: ViewfinderStageProps) {
+  const frameElRef = React.useRef<HTMLDivElement | null>(null)
   const demoCanvasRef = React.useRef<HTMLCanvasElement | null>(null)
+  const liveCanvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const trackerCanvasRef = React.useRef<HTMLCanvasElement | null>(null)
+  const prevImgRef = React.useRef<HTMLImageElement | null>(null)
+  const currImgRef = React.useRef<HTMLImageElement | null>(null)
+  const transitionStartRef = React.useRef<number>(0)
+  const lastFrameAtRef = React.useRef<number>(0)
+  const frameIntervalRef = React.useRef<number>(350)
+  const smoothedBoxesRef = React.useRef<
+    Map<string, { x: number; y: number; width: number; height: number }>
+  >(new Map())
+  const activePointersRef = React.useRef<Map<number, { x: number; y: number }>>(
+    new Map()
+  )
+  const pinchStateRef = React.useRef<{
+    startDist: number
+    startZoom: number
+    didPinch: boolean
+  } | null>(null)
+  const lastPinchEndedAtRef = React.useRef<number>(0)
+  const lastZoomEmitAtRef = React.useRef<number>(0)
+  const [gestureZoomHUD, setGestureZoomHUD] = React.useState<number | null>(
+    null
+  )
+  const zoomHudTimerRef = React.useRef<number | null>(null)
   const lastTapRef = React.useRef<number>(0)
+  const [smoothInterp, setSmoothInterp] = React.useState<boolean>(() => {
+    try {
+      return localStorage.getItem("cameraduo.remote.smoothInterp") !== "0"
+    } catch {
+      return true
+    }
+  })
   const [naturalSize, setNaturalSize] = React.useState<{
     w: number
     h: number
@@ -89,6 +124,16 @@ export function ViewfinderStage({
     visible: boolean
   }>({ x: 50, y: 50, visible: false })
   const reticleTimerRef = React.useRef<number | null>(null)
+
+  const toggleSmoothInterp = () => {
+    setSmoothInterp((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem("cameraduo.remote.smoothInterp", next ? "1" : "0")
+      } catch {}
+      return next
+    })
+  }
 
   // Derive real-time stream aspect ratio (live JPEG natural dims take priority over telemetry)
   const srcW = !demoMode && naturalSize ? naturalSize.w : camera.isLandscape ? 16 : 9
@@ -178,46 +223,260 @@ export function ViewfinderStage({
     return () => window.cancelAnimationFrame(raf)
   }, [demoMode, camera.zoomFactor, isPortraitFrame, bufW, bufH])
 
-  // AI Tracker bounding box overlay (only when actively streaming or in Demo mode)
+  // Decode incoming live preview frames and render with optional 60fps cross-fade interpolation (補幀)
   React.useEffect(() => {
+    if (demoMode || !previewUrl) return
+    let cancelled = false
+    const img = new Image()
+    img.onload = () => {
+      if (cancelled) return
+      const now = performance.now()
+      if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+        setNaturalSize((prev) =>
+          prev && prev.w === img.naturalWidth && prev.h === img.naturalHeight
+            ? prev
+            : { w: img.naturalWidth, h: img.naturalHeight }
+        )
+      }
+      if (lastFrameAtRef.current > 0) {
+        const dt = now - lastFrameAtRef.current
+        frameIntervalRef.current = Math.min(1000, Math.max(80, dt))
+      }
+      lastFrameAtRef.current = now
+      prevImgRef.current = currImgRef.current
+      currImgRef.current = img
+      transitionStartRef.current = now
+
+      if (!smoothInterp) {
+        const canvas = liveCanvasRef.current
+        const ctx = canvas?.getContext("2d")
+        if (canvas && ctx) {
+          ctx.globalAlpha = 1
+          ctx.clearRect(0, 0, canvas.width, canvas.height)
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        }
+      }
+    }
+    img.src = previewUrl
+    return () => {
+      cancelled = true
+    }
+  }, [demoMode, previewUrl, smoothInterp])
+
+  React.useEffect(() => {
+    if (demoMode || !previewUrl) return
+    const drawRaw = () => {
+      const canvas = liveCanvasRef.current
+      const ctx = canvas?.getContext("2d")
+      const curr = currImgRef.current
+      if (canvas && ctx && curr) {
+        ctx.globalAlpha = 1
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        ctx.drawImage(curr, 0, 0, canvas.width, canvas.height)
+      }
+    }
+    if (!smoothInterp) {
+      drawRaw()
+      return
+    }
+    let raf = 0
+    const renderFrame = (now: number) => {
+      const canvas = liveCanvasRef.current
+      const ctx = canvas?.getContext("2d")
+      const curr = currImgRef.current
+      const prev = prevImgRef.current
+      if (canvas && ctx && curr) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        const sameAspect =
+          prev &&
+          (prev.naturalWidth > prev.naturalHeight) ===
+            (curr.naturalWidth > curr.naturalHeight)
+        const blendDur = Math.min(frameIntervalRef.current * 0.72, 220)
+        const t = Math.min(
+          1,
+          Math.max(0, (now - transitionStartRef.current) / Math.max(1, blendDur))
+        )
+        const eased = 1 - Math.pow(1 - t, 3)
+        if (sameAspect && prev && eased < 0.995) {
+          ctx.globalAlpha = 1
+          ctx.drawImage(prev, 0, 0, canvas.width, canvas.height)
+          ctx.globalAlpha = eased
+          ctx.drawImage(curr, 0, 0, canvas.width, canvas.height)
+          ctx.globalAlpha = 1
+        } else {
+          ctx.globalAlpha = 1
+          ctx.drawImage(curr, 0, 0, canvas.width, canvas.height)
+        }
+      }
+      raf = window.requestAnimationFrame(renderFrame)
+    }
+    raf = window.requestAnimationFrame(renderFrame)
+    return () => window.cancelAnimationFrame(raf)
+  }, [demoMode, previewUrl, smoothInterp, bufW, bufH])
+
+  // AI Tracker bounding box overlay (renders BOTH activeTarget and detectedSubjects with optional 60fps lerp!)
+  React.useEffect(() => {
+    const subjects = [...(tracker?.detectedSubjects || [])]
+    if (
+      tracker?.activeTarget &&
+      !subjects.some(
+        (s) => s.id && tracker.activeTarget?.id && s.id === tracker.activeTarget.id
+      )
+    ) {
+      subjects.push(tracker.activeTarget)
+    }
+
     const canvas = trackerCanvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext("2d")
     if (!ctx) return
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    const list = tracker?.detectedSubjects || []
-    if ((!demoMode && !previewUrl) || !camera.subjectTrackingEnabled || !list.length) {
+
+    if ((!demoMode && !previewUrl) || !camera.subjectTrackingEnabled || !subjects.length) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      smoothedBoxesRef.current.clear()
       return
     }
 
-    for (const item of list) {
-      const b = item.boundingBox
-      if (!b) continue
-      const x = b.x * canvas.width
-      const y = b.y * canvas.height
-      const w = b.width * canvas.width
-      const h = b.height * canvas.height
-      ctx.strokeStyle = camera.isSubjectPinned ? "#ffd60a" : "#38ccdb"
-      ctx.lineWidth = 3
-      ctx.beginPath()
-      ctx.roundRect(x, y, w, h, 8)
-      ctx.stroke()
+    const activeId = tracker?.activeTarget?.id
+    const isPinned = Boolean(camera.isSubjectPinned || tracker?.isUserPinned)
 
-      const tag = item.label || item.category || "Target"
-      ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
-      const textW = ctx.measureText(tag).width + 14
-      ctx.fillStyle = camera.isSubjectPinned
-        ? "rgba(255, 214, 10, 0.92)"
-        : "rgba(0, 0, 0, 0.72)"
-      ctx.beginPath()
-      ctx.roundRect(x, Math.max(4, y - 26), textW, 22, 6)
-      ctx.fill()
-      ctx.fillStyle = camera.isSubjectPinned ? "#000000" : "#ffffff"
-      ctx.fillText(tag, x + 7, Math.max(19, y - 11))
+    const drawBoxes = (dtSec: number) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      const alpha = smoothInterp ? 1 - Math.exp(-dtSec * 14) : 1
+      for (const item of subjects) {
+        const b = item.boundingBox
+        if (!b) continue
+        const isActive =
+          (activeId && item.id === activeId) ||
+          (subjects.length === 1 && isPinned)
+        if (isPinned && !isActive) continue
+
+        const key = item.id || item.label || "target"
+        const prev = smoothedBoxesRef.current.get(key)
+        const box =
+          prev && smoothInterp
+            ? {
+                x: prev.x + (b.x - prev.x) * alpha,
+                y: prev.y + (b.y - prev.y) * alpha,
+                width: prev.width + (b.width - prev.width) * alpha,
+                height: prev.height + (b.height - prev.height) * alpha,
+              }
+            : { x: b.x, y: b.y, width: b.width, height: b.height }
+        smoothedBoxesRef.current.set(key, box)
+
+        const x = box.x * canvas.width
+        const y = box.y * canvas.height
+        const w = Math.max(24, box.width * canvas.width)
+        const h = Math.max(24, box.height * canvas.height)
+        ctx.strokeStyle = isPinned && isActive ? "#ffd60a" : "#38ccdb"
+        ctx.lineWidth = isPinned && isActive ? 3.5 : 2.5
+        ctx.beginPath()
+        ctx.roundRect(x, y, w, h, 8)
+        ctx.stroke()
+
+        const tag = item.label || item.category || "Target"
+        ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif'
+        const textW = ctx.measureText(tag).width + 14
+        ctx.fillStyle =
+          isPinned && isActive
+            ? "rgba(255, 214, 10, 0.94)"
+            : "rgba(0, 0, 0, 0.72)"
+        ctx.beginPath()
+        ctx.roundRect(x, Math.max(4, y - 26), textW, 22, 6)
+        ctx.fill()
+        ctx.fillStyle = isPinned && isActive ? "#000000" : "#ffffff"
+        ctx.fillText(tag, x + 7, Math.max(19, y - 11))
+      }
     }
-  }, [tracker, camera.subjectTrackingEnabled, camera.isSubjectPinned, bufW, bufH])
+
+    if (!smoothInterp) {
+      drawBoxes(1)
+      return
+    }
+    let raf = 0
+    let last = performance.now()
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, Math.max(0.004, (now - last) / 1000))
+      last = now
+      drawBoxes(dt)
+      raf = window.requestAnimationFrame(tick)
+    }
+    raf = window.requestAnimationFrame(tick)
+    return () => window.cancelAnimationFrame(raf)
+  }, [tracker, demoMode, previewUrl, smoothInterp, camera.subjectTrackingEnabled, camera.isSubjectPinned, bufW, bufH])
+
+  const emitGestureZoom = React.useCallback(
+    (nextRaw: number) => {
+      if (camera.supportsManualZoom === false) return
+      const minZ = camera.supportsUltraWideZoom === false ? 1.0 : 0.5
+      const clamped = Math.round(Math.min(10, Math.max(minZ, nextRaw)) * 10) / 10
+      setGestureZoomHUD(clamped)
+      if (zoomHudTimerRef.current) window.clearTimeout(zoomHudTimerRef.current)
+      zoomHudTimerRef.current = window.setTimeout(() => {
+        setGestureZoomHUD(null)
+      }, 900)
+      const now = performance.now()
+      if (now - lastZoomEmitAtRef.current < 55) return
+      lastZoomEmitAtRef.current = now
+      onZoomChange(clamped)
+    },
+    [camera.supportsManualZoom, camera.supportsUltraWideZoom, onZoomChange]
+  )
+
+  // Trackpad pinch (ctrlKey + wheel) & mouse wheel zoom directly over viewfinder
+  React.useEffect(() => {
+    const el = frameElRef.current
+    if (!el) return
+    const handleWheel = (e: WheelEvent) => {
+      if (camera.supportsManualZoom === false) return
+      e.preventDefault()
+      const current = Number(camera.zoomFactor || 1.0)
+      const sensitivity = e.ctrlKey ? 0.012 : 0.0022
+      const factor = Math.exp(-e.deltaY * sensitivity)
+      emitGestureZoom(current * factor)
+    }
+    el.addEventListener("wheel", handleWheel, { passive: false })
+    return () => el.removeEventListener("wheel", handleWheel)
+  }, [camera.supportsManualZoom, camera.zoomFactor, emitGestureZoom])
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "touch") return
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (activePointersRef.current.size === 2) {
+      const pts = Array.from(activePointersRef.current.values())
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)
+      pinchStateRef.current = {
+        startDist: Math.max(10, dist),
+        startZoom: Number(camera.zoomFactor || 1.0),
+        didPinch: true,
+      }
+    }
+  }
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!activePointersRef.current.has(e.pointerId)) return
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (activePointersRef.current.size === 2 && pinchStateRef.current) {
+      const pts = Array.from(activePointersRef.current.values())
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)
+      const ratio = dist / pinchStateRef.current.startDist
+      emitGestureZoom(pinchStateRef.current.startZoom * ratio)
+    }
+  }
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    activePointersRef.current.delete(e.pointerId)
+    if (pinchStateRef.current && activePointersRef.current.size < 2) {
+      if (pinchStateRef.current.didPinch) {
+        lastPinchEndedAtRef.current = Date.now()
+      }
+      pinchStateRef.current = null
+    }
+  }
 
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Suppress accidental tap-to-follow right after a 2-finger pinch gesture!
+    if (Date.now() - lastPinchEndedAtRef.current < 320) return
     const rect = e.currentTarget.getBoundingClientRect()
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
     const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
@@ -228,13 +487,11 @@ export function ViewfinderStage({
       setReticle((prev) => ({ ...prev, visible: false }))
     }, 1150)
 
-    const now = Date.now()
-    if (now - lastTapRef.current < 340) {
-      onDoubleTapPin(Number(nx.toFixed(3)), Number(ny.toFixed(3)))
-    } else {
-      onTapFocus(Number(nx.toFixed(3)), Number(ny.toFixed(3)))
-    }
-    lastTapRef.current = now
+    // Single tap directly triggers Focus + AI Follow (matching Apple Watch & iPhone 1-tap follow!)
+    const xVal = Number(nx.toFixed(3))
+    const yVal = Number(ny.toFixed(3))
+    onDoubleTapPin(xVal, yVal)
+    lastTapRef.current = Date.now()
   }
 
   const isRec = camera.isRecording
@@ -253,7 +510,7 @@ export function ViewfinderStage({
             即時觀景窗
           </h2>
           <span className="hidden sm:inline text-xs text-muted-foreground">
-            單擊對焦 · 雙擊鎖定 AI 跟隨
+            點擊鎖定 AI 跟隨 · 雙指捏合／滾輪變焦
           </span>
         </div>
 
@@ -269,6 +526,33 @@ export function ViewfinderStage({
               {camera.isLandscape ? "切直向 9:16" : "切橫向 16:9"}
             </Button>
           )}
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant={smoothInterp ? "secondary" : "outline"}
+                  size="sm"
+                  className={
+                    smoothInterp
+                      ? "border-[var(--optical-teal)]/50 text-[var(--optical-teal)]"
+                      : undefined
+                  }
+                  onClick={toggleSmoothInterp}
+                  aria-pressed={smoothInterp}
+                  aria-label={smoothInterp ? "關閉前端補幀平滑" : "開啟前端補幀平滑"}
+                />
+              }
+            >
+              <SparklesIcon data-icon="inline-start" />
+              {smoothInterp ? "補幀：開" : "補幀：關"}
+            </TooltipTrigger>
+            <TooltipContent>
+              {smoothInterp
+                ? "已開啟 60fps 畫面柔化過渡＋追蹤框平滑插值（點擊關閉為原始低延遲畫面）"
+                : "已關閉補幀（原始無混合畫面，點擊開啟平滑補幀）"}
+            </TooltipContent>
+          </Tooltip>
 
           <Select
             items={FPS_ITEMS}
@@ -329,12 +613,17 @@ export function ViewfinderStage({
       <div className="optical-stage-shell">
         <div className="optical-stage-square">
           <div
+            ref={frameElRef}
             className="optical-stage-frame"
-            style={frameStyle}
+            style={{ ...frameStyle, touchAction: "none" }}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerEnd}
+            onPointerCancel={handlePointerEnd}
             onClick={handleStageClick}
             role="button"
             tabIndex={0}
-            aria-label="即時觀景窗：單擊對焦，雙擊鎖定 AI 追蹤目標"
+            aria-label="即時觀景窗：點擊鎖定 AI 跟隨，雙指捏合或滾輪縮放變焦"
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault()
@@ -350,15 +639,11 @@ export function ViewfinderStage({
                 className="absolute inset-0 size-full object-contain"
               />
             ) : previewUrl ? (
-              <img
-                src={previewUrl}
-                alt="Camera Duo 即時觀景窗"
-                onLoad={(e) => {
-                  const img = e.currentTarget
-                  if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-                    setNaturalSize({ w: img.naturalWidth, h: img.naturalHeight })
-                  }
-                }}
+              <canvas
+                ref={liveCanvasRef}
+                width={bufW}
+                height={bufH}
+                aria-label="Camera Duo 即時觀景窗"
                 className="absolute inset-0 size-full object-contain"
               />
             ) : (
@@ -449,6 +734,13 @@ export function ViewfinderStage({
               ) : null}
             </div>
           </div>
+
+          {/* Transient Pinch / Wheel Zoom Readout HUD */}
+          {gestureZoomHUD !== null && (
+            <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#ffd60a]/70 bg-black/80 px-4 py-1.5 font-mono text-base font-bold tabular-nums text-[#ffd60a] backdrop-blur-md">
+              {gestureZoomHUD.toFixed(1)}×
+            </div>
+          )}
 
           {/* Watch-consistent Pinned Tracking Target Pill */}
           {camera.isSubjectPinned && (

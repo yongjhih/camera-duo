@@ -293,3 +293,70 @@ public enum WatchPreviewThrottlePolicy {
             : PreviewEncodingSpec(maxDimension: 240, jpegQuality: 0.44)
     }
 }
+
+/// Exact coordinate bijection between iPhone's `.resizeAspectFill` Portrait-locked viewfinder space
+/// (where `SubjectTrackerState.activeTarget.boundingBox` and tap-to-pin live) and upright full-frame
+/// preview JPEGs streamed to Apple Watch (`WatchConnectivityManager`) and Web Remote (`/api/v1/preview.jpg`).
+public enum WatchPreviewCoordinateMapper {
+    /// Matches `WatchConnectivityManager.encodeCompactJPEG` and `latestPreviewJPEG` `CGImagePropertyOrientation`.
+    public static func previewRotationDegrees(for orientation: DeviceOrientation) -> Double {
+        switch orientation {
+        case .portrait: return 90
+        case .portraitUpsideDown: return 270
+        case .landscapeLeft: return 0
+        case .landscapeRight: return 180
+        }
+    }
+
+    /// Converts an iPhone viewfinder normalized rect (`0...1` inside iPhone's `.resizeAspectFill` layer)
+    /// into exact `0...1` normalized coordinates on the upright Watch/Web preview JPEG.
+    public static func viewfinderRectToPreviewRect(
+        _ vfRect: NormalizedRect,
+        previewRotationAngle: Double,
+        viewportAspect: Double,
+        outputOrientation: DeviceOrientation,
+        sensorAspect: Double = 16.0 / 9.0
+    ) -> NormalizedRect {
+        let normAngle = ((Int(previewRotationAngle.rounded()) % 360) + 360) % 360
+        let vfBufferAspect = (normAngle == 90 || normAngle == 270) ? (1.0 / sensorAspect) : sensorAspect
+        let orientedBufferRect = vfRect.viewfinderToBuffer(
+            bufferAspect: vfBufferAspect,
+            viewportAspect: viewportAspect
+        )
+        let sensorRect = orientedBufferRect.orientedToSensor(rotationDegrees: previewRotationAngle)
+        return sensorRect.sensorToOriented(rotationDegrees: previewRotationDegrees(for: outputOrientation))
+    }
+
+    /// Inverse mapping: converts a normalized tap point (`0...1`) on the upright Watch/Web preview JPEG
+    /// into exact iPhone `.resizeAspectFill` viewfinder coordinates for `quickDoubleTapPinTarget(at:)`.
+    public static func previewPointToViewfinderPoint(
+        _ previewPoint: NormalizedPoint,
+        outputOrientation: DeviceOrientation,
+        previewRotationAngle: Double,
+        viewportAspect: Double,
+        sensorAspect: Double = 16.0 / 9.0
+    ) -> NormalizedPoint {
+        let sensorPt = previewPoint.orientedToSensor(rotationDegrees: previewRotationDegrees(for: outputOrientation))
+        let orientedBufPt = sensorPt.sensorToOriented(rotationDegrees: previewRotationAngle)
+        let normAngle = ((Int(previewRotationAngle.rounded()) % 360) + 360) % 360
+        let vfBufferAspect = (normAngle == 90 || normAngle == 270) ? (1.0 / sensorAspect) : sensorAspect
+
+        var vfX = orientedBufPt.x
+        var vfY = orientedBufPt.y
+        if vfBufferAspect > 0, viewportAspect > 0 {
+            if vfBufferAspect > viewportAspect {
+                let visW = viewportAspect / vfBufferAspect
+                let marginX = (1.0 - visW) / 2.0
+                vfX = (orientedBufPt.x - marginX) / visW
+            } else if vfBufferAspect < viewportAspect {
+                let visH = vfBufferAspect / viewportAspect
+                let marginY = (1.0 - visH) / 2.0
+                vfY = (orientedBufPt.y - marginY) / visH
+            }
+        }
+        return NormalizedPoint(
+            x: min(max(vfX, 0.0), 1.0),
+            y: min(max(vfY, 0.0), 1.0)
+        )
+    }
+}

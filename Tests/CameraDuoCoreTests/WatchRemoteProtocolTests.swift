@@ -141,4 +141,37 @@ final class WatchRemoteProtocolTests: XCTestCase {
         XCTAssertGreaterThan(idleSpec.maxDimension, recSpec.maxDimension)
         XCTAssertGreaterThan(idleSpec.jpegQuality, recSpec.jpegQuality)
     }
+
+    func testWatchPreviewCoordinateMapperRoundTripAllOrientations() {
+        let vpAspect = 393.0 / 852.0 // iPhone 15 Pro Portrait viewfinder
+        let vfRect = NormalizedRect(x: 0.20, y: 0.12, width: 0.24, height: 0.18)
+
+        for orientation: DeviceOrientation in [.portrait, .portraitUpsideDown, .landscapeLeft, .landscapeRight] {
+            let previewRect = WatchPreviewCoordinateMapper.viewfinderRectToPreviewRect(
+                vfRect,
+                previewRotationAngle: 90,
+                viewportAspect: vpAspect,
+                outputOrientation: orientation
+            )
+            // Center of previewRect must map back cleanly to center of vfRect!
+            let backPt = WatchPreviewCoordinateMapper.previewPointToViewfinderPoint(
+                previewRect.center,
+                outputOrientation: orientation,
+                previewRotationAngle: 90,
+                viewportAspect: vpAspect
+            )
+            XCTAssertEqual(backPt.x, vfRect.center.x, accuracy: 0.002, "X mismatch for \(orientation)")
+            XCTAssertEqual(backPt.y, vfRect.center.y, accuracy: 0.002, "Y mismatch for \(orientation)")
+        }
+
+        // Verify LandscapeLeft maps top of Portrait viewfinder (y=0.12) to LEFT side of Landscape Watch JPEG!
+        let landscapeBox = WatchPreviewCoordinateMapper.viewfinderRectToPreviewRect(
+            vfRect,
+            previewRotationAngle: 90,
+            viewportAspect: vpAspect,
+            outputOrientation: .landscapeLeft
+        )
+        XCTAssertEqual(landscapeBox.x, vfRect.y, accuracy: 0.001)
+        XCTAssertEqual(landscapeBox.width, vfRect.height, accuracy: 0.001)
+    }
 }

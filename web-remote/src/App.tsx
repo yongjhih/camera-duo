@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 
 import { DiscoverDialog } from "@/components/DiscoverDialog"
+import { GimbalJoystick } from "@/components/GimbalJoystick"
 import { InspectorRail } from "@/components/InspectorRail"
 import { ShutterDeck } from "@/components/ShutterDeck"
 import { ViewfinderStage } from "@/components/ViewfinderStage"
@@ -34,6 +35,7 @@ import {
   createInitialDemoStatus,
   isLocalhostWebapp,
   isLoopbackHost,
+  isPhotoMediaKind,
   normalizeBaseUrl,
 } from "@/lib/cameraApi"
 import { cn } from "@/lib/utils"
@@ -349,16 +351,17 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Status polling interval when live-connected
+  // Status polling interval when live-connected (~3 Hz while tracking is active so box glides smoothly!)
   React.useEffect(() => {
     if (!connected || demoMode) return
+    const intervalMs = status.camera.subjectTrackingEnabled ? 350 : 900
     const id = window.setInterval(() => {
       pollStatus().catch(() => {
         setConnected(false)
       })
-    }, 1000)
+    }, intervalMs)
     return () => window.clearInterval(id)
-  }, [connected, demoMode, pollStatus])
+  }, [connected, demoMode, pollStatus, status.camera.subjectTrackingEnabled])
 
   // Preview frame polling interval
   React.useEffect(() => {
@@ -613,6 +616,7 @@ export function App() {
                 })
               }
               onClearPin={() => sendCommand({ action: "track", clearPin: true })}
+              onZoomChange={(z) => sendCommand({ action: "zoom", zoomFactor: z })}
             />
 
             <ShutterDeck
@@ -620,7 +624,7 @@ export function App() {
               onShutterPress={() => {
                 if (c.isRecording || c.isPaused) {
                   sendCommand({ action: "stop_recording" })
-                } else if (c.mediaKind === "spatialPhoto") {
+                } else if (isPhotoMediaKind(c.mediaKind)) {
                   sendCommand({ action: "photo" })
                 } else {
                   sendCommand({ action: "start_recording" })
@@ -678,13 +682,28 @@ export function App() {
             </div>
           </div>
 
-          {/* Right Column: Structured Operate-Mode Inspector */}
+          {/* Right Column: Always-Accessible Gimbal Joystick + Structured Operate-Mode Inspector */}
           {!theaterMode && (
-            <div className="min-w-0">
+            <div className="flex min-w-0 flex-col gap-3">
+              <GimbalJoystick
+                dockKit={status.dockKit}
+                isDocked={c.isDocked}
+                onVelocity={(yawSpeedRadPerSec, pitchSpeedRadPerSec) =>
+                  sendCommand({
+                    action: "dockkit",
+                    gimbalAction: "velocity",
+                    yawSpeedRadPerSec,
+                    pitchSpeedRadPerSec,
+                  })
+                }
+                onRecenter={() =>
+                  sendCommand({ action: "dockkit", gimbalAction: "recenter" })
+                }
+              />
+
               <InspectorRail
                 camera={c}
                 cinema={status.cinema}
-                dockKit={status.dockKit}
                 logs={logs}
                 onClearLogs={() => setLogs([])}
                 onSendCommand={sendCommand}

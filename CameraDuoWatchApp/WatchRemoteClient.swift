@@ -25,8 +25,10 @@ final class WatchRemoteClient: NSObject, ObservableObject {
         }
     }
 
-    func send(_ command: WatchRemoteCommand, haptic: WKHapticType = .click) {
-        WKInterfaceDevice.current().play(haptic)
+    func send(_ command: WatchRemoteCommand, haptic: WKHapticType? = .click) {
+        if let haptic {
+            WKInterfaceDevice.current().play(haptic)
+        }
         guard WCSession.isSupported(), WCSession.default.isReachable else { return }
         WCSession.default.sendMessage(
             command.toMessageDictionary(),

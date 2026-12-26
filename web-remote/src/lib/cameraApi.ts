@@ -56,15 +56,23 @@ export interface CinemaStatus {
 }
 
 export interface TrackedSubjectItem {
+  id?: string
   label?: string
   category?: string
+  regionKind?: string
   boundingBox?: { x: number; y: number; width: number; height: number }
   confidence?: number
 }
 
 export interface TrackerStatus {
   isEnabled: boolean
+  isUserPinned?: boolean
+  activeTarget?: TrackedSubjectItem | null
   detectedSubjects: TrackedSubjectItem[]
+}
+
+export function isPhotoMediaKind(kind: string | undefined): boolean {
+  return kind === "spatial-photo" || kind === "spatialPhoto" || kind === "photo"
 }
 
 export interface DockKitStatus {
@@ -157,7 +165,7 @@ export function createInitialDemoStatus(): CombinedStatusPayload {
       thermalLevel: "nominal",
       estimatedSecondsUntilHot: 1620,
       remainingRecordableSeconds: 2160,
-      mediaKind: "spatialVideo",
+      mediaKind: "spatial-video",
       exposureBiasEV: 0,
       isFocusLocked: false,
       torchMode: "off",
@@ -541,20 +549,28 @@ export function applyDemoMutation(
       }
       if (payload.clearPin === true) {
         c.isSubjectPinned = false
+        next.tracker.activeTarget = null
       }
       if (typeof payload.pinX === "number" && typeof payload.pinY === "number") {
         c.isSubjectPinned = true
         c.subjectTrackingEnabled = true
         next.tracker.isEnabled = true
-        if (next.tracker.detectedSubjects[0]?.boundingBox) {
-          next.tracker.detectedSubjects[0].boundingBox.x = Math.max(
-            0.05,
-            Math.min(0.79, payload.pinX - 0.08)
-          )
-          next.tracker.detectedSubjects[0].boundingBox.y = Math.max(
-            0.05,
-            Math.min(0.58, payload.pinY - 0.18)
-          )
+        const box = {
+          x: Math.max(0.05, Math.min(0.79, payload.pinX - 0.08)),
+          y: Math.max(0.05, Math.min(0.58, payload.pinY - 0.18)),
+          width: 0.16,
+          height: 0.36,
+        }
+        const pinnedTarget: TrackedSubjectItem = {
+          id: "pinned-target",
+          label: "Target",
+          category: "face",
+          boundingBox: box,
+          confidence: 0.98,
+        }
+        next.tracker.activeTarget = pinnedTarget
+        if (next.tracker.detectedSubjects[0]) {
+          next.tracker.detectedSubjects[0].boundingBox = box
         }
       }
       logLine = `[Demo] AI 追蹤：${JSON.stringify(payload)}`

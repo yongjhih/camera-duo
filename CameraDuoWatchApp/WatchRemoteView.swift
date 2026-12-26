@@ -17,35 +17,68 @@ struct WatchRemoteView: View {
         client.status.supportsUltraWideZoom ? 0.5 : 1.0
     }
 
+    /// Computes the exact drawn frame of an `.scaledToFit()` `UIImage` inside `containerSize`
+    /// so tracking bounding boxes and `SpatialTapGesture` taps map 1:1 with zero aspect-crop offset.
+    private static func fittedImageRect(imageSize: CGSize, in containerSize: CGSize) -> CGRect {
+        guard imageSize.width > 0, imageSize.height > 0,
+              containerSize.width > 0, containerSize.height > 0 else {
+            return CGRect(origin: .zero, size: containerSize)
+        }
+        let imageAspect = imageSize.width / imageSize.height
+        let containerAspect = containerSize.width / containerSize.height
+        let drawW: CGFloat
+        let drawH: CGFloat
+        if imageAspect > containerAspect {
+            drawW = containerSize.width
+            drawH = containerSize.width / imageAspect
+        } else {
+            drawH = containerSize.height
+            drawW = containerSize.height * imageAspect
+        }
+        return CGRect(
+            x: (containerSize.width - drawW) * 0.5,
+            y: (containerSize.height - drawH) * 0.5,
+            width: drawW,
+            height: drawH
+        )
+    }
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
             // Live viewfinder canvas with direct Tap-to-Follow target selection (DockKit + Vision AI!)
             GeometryReader { geo in
+                let imgRect: CGRect = {
+                    if let frame = client.livePreviewImage {
+                        return Self.fittedImageRect(imageSize: frame.size, in: geo.size)
+                    }
+                    return CGRect(origin: .zero, size: geo.size)
+                }()
                 ZStack {
                     if let frame = client.livePreviewImage {
                         Image(uiImage: frame)
                             .resizable()
-                            .scaledToFill()
+                            .scaledToFit()
                             .frame(width: geo.size.width, height: geo.size.height)
-                            .clipped()
                     } else {
                         waitingPlaceholder
                             .frame(width: geo.size.width, height: geo.size.height)
                     }
 
-                    // Live Vision/DockKit tracking bounding box overlay
+                    // Live Vision/DockKit tracking bounding box aligned 1:1 to fitted preview frame
                     if let box = client.status.trackedTargetBox,
-                       client.status.isSubjectTrackingEnabled {
-                        let rectW = max(24, CGFloat(box.width) * geo.size.width)
-                        let rectH = max(24, CGFloat(box.height) * geo.size.height)
-                        let centerX = CGFloat(box.x + box.width * 0.5) * geo.size.width
-                        let centerY = CGFloat(box.y + box.height * 0.5) * geo.size.height
+                       client.status.isSubjectTrackingEnabled,
+                       client.livePreviewImage != nil {
+                        let rectW = max(18, CGFloat(box.width) * imgRect.width)
+                        let rectH = max(18, CGFloat(box.height) * imgRect.height)
+                        let centerX = imgRect.minX + CGFloat(box.x + box.width * 0.5) * imgRect.width
+                        let centerY = imgRect.minY + CGFloat(box.y + box.height * 0.5) * imgRect.height
                         RoundedRectangle(cornerRadius: 6, style: .continuous)
                             .stroke(client.status.isSubjectPinned ? Color.yellow : Color.cyan, lineWidth: 2)
                             .frame(width: rectW, height: rectH)
                             .position(x: centerX, y: centerY)
+                            .animation(.linear(duration: 0.12), value: box)
                             .allowsHitTesting(false)
                     }
 
@@ -62,10 +95,13 @@ struct WatchRemoteView: View {
                 .gesture(
                     SpatialTapGesture()
                         .onEnded { value in
-                            guard client.isPhoneReachable, geo.size.width > 1, geo.size.height > 1 else { return }
-                            let nx = min(max(Double(value.location.x / geo.size.width), 0.05), 0.95)
-                            let ny = min(max(Double(value.location.y / geo.size.height), 0.05), 0.95)
-                            tapReticlePoint = value.location
+                            guard client.isPhoneReachable, imgRect.width > 1, imgRect.height > 1 else { return }
+                            let nx = min(max(Double((value.location.x - imgRect.minX) / imgRect.width), 0.02), 0.98)
+                            let ny = min(max(Double((value.location.y - imgRect.minY) / imgRect.height), 0.02), 0.98)
+                            tapReticlePoint = CGPoint(
+                                x: imgRect.minX + CGFloat(nx) * imgRect.width,
+                                y: imgRect.minY + CGFloat(ny) * imgRect.height
+                            )
                             reticleHideTask?.cancel()
                             reticleHideTask = Task { @MainActor in
                                 try? await Task.sleep(nanoseconds: 1_100_000_000)
@@ -375,89 +411,189 @@ struct WatchRemoteView: View {
     }
 }
 
-/// Dedicated Apple Watch DockKit Gimbal Pan/Tilt/Recenter & Subject Follow remote screen.
+/// Dedicated Apple Watch DockKit Virtual Analog Joystick (蘑菇頭) with live viewfinder backdrop.
 private struct WatchDockKitGimbalSheet: View {
     @EnvironmentObject private var client: WatchRemoteClient
+    @State private var stickOffset: CGSize = .zero
+    @State private var isDraggingStick = false
+    @State private var lastSendAt: TimeInterval = 0
+    @State private var liveVelocityText = "拖曳蘑菇頭控制雲台"
 
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 8) {
-                HStack(spacing: 4) {
-                    Image(systemName: "gimbal")
-                        .foregroundStyle(client.status.isDockKitConnected ? .cyan : .secondary)
-                    Text(client.status.isDockKitConnected ? "DockKit Connected" : "DockKit Gimbal")
-                        .font(.caption.weight(.semibold))
-                }
+    private let wellDiameter: CGFloat = 114
+    private let puckDiameter: CGFloat = 44
+    private let maxRadius: CGFloat = 35
+    private let deadzone: CGFloat = 0.14
+    private let maxYawRad: Double = 0.85
+    private let maxPitchRad: Double = 0.65
 
-                // 4-Way Gimbal Pan/Tilt + Center Recenter D-Pad
-                VStack(spacing: 6) {
-                    gimbalButton(icon: "chevron.up", label: "Tilt up") {
-                        client.send(.dockKitNudge(yawSpeedRadPerSec: 0, pitchSpeedRadPerSec: 0.45), haptic: .directionUp)
-                    }
-                    HStack(spacing: 8) {
-                        gimbalButton(icon: "chevron.left", label: "Pan left") {
-                            client.send(.dockKitNudge(yawSpeedRadPerSec: -0.55, pitchSpeedRadPerSec: 0), haptic: .click)
-                        }
-                        gimbalButton(icon: "scope", label: "Recenter gimbal", tint: .cyan) {
-                            client.send(.dockKitRecenter, haptic: .success)
-                        }
-                        gimbalButton(icon: "chevron.right", label: "Pan right") {
-                            client.send(.dockKitNudge(yawSpeedRadPerSec: 0.55, pitchSpeedRadPerSec: 0), haptic: .click)
-                        }
-                    }
-                    gimbalButton(icon: "chevron.down", label: "Tilt down") {
-                        client.send(.dockKitNudge(yawSpeedRadPerSec: 0, pitchSpeedRadPerSec: -0.45), haptic: .directionDown)
-                    }
-                }
-
-                Button {
-                    if client.status.isSubjectPinned {
-                        client.send(.clearTrackingTarget, haptic: .click)
-                    } else {
-                        client.send(.pinTrackingTarget(x: 0.5, y: 0.5), haptic: .directionUp)
-                    }
-                } label: {
-                    Label(
-                        client.status.isSubjectPinned ? "Clear Follow Target" : "Follow Center Subject",
-                        systemImage: client.status.isSubjectPinned ? "xmark.circle" : "viewfinder"
-                    )
-                    .font(.caption2.weight(.semibold))
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(client.status.isSubjectPinned ? .yellow : .cyan)
-
-                Button {
-                    client.send(.toggleSubjectTracking)
-                } label: {
-                    HStack {
-                        Text("AI Tracking")
-                        Spacer()
-                        Text(client.status.isSubjectTrackingEnabled ? "ON" : "OFF")
-                            .foregroundStyle(client.status.isSubjectTrackingEnabled ? .cyan : .secondary)
-                    }
-                    .font(.caption2)
-                }
-            }
-            .padding(.horizontal, 4)
-        }
-        .navigationTitle("Gimbal")
+    private func curvedSpeed(_ normalized: Double, maxSpeed: Double) -> Double {
+        let mag = abs(normalized)
+        guard mag >= Double(deadzone) else { return 0 }
+        let scaled = (mag - Double(deadzone)) / (1.0 - Double(deadzone))
+        return (normalized >= 0 ? 1.0 : -1.0) * pow(scaled, 1.45) * maxSpeed
     }
 
-    private func gimbalButton(
-        icon: String,
-        label: String,
-        tint: Color = .white,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 40, height: 34)
-                .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    var body: some View {
+        ZStack {
+            // Subtle live camera preview backdrop so the user sees gimbal pan/tilt in real time!
+            if let frame = client.livePreviewImage {
+                Image(uiImage: frame)
+                    .resizable()
+                    .scaledToFit()
+                    .opacity(0.32)
+                    .ignoresSafeArea()
+            } else {
+                Color.black.ignoresSafeArea()
+            }
+
+            VStack(spacing: 6) {
+                HStack(spacing: 4) {
+                    Image(systemName: "gimbal")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(client.status.isDockKitConnected ? .cyan : .secondary)
+                    Text(liveVelocityText)
+                        .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(isDraggingStick ? .cyan : .white.opacity(0.85))
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .background(Color.black.opacity(0.62), in: Capsule())
+
+                // 360° Virtual Analog Thumbstick (蘑菇頭)
+                ZStack {
+                    Circle()
+                        .fill(Color.black.opacity(0.58))
+                        .frame(width: wellDiameter, height: wellDiameter)
+                        .overlay(
+                            Circle()
+                                .stroke(isDraggingStick ? Color.cyan : Color.white.opacity(0.28), lineWidth: 1.5)
+                        )
+
+                    Circle()
+                        .stroke(Color.white.opacity(0.16), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                        .frame(width: wellDiameter - 30, height: wellDiameter - 30)
+
+                    // Subtle N/S/E/W directional chevrons
+                    Image(systemName: "chevron.up")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .offset(y: -(wellDiameter / 2 - 10))
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .offset(y: wellDiameter / 2 - 10)
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .offset(x: -(wellDiameter / 2 - 10))
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .offset(x: wellDiameter / 2 - 10)
+
+                    // Draggable Thumbstick Puck (44×44 pt touch target)
+                    ZStack {
+                        Circle()
+                            .fill(isDraggingStick ? Color.cyan : Color.white.opacity(0.18))
+                            .frame(width: puckDiameter, height: puckDiameter)
+                            .overlay(
+                                Circle()
+                                    .stroke(isDraggingStick ? Color.white : Color.cyan.opacity(0.75), lineWidth: 2)
+                            )
+                        Circle()
+                            .fill(isDraggingStick ? Color.black : Color.cyan)
+                            .frame(width: 10, height: 10)
+                    }
+                    .offset(stickOffset)
+                    .animation(isDraggingStick ? nil : .spring(response: 0.22, dampingFraction: 0.72), value: stickOffset)
+                }
+                .contentShape(Circle())
+                .onTapGesture(count: 2) {
+                    client.send(.dockKitRecenter, haptic: .success)
+                    liveVelocityText = "已回正"
+                }
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            if !isDraggingStick {
+                                isDraggingStick = true
+                                WKInterfaceDevice.current().play(.click)
+                            }
+                            let center = wellDiameter / 2
+                            var dx = value.location.x - center
+                            var dy = value.location.y - center
+                            let dist = hypot(dx, dy)
+                            if dist > maxRadius {
+                                let ratio = maxRadius / dist
+                                dx *= ratio
+                                dy *= ratio
+                            }
+                            stickOffset = CGSize(width: dx, height: dy)
+
+                            let normX = Double(dx / maxRadius)
+                            let normY = Double(-dy / maxRadius) // Up = positive pitch
+                            let yaw = curvedSpeed(normX, maxSpeed: maxYawRad)
+                            let pitch = curvedSpeed(normY, maxSpeed: maxPitchRad)
+                            liveVelocityText = String(format: "Y %+.2f · P %+.2f", yaw, pitch)
+
+                            let now = Date().timeIntervalSinceReferenceDate
+                            if now - lastSendAt >= 0.12 {
+                                lastSendAt = now
+                                client.send(.dockKitNudge(yawSpeedRadPerSec: yaw, pitchSpeedRadPerSec: pitch), haptic: nil)
+                            }
+                        }
+                        .onEnded { _ in
+                            isDraggingStick = false
+                            stickOffset = .zero
+                            lastSendAt = 0
+                            liveVelocityText = "拖曳蘑菇頭控制雲台"
+                            client.send(.dockKitNudge(yawSpeedRadPerSec: 0, pitchSpeedRadPerSec: 0), haptic: .click)
+                        }
+                )
+                .accessibilityLabel("DockKit 雲台蘑菇頭搖桿，拖曳調整方向，雙擊回正")
+
+                // Compact Quick Action Row: Recenter + Center Follow
+                HStack(spacing: 6) {
+                    Button {
+                        client.send(.dockKitRecenter, haptic: .success)
+                        liveVelocityText = "已回正"
+                    } label: {
+                        Label("回正", systemImage: "scope")
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                            .background(Color.white.opacity(0.16), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        if client.status.isSubjectPinned {
+                            client.send(.clearTrackingTarget, haptic: .click)
+                        } else {
+                            client.send(.pinTrackingTarget(x: 0.5, y: 0.5), haptic: .directionUp)
+                        }
+                    } label: {
+                        Label(
+                            client.status.isSubjectPinned ? "取消" : "跟隨",
+                            systemImage: client.status.isSubjectPinned ? "xmark.circle" : "viewfinder"
+                        )
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(client.status.isSubjectPinned ? .black : .cyan)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .background(
+                            client.status.isSubjectPinned ? Color.yellow : Color.cyan.opacity(0.22),
+                            in: Capsule()
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 6)
+            }
+            .padding(.vertical, 2)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .navigationTitle("雲台")
     }
 }
 

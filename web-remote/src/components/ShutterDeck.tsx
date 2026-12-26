@@ -1,3 +1,4 @@
+import * as React from "react"
 import { CameraIcon, GlassesIcon, PauseIcon, PlayIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -9,7 +10,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { type CameraStatusSnapshot } from "@/lib/cameraApi"
+import { type CameraStatusSnapshot, isPhotoMediaKind } from "@/lib/cameraApi"
 import { cn } from "@/lib/utils"
 
 interface ShutterDeckProps {
@@ -33,7 +34,7 @@ export function ShutterDeck({
   const isPaused = camera.isPaused
   const isActive = isRec || isPaused
   const is3D = camera.isCapturingSpatial3D
-  const isPhotoMode = camera.mediaKind === "spatialPhoto" && !isActive
+  const isPhotoMode = isPhotoMediaKind(camera.mediaKind) && !isActive
   const manualZoom = camera.supportsManualZoom !== false
   const minZoom = camera.supportsUltraWideZoom === false ? 1.0 : 0.5
   const zoomNum = Number(camera.zoomFactor || 1.0)
@@ -44,6 +45,44 @@ export function ShutterDeck({
       : String(
           ZOOM_STOPS.find((s) => Math.abs(zoomNum - s) < 0.08) ?? ""
         )
+
+  // Horizontal swipe-scrub across the zoom pill bar (mirrors iPhone Camera zoom wheel gesture!)
+  const scrubRef = React.useRef<{
+    startX: number
+    startZoom: number
+    dragging: boolean
+  } | null>(null)
+  const lastScrubEmitRef = React.useRef(0)
+
+  const handleZoomBarPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!manualZoom) return
+    scrubRef.current = {
+      startX: e.clientX,
+      startZoom: zoomNum,
+      dragging: false,
+    }
+  }
+
+  const handleZoomBarPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = scrubRef.current
+    if (!s || !manualZoom) return
+    const dx = e.clientX - s.startX
+    if (!s.dragging && Math.abs(dx) > 8) {
+      s.dragging = true
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
+    if (!s.dragging) return
+    const now = performance.now()
+    if (now - lastScrubEmitRef.current < 50) return
+    lastScrubEmitRef.current = now
+    const factor = Math.pow(2, dx / 90)
+    const next = Math.round(Math.min(10, Math.max(minZoom, s.startZoom * factor)) * 10) / 10
+    onZoomChange(next)
+  }
+
+  const handleZoomBarPointerUp = () => {
+    scrubRef.current = null
+  }
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-3.5 sm:px-4">
@@ -156,7 +195,14 @@ export function ShutterDeck({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div
+          className="flex flex-wrap items-center gap-2 touch-pan-y select-none cursor-ew-resize"
+          onPointerDown={handleZoomBarPointerDown}
+          onPointerMove={handleZoomBarPointerMove}
+          onPointerUp={handleZoomBarPointerUp}
+          onPointerCancel={handleZoomBarPointerUp}
+          title="點擊切換焦段，或左右拖曳連續變焦（0.5×–10×）"
+        >
           <ToggleGroup
             variant="outline"
             size="sm"

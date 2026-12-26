@@ -409,7 +409,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private var lastTrackedAFBox: NormalizedRect?
     private var wasTrackingActivatedByQuickDoubleTap = false
     private var pinRequestGeneration: UInt64 = 0
-    private var lastViewportSize: CGSize = CGSize(width: 393, height: 852)
+    fileprivate var lastViewportSize: CGSize = CGSize(width: 393, height: 852)
     private let previewCIContext = CIContext(options: [.useSoftwareRenderer: false])
     private let exporter = Stereo3DExporter()
     private let spatialPhotoWriter = SpatialPhotoWriter()
@@ -3170,8 +3170,8 @@ public final class SpatialCameraViewModel: ObservableObject {
         routeBEngine.onPreviewStereoPairForVision = { [weak self] leftBuffer, rightBuffer in
             self?.dispatchLiveVisionFrame(leftBuffer: leftBuffer, rightBuffer: rightBuffer)
         }
-        // Push lightweight Watch status sync whenever Watch is connected (~1Hz while idle/recording)
-        Timer.scheduledTimer(withTimeInterval: 0.8, repeats: true) { [weak self] _ in
+        // Push lightweight Watch status sync whenever Watch is connected (~4Hz while tracking so box glides smoothly, distinct-guarded!)
+        Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.watchManager.isWatchReachable else { return }
                 self.pushWatchStatusSnapshot(force: false)
@@ -3228,6 +3228,20 @@ public final class SpatialCameraViewModel: ObservableObject {
         let tier = activeProfile.qualityTier
         let shortProfile = tier == .uhd4K ? "4K 30" : (tier == .smooth60fps ? "1080p 60" : "1080p 30")
         let activeTarget = subjectTracker.activeTarget
+        let mappedWatchBox: NormalizedRect? = activeTarget.map { target in
+            if isFakeCameraActive {
+                return target.boundingBox
+            }
+            let vpAspect = lastViewportSize.height > 1
+                ? Double(lastViewportSize.width / lastViewportSize.height)
+                : (9.0 / 19.5)
+            return WatchPreviewCoordinateMapper.viewfinderRectToPreviewRect(
+                target.boundingBox,
+                previewRotationAngle: Double(previewVideoRotationAngle),
+                viewportAspect: vpAspect,
+                outputOrientation: sessionController.orientation
+            )
+        }
         return WatchRemoteStatusSnapshot(
             mediaKind: viewfinderTools.mediaKind,
             isSpatial3D: sessionController.isCapturingSpatial3D,
@@ -3247,7 +3261,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             isSubjectTrackingEnabled: subjectTracker.isEnabled,
             isSubjectPinned: subjectTracker.isUserPinned,
             trackedTargetLabel: activeTarget?.category.displayName,
-            trackedTargetBox: activeTarget?.boundingBox,
+            trackedTargetBox: mappedWatchBox,
             isViewfinderBlackoutActive: isPreviewLayerHiddenForPowerSaving
         )
     }
@@ -3260,11 +3274,21 @@ public final class SpatialCameraViewModel: ObservableObject {
         watchManager.pushStatus(makeWatchStatusSnapshot(), force: force)
     }
 
-    public func nudgeDockKitGimbal(yawSpeed: Double, pitchSpeed: Double, durationSeconds: TimeInterval = 0.22) {
-        Task { @MainActor [weak self] in
+    private var dockKitNudgeWatchdogTask: Task<Void, Never>?
+
+    public func nudgeDockKitGimbal(yawSpeed: Double, pitchSpeed: Double, durationSeconds: TimeInterval = 0.34) {
+        dockKitNudgeWatchdogTask?.cancel()
+        dockKitNudgeWatchdogTask = nil
+        let isStop = abs(yawSpeed) < 0.005 && abs(pitchSpeed) < 0.005
+        dockKitNudgeWatchdogTask = Task { @MainActor [weak self] in
             guard let self else { return }
+            if isStop {
+                await self.dockKitController.stopVelocityImmediately()
+                return
+            }
             await self.dockKitController.setVelocity(yaw: yawSpeed, pitch: pitchSpeed)
-            try? await Task.sleep(nanoseconds: UInt64(max(0.05, durationSeconds) * 1_000_000_000))
+            try? await Task.sleep(nanoseconds: UInt64(max(0.08, durationSeconds) * 1_000_000_000))
+            guard !Task.isCancelled else { return }
             await self.dockKitController.stopVelocityImmediately()
         }
     }
@@ -3296,8 +3320,23 @@ public final class SpatialCameraViewModel: ObservableObject {
         case .toggleFocusLock:
             toggleFocusLock()
         case .pinTrackingTarget(let x, let y):
+            // Map upright Watch preview tap coordinates into iPhone viewfinder coordinates!
+            let vfPoint: NormalizedPoint
+            if isFakeCameraActive {
+                vfPoint = NormalizedPoint(x: x, y: y)
+            } else {
+                let vpAspect = lastViewportSize.height > 1
+                    ? Double(lastViewportSize.width / lastViewportSize.height)
+                    : (9.0 / 19.5)
+                vfPoint = WatchPreviewCoordinateMapper.previewPointToViewfinderPoint(
+                    NormalizedPoint(x: x, y: y),
+                    outputOrientation: sessionController.orientation,
+                    previewRotationAngle: Double(previewVideoRotationAngle),
+                    viewportAspect: vpAspect
+                )
+            }
             // Enables CNObjectTracker + ViTTrack and drives DockKit gimbal follow immediately!
-            _ = quickDoubleTapPinTarget(at: NormalizedPoint(x: x, y: y))
+            _ = quickDoubleTapPinTarget(at: vfPoint)
             syncIdlePowerSavingState()
         case .clearTrackingTarget:
             clearPinnedTrackingTarget()
@@ -4015,21 +4054,6 @@ public final class SpatialCameraViewModel: ObservableObject {
         if cleanRect.width > 16, cleanRect.height > 16 {
             ci = ci.cropped(to: cleanRect)
         }
-        // Match visible viewfinder aspect crop if available
-        if isRouteA, routeAEngine.isSpatialCaptureEnabledNow,
-           let sensorRect = routeAEngine.visiblePreviewNormalizedSensorRect() {
-            let w = ci.extent.width
-            let h = ci.extent.height
-            let ciCrop = CGRect(
-                x: ci.extent.minX + sensorRect.minX * w,
-                y: ci.extent.minY + (1.0 - sensorRect.maxY) * h,
-                width: sensorRect.width * w,
-                height: sensorRect.height * h
-            ).intersection(ci.extent)
-            if ciCrop.width > 16, ciCrop.height > 16 {
-                ci = ci.cropped(to: ciCrop)
-            }
-        }
         ci = ci.oriented(cgOrientation)
         let scale = min(1.0, 640.0 / max(1.0, max(ci.extent.width, ci.extent.height)))
         let scaled = ci.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
@@ -4628,8 +4652,9 @@ public final class SpatialCameraViewModel: ObservableObject {
                 if self.sessionController.phase.isRecordingOrPaused || self.isViewfinderBlackoutEnabled {
                     UIApplication.shared.isIdleTimerDisabled = true
                 }
-                // iOS suspends/cancels NWListener sockets after backgrounding; cleanly re-bind on foreground!
-                if self.mcpServerEnabled, self.mcpServer?.isListening != true {
+                // iOS suspends/cancels NWListener sockets after backgrounding; cleanly re-bind if EITHER :8790 or :8791 dropped!
+                if self.mcpServerEnabled,
+                   self.mcpServer?.isListening != true || (self.mcpServer?.httpsPort != nil && self.mcpServer?.isHTTPSListening != true) {
                     self.restartMCPServer()
                 }
             }
@@ -5132,11 +5157,39 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
             guard let vm = viewModel else {
                 throw CameraDuoMCPError.actionBlocked("Camera controller unavailable")
             }
-            if let kindRaw = patch["mediaKind"]?.stringValue, let kind = CaptureMediaKind(rawValue: kindRaw) {
-                guard !vm.sessionController.phase.isRecordingOrPaused else {
-                    throw CameraDuoMCPError.actionBlocked("Cannot switch capture mode while recording or paused")
+            if let kindRaw = patch["mediaKind"]?.stringValue {
+                let normalizedKind: CaptureMediaKind? = {
+                    if let exact = CaptureMediaKind(rawValue: kindRaw) { return exact }
+                    switch kindRaw.lowercased() {
+                    case "spatialphoto", "photo": return .spatialPhoto
+                    case "spatialvideo", "video": return .spatialVideo
+                    default: return nil
+                    }
+                }()
+                if let kind = normalizedKind {
+                    guard !vm.sessionController.phase.isRecordingOrPaused else {
+                        throw CameraDuoMCPError.actionBlocked("Cannot switch capture mode while recording or paused")
+                    }
+                    vm.viewfinderTools.mediaKind = kind
+                    vm.pushWatchStatusSnapshot(force: true)
                 }
-                vm.viewfinderTools.mediaKind = kind
+            }
+            if let fx = patch["focusX"]?.doubleValue, let fy = patch["focusY"]?.doubleValue {
+                let vfPoint: NormalizedPoint
+                if vm.isFakeCameraActive {
+                    vfPoint = NormalizedPoint(x: fx, y: fy)
+                } else {
+                    let vpAspect = vm.lastViewportSize.height > 1
+                        ? Double(vm.lastViewportSize.width / vm.lastViewportSize.height)
+                        : (9.0 / 19.5)
+                    vfPoint = WatchPreviewCoordinateMapper.previewPointToViewfinderPoint(
+                        NormalizedPoint(x: fx, y: fy),
+                        outputOrientation: vm.sessionController.orientation,
+                        previewRotationAngle: Double(vm.previewVideoRotationAngle),
+                        viewportAspect: vpAspect
+                    )
+                }
+                vm.focusViewfinder(at: vfPoint, lockAEAF: patch["lockAEAF"]?.boolValue ?? false)
             }
             if let ev = patch["exposureBiasEV"]?.doubleValue {
                 vm.setExposureBias(ev)
@@ -5435,9 +5488,40 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
         }
     }
 
+    @MainActor
+    private func mapTrackerStateToPreviewSpace(_ vm: SpatialCameraViewModel) -> SubjectTrackerState {
+        var copy = vm.subjectTracker
+        guard !vm.isFakeCameraActive else { return copy }
+        let vpAspect = vm.lastViewportSize.height > 1
+            ? Double(vm.lastViewportSize.width / vm.lastViewportSize.height)
+            : (9.0 / 19.5)
+        let rot = Double(vm.previewVideoRotationAngle)
+        let orient = vm.sessionController.orientation
+        func mapSubject(_ s: DetectedSubject) -> DetectedSubject {
+            let mapped = WatchPreviewCoordinateMapper.viewfinderRectToPreviewRect(
+                s.boundingBox,
+                previewRotationAngle: rot,
+                viewportAspect: vpAspect,
+                outputOrientation: orient
+            )
+            return DetectedSubject(
+                id: s.id,
+                category: s.category,
+                regionKind: s.regionKind,
+                boundingBox: mapped,
+                confidence: s.confidence,
+                label: s.label
+            )
+        }
+        copy.detectedSubjects = copy.detectedSubjects.map(mapSubject)
+        copy.activeTarget = copy.activeTarget.map(mapSubject)
+        return copy
+    }
+
     func getSubjectTrackerState() async -> SubjectTrackerState {
         await MainActor.run {
-            viewModel?.subjectTracker ?? SubjectTrackerState()
+            guard let vm = viewModel else { return SubjectTrackerState() }
+            return mapTrackerStateToPreviewSpace(vm)
         }
     }
 
@@ -5452,7 +5536,7 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
                     vm.subjectTracker.enabledCategories = parsed
                 }
             }
-            if let enabled = patch["isEnabled"]?.boolValue {
+            if let enabled = patch["isEnabled"]?.boolValue ?? patch["enabled"]?.boolValue {
                 vm.subjectTracker.isEnabled = enabled
                 vm.syncIdlePowerSavingState()
                 if !enabled {
@@ -5474,10 +5558,25 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
             if patch["clearPin"]?.boolValue == true {
                 vm.clearPinnedTrackingTarget()
             }
-            if let lx = patch["lockPointX"]?.doubleValue, let ly = patch["lockPointY"]?.doubleValue {
-                _ = vm.lockTrackedSubject(at: NormalizedPoint(x: lx, y: ly))
+            if let px = patch["pinX"]?.doubleValue ?? patch["lockPointX"]?.doubleValue,
+               let py = patch["pinY"]?.doubleValue ?? patch["lockPointY"]?.doubleValue {
+                let vfPoint: NormalizedPoint
+                if vm.isFakeCameraActive {
+                    vfPoint = NormalizedPoint(x: px, y: py)
+                } else {
+                    let vpAspect = vm.lastViewportSize.height > 1
+                        ? Double(vm.lastViewportSize.width / vm.lastViewportSize.height)
+                        : (9.0 / 19.5)
+                    vfPoint = WatchPreviewCoordinateMapper.previewPointToViewfinderPoint(
+                        NormalizedPoint(x: px, y: py),
+                        outputOrientation: vm.sessionController.orientation,
+                        previewRotationAngle: Double(vm.previewVideoRotationAngle),
+                        viewportAspect: vpAspect
+                    )
+                }
+                _ = vm.quickDoubleTapPinTarget(at: vfPoint)
             }
-            return vm.subjectTracker
+            return mapTrackerStateToPreviewSpace(vm)
         }
     }
 

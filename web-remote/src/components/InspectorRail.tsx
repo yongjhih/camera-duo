@@ -1,10 +1,5 @@
 import {
-  ArrowDownIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ArrowUpIcon,
   CameraIcon,
-  CircleDotIcon,
   CrosshairIcon,
   EyeIcon,
   FilmIcon,
@@ -44,13 +39,12 @@ import {
   CAPTURE_PROFILES,
   type CameraStatusSnapshot,
   type CinemaStatus,
-  type DockKitStatus,
+  isPhotoMediaKind,
 } from "@/lib/cameraApi"
 
 interface InspectorRailProps {
   camera: CameraStatusSnapshot
   cinema: CinemaStatus
-  dockKit: DockKitStatus
   logs: string[]
   onClearLogs: () => void
   onSendCommand: (payload: Record<string, unknown>) => void
@@ -118,7 +112,6 @@ const APP_SETTINGS_LIST: Array<{
 export function InspectorRail({
   camera,
   cinema,
-  dockKit,
   logs,
   onClearLogs,
   onSendCommand,
@@ -327,25 +320,25 @@ export function InspectorRail({
               </Button>
 
               <Button
-                variant="outline"
+                variant={isPhotoMediaKind(camera.mediaKind) ? "secondary" : "outline"}
                 size="sm"
                 className="justify-start"
+                disabled={camera.isRecording || camera.isPaused}
                 onClick={() =>
                   onSendCommand({
                     action: "controls",
-                    mediaKind:
-                      camera.mediaKind === "spatialPhoto"
-                        ? "spatialVideo"
-                        : "spatialPhoto",
+                    mediaKind: isPhotoMediaKind(camera.mediaKind)
+                      ? "spatial-video"
+                      : "spatial-photo",
                   })
                 }
               >
-                {camera.mediaKind === "spatialPhoto" ? (
+                {isPhotoMediaKind(camera.mediaKind) ? (
                   <CameraIcon data-icon="inline-start" />
                 ) : (
                   <VideoIcon data-icon="inline-start" />
                 )}
-                模式：{camera.mediaKind === "spatialPhoto" ? "照片" : "錄影"}
+                模式：{isPhotoMediaKind(camera.mediaKind) ? "照片" : "錄影"}
               </Button>
             </div>
           </TabsContent>
@@ -432,84 +425,6 @@ export function InspectorRail({
                 <EyeIcon data-icon="inline-start" />
                 AI 追蹤：{camera.subjectTrackingEnabled ? "開" : "關"}
               </Button>
-            </div>
-
-            <Separator />
-
-            {/* DockKit Gimbal D-Pad (mirrors WatchDockKitGimbalSheet!) */}
-            <div className="flex flex-col items-center gap-2.5">
-              <div className="flex w-full items-center justify-between text-xs">
-                <span className="font-medium text-foreground">DockKit 雲台微調</span>
-                <Badge variant={dockKit.isDocked || camera.isDocked ? "secondary" : "outline"}>
-                  {dockKit.isDocked
-                    ? dockKit.accessoryName || "DockKit 已連線"
-                    : camera.isDocked
-                      ? "DockKit 已連線"
-                      : "未連接雲台"}
-                </Badge>
-              </div>
-
-              <div className="grid grid-cols-3 gap-1.5">
-                <div />
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-11"
-                  onClick={() =>
-                    onSendCommand({ action: "dockkit", gimbalAction: "tilt_up" })
-                  }
-                  aria-label="雲台上仰"
-                >
-                  <ArrowUpIcon />
-                </Button>
-                <div />
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-11"
-                  onClick={() =>
-                    onSendCommand({ action: "dockkit", gimbalAction: "pan_left" })
-                  }
-                  aria-label="雲台左轉"
-                >
-                  <ArrowLeftIcon />
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  className="size-11"
-                  onClick={() =>
-                    onSendCommand({ action: "dockkit", gimbalAction: "recenter" })
-                  }
-                  aria-label="雲台回正"
-                >
-                  <CircleDotIcon />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-11"
-                  onClick={() =>
-                    onSendCommand({ action: "dockkit", gimbalAction: "pan_right" })
-                  }
-                  aria-label="雲台右轉"
-                >
-                  <ArrowRightIcon />
-                </Button>
-                <div />
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-11"
-                  onClick={() =>
-                    onSendCommand({ action: "dockkit", gimbalAction: "tilt_down" })
-                  }
-                  aria-label="雲台下俯"
-                >
-                  <ArrowDownIcon />
-                </Button>
-                <div />
-              </div>
             </div>
           </TabsContent>
 

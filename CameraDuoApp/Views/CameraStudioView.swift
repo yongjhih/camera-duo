@@ -42,17 +42,17 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
             super.init(frame: .zero)
             backgroundColor = .black
 
-            routeALayer.videoGravity = .resizeAspectFill
+            routeALayer.videoGravity = .resizeAspect
             routeALayer.session = routeAEngine.session
             layer.addSublayer(routeALayer)
             routeAEngine.attachPreviewLayer(routeALayer)
 
-            routeBWideLayer.videoGravity = .resizeAspectFill
+            routeBWideLayer.videoGravity = .resizeAspect
             routeBWideLayer.setSessionWithNoConnection(routeBEngine.session)
             routeBWideLayer.opacity = 1.0
             layer.addSublayer(routeBWideLayer)
 
-            routeBUltraWideLayer.videoGravity = .resizeAspectFill
+            routeBUltraWideLayer.videoGravity = .resizeAspect
             routeBUltraWideLayer.setSessionWithNoConnection(routeBEngine.session)
             routeBUltraWideLayer.opacity = 0.0
             layer.addSublayer(routeBUltraWideLayer)
@@ -862,44 +862,108 @@ struct CameraStudioView: View {
         }
     }
 
+    /// Computes the exact uncropped 9:16 (or 16:9) live sensor frame inside full screen bounds
+    /// so iPhone never crops the sides (matching Apple Camera's 16:9 framing + Watch/Web Remote 1:1).
+    private func liveVideoFrameRect(in containerSize: CGSize) -> CGRect {
+        guard containerSize.width > 1, containerSize.height > 1 else {
+            return CGRect(origin: .zero, size: containerSize)
+        }
+        let normAngle = ((Int(viewModel.previewVideoRotationAngle.rounded()) % 360) + 360) % 360
+        let videoAspect: CGFloat = (normAngle == 90 || normAngle == 270) ? (9.0 / 16.0) : (16.0 / 9.0)
+        let containerAspect = containerSize.width / containerSize.height
+        let drawW: CGFloat
+        let drawH: CGFloat
+        if videoAspect > containerAspect {
+            drawW = containerSize.width
+            drawH = containerSize.width / videoAspect
+        } else {
+            drawH = containerSize.height
+            drawW = containerSize.height * videoAspect
+        }
+        return CGRect(
+            x: (containerSize.width - drawW) * 0.5,
+            y: (containerSize.height - drawH) * 0.5,
+            width: drawW,
+            height: drawH
+        )
+    }
+
+    /// Apple Camera-style "View Outside the Frame" translucent framing mask:
+    /// - Video mode: crisp hairline boundary around the exact uncropped 16:9 / 9:16 recording frame.
+    /// - Photo mode: translucent dark letterbox mask outside the centered 4:3 / 3:4 photo capture area
+    ///   so the photographer still sees outside the frame while knowing the exact photo crop.
+    @ViewBuilder
+    private func captureFrameMaskOverlay(size: CGSize) -> some View {
+        let isPhoto = viewModel.viewfinderTools.mediaKind == .spatialPhoto && !viewModel.sessionController.phase.isRecordingOrPaused
+        if isPhoto {
+            // Portrait-locked 9:16 video box -> centered 3:4 photo region (width = full, height = width * 4/3)
+            let photoHeight = min(size.height, size.width * (4.0 / 3.0))
+            let barHeight = max(0, (size.height - photoHeight) * 0.5)
+            ZStack {
+                VStack(spacing: 0) {
+                    Color.black.opacity(0.54).frame(height: barHeight)
+                    Rectangle()
+                        .fill(Color.clear)
+                        .frame(height: photoHeight)
+                        .overlay(
+                            Rectangle()
+                                .stroke(Color.white.opacity(0.32), lineWidth: 0.75)
+                        )
+                    Color.black.opacity(0.54).frame(height: barHeight)
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        } else {
+            Rectangle()
+                .stroke(
+                    viewModel.sessionController.phase.isRecording
+                        ? CameraDuoTokens.tallyRed.opacity(0.42)
+                        : Color.white.opacity(0.16),
+                    lineWidth: 0.75
+                )
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
     // MARK: - Interactive Optical Viewfinder
 
     private var previewBackdrop: some View {
-        GeometryReader { geo in
+        GeometryReader { fullGeo in
+            let videoRect = liveVideoFrameRect(in: fullGeo.size)
             ZStack {
-                if let fakeImage = viewModel.fakeCameraPreviewImage, viewModel.isFakeCameraActive {
-                    fakeCameraViewfinder(image: fakeImage)
-                } else {
-                    #if targetEnvironment(simulator)
-                    LinearGradient(
-                        colors: [Color(white: 0.11), Color(white: 0.03)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .ignoresSafeArea()
-                    #else
-                    CameraSessionPreviewRepresentable(
-                        route: viewModel.activeProfile.route,
-                        routeAEngine: viewModel.routeAEngine,
-                        routeBEngine: viewModel.routeBEngine,
-                        videoRotationAngle: viewModel.previewVideoRotationAngle,
-                        useUltraWidePreview: viewModel.viewfinderTools.zoomFactor < 0.99,
-                        isPreviewHidden: viewModel.isPreviewLayerHiddenForPowerSaving
-                    )
-                    .ignoresSafeArea()
-                    #endif
-                }
+                Color.black
 
-                // Seamless 1:1 full-screen focal-length transition during camera reconfiguration:
-                // outer `GeometryReader.ignoresSafeArea()` matches `CameraSessionPreviewRepresentable().ignoresSafeArea()`
-                // at exact physical screen bounds (0pt Y-offset & 0% safe-area zoom-out mismatch!).
-                GeometryReader { fullGeo in
+                ZStack {
+                    if let fakeImage = viewModel.fakeCameraPreviewImage, viewModel.isFakeCameraActive {
+                        fakeCameraViewfinder(image: fakeImage)
+                    } else {
+                        #if targetEnvironment(simulator)
+                        LinearGradient(
+                            colors: [Color(white: 0.11), Color(white: 0.03)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        #else
+                        CameraSessionPreviewRepresentable(
+                            route: viewModel.activeProfile.route,
+                            routeAEngine: viewModel.routeAEngine,
+                            routeBEngine: viewModel.routeBEngine,
+                            videoRotationAngle: viewModel.previewVideoRotationAngle,
+                            useUltraWidePreview: viewModel.viewfinderTools.zoomFactor < 0.99,
+                            isPreviewHidden: viewModel.isPreviewLayerHiddenForPowerSaving
+                        )
+                        #endif
+                    }
+
+                    // Seamless 1:1 focal-length transition matching exact uncropped videoRect bounds
                     if let snapshot = viewModel.previewTransitionSnapshot,
                        !viewModel.isPreviewLayerHiddenForPowerSaving {
                         Image(uiImage: snapshot)
                             .resizable()
-                            .scaledToFill()
-                            .frame(width: fullGeo.size.width, height: fullGeo.size.height)
+                            .scaledToFit()
+                            .frame(width: videoRect.width, height: videoRect.height)
                             .scaleEffect(transitionFrostActive ? viewModel.previewTransitionScale : 1.0)
                             .clipped()
                             .onAppear {
@@ -917,78 +981,80 @@ struct CameraStudioView: View {
                                 insertion: .identity,
                                 removal: .opacity
                             ))
+                            .allowsHitTesting(false)
+                    }
+
+                    // Pure black OLED preview dimming scrim driven by the user's Preview Brightness seekbar
+                    if !viewModel.isPreviewLayerHiddenForPowerSaving && viewModel.viewfinderPreviewBrightness < 0.99 {
+                        Color.black
+                            .opacity(max(0.0, min(0.95, 1.0 - viewModel.viewfinderPreviewBrightness)))
+                            .allowsHitTesting(false)
+                    }
+
+                    if !viewModel.isPreviewLayerHiddenForPowerSaving {
+                        captureFrameMaskOverlay(size: videoRect.size)
+
+                        if viewModel.cinemaControls.frameGuide != .off {
+                            cinemaFrameGuideOverlay(size: videoRect.size)
+                        }
+
+                        if viewModel.viewfinderTools.showHorizonGrid {
+                            stereoGridOverlay(size: videoRect.size)
+                        }
+
+                        if viewModel.viewfinderTools.showHorizonLevel {
+                            horizonLevelOverlay(reading: viewModel.horizonLevel)
+                        }
+
+                        if !viewModel.isFakeCameraActive {
+                            SubjectTrackingBoxesOverlayView(
+                                store: viewModel.trackingOverlayStore,
+                                size: videoRect.size,
+                                language: viewModel.language,
+                                reduceMotion: reduceMotion
+                            )
+                        }
+                    }
+
+                    #if targetEnvironment(simulator)
+                    if !viewModel.isFakeCameraActive {
+                        VStack(spacing: CameraDuoTokens.Spacing.xs) {
+                            Image(systemName: "visionpro")
+                                .font(.system(size: reticleIconSize, weight: .light))
+                                .foregroundStyle(CameraDuoTokens.accent)
+                                .accessibilityHidden(true)
+
+                            Text("Dual-Camera Stereo Preview")
+                                .font(.headline)
+                                .foregroundStyle(.primary)
+
+                            Text("Wide 1× (Left) · Ultra-Wide 0.5× Rectified (Right)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+
+                            Text("\(viewModel.previewMode.displayName) · \(viewModel.activeProfile.dimensions.label) · \(viewModel.viewfinderTools.formattedEV)")
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(CameraDuoTokens.accent)
+                                .padding(.top, 2)
+                        }
+                        .padding(.horizontal, CameraDuoTokens.Spacing.lg)
+                    }
+                    #endif
+
+                    if !viewModel.isPreviewLayerHiddenForPowerSaving && (showFocusReticle || viewModel.viewfinderTools.isAEAFLocked) {
+                        focusReticleWithEVScrollbar(in: videoRect.size)
                     }
                 }
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
+                .frame(width: videoRect.width, height: videoRect.height)
+                .clipped()
+                .position(x: videoRect.midX, y: videoRect.midY)
                 .animation(
                     viewModel.previewTransitionSnapshot == nil && !reduceMotion
                         ? .easeOut(duration: 0.18)
                         : nil,
                     value: viewModel.previewTransitionSnapshot != nil
                 )
-
-                // Pure black OLED preview dimming scrim driven by the user's Preview Brightness seekbar
-                // (reduces OLED emission linearly without altering camera sensor exposure or blocking touch!).
-                if !viewModel.isPreviewLayerHiddenForPowerSaving && viewModel.viewfinderPreviewBrightness < 0.99 {
-                    Color.black
-                        .opacity(max(0.0, min(0.95, 1.0 - viewModel.viewfinderPreviewBrightness)))
-                        .ignoresSafeArea()
-                        .allowsHitTesting(false)
-                }
-
-                if !viewModel.isPreviewLayerHiddenForPowerSaving {
-                    if viewModel.cinemaControls.frameGuide != .off {
-                        cinemaFrameGuideOverlay(size: geo.size)
-                    }
-
-                    if viewModel.viewfinderTools.showHorizonGrid {
-                        stereoGridOverlay(size: geo.size)
-                    }
-
-                    if viewModel.viewfinderTools.showHorizonLevel {
-                        horizonLevelOverlay(reading: viewModel.horizonLevel)
-                    }
-
-                    if !viewModel.isFakeCameraActive {
-                        SubjectTrackingBoxesOverlayView(
-                            store: viewModel.trackingOverlayStore,
-                            size: geo.size,
-                            language: viewModel.language,
-                            reduceMotion: reduceMotion
-                        )
-                    }
-                }
-
-                #if targetEnvironment(simulator)
-                if !viewModel.isFakeCameraActive {
-                    VStack(spacing: CameraDuoTokens.Spacing.xs) {
-                        Image(systemName: "visionpro")
-                            .font(.system(size: reticleIconSize, weight: .light))
-                            .foregroundStyle(CameraDuoTokens.accent)
-                            .accessibilityHidden(true)
-
-                        Text("Dual-Camera Stereo Preview")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-
-                        Text("Wide 1× (Left) · Ultra-Wide 0.5× Rectified (Right)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-
-                        Text("\(viewModel.previewMode.displayName) · \(viewModel.activeProfile.dimensions.label) · \(viewModel.viewfinderTools.formattedEV)")
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(CameraDuoTokens.accent)
-                            .padding(.top, 2)
-                    }
-                    .padding(.horizontal, CameraDuoTokens.Spacing.lg)
-                }
-                #endif
-
-                if !viewModel.isPreviewLayerHiddenForPowerSaving && (showFocusReticle || viewModel.viewfinderTools.isAEAFLocked) {
-                    focusReticleWithEVScrollbar(in: geo.size)
-                }
             }
             .contentShape(Rectangle())
             .gesture(
@@ -1002,14 +1068,17 @@ struct CameraStudioView: View {
                                 dismissHUDTooltip()
                             }
                         }
-                        let nx = value.location.x / max(1, geo.size.width)
-                        let ny = value.location.y / max(1, geo.size.height)
+                        let nx = min(max((value.location.x - videoRect.minX) / max(1, videoRect.width), 0.0), 1.0)
+                        let ny = min(max((value.location.y - videoRect.minY) / max(1, videoRect.height), 0.0), 1.0)
                         let tapPoint = NormalizedPoint(x: nx, y: ny)
                         let resolvedTap: NormalizedPoint = {
                             if viewModel.isFakeCameraActive, let fakeImage = viewModel.fakeCameraPreviewImage {
                                 return Self.normalizedPointInFittedImage(
-                                    tapLocation: value.location,
-                                    containerSize: geo.size,
+                                    tapLocation: CGPoint(
+                                        x: value.location.x - videoRect.minX,
+                                        y: value.location.y - videoRect.minY
+                                    ),
+                                    containerSize: videoRect.size,
                                     imageSize: fakeImage.size
                                 )
                             }
@@ -1151,14 +1220,16 @@ struct CameraStudioView: View {
                     }
             )
             .onAppear {
-                viewportSize = geo.size
-                viewModel.updateViewportSize(geo.size)
+                viewportSize = videoRect.size
+                viewModel.updateViewportSize(videoRect.size)
             }
-            .onChange(of: geo.size) { _, newSize in
-                viewportSize = newSize
-                viewModel.updateViewportSize(newSize)
+            .onChange(of: fullGeo.size) { _, newFullSize in
+                let nextVideoRect = liveVideoFrameRect(in: newFullSize)
+                viewportSize = nextVideoRect.size
+                viewModel.updateViewportSize(nextVideoRect.size)
             }
         }
+        .ignoresSafeArea()
     }
 
     private func scheduleFocusReticleAutoHide() {
