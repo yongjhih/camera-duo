@@ -12,9 +12,64 @@ struct WatchRemoteView: View {
     @State private var showGimbalSheet = false
     @State private var tapReticlePoint: CGPoint?
     @State private var reticleHideTask: Task<Void, Never>?
+    @State private var dragZoomStartFactor: Double?
+    @State private var gestureZoomHUD: Double?
+    @State private var zoomHUDHideTask: Task<Void, Never>?
+    @State private var lastDragZoomSentAt: TimeInterval = 0
+    @State private var lastZoomDetentStop: Double?
 
     private var minZoom: Double {
         client.status.supportsUltraWideZoom ? 0.5 : 1.0
+    }
+
+    private func showTransientZoomHUD(_ zoom: Double) {
+        gestureZoomHUD = zoom
+        zoomHUDHideTask?.cancel()
+        zoomHUDHideTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            guard !Task.isCancelled else { return }
+            gestureZoomHUD = nil
+        }
+    }
+
+    private func formatZoomValue(_ zoom: Double) -> String {
+        if abs(zoom - 0.5) < 0.05 { return ".5×" }
+        if abs(zoom - zoom.rounded()) < 0.05 { return "\(Int(zoom.rounded()))×" }
+        return String(format: "%.1f×", zoom)
+    }
+
+    private func cycleQuickZoomStop() {
+        guard client.status.supportsManualZoom, client.isPhoneReachable else { return }
+        let stops: [Double] = client.status.supportsUltraWideZoom ? [0.5, 1.0, 2.0, 3.0] : [1.0, 2.0, 3.0]
+        let current = client.status.zoomFactor
+        let next = stops.first(where: { $0 > current + 0.12 }) ?? stops[0]
+        client.crownZoom = next
+        showTransientZoomHUD(next)
+        client.send(.setZoomFactor(next), haptic: .click)
+    }
+
+    private func applyGestureZoom(_ rawZoom: Double, forceSend: Bool = false) {
+        guard client.status.supportsManualZoom, client.isPhoneReachable else { return }
+        let clamped = (min(max(rawZoom, minZoom), 10.0) * 10.0).rounded() / 10.0
+        client.crownZoom = clamped
+        showTransientZoomHUD(clamped)
+
+        // Subtle haptic tick when crossing optical preset stops (.5× / 1× / 2× / 3×)
+        let stops: [Double] = [0.5, 1.0, 2.0, 3.0]
+        if let hit = stops.first(where: { abs(clamped - $0) < 0.06 }) {
+            if lastZoomDetentStop != hit {
+                lastZoomDetentStop = hit
+                WKInterfaceDevice.current().play(.click)
+            }
+        } else {
+            lastZoomDetentStop = nil
+        }
+
+        let now = Date().timeIntervalSinceReferenceDate
+        if forceSend || (now - lastDragZoomSentAt >= 0.09) {
+            lastDragZoomSentAt = now
+            client.send(.setZoomFactor(clamped), haptic: nil)
+        }
     }
 
     /// Computes the exact drawn frame of an `.scaledToFit()` `UIImage` inside `containerSize`
@@ -105,6 +160,33 @@ struct WatchRemoteView: View {
                     }
                 }
                 .contentShape(Rectangle())
+                .onLongPressGesture(minimumDuration: 0.35) {
+                    WKInterfaceDevice.current().play(.click)
+                    showGimbalSheet = true
+                }
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 14)
+                        .onChanged { value in
+                            guard client.status.supportsManualZoom, client.isPhoneReachable else { return }
+                            let dx = value.translation.width
+                            let dy = value.translation.height
+                            // Engage vertical drag-to-zoom (drag UP = zoom IN, drag DOWN = zoom OUT)
+                            if dragZoomStartFactor == nil {
+                                guard abs(dy) > abs(dx) * 1.2 else { return }
+                                dragZoomStartFactor = max(minZoom, client.status.zoomFactor)
+                            }
+                            guard let startZoom = dragZoomStartFactor else { return }
+                            // Exponential zoom feel: ~75pt vertical swipe = 2× change (matches iPhone/Webapp smoothness)
+                            let factor = pow(2.0, Double(-dy) / 75.0)
+                            applyGestureZoom(startZoom * factor, forceSend: false)
+                        }
+                        .onEnded { value in
+                            guard let startZoom = dragZoomStartFactor else { return }
+                            dragZoomStartFactor = nil
+                            let factor = pow(2.0, Double(-value.translation.height) / 75.0)
+                            applyGestureZoom(startZoom * factor, forceSend: true)
+                        }
+                )
                 .gesture(
                     SpatialTapGesture()
                         .onEnded { value in
@@ -130,6 +212,19 @@ struct WatchRemoteView: View {
                 )
             }
             .ignoresSafeArea()
+
+            // Live Zoom HUD pill while dragging or spinning Digital Crown
+            if let liveZ = gestureZoomHUD {
+                Text(formatZoomValue(liveZ))
+                    .font(.system(size: 16, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(.yellow)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Color.black.opacity(0.76), in: Capsule())
+                    .overlay(Capsule().stroke(Color.yellow.opacity(0.55), lineWidth: 1))
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
 
             // Countdown overlay
             if let cd = client.status.activeCountdownSeconds {
@@ -164,7 +259,10 @@ struct WatchRemoteView: View {
             isHapticFeedbackEnabled: true
         )
         .onChange(of: client.crownZoom) { _, newVal in
-            client.handleCrownZoomChange(newVal)
+            if dragZoomStartFactor == nil {
+                showTransientZoomHUD(newVal)
+                client.handleCrownZoomChange(newVal)
+            }
         }
         .sheet(isPresented: $showOptionsSheet) {
             WatchRemoteOptionsSheet(openGimbal: {
@@ -213,7 +311,7 @@ struct WatchRemoteView: View {
             client.send(.clearTrackingTarget, haptic: .click)
         } label: {
             HStack(spacing: 5) {
-                Image(systemName: client.status.isDockKitConnected ? "gimbal" : "scope")
+                Image(systemName: client.status.isDockKitConnected ? "dot.scope" : "scope")
                     .font(.system(size: 10, weight: .bold))
                 Text(pinned ? (client.status.trackedTargetLabel ?? "跟隨中") : "AI 追蹤中")
                     .font(.system(size: 11, weight: .bold, design: .rounded))
@@ -289,26 +387,6 @@ struct WatchRemoteView: View {
 
             Spacer(minLength: 2)
 
-            if client.status.isDockKitConnected {
-                Button {
-                    showGimbalSheet = true
-                } label: {
-                    HStack(spacing: 3) {
-                        Image(systemName: "gimbal")
-                            .font(.system(size: 9, weight: .bold))
-                        Text("搖桿")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
-                    }
-                    .foregroundStyle(.cyan)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Color.black.opacity(0.72), in: Capsule())
-                    .overlay(Capsule().stroke(Color.cyan.opacity(0.65), lineWidth: 0.9))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("開啟雲台蘑菇頭搖桿")
-            }
-
             if !client.status.supportsManualZoom {
                 HStack(spacing: 2) {
                     Image(systemName: "visionpro.fill")
@@ -324,17 +402,19 @@ struct WatchRemoteView: View {
                 .overlay(Capsule().stroke(Color.cyan.opacity(0.55), lineWidth: 0.8))
             } else {
                 Button {
-                    showOptionsSheet = true
+                    cycleQuickZoomStop()
                 } label: {
                     Text(client.status.formattedZoom)
                         .font(.system(size: 10, weight: .bold, design: .rounded).monospacedDigit())
                         .foregroundStyle(.yellow)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 3)
-                        .background(Color.black.opacity(0.62), in: Capsule())
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.black.opacity(0.68), in: Capsule())
+                        .overlay(Capsule().stroke(Color.yellow.opacity(0.45), lineWidth: 0.8))
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Zoom and options")
+                .accessibilityLabel("切換焦段變焦")
             }
         }
     }
@@ -430,42 +510,47 @@ struct WatchRemoteView: View {
             .disabled(!client.isPhoneReachable && !active)
             .accessibilityLabel(active ? "Stop recording" : (isPhoto ? "Capture photo" : "Start recording"))
 
-            // Right: Still Spatial Photo while recording/paused, else Direct 蘑菇頭 Gimbal Joystick (when docked) or Options
-            if active {
+            // Right: Prominent 44×44pt 蘑菇頭 Joystick button whenever DockKit is connected (idle OR recording!),
+            // else Still Photo (recording) or Options (idle).
+            if client.status.isDockKitConnected {
+                Button {
+                    WKInterfaceDevice.current().play(.click)
+                    showGimbalSheet = true
+                } label: {
+                    Image(systemName: "dpad.fill")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(.cyan)
+                        .frame(width: 44, height: 44)
+                        .background(Color.cyan.opacity(0.22), in: Circle())
+                        .overlay(Circle().stroke(Color.cyan.opacity(0.85), lineWidth: 1.5))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("開啟 DockKit 雲台蘑菇頭搖桿")
+            } else if active {
                 Button {
                     client.send(.captureStillDuringRecording, haptic: .success)
                 } label: {
                     Circle()
                         .fill(Color.white)
                         .frame(width: 26, height: 26)
-                        .frame(width: 34, height: 34)
+                        .frame(width: 40, height: 40)
                         .background(Color.black.opacity(0.68), in: Circle())
                         .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Capture photo while recording")
-            } else if client.status.isDockKitConnected {
-                Button {
-                    showGimbalSheet = true
-                } label: {
-                    Image(systemName: "gimbal")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(.cyan)
-                        .frame(width: 34, height: 34)
-                        .background(Color.black.opacity(0.72), in: Circle())
-                        .overlay(Circle().stroke(Color.cyan.opacity(0.65), lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("開啟 DockKit 雲台蘑菇頭搖桿")
             } else {
                 Button {
                     showOptionsSheet = true
                 } label: {
                     Image(systemName: "ellipsis")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(.white)
-                        .frame(width: 34, height: 34)
+                        .frame(width: 40, height: 40)
                         .background(Color.black.opacity(0.68), in: Circle())
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Remote camera options")
@@ -515,8 +600,8 @@ private struct WatchDockKitGimbalSheet: View {
 
             VStack(spacing: 6) {
                 HStack(spacing: 4) {
-                    Image(systemName: "gimbal")
-                        .font(.system(size: 10, weight: .bold))
+                    Image(systemName: "dpad.fill")
+                        .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(client.status.isDockKitConnected ? .cyan : .secondary)
                     Text(liveVelocityText)
                         .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
@@ -733,8 +818,8 @@ private struct WatchRemoteOptionsSheet: View {
             Section("DockKit & Tracking") {
                 Button(action: openGimbal) {
                     Label(
-                        client.status.isDockKitConnected ? "Gimbal Control (Connected)" : "Gimbal Control",
-                        systemImage: "gimbal"
+                        client.status.isDockKitConnected ? "雲台蘑菇頭搖桿（已連線）" : "雲台蘑菇頭搖桿",
+                        systemImage: "dpad.fill"
                     )
                     .foregroundStyle(client.status.isDockKitConnected ? .cyan : .primary)
                 }
