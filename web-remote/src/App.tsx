@@ -75,6 +75,7 @@ export function App() {
 
   const recStartMsRef = React.useRef<number | null>(null)
   const previewObjUrlRef = React.useRef<string | null>(null)
+  const gimbalInFlightRef = React.useRef<AbortController | null>(null)
   const tokenRef = React.useRef("")
   const baseUrlRef = React.useRef("")
 
@@ -277,6 +278,58 @@ export function App() {
     })
     appendLog("已切換至互動模擬器模式")
   }, [appendLog])
+
+  // Dedicated low-latency gimbal velocity sender: never blocks on pollStatus(),
+  // drops stale in-flight drag ticks, and always delivers the final (0, 0) stop command!
+  const sendGimbalVelocity = React.useCallback(
+    async (yawSpeedRadPerSec: number, pitchSpeedRadPerSec: number) => {
+      const isStop =
+        Math.abs(yawSpeedRadPerSec) < 0.005 &&
+        Math.abs(pitchSpeedRadPerSec) < 0.005
+      if (demoMode) {
+        if (isStop) appendLog("[Demo] DockKit 雲台停止")
+        return
+      }
+      if (!connected) return
+      if (!isStop && gimbalInFlightRef.current) {
+        // Drop intermediate tick while previous tick is still in flight so queue never backs up
+        return
+      }
+      if (isStop && gimbalInFlightRef.current) {
+        gimbalInFlightRef.current.abort()
+        gimbalInFlightRef.current = null
+      }
+      const ctrl = new AbortController()
+      gimbalInFlightRef.current = ctrl
+      try {
+        await apiFetch("/api/v1/command", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "dockkit",
+            gimbalAction: "velocity",
+            yawSpeedRadPerSec,
+            pitchSpeedRadPerSec,
+          }),
+          signal: ctrl.signal,
+        })
+      } catch (err) {
+        if ((err as { name?: string })?.name !== "AbortError") {
+          const msg = err instanceof Error ? err.message : String(err)
+          if (msg.includes("401") || msg.includes("403")) {
+            setBanner({
+              text: "尚未授權雲台控制：請於 iPhone 核准 Face ID / Touch ID 彈窗，或按上方「請求授權」。",
+            })
+          }
+        }
+      } finally {
+        if (gimbalInFlightRef.current === ctrl) {
+          gimbalInFlightRef.current = null
+        }
+      }
+    },
+    [apiFetch, appendLog, connected, demoMode]
+  )
 
   const sendCommand = React.useCallback(
     async (payload: Record<string, unknown>) => {
@@ -688,14 +741,7 @@ export function App() {
               <GimbalJoystick
                 dockKit={status.dockKit}
                 isDocked={c.isDocked}
-                onVelocity={(yawSpeedRadPerSec, pitchSpeedRadPerSec) =>
-                  sendCommand({
-                    action: "dockkit",
-                    gimbalAction: "velocity",
-                    yawSpeedRadPerSec,
-                    pitchSpeedRadPerSec,
-                  })
-                }
+                onVelocity={sendGimbalVelocity}
                 onRecenter={() =>
                   sendCommand({ action: "dockkit", gimbalAction: "recenter" })
                 }

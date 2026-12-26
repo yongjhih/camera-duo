@@ -3286,6 +3286,10 @@ public final class SpatialCameraViewModel: ObservableObject {
                 await self.dockKitController.stopVelocityImmediately()
                 return
             }
+            // Manual joystick takes priority over pinned AI follow so motors don't fight each other
+            if self.subjectTracker.isUserPinned {
+                self.clearPinnedTrackingTarget()
+            }
             await self.dockKitController.setVelocity(yaw: yawSpeed, pitch: pitchSpeed)
             try? await Task.sleep(nanoseconds: UInt64(max(0.08, durationSeconds) * 1_000_000_000))
             guard !Task.isCancelled else { return }
@@ -5429,6 +5433,11 @@ final class ViewModelMCPBridge: CameraDuoMCPActionHandler, @unchecked Sendable {
         case "velocity":
             let yaw = arguments["yawSpeedRadPerSec"]?.doubleValue ?? 0
             let pitch = arguments["pitchSpeedRadPerSec"]?.doubleValue ?? 0
+            await MainActor.run {
+                if (abs(yaw) > 0.005 || abs(pitch) > 0.005), vm.subjectTracker.isUserPinned {
+                    vm.clearPinnedTrackingTarget()
+                }
+            }
             await vm.dockKitController.setVelocity(yaw: yaw, pitch: pitch)
         default:
             throw CameraDuoMCPError.invalidParameter("Unsupported DockKit gimbal action: \(action)")

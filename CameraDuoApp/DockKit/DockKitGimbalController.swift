@@ -256,29 +256,39 @@ public final class DockKitGimbalController {
 
     public func setVelocity(yaw: Double, pitch: Double) async {
         let clamped = state.clampedVelocity(yaw: yaw, pitch: pitch)
+        let isNonZero = abs(clamped.yaw) > 0.001 || abs(clamped.pitch) > 0.001
         state.lastHardwareEvent = String(format: "Velocity yaw %.2f, pitch %.2f rad/s", clamped.yaw, clamped.pitch)
         velocityWatchdogTask?.cancel()
         velocityWatchdogTask = nil
         #if canImport(DockKit)
-        if let accessory, !DockAccessoryManager.shared.isSystemTrackingEnabled {
-            // DockKit coordinate system is front-screen facing:
-            // For the BACK camera (looking away from screen):
-            // - Tilting BACK camera UP tips top of phone FORWARD -> NEGATIVE DockKit X (`-pitch`)
-            // - Panning BACK camera RIGHT spins clockwise from above -> NEGATIVE DockKit Y (`-yaw`)
-            let dockPitch = -clamped.pitch
-            let dockYaw = -clamped.yaw
-            lastCommandedDockPitchRad = dockPitch
-            lastCommandedDockYawRad = dockYaw
-            lastCommandedVelocityAt = Date().timeIntervalSinceReferenceDate
-            try? await accessory.setAngularVelocity(Vector3D(x: dockPitch, y: dockYaw, z: 0))
+        if let accessory {
+            // Apple DockKit ignores `setAngularVelocity` while built-in `isSystemTrackingEnabled` is true!
+            // Automatically hand motor control over to custom velocity mode on manual joystick input.
+            if isNonZero && DockAccessoryManager.shared.isSystemTrackingEnabled {
+                try? await DockAccessoryManager.shared.setSystemTrackingEnabled(false)
+                state.trackingMode = .customStereoTracking
+                applyStereoSafeLimitsOnHardware()
+            }
+            if !DockAccessoryManager.shared.isSystemTrackingEnabled {
+                // DockKit coordinate system is front-screen facing:
+                // For the BACK camera (looking away from screen):
+                // - Tilting BACK camera UP tips top of phone FORWARD -> NEGATIVE DockKit X (`-pitch`)
+                // - Panning BACK camera RIGHT spins clockwise from above -> NEGATIVE DockKit Y (`-yaw`)
+                let dockPitch = -clamped.pitch
+                let dockYaw = -clamped.yaw
+                lastCommandedDockPitchRad = dockPitch
+                lastCommandedDockYawRad = dockYaw
+                lastCommandedVelocityAt = Date().timeIntervalSinceReferenceDate
+                try? await accessory.setAngularVelocity(Vector3D(x: dockPitch, y: dockYaw, z: 0))
 
-            // 280ms deadman safety watchdog: if tracking pauses or target leaves frame,
-            // auto-zero motor velocity so the gimbal can NEVER run away to the ceiling/floor!
-            if abs(clamped.yaw) > 0.001 || abs(clamped.pitch) > 0.001 {
-                velocityWatchdogTask = Task { [weak self] in
-                    try? await Task.sleep(nanoseconds: 280_000_000)
-                    guard !Task.isCancelled else { return }
-                    await self?.stopVelocityImmediately()
+                // 380ms deadman safety watchdog: if joystick stream stops or disconnects,
+                // auto-zero motor velocity so the gimbal can NEVER run away!
+                if isNonZero {
+                    velocityWatchdogTask = Task { [weak self] in
+                        try? await Task.sleep(nanoseconds: 380_000_000)
+                        guard !Task.isCancelled else { return }
+                        await self?.stopVelocityImmediately()
+                    }
                 }
             }
         }
