@@ -1138,7 +1138,7 @@ struct CameraStudioView: View {
                         let nextZoom = start * Double(scale)
                         viewModel.setZoomFactor(nextZoom, animated: false)
                         let current = viewModel.viewfinderTools.zoomFactor
-                        for mark in [0.5, 1.0, 2.0, 3.0] {
+                        for mark in [0.5, 1.0, 2.0, 3.0, 5.0, 10.0] {
                             if abs(current - mark) < 0.05 && abs(lastZoomHapticMark - mark) >= 0.05 {
                                 UISelectionFeedbackGenerator().selectionChanged()
                                 lastZoomHapticMark = mark
@@ -2667,7 +2667,8 @@ struct CameraStudioView: View {
         accessibilityText: String,
         onAccessibilityActivate: @escaping () -> Void
     ) -> some View {
-        let fontSize: CGFloat = 11.5 + highlightProximity * 1.2
+        let baseSize: CGFloat = label.count >= 4 ? 10.2 : 11.5
+        let fontSize: CGFloat = baseSize + highlightProximity * (label.count >= 4 ? 0.8 : 1.2)
         let textColor: Color = highlightProximity > 0.5 ? .yellow : Color.white.opacity(0.90)
 
         return ZStack {

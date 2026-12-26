@@ -76,6 +76,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
 
     public private(set) var negotiatedPixelFormat: OSType = kCVPixelFormatType_32BGRA
     public private(set) var activeDimensions: VideoDimensions = VideoDimensions(width: 1920, height: 1080)
+    public private(set) var maxUserZoomFactor: Double = ViewfinderToolsState.zoomRange.upperBound
     public private(set) var lastRuntimeError: String?
     public private(set) var wideFramesReceived: Int = 0
     public private(set) var ultraWideFramesReceived: Int = 0
@@ -940,7 +941,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                     } else {
                         rawTarget = CGFloat(zoomFactor)
                     }
-                    let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, 3.0)
+                    let maxAllowed = min(device.activeFormat.videoMaxZoomFactor, CGFloat(ViewfinderToolsState.zoomRange.upperBound))
                     let targetZoom = max(1.0, min(rawTarget, maxAllowed))
                     if abs(device.videoZoomFactor - targetZoom) > 0.005 {
                         if device.isRampingVideoZoom {
@@ -1088,7 +1089,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                 guard let self else { return }
                 let devices = self.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.filter { $0.hasMediaType(.video) }
                 for device in devices {
-                    let target = max(1.0, min(CGFloat(restoreZoom), min(device.activeFormat.videoMaxZoomFactor, 3.0)))
+                    let target = max(1.0, min(CGFloat(restoreZoom), min(device.activeFormat.videoMaxZoomFactor, CGFloat(ViewfinderToolsState.zoomRange.upperBound))))
                     guard abs(device.videoZoomFactor - target) > 0.005 else { continue }
                     do {
                         try device.lockForConfiguration()
@@ -1139,6 +1140,7 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             try applyFormat(uwFormat, to: ultraWideCamera, fps: fps, preferHDR10: wantHDR)
 
             if session.hardwareCost <= 1.0 && session.systemPressureCost <= 1.0 {
+                self.maxUserZoomFactor = max(3.0, min(Double(wideCamera.activeFormat.videoMaxZoomFactor), ViewfinderToolsState.zoomRange.upperBound))
                 return dims
             }
         }

@@ -196,7 +196,9 @@ public struct ViewfinderToolsState: Equatable, Codable, Sendable {
 
     public static let evRange: ClosedRange<Double> = -2.0...2.0
     public static let lensPositionRange: ClosedRange<Double> = 0.0...1.0
-    public static let zoomRange: ClosedRange<Double> = 0.5...3.0
+    /// Quick-tap presets stay compact at `.5 / 1 / 2 / 3`, while pinch-to-zoom continues smoothly up to `10×`
+    /// (clamped per-device to real hardware `videoMaxZoomFactor`, matching Apple Native Camera!).
+    public static let zoomRange: ClosedRange<Double> = 0.5...10.0
 
     public init(
         mediaKind: CaptureMediaKind = .spatialVideo,

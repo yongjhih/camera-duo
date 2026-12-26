@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Camera Duo | Apple 原廠手感 × Blackmagic 電影控制的 iOS 空間影片工作室</title>
-  <meta name="description" content="開源 SwiftUI iOS 空間影片與空間照片工作室：1:1 原廠 iOS 26 相機手感、直拿 2D / 橫拿 3D 自動切換、.5/1/2/3 零卡頓多焦段、Blackmagic Cinema 電影控制（180° 快門 / ISO / Kelvin / Apple Log）、4K 30fps / 1080p 60fps 10-bit HLG MV-HEVC 與 DockKit / AI MCP。" />
+  <meta name="description" content="開源 SwiftUI iOS 空間影片與空間照片工作室：1:1 原廠 iOS 26 相機手感、直拿 2D / 橫拿 1× 3D 自動切換、.5/1/2/3 與捏合最高 10× 變焦、Always-On OLED 5 分鐘漸暗＋鎖定暗屏、2 秒分段防滑掉存檔、Blackmagic CINE、DockKit 與 20 工具 MCP（支援 Gemini / Claude / LiteLLM）。" />
   <style>
     :root {
       color-scheme: light dark;
@@ -485,7 +485,7 @@
           <h1 id="hero-title">讓 Apple 空間影片真正支援「電影級跟焦與跟隨測光」</h1>
           <p class="lead">
             Camera Duo 的核心目標，是補齊 Apple 原廠空間錄影缺少的<strong>「雙擊任意目標電影級跟焦＋即時跟隨測光」</strong>（Apple 原生 <code>CNObjectTracker</code> + <code>ViTTrack</code> 3.5ms 混合追蹤＋DockKit 雲台連動）。
-            <strong>未接雲台時預設 100% 維持 Apple 原廠空間防抖與防暈初衷</strong>（Route A <code>1080p 30fps SDR</code> 原生雙鏡同步防抖，僅加上電影級跟焦測光）；<strong>接上 DockKit 穩定器才自動解放 <code>4K 30fps 10-bit HLG HDR</code></strong>（若靜止超過 4 秒也提供一鍵切換 4K HDR 建議），同時保留 1:1 原廠 iOS 26 相機手感、暫停續錄、錄中拍空間照、Blackmagic CINE、Apple Watch 遙控與 18 工具 MCP。
+            <strong>未接雲台時預設 100% 維持 Apple 原廠空間防抖與防暈初衷</strong>（Route A <code>1080p 30fps SDR</code> 原生雙鏡同步防抖＋原生雙鏡 3D 空間照片）；<strong>接上 DockKit 穩定器才自動解放 <code>4K 30fps 10-bit HLG HDR</code></strong>。全機具備 <strong>Always-On OLED 5 分鐘漸暗與鎖定暗屏</strong>、<strong>2 秒分段防滑掉不遺失存檔</strong>、<strong>紅色僅限錄影中極簡快門</strong>、<strong>0.5×–10× 捏合變焦</strong>、暫停續錄、Blackmagic CINE、Apple Watch 遙控與 <strong>20 工具 MCP（Gemini / Claude / LiteLLM + Face ID / Touch ID 解鎖）</strong>。
           </p>
           <div class="actions">
             <a class="btn primary" href="sidestore://source?url=https://yongjhih.github.io/camera-duo/source.json">加入 SideStore 一鍵安裝</a>
@@ -588,20 +588,24 @@
 
       <div class="feature-split">
         <div class="feature-item">
-          <h3>原廠 iOS 26 相機 1:1 手感＋全實體快門（音量鍵／藍牙／雲台／AirPods）</h3>
-          <p>觀景窗左右滑動即可切換模式，直拿自動拍 2D、轉橫時實心 Vision Pro 圖示漸亮進入 3D。實體快門（音量鍵、藍牙遙控器、Camera Control、AirPods、Flow 3 Pro）支援錄影中<strong>單擊暫停／續錄、雙擊錄中拍照不中斷、長按 1 秒停止存檔</strong>與防連發誤觸保護。</p>
+          <h3>極簡滿版觀景窗＋紅色僅限錄影中＋快門 3D 整合</h3>
+          <p>移除多餘底部 TabBar 與頂部空間按鈕，長按任一圖示即顯示 Tooltip 說明。<strong>快門待機為純白（橫向 1× 空間 3D 就緒時外框亮青色並顯示 <code>visionpro.fill</code>）、暫停為黃框白方塊、僅在實際錄影中才亮起純紅</strong>（去除波紋動畫更省電）。空間錄影中焦段槽保留 <code>visionpro.fill 1×</code> 鎖定徽章；實體快門支援音量鍵／藍牙／雲台／AirPods。</p>
         </div>
         <div class="feature-item">
-          <h3>三層常駐獨立預覽：.5 / 1 / 2 / 3 零卡頓變焦＋銳利鎖焦</h3>
-          <p>以三組常駐 <code>AVCaptureVideoPreviewLayer</code> 分離 Wide 與 Ultra-Wide 預覽，切換 <code>.5 · 1 · 2 · 3</code> 與雙指捏合／單指拖曳變焦僅切換 <code>isHidden</code>，徹底杜絕多鏡重建當機。鎖焦直接凍結於當下清晰焦距，絕不跳糊。</p>
+          <h3>橫向 2D 自由變焦＋捏合最高 10×＋三層常駐零卡頓預覽</h3>
+          <p>快速按鈕精簡呈現 <code>.5 · 1 · 2 · 3</code>，雙指捏合可繼續放大至最高 <code>10×</code>（依當下格式硬體 <code>videoMaxZoomFactor</code> 精準對齊）。橫向在 <code>1×</code> 拍 3D 空間、縮放至其他倍率自動切為 2D；以 2D 開始錄影時（例如 <code>2×</code>）整段鎖存 2D 模式，焦段指示器全程常駐且可順暢縮回 <code>.5×</code>，直橫旋轉與切換焦段皆零黑屏、零頓挫。</p>
+        </div>
+        <div class="feature-item">
+          <h3>Always-On OLED 5 分鐘漸暗＋鎖定暗屏＋獨立亮度鎖</h3>
+          <p>待機／錄影自動或一鍵進入純黑 <code>#000000</code> LTPO 1Hz Always-On（保留秒數與主要控制鍵，橫直向計時器與提示零重疊），亮度採 <strong>5 分鐘漸進 Backoff（42% → 28% → 14% → 3%）</strong>兼顧戶外可視與長錄省電；支援<strong>防誤觸鎖定暗屏</strong>（同位橫向滑動 82% 解鎖）、邊緣觀景窗亮度滑桿獨立鎖定，並將輕敲喚醒改為預設關閉以將黑屏 IMU 由 100Hz 降至 4Hz 省電。</p>
+        </div>
+        <div class="feature-item">
+          <h3>錄影絕不遺失三重防線（旋轉／暗屏／背景／上滑關閉）</h3>
+          <p>Route A 與 Route B 全面啟用 <strong>2 秒 QuickTime 分段寫入（<code>movieFragmentInterval = 2s</code>）</strong>，就算錄影途中被系統強殺或沒電，已寫入片段仍完整可播。監聽背景化、來電中斷與 <code>willTerminate</code> 立即於 <code>UIBackgroundTask</code> 內封裝並送相簿；若上滑過快來不及匯入，下次開啟 App 自動偵測並補存至 Apple 照片，且檔名含 UUID 絕不覆寫。</p>
         </div>
         <div class="feature-item">
           <h3>Blackmagic Camera 級電影控制（收於 CINE 面板零雜訊）</h3>
           <p>點開 <code>[:::] → CINE</code> 即可調整雙鏡同步 <code>180° / 90° / 270° / 360°</code> 快門角度、手動 ISO（50–3200）、Kelvin 色溫鎖定、<code>Apple Log</code> 色彩空間、<code>2.39:1</code> 電影幅面框線，以及可選的頂部電影資訊條與即時立體聲 dB 音訊表。</p>
-        </div>
-        <div class="feature-item">
-          <h3>4K 30fps 主動降溫策略＋切分頁自動關閉雙鏡頭省電</h3>
-          <p>錄影 12 秒自動漸暗 OLED、雲台／鎖焦／微熱自動停用雙鏡 EIS、Fair 溫度優先平滑降碼率保住 4K HDR、暫停 4 秒漸暗觀景窗休眠（續錄不斷流）；切至圖庫／AI／設定分頁或退至背景立即停用雙鏡頭與加速度計零耗電。</p>
         </div>
         <div class="feature-item">
           <h3>跨裝置預留：折疊機 iPhone Duo / Fold、iPad 與觸控 MacBook</h3>
@@ -609,19 +613,19 @@
         </div>
         <div class="feature-item">
           <h3>Apple Watch 原生遙控＋即時取景預覽</h3>
-          <p>內嵌原生 <code>CameraDuoWatch.app</code>（watchOS 10+）：透過 <code>WatchConnectivity</code> 串流節能即時 JPEG 預覽（待機 4 FPS／錄影 1.5 FPS、未連線零耗能），支援數位錶冠變焦（<code>0.5×–3.0×</code>）、3 秒倒數、暫停／續錄、錄影中拍照與 HDR／鎖焦控制。</p>
+          <p>內嵌原生 <code>CameraDuoWatch.app</code>（watchOS 10+）：透過 <code>WatchConnectivity</code> 串流節能即時 JPEG 預覽（待機 4 FPS／錄影 1.5 FPS、未連線零耗能），同步套用「僅錄影中亮紅」快門規則，支援數位錶冠變焦、3 秒倒數、暫停／續錄、錄影中拍照與 HDR／鎖焦控制。</p>
         </div>
         <div class="feature-item">
           <h3>Apple 原廠電影級追蹤（<code>CNObjectTracker</code> + <code>ViTTrack</code> 3.5ms）× DockKit</h3>
           <p>雙擊任一目標即鎖定、單擊取消對焦：主引擎直驅 Apple 原生 <code>Cinematic.CNObjectTracker</code>（原生 Z 軸遠近縮放、背景誤吸率 0%），遮擋出框瞬間 <code>0ms</code> 雲台煞車並凍結對焦（1.25s 防背景拉風箱），由不可變第一幀 <code>ViTTrack</code> 在背景無縫接回；空間 3D 下自動套用 <code>95°/s²</code> S-curve 阻尼消除雙鏡果凍錯位。</p>
         </div>
         <div class="feature-item">
-          <h3>手機 AI 輕鬆接入：REST API + 18 工具 MCP + <code>cameraduo://</code></h3>
-          <p>手機上的 AI App、Apple 捷徑（Shortcuts）或 Siri 可透過 <code>GET /api/v1/status</code>、<code>GET /api/v1/preview.jpg</code>、<code>GET /api/v1/tracker</code>、<code>POST /api/v1/command</code>、18 工具 MCP JSON-RPC 或 <code>cameraduo://capture?action=photo&amp;track=face,ball</code> 一鍵控制拍攝。</p>
+          <h3>AI 遠端控制：20 工具 MCP + Passkey 解鎖 + Gemini / Claude / LiteLLM</h3>
+          <p>預設開啟本機 MCP 服務（<code>POST /mcp</code>＋純靜態 <code>GET /mcp.html</code> 與 <code>GET /api/v1/*</code>），外部 Client 呼叫 <code>request_write_unlock</code> 直接誘發 iPhone Face ID / Touch ID 授權寫入（免手抄 Token，設定頁 Token 預設遮罩並需生物辨識顯示）。內建 AI Copilot 支援離線 MCP、<strong>Gemini、Claude、LiteLLM 與 OpenAI</strong>，可讀取亮度／方向／焦段／測光狀態並調整全部 App 設定。</p>
         </div>
         <div class="feature-item">
           <h3>FakeCamera 模擬抖動＋真實 Vision / 10-bit Metal 全自動 E2E</h3>
-          <p>內建確定性 <code>FakeCameraCaptureEngine</code>，同時支援 <strong>5 階段對抗玩偶追蹤壓力測試</strong>、<strong>實拍影片重播</strong>與<strong>模擬手持走路／靜止腳架陀螺儀抖動</strong>，在 iOS Simulator 即可驗證 10-bit HLG HDR Metal 雙眼防抖像素降幅、StereoPair HEIC、暫停續錄與 83 項單元測試全綠。</p>
+          <p>內建確定性 <code>FakeCameraCaptureEngine</code>，通過 <strong>93 項 SwiftPM 核心單元測試 + 18 項 App 整合測試 + 10 項 XCUITest E2E</strong>，涵蓋 5 階段對抗玩偶追蹤、10-bit HLG HDR Metal 防抖、Route A 雙鏡立體校正空間照片、旋轉→暗屏→上鎖→上滑終止真實 <code>.mov</code> 存檔壓力測試，以及直／橫向 AOD 零重疊驗證。</p>
         </div>
       </div>
     </section>
@@ -804,10 +808,10 @@
               <td>單元與 E2E 驗證 Cinema 控制與雙鏡頭同步鎖定通過</td>
             </tr>
             <tr class="highlight-row">
-              <td><strong>暫停續錄、直立拍攝與多焦段變焦</strong></td>
-              <td>空間模式直拿無法錄製；暫停中不支援拍照</td>
-              <td><strong>直拿自動拍 2D、橫拿自動拍 3D；.5/1/2/3 多焦段零卡頓切換；暫停中仍可拍空間照片</strong></td>
-              <td>30 次連切 .5/1/2/3 壓力整合測試與暫停中拍照 E2E 通過</td>
+              <td><strong>暫停續錄、橫向縮放與防遺失存檔</strong></td>
+              <td>空間模式直拿無法錄製、橫向鎖死 1×；暫停中不支援拍照</td>
+              <td><strong>直拿與橫向縮放（0.5×–10× 捏合）自動切 2D、橫向 1× 拍 3D；2 秒分段防滑掉存檔＋重啟補存相簿；Always-On 5m 漸暗與滑動鎖定暗屏</strong></td>
+              <td>旋轉→暗屏→鎖定→上滑終止真實 <code>.mov</code> 存檔整合測試與 E2E 零重疊全綠</td>
             </tr>
             <tr class="highlight-row">
               <td><strong>動態防手震與手動變焦冗餘回收</strong></td>
@@ -1074,13 +1078,13 @@ ai-proxy doctor --dir docs</code></pre>
         code: [
           'flowchart LR',
           '  subgraph Agents["內建 AI Chat 與外部 AI 代理"]',
-          '    CHAT["In-App AI Copilot\\n(離線 MCP / OpenAI / ai-proxy)"]',
+          '    CHAT["In-App AI Copilot\\n(離線 MCP / Gemini / Claude / LiteLLM)"]',
           '    AI["Claude / Cursor / Antigravity\\n(Streamable HTTP MCP Client)"]',
           '    PROXY["ai-proxy Local Relay\\n(WebMCP Browser Bridge)"]',
           '  end',
           '  subgraph iPhone["Camera Duo iOS App (NWListener :8790)"]',
-          '    RPC["CameraDuoMCPRouter\\n18 Tools + 5 Resources + REST API"]',
-          '    PAGE["GET /mcp.html + /web/*.mjs\\n內建合規 WebMCP 頁面"]',
+          '    RPC["CameraDuoMCPRouter\\n20 Tools + Passkey Unlock + REST GET"]',
+          '    PAGE["GET /mcp.html + /web/*.mjs\\n內建合規靜態 WebMCP 頁面"]',
           '    VM["@MainActor SpatialCameraViewModel\\n4K HDR / 動態防抖 / 電影追蹤 / 錄影 / 3D 匯出"]',
           '    DOCK["DockKitGimbalController\\nApple DockKit (Flow 3 Pro NFC)"]',
           '  end',
@@ -1099,17 +1103,18 @@ ai-proxy doctor --dir docs</code></pre>
         code: [
           'stateDiagram-v2',
           '  [*] --> Idle',
-          '  Idle --> Recording2D: 直拿握持（自動 2D 4K/60 HDR，系統單鏡 EIS）',
-          '  Idle --> RecordingSpatial3D: 橫拿握持（3D MV-HEVC + 100Hz 雙眼同步 Metal EIS）',
-          '  Recording2D --> PausedCooling: 暫停（4 秒後漸暗 OLED 降溫）',
+          '  Idle --> Recording2D: 直拿或橫向縮放 != 1×（鎖存 2D，0.5×–10× 全程可用＋2s 分段寫入）',
+          '  Idle --> RecordingSpatial3D: 橫拿 1×（3D MV-HEVC，鎖定 visionpro 1× 徽章＋2s 分段寫入）',
+          '  Recording2D --> AlwaysOnAOD: 手動或 12s 自動 OLED 5m Backoff 漸暗（可選滑動鎖定暗屏）',
+          '  RecordingSpatial3D --> AlwaysOnAOD: 手動或 12s 自動 OLED 5m Backoff 漸暗（IMU 4Hz 省電）',
+          '  AlwaysOnAOD --> RecordingSpatial3D: 輕觸／滑動解鎖即時喚醒',
           '  RecordingSpatial3D --> PausedCooling: 暫停（支援暫停中零掉幀拍空間照片）',
           '  PausedCooling --> RecordingSpatial3D: 繼續錄影（PTS 扣除暫停空隙 + 1s IDR）',
-          '  RecordingSpatial3D --> ThermalStepDown: ThermalState == .serious（降碼率 35% 保住 4K 30 HDR）',
-          '  ThermalStepDown --> Finishing: 使用者停止或 .critical 安全收尾',
-          '  Recording2D --> Finishing: 使用者停止',
-          '  RecordingSpatial3D --> Finishing: 使用者停止',
+          '  Recording2D --> Finishing: 停止／背景化／來電／上滑終止（UIBackgroundTask 保底）',
+          '  RecordingSpatial3D --> Finishing: 停止／背景化／來電／上滑終止（UIBackgroundTask 保底）',
+          '  AlwaysOnAOD --> Finishing: 停止／背景化／上滑終止',
           '  PausedCooling --> Finishing: 暫停中直接結束',
-          '  Finishing --> Idle: 封裝 .mov 並自動寫入照片 / iCloud',
+          '  Finishing --> Idle: 封裝 .mov 寫入照片（中斷時下次啟動自動補存相簿）',
           '  Idle --> CameraSleep: 切換至圖庫 / AI / 設定分頁或退回背景（雙鏡頭斷電）',
           '  CameraSleep --> Idle: 切回拍攝分頁即時喚醒'
         ].join('\n')

@@ -355,8 +355,8 @@
             userZoomFactor: {
               type: 'number',
               minimum: 1.0,
-              maximum: 3.0,
-              description: 'User manual zoom factor >= 1.0x'
+              maximum: 10.0,
+              description: 'User manual zoom factor >= 1.0x (pinch supports up to 10x hardware-clamped)'
             },
             gyroRMSRadPerSec: {
               type: 'number',
@@ -398,6 +398,118 @@
             extraZoomAddedForEIS: Number(extraZoomAddedForEIS.toFixed(4)),
             harvestedZoomMarginRatio: Number(harvestedRatio.toFixed(3)),
             isUsingHarvestedUserZoomMargin: harvestedRatio >= 0.99 && zoom > 1.01
+          };
+        }
+      },
+      {
+        name: 'get_always_on_brightness_backoff',
+        description: 'Compute Camera Duo Always-On OLED 5-minute progressive brightness backoff schedule (0s: 42% -> 1m: 28% -> 2.5m: 14% -> 5m: 3%) without ever brightening above the user base brightness.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            baseBrightness: {
+              type: 'number',
+              minimum: 0.02,
+              maximum: 1.0,
+              description: 'Current screen brightness before entering Always-On (0.02...1.0)'
+            },
+            elapsedSeconds: {
+              type: 'number',
+              minimum: 0,
+              description: 'Optional elapsed seconds inside Always-On to evaluate exact target brightness'
+            }
+          },
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'Compute Always-On 5m Brightness Backoff',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute({ baseBrightness = 0.85, elapsedSeconds } = {}) {
+          const base = Math.min(Math.max(Number(baseBrightness) || 0.5, 0.02), 1.0);
+          const steps = [
+            { elapsedSeconds: 0, maxBrightness: 0.42, fadeDurationSeconds: 0.6 },
+            { elapsedSeconds: 60, maxBrightness: 0.28, fadeDurationSeconds: 2.0 },
+            { elapsedSeconds: 150, maxBrightness: 0.14, fadeDurationSeconds: 2.0 },
+            { elapsedSeconds: 300, maxBrightness: 0.03, fadeDurationSeconds: 2.5 }
+          ];
+          const schedule = steps.map((s) => ({
+            ...s,
+            targetBrightness: Number(Math.min(base, s.maxBrightness).toFixed(3))
+          }));
+          let evaluated = null;
+          if (typeof elapsedSeconds === 'number' && Number.isFinite(elapsedSeconds)) {
+            const t = Math.max(0, elapsedSeconds);
+            let cap = steps[0].maxBrightness;
+            for (const s of steps) {
+              if (t >= s.elapsedSeconds) cap = s.maxBrightness;
+            }
+            evaluated = {
+              elapsedSeconds: t,
+              targetBrightness: Number(Math.min(base, cap).toFixed(3))
+            };
+          }
+          return {
+            baseBrightness: Number(base.toFixed(3)),
+            totalBackoffSeconds: 300,
+            schedule,
+            evaluated
+          };
+        }
+      },
+      {
+        name: 'list_in_app_mcp_tools',
+        description: 'List the 20 live iPhone In-App MCP tools (port 8790, POST /mcp + static GET /mcp.html & REST GET /api/v1/*) including Passkey write-unlock and settings control.',
+        inputSchema: {
+          type: 'object',
+          properties: {},
+          additionalProperties: false
+        },
+        annotations: {
+          title: 'List In-App iPhone MCP Tools',
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false
+        },
+        async execute() {
+          const inAppTools = [
+            { name: 'get_camera_state', readOnly: true, summary: 'Full live telemetry: orientation, activeLens, zoom (0.5x-10x), exposure/metering, previewBrightness, Always-On & lock state, thermal forecast.' },
+            { name: 'list_capture_profiles', readOnly: true, summary: 'List Route A & Route B Spatial Video profiles.' },
+            { name: 'list_recorded_clips', readOnly: true, summary: 'List locally recorded .mov clips.' },
+            { name: 'get_calibration', readOnly: true, summary: 'Read stereo baseline, HFOV, crop & disparity parameters.' },
+            { name: 'get_dockkit_status', readOnly: true, summary: 'Inspect connected Apple DockKit gimbal (e.g. Insta360 Flow 3 Pro) state.' },
+            { name: 'request_write_unlock', readOnly: false, summary: 'Trigger Face ID / Touch ID Passkey approval sheet on iPhone to unlock write tools without copying a token.' },
+            { name: 'select_capture_profile', readOnly: false, summary: 'Switch between Route A Native 1080p30 and Route B 4K30/1080p60 HDR/SDR.' },
+            { name: 'set_viewfinder_controls', readOnly: false, summary: 'Adjust preview brightness, Always-On blackout, dark-screen lock, EV bias, focus lock, torch & guardrail mode.' },
+            { name: 'configure_app_settings', readOnly: false, summary: 'Update in-app preferences: auto-dim, EIS cooling, auto-lock dark screen, double-knock/blow wake, language (zh-Hant/en/ja/ko).' },
+            { name: 'set_zoom_factor', readOnly: false, summary: 'Set optical/digital zoom (0.5x-10x, hardware-clamped).' },
+            { name: 'set_cinema_controls', readOnly: false, summary: 'Set 180° shutter angle, manual ISO, Kelvin WB, Apple Log & cinema HUD.' },
+            { name: 'set_subject_tracker', readOnly: false, summary: 'Configure CNObjectTracker + ViTTrack target categories & pin/unpin coordinates.' },
+            { name: 'set_dockkit_tracking', readOnly: false, summary: 'Configure DockKit hardware servo tracking mode.' },
+            { name: 'control_dockkit_gimbal', readOnly: false, summary: 'Command DockKit pan/tilt/recenter motions.' },
+            { name: 'update_stereo_calibration', readOnly: false, summary: 'Update stereo calibration profile.' },
+            { name: 'start_recording', readOnly: false, summary: 'Start 2D or 3D Spatial Video recording (2s fragmented crash-safe .mov).' },
+            { name: 'pause_or_resume_recording', readOnly: false, summary: 'Pause or resume active recording cleanly.' },
+            { name: 'stop_recording', readOnly: false, summary: 'Stop, finalize, and save clip to Photos.' },
+            { name: 'capture_spatial_photo', readOnly: false, summary: 'Capture 12MP StereoPair 3D Spatial Photo (supported on both Route A & Route B).' },
+            { name: 'export_clip_3d', readOnly: false, summary: 'Export recorded MV-HEVC clip to SBS or Over-Under MP4.' }
+          ];
+          return {
+            defaultPort: 8790,
+            endpoints: {
+              mcpRpc: 'POST /mcp',
+              mcpPage: 'GET /mcp.html',
+              statusRest: 'GET /api/v1/status',
+              previewJpeg: 'GET /api/v1/preview.jpg',
+              trackerRest: 'GET /api/v1/tracker'
+            },
+            supportedAIProviders: ['Offline MCP', 'Gemini', 'Claude', 'LiteLLM', 'OpenAI'],
+            count: inAppTools.length,
+            tools: inAppTools
           };
         }
       },

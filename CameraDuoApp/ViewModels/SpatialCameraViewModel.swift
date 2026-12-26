@@ -1758,7 +1758,14 @@ public final class SpatialCameraViewModel: ObservableObject {
             return
         }
         let minAllowed = supportsUltraWideZoom ? ViewfinderToolsState.zoomRange.lowerBound : 1.0
-        let clampedInput = max(zoom, minAllowed)
+        let maxAllowed: Double = {
+            if isFakeCameraActive { return ViewfinderToolsState.zoomRange.upperBound }
+            switch activeProfile.route {
+            case .routeANativeAPI: return routeAEngine.maxUserZoomFactor
+            case .routeBCustomMultiCam: return routeBEngine.maxUserZoomFactor
+            }
+        }()
+        let clampedInput = min(max(zoom, minAllowed), maxAllowed)
         let before = viewfinderTools.zoomFactor
         viewfinderTools.setZoomFactor(clampedInput)
         guard viewfinderTools.zoomFactor != before else { return }

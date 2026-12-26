@@ -53,6 +53,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     /// actually activated on the current Dual-Wide session (used by hardware tests & diagnostics).
     public private(set) var isSpatialCaptureSupportedNow: Bool = false
     public private(set) var isSpatialCaptureEnabledNow: Bool = false
+    public private(set) var maxUserZoomFactor: Double = ViewfinderToolsState.zoomRange.upperBound
     public private(set) var isSpatialPhotoSupportedNow: Bool = false
     public private(set) var activeVideoStabilizationModeRaw: Int = 0
     public private(set) var spatialDiagnosticsNote: String = ""
@@ -112,7 +113,11 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             for device in devices {
                 let switchOver = device.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
                 let mappedZoom = userZoomFactor * switchOver
-                let maxAllowed = min(device.maxAvailableVideoZoomFactor, device.activeFormat.videoMaxZoomFactor, CGFloat(3.0 * switchOver))
+                let maxAllowed = min(
+                    device.maxAvailableVideoZoomFactor,
+                    device.activeFormat.videoMaxZoomFactor,
+                    CGFloat(ViewfinderToolsState.zoomRange.upperBound * switchOver)
+                )
                 let clamped = max(device.minAvailableVideoZoomFactor, min(CGFloat(mappedZoom), maxAllowed))
                 guard abs(device.videoZoomFactor - clamped) > 0.005 else { continue }
                 do {
@@ -290,6 +295,8 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             // Initialize Dual-Wide zoom cleanly to 1x Wide switchover on configure so the first
             // optical control sync never triggers an unexpected 1.0 -> 2.0 zoom jump!
             let initSwitchOver = dualWide.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
+            let hwMaxZoom = Double(min(dualWide.maxAvailableVideoZoomFactor, dualWide.activeFormat.videoMaxZoomFactor)) / max(initSwitchOver, 1.0)
+            self.maxUserZoomFactor = max(3.0, min(hwMaxZoom, ViewfinderToolsState.zoomRange.upperBound))
             let initZoom = max(dualWide.minAvailableVideoZoomFactor, min(CGFloat(initSwitchOver), dualWide.maxAvailableVideoZoomFactor))
             if abs(dualWide.videoZoomFactor - initZoom) > 0.005 {
                 dualWide.videoZoomFactor = initZoom
@@ -884,7 +891,11 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
                     // so we MUST clamp against `device.maxAvailableVideoZoomFactor` to avoid NSRangeException!
                     let switchOver = device.virtualDeviceSwitchOverVideoZoomFactors.first?.doubleValue ?? 1.0
                     let mappedZoom = zoomFactor * switchOver
-                    let maxAllowed = min(device.maxAvailableVideoZoomFactor, device.activeFormat.videoMaxZoomFactor, CGFloat(3.0 * switchOver))
+                    let maxAllowed = min(
+                        device.maxAvailableVideoZoomFactor,
+                        device.activeFormat.videoMaxZoomFactor,
+                        CGFloat(ViewfinderToolsState.zoomRange.upperBound * switchOver)
+                    )
                     let targetZoom = max(device.minAvailableVideoZoomFactor, min(CGFloat(mappedZoom), maxAllowed))
                     if abs(device.videoZoomFactor - targetZoom) > 0.005 {
                         if device.isRampingVideoZoom {
