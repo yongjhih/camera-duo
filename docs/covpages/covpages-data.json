@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-26T07:09:46.980Z",
+  "generatedAt": "2026-12-26T07:32:19.290Z",
   "currentCommit": {
+    "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+    "shortSha": "fe5489f",
+    "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+    "author": "yongjhih",
+    "date": "2026-12-26T07:32:19.199Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "f27d0060a46b3bf550cebafd622cb75a4d6a1292",
     "shortSha": "f27d006",
     "message": "fix(remote): advertise Bonjour _mcp._tcp for iOS Local Network permission, auto-restart listener, and improve Web Remote LAN discovery",
@@ -13,25 +21,17 @@
     "date": "2026-12-26T07:09:46.843Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "4b7381806a3c8643c8685c29013fc16df81ebcd4",
-    "shortSha": "4b73818",
-    "message": "feat(remote,watch): add Web Remote Studio (/docs/app) with authorized device discovery and Watch DockKit tap-to-follow remote",
-    "author": "yongjhih",
-    "date": "2026-12-26T07:00:33.337Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0,
+    "linesPct": 0.03,
     "functionsPct": 0,
     "branchesPct": 0
   },
   "summary": {
     "lines": {
       "total": 7416,
-      "covered": 6608,
-      "skipped": 808,
-      "pct": 89.1
+      "covered": 6610,
+      "skipped": 806,
+      "pct": 89.13
     },
     "functions": {
       "total": 970,
@@ -52,9 +52,9 @@
       "name": "root",
       "lines": {
         "total": 7416,
-        "covered": 6608,
-        "skipped": 808,
-        "pct": 89.1
+        "covered": 6610,
+        "skipped": 806,
+        "pct": 89.13
       },
       "functions": {
         "total": 970,
@@ -76,9 +76,9 @@
       "name": "Sources",
       "lines": {
         "total": 7416,
-        "covered": 6608,
-        "skipped": 808,
-        "pct": 89.1
+        "covered": 6610,
+        "skipped": 806,
+        "pct": 89.13
       },
       "functions": {
         "total": 970,
@@ -100,9 +100,9 @@
       "name": "CameraDuoCore",
       "lines": {
         "total": 7416,
-        "covered": 6608,
-        "skipped": 808,
-        "pct": 89.1
+        "covered": 6610,
+        "skipped": 806,
+        "pct": 89.13
       },
       "functions": {
         "total": 970,
@@ -4368,13 +4368,13 @@
           "hits": 1
         },
         "40": {
-          "hits": 100
+          "hits": 101
         },
         "41": {
-          "hits": 100
+          "hits": 101
         },
         "42": {
-          "hits": 100
+          "hits": 101
         },
         "44": {
           "hits": 2
@@ -4869,7 +4869,7 @@
         {
           "name": "$s13CameraDuoCore7HDRModeO5isHDRSbvg",
           "line": 40,
-          "hits": 100
+          "hits": 101
         },
         {
           "name": "$s13CameraDuoCore7HDRModeO8bitDepthSivg",
@@ -7417,9 +7417,9 @@
       "path": "Sources/CameraDuoCore/MCPProtocol.swift",
       "lines": {
         "total": 1518,
-        "covered": 1313,
-        "skipped": 205,
-        "pct": 86.5
+        "covered": 1315,
+        "skipped": 203,
+        "pct": 86.63
       },
       "functions": {
         "total": 104,
@@ -7435,28 +7435,28 @@
       },
       "lineDetails": {
         "19": {
-          "hits": 104
+          "hits": 103
         },
         "20": {
-          "hits": 104
+          "hits": 103
         },
         "21": {
-          "hits": 104
+          "hits": 103
         },
         "22": {
-          "hits": 104
+          "hits": 103
         },
         "23": {
-          "hits": 104
+          "hits": 103
         },
         "24": {
-          "hits": 104
+          "hits": 103
         },
         "25": {
-          "hits": 104
+          "hits": 103
         },
         "26": {
-          "hits": 104
+          "hits": 103
         },
         "29": {
           "hits": 3
@@ -7771,55 +7771,55 @@
           "hits": 1
         },
         "164": {
-          "hits": 1921
+          "hits": 1924
         },
         "165": {
-          "hits": 1921
+          "hits": 1924
         },
         "166": {
-          "hits": 1921
+          "hits": 1924
         },
         "167": {
           "hits": 1
         },
         "168": {
-          "hits": 1921
+          "hits": 1924
         },
         "169": {
           "hits": 163
         },
         "170": {
-          "hits": 1921
+          "hits": 1924
         },
         "171": {
           "hits": 208
         },
         "172": {
-          "hits": 1921
+          "hits": 1924
         },
         "173": {
           "hits": 813
         },
         "174": {
-          "hits": 1921
+          "hits": 1924
         },
         "175": {
           "hits": 96
         },
         "176": {
-          "hits": 1921
+          "hits": 1924
         },
         "177": {
           "hits": 643
         },
         "178": {
-          "hits": 1921
+          "hits": 1924
         },
         "179": {
-          "hits": 1278
+          "hits": 1281
         },
         "180": {
-          "hits": 1278
+          "hits": 1281
         },
         "181": {
           "hits": 643
@@ -7852,22 +7852,22 @@
           "hits": 3523
         },
         "192": {
-          "hits": 3524
+          "hits": 3523
         },
         "193": {
-          "hits": 3524
+          "hits": 3520
         },
         "195": {
-          "hits": 306
+          "hits": 301
         },
         "196": {
-          "hits": 306
+          "hits": 18446744073709552000
         },
         "197": {
-          "hits": 0
+          "hits": 18446744073709552000
         },
         "198": {
-          "hits": 306
+          "hits": 301
         },
         "200": {
           "hits": 10
@@ -7918,16 +7918,16 @@
           "hits": 1
         },
         "220": {
-          "hits": 532
+          "hits": 533
         },
         "221": {
-          "hits": 532
+          "hits": 533
         },
         "222": {
-          "hits": 0
+          "hits": 1
         },
         "223": {
-          "hits": 532
+          "hits": 533
         },
         "242": {
           "hits": 3
@@ -8572,19 +8572,19 @@
           "hits": 1
         },
         "681": {
-          "hits": 88
+          "hits": 87
         },
         "682": {
-          "hits": 88
+          "hits": 87
         },
         "683": {
-          "hits": 88
+          "hits": 87
         },
         "684": {
-          "hits": 88
+          "hits": 87
         },
         "685": {
-          "hits": 88
+          "hits": 87
         },
         "693": {
           "hits": 7
@@ -9754,7 +9754,7 @@
           "hits": 104
         },
         "1109": {
-          "hits": 88
+          "hits": 87
         },
         "1110": {
           "hits": 1
@@ -9772,22 +9772,22 @@
           "hits": 1
         },
         "1115": {
-          "hits": 87
+          "hits": 86
         },
         "1116": {
-          "hits": 87
+          "hits": 86
         },
         "1117": {
-          "hits": 87
+          "hits": 86
         },
         "1118": {
-          "hits": 87
+          "hits": 86
         },
         "1119": {
           "hits": 22
         },
         "1120": {
-          "hits": 87
+          "hits": 86
         },
         "1121": {
           "hits": 2
@@ -9835,13 +9835,13 @@
           "hits": 1
         },
         "1136": {
-          "hits": 86
+          "hits": 85
         },
         "1137": {
-          "hits": 86
+          "hits": 85
         },
         "1138": {
-          "hits": 86
+          "hits": 85
         },
         "1139": {
           "hits": 104
@@ -10501,25 +10501,25 @@
           "hits": 3
         },
         "1362": {
-          "hits": 99
+          "hits": 98
         },
         "1363": {
-          "hits": 99
+          "hits": 98
         },
         "1364": {
-          "hits": 99
+          "hits": 98
         },
         "1365": {
-          "hits": 99
+          "hits": 98
         },
         "1366": {
-          "hits": 99
+          "hits": 98
         },
         "1367": {
-          "hits": 99
+          "hits": 98
         },
         "1368": {
-          "hits": 99
+          "hits": 98
         },
         "1370": {
           "hits": 5
@@ -11804,7 +11804,7 @@
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV6method4path5query7headers4body13remoteAddressACSS_SSSDyS2SGAJ10Foundation4DataVSSSgtcfC",
           "line": 19,
-          "hits": 104
+          "hits": 103
         },
         {
           "name": "$s13CameraDuoCore14MCPHTTPRequestV5parse_13remoteAddressACSg10Foundation4DataV_SSSgtFZ",
@@ -11854,7 +11854,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 164,
-          "hits": 1921
+          "hits": 1924
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
@@ -11864,7 +11864,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 195,
-          "hits": 306
+          "hits": 301
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -11889,7 +11889,7 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11objectValueSDySSACGSgvg",
           "line": 220,
-          "hits": 532
+          "hits": 533
         },
         {
           "name": "$s13CameraDuoCore14MCPClipSummaryV2id8filename9profileId0H4Name15durationSeconds13fileSizeBytesACSS_S3SSds6UInt64VtcfC",
@@ -12069,7 +12069,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC28currentInitializedClientName33_5B5962CB85BE1DF69E53F8C0180B9BC3LLSSSgyF",
           "line": 681,
-          "hits": 88
+          "hits": 87
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC7handler13requiredToken25allowBiometricWriteUnlock17webModuleProvider010staticFileN0AcA0aB16MCPActionHandler_p_SSSgSb10Foundation4DataVSgSSYbcSgAM4data_SS11contentTypetSgSSYbcSgtcfc",
@@ -12284,7 +12284,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC13jsonRPCResult33_5B5962CB85BE1DF69E53F8C0180B9BC3LL2id6result10Foundation4DataVAA12MCPJSONValueO_ALtF",
           "line": 1362,
-          "hits": 99
+          "hits": 98
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC12jsonRPCError33_5B5962CB85BE1DF69E53F8C0180B9BC3LL2id4code7message10Foundation4DataVAA12MCPJSONValueO_SiSStF",
@@ -13383,13 +13383,13 @@
           "hits": 81
         },
         "407": {
-          "hits": 15
+          "hits": 14
         },
         "408": {
           "hits": 81
         },
         "409": {
-          "hits": 66
+          "hits": 67
         },
         "410": {
           "hits": 81
@@ -14137,12 +14137,12 @@
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu3_",
           "line": 407,
-          "hits": 15
+          "hits": 14
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV08canStartD0SbvgSbyKXEfu4_",
           "line": 409,
-          "hits": 65
+          "hits": 66
         },
         {
           "name": "$s13CameraDuoCore26RecordingSessionControllerV05startD02atSbSd_tF",
@@ -22814,19 +22814,19 @@
           "hits": 57
         },
         "44": {
-          "hits": 16
+          "hits": 17
         },
         "45": {
-          "hits": 16
+          "hits": 17
         },
         "46": {
-          "hits": 15
+          "hits": 14
         },
         "47": {
-          "hits": 15
+          "hits": 14
         },
         "48": {
-          "hits": 15
+          "hits": 14
         },
         "50": {
           "hits": 0
@@ -23108,28 +23108,28 @@
           "hits": 88
         },
         "209": {
-          "hits": 15
+          "hits": 14
         },
         "210": {
           "hits": 88
         },
         "211": {
-          "hits": 73
+          "hits": 74
         },
         "212": {
-          "hits": 44
+          "hits": 45
         },
         "213": {
-          "hits": 73
+          "hits": 74
         },
         "214": {
           "hits": 28
         },
         "215": {
-          "hits": 73
+          "hits": 74
         },
         "216": {
-          "hits": 45
+          "hits": 46
         },
         "217": {
           "hits": 88
@@ -54227,11 +54227,454 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+        "shortSha": "fe5489f",
+        "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+        "author": "yongjhih",
+        "date": "2026-12-26T07:32:19.199Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7416,
+          "covered": 6610,
+          "skipped": 806,
+          "pct": 89.13
+        },
+        "functions": {
+          "total": 970,
+          "covered": 807,
+          "skipped": 163,
+          "pct": 83.2
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7416,
+            "covered": 6610,
+            "skipped": 806,
+            "pct": 89.13
+          },
+          "functions": {
+            "total": 970,
+            "covered": 807,
+            "skipped": 163,
+            "pct": 83.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7416,
+            "covered": 6610,
+            "skipped": 806,
+            "pct": 89.13
+          },
+          "functions": {
+            "total": 970,
+            "covered": 807,
+            "skipped": 163,
+            "pct": 83.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7416,
+            "covered": 6610,
+            "skipped": 806,
+            "pct": 89.13
+          },
+          "functions": {
+            "total": 970,
+            "covered": 807,
+            "skipped": 163,
+            "pct": 83.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 364,
+            "covered": 321,
+            "skipped": 43,
+            "pct": 88.19
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1518,
+            "covered": 1315,
+            "skipped": 203,
+            "pct": 86.63
+          },
+          "functions": {
+            "total": 104,
+            "covered": 65,
+            "skipped": 39,
+            "pct": 62.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 432,
+            "covered": 410,
+            "skipped": 22,
+            "pct": 94.91
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 212,
+            "covered": 195,
+            "skipped": 17,
+            "pct": 91.98
+          },
+          "functions": {
+            "total": 29,
+            "covered": 12,
+            "skipped": 17,
+            "pct": 41.38
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/fe/5489f775032679d02a07afc4d9bb3444903c9b.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/fe/5489f775032679d02a07afc4d9bb3444903c9b.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "f27d0060a46b3bf550cebafd622cb75a4d6a1292"
+      "main": "fe5489f775032679d02a07afc4d9bb3444903c9b"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -55173,6 +55616,19 @@
         "branchesPct": 100,
         "linesCovered": 6608,
         "linesTotal": 7416
+      },
+      {
+        "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+        "shortSha": "fe5489f",
+        "date": "2026-12-26T07:32:19.199Z",
+        "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.13,
+        "functionsPct": 83.2,
+        "branchesPct": 100,
+        "linesCovered": 6610,
+        "linesTotal": 7416
       }
     ],
     "folders": {
@@ -56106,6 +56562,19 @@
           "branchesPct": 100,
           "linesCovered": 6608,
           "linesTotal": 7416
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.13,
+          "functionsPct": 83.2,
+          "branchesPct": 100,
+          "linesCovered": 6610,
+          "linesTotal": 7416
         }
       ],
       "Sources": [
@@ -57037,6 +57506,19 @@
           "functionsPct": 83.2,
           "branchesPct": 100,
           "linesCovered": 6608,
+          "linesTotal": 7416
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.13,
+          "functionsPct": 83.2,
+          "branchesPct": 100,
+          "linesCovered": 6610,
           "linesTotal": 7416
         }
       ],
@@ -57971,6 +58453,19 @@
           "functionsPct": 83.2,
           "branchesPct": 100,
           "linesCovered": 6608,
+          "linesTotal": 7416
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.13,
+          "functionsPct": 83.2,
+          "branchesPct": 100,
+          "linesCovered": 6610,
           "linesTotal": 7416
         }
       ]
@@ -61063,6 +61558,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -61760,6 +62268,19 @@
           "shortSha": "f27d006",
           "date": "2026-12-26T07:09:46.843Z",
           "message": "fix(remote): advertise Bonjour _mcp._tcp for iOS Local Network permission, auto-restart listener, and improve Web Remote LAN discovery",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -62471,6 +62992,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -63168,6 +63702,19 @@
           "shortSha": "f27d006",
           "date": "2026-12-26T07:09:46.843Z",
           "message": "fix(remote): advertise Bonjour _mcp._tcp for iOS Local Network permission, auto-restart listener, and improve Web Remote LAN discovery",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -63879,6 +64426,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -64583,6 +65143,19 @@
           "branchesPct": 100,
           "linesCovered": 1313,
           "linesTotal": 1518
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.63,
+          "functionsPct": 62.5,
+          "branchesPct": 100,
+          "linesCovered": 1315,
+          "linesTotal": 1518
         }
       ],
       "Sources/CameraDuoCore/MVHEVCMetadata.swift": [
@@ -65280,6 +65853,19 @@
           "shortSha": "f27d006",
           "date": "2026-12-26T07:09:46.843Z",
           "message": "fix(remote): advertise Bonjour _mcp._tcp for iOS Local Network permission, auto-restart listener, and improve Web Remote LAN discovery",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -65991,6 +66577,19 @@
           "branchesPct": 100,
           "linesCovered": 410,
           "linesTotal": 432
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.91,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 410,
+          "linesTotal": 432
         }
       ],
       "Sources/CameraDuoCore/StereoCalibration.swift": [
@@ -66688,6 +67287,19 @@
           "shortSha": "f27d006",
           "date": "2026-12-26T07:09:46.843Z",
           "message": "fix(remote): advertise Bonjour _mcp._tcp for iOS Local Network permission, auto-restart listener, and improve Web Remote LAN discovery",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -67399,6 +68011,19 @@
           "branchesPct": 100,
           "linesCovered": 72,
           "linesTotal": 72
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
         }
       ],
       "Sources/CameraDuoCore/SubjectTrackingEngine.swift": [
@@ -68096,6 +68721,19 @@
           "shortSha": "f27d006",
           "date": "2026-12-26T07:09:46.843Z",
           "message": "fix(remote): advertise Bonjour _mcp._tcp for iOS Local Network permission, auto-restart listener, and improve Web Remote LAN discovery",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.99,
@@ -68807,6 +69445,19 @@
           "branchesPct": 100,
           "linesCovered": 287,
           "linesTotal": 331
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
         }
       ],
       "Sources/CameraDuoCore/ViewfinderControls.swift": [
@@ -69504,6 +70155,19 @@
           "shortSha": "f27d006",
           "date": "2026-12-26T07:09:46.843Z",
           "message": "fix(remote): advertise Bonjour _mcp._tcp for iOS Local Network permission, auto-restart listener, and improve Web Remote LAN discovery",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 99.24,
@@ -70215,6 +70879,19 @@
           "branchesPct": 100,
           "linesCovered": 195,
           "linesTotal": 212
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.98,
+          "functionsPct": 41.38,
+          "branchesPct": 100,
+          "linesCovered": 195,
+          "linesTotal": 212
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -70854,6 +71531,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -71389,6 +72079,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -71826,6 +72529,19 @@
           "shortSha": "f27d006",
           "date": "2026-12-26T07:09:46.843Z",
           "message": "fix(remote): advertise Bonjour _mcp._tcp for iOS Local Network permission, auto-restart listener, and improve Web Remote LAN discovery",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.19,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 321,
+          "linesTotal": 364
+        },
+        {
+          "sha": "fe5489f775032679d02a07afc4d9bb3444903c9b",
+          "shortSha": "fe5489f",
+          "date": "2026-12-26T07:32:19.199Z",
+          "message": "feat(remote): support Portrait & Landscape viewfinder and responsive Web Remote layouts",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.19,
