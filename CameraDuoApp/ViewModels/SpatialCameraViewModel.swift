@@ -1352,23 +1352,32 @@ public final class SpatialCameraViewModel: ObservableObject {
         syncHardwareOpticalControls()
     }
 
-    /// True when the `0.5×` Ultra-Wide single-lens zoom stop is available:
-    /// - Portrait 2D (Video & Photo): `true` (0.5x–3x unlocked).
-    /// - Landscape Spatial 3D (BOTH Spatial Video & Spatial Photo): `false` (Wide 24mm cannot see 0.5x!).
+    /// True when the `0.5×` Ultra-Wide zoom stop is available:
+    /// - Always `true` in both Portrait & Landscape (zooming to `0.5×` in Landscape smoothly switches to 2D capture!),
+    ///   EXCEPT when Apple Safe Guardrail Mode is active in Landscape OR actively recording 3D Spatial Video.
     public var supportsUltraWideZoom: Bool {
-        !sessionController.isCapturingSpatial3D
+        if sessionController.phase.isRecordingOrPaused && sessionController.isCapturingSpatial3D {
+            return false
+        }
+        if isAppleNativeGuardrailMode && sessionController.orientation.isHorizontalStereoAligned {
+            return false
+        }
+        return true
     }
 
-    /// True whenever hardware zoom-in/out is actually supported in the current capture mode:
-    /// - Portrait 2D (Video & Photo): ALWAYS `true` (0.5x–3x unlocked!).
-    /// - Landscape Spatial 3D on Route A (Apple Native) or Apple Safe Guardrail (BOTH Video & Photo):
-    ///   `false` (locked strictly to 1.0x so Wide + Ultra-Wide produce full-quality genuine 3D Spatial Video & Spatial Photos!).
-    /// - Landscape Spatial 3D on Route B (DockKit 4K HDR / 1080p60): `true` (1.0x–3.0x stereo zoom; 0.5x hidden).
+    /// True whenever hardware zoom (`0.5× / 1× / 2× / 3×`) is available:
+    /// - Always `true` in Portrait & Landscape (both Video & Photo, Route A & Route B)!
+    ///   On Route A Landscape, `1×` captures 3D Spatial while zooming to `0.5× / 2× / 3×` seamlessly switches to 2D!
+    ///   On Route B Landscape, `1×–3×` captures 3D Spatial while `0.5×` seamlessly switches to 2D!
+    /// - Locked to `1×` ONLY when Apple Safe Guardrail Mode is explicitly enabled in Landscape,
+    ///   OR while actively recording a Route A MV-HEVC Spatial Video (where iOS hardware locks zoom).
     public var supportsManualZoom: Bool {
-        if !sessionController.isCapturingSpatial3D {
-            return true
+        if isAppleNativeGuardrailMode && sessionController.orientation.isHorizontalStereoAligned {
+            return false
         }
-        if isAppleNativeGuardrailMode || activeProfile.route == .routeANativeAPI {
+        if sessionController.phase.isRecordingOrPaused
+            && activeProfile.route == .routeANativeAPI
+            && sessionController.isCapturingSpatial3D {
             return false
         }
         return true
@@ -1611,6 +1620,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     public func syncRouteASpatialVideoEnabledState() {
         if !supportsManualZoom && abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
             viewfinderTools.setZoomFactor(1.0)
+            sessionController.updateZoomFactor(1.0)
             // Invalidate optical dedupe cache! Otherwise rotating Portrait(3x) -> Landscape(1x) -> Portrait
             // and tapping 3x again sees `lastAppliedOpticalTools.zoomFactor == 3.0` and drops the tap!
             lastAppliedOpticalTools = nil
@@ -1683,9 +1693,10 @@ public final class SpatialCameraViewModel: ObservableObject {
         registerViewfinderUserInteraction()
         lastAutoZoomTarget = nil
         if !supportsManualZoom {
-            // Route A Native Spatial Video & Apple Safe Guardrail Mode lock Spatial 3D zoom strictly at 1.0x
+            // Apple Safe Guardrail Mode or active Route A Spatial recording locks zoom strictly at 1.0x
             if abs(viewfinderTools.zoomFactor - 1.0) > 0.005 {
                 viewfinderTools.setZoomFactor(1.0)
+                sessionController.updateZoomFactor(1.0)
                 dynamicEISLock.lock()
                 cachedUserZoomForMotion = 1.0
                 dynamicEISLock.unlock()
@@ -1698,6 +1709,8 @@ public final class SpatialCameraViewModel: ObservableObject {
         let before = viewfinderTools.zoomFactor
         viewfinderTools.setZoomFactor(clampedInput)
         guard viewfinderTools.zoomFactor != before else { return }
+        sessionController.updateZoomFactor(viewfinderTools.zoomFactor)
+        refreshSpatialSafetyAlerts()
         dynamicEISLock.lock()
         cachedUserZoomForMotion = viewfinderTools.zoomFactor
         dynamicEISLock.unlock()
@@ -2200,7 +2213,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         captureFlashToken += 1
         let photoTimestamp = Date()
         let isUltraWideSub1x = viewfinderTools.zoomFactor < 0.99
-        let isSpatial3D = sessionController.orientation.isHorizontalStereoAligned && !isUltraWideSub1x
+        let isSpatial3D = sessionController.isCapturingSpatial3D
         let activeOrientation = sessionController.orientation
         let zoomLabel = viewfinderTools.formattedZoom
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -2490,6 +2503,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                     routeAEngine.startRecording(
                         to: outputURL,
                         orientation: sessionController.orientation,
+                        enableSpatialVideo: sessionController.isCapturingSpatial3D,
                         targetBitrateMbps: thermalSafeRouteABitrate,
                         onLiveFrameReady: nil
                     ) { [weak self] result in
@@ -2508,7 +2522,8 @@ public final class SpatialCameraViewModel: ObservableObject {
                     try routeBEngine.startRecording(
                         to: outputURL,
                         profile: thermalSafeProfile,
-                        orientation: sessionController.orientation
+                        orientation: sessionController.orientation,
+                        isSpatial3D: sessionController.isCapturingSpatial3D
                     )
                     if sessionController.isCapturingSpatial3D && !cinemaControls.isManualWhiteBalance {
                         routeBEngine.syncWideWhiteBalanceToUltraWide()

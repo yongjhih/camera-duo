@@ -902,6 +902,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     public func startRecording(
         to outputURL: URL,
         orientation: DeviceOrientation = .landscapeLeft,
+        enableSpatialVideo: Bool? = nil,
         targetBitrateMbps: Double? = nil,
         onLiveFrameReady: (@Sendable () -> Void)? = nil,
         completion: @escaping (Result<URL, Error>) -> Void
@@ -920,7 +921,7 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             var wantSpatial = false
             #if compiler(>=6.0)
             if #available(iOS 18.0, *), self.movieOutput.isSpatialVideoCaptureSupported {
-                wantSpatial = orientation.isHorizontalStereoAligned
+                wantSpatial = enableSpatialVideo ?? orientation.isHorizontalStereoAligned
                 needsSpatialChange = (self.movieOutput.isSpatialVideoCaptureEnabled != wantSpatial)
             }
             #endif

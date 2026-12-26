@@ -95,13 +95,30 @@ final class RecordingSessionStateTests: XCTestCase {
         ios17Controller.updateCalibration(StereoCalibrationProfile(baselineMillimeters: 20.0))
         XCTAssertEqual(ios17Controller.calibration.baselineMillimeters, 20.0)
 
-        // Route A on iOS 18 succeeds without fallback
-        let ios18RouteA = RecordingSessionController(
+        // Route A on iOS 18 succeeds without fallback; Landscape 1x = 3D Spatial, zoomed 0.5x/2x/3x = 2D!
+        var ios18RouteA = RecordingSessionController(
             profile: .routeANative1080p30,
             capabilities: .iPhone15ProIOS18
         )
         XCTAssertEqual(ios18RouteA.activeProfile, .routeANative1080p30)
         XCTAssertTrue(ios18RouteA.canStartRecording)
+        XCTAssertTrue(ios18RouteA.isCapturingSpatial3D)
+        ios18RouteA.updateZoomFactor(2.0)
+        XCTAssertFalse(ios18RouteA.isCapturingSpatial3D, "Landscape zoomed 2x on Route A falls back to 2D")
+        ios18RouteA.updateZoomFactor(0.5)
+        XCTAssertFalse(ios18RouteA.isCapturingSpatial3D, "Landscape zoomed 0.5x on Route A falls back to 2D")
+        ios18RouteA.updateZoomFactor(1.0)
+        XCTAssertTrue(ios18RouteA.isCapturingSpatial3D, "Landscape at 1x on Route A returns to 3D Spatial")
+
+        // Route B Landscape supports 1x-3x 3D Spatial and falls back to 2D at 0.5x Ultra-Wide
+        var routeBCtrl = RecordingSessionController(
+            profile: .routeB4K30HDR,
+            capabilities: .iPhone15ProIOS18
+        )
+        routeBCtrl.updateZoomFactor(2.0)
+        XCTAssertTrue(routeBCtrl.isCapturingSpatial3D)
+        routeBCtrl.updateZoomFactor(0.5)
+        XCTAssertFalse(routeBCtrl.isCapturingSpatial3D)
 
         // Unsupported Multi-Cam + MV-HEVC
         let unsupported = DeviceCapabilities(

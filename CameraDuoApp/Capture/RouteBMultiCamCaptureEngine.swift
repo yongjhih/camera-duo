@@ -1010,9 +1010,10 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     public func startRecording(
         to url: URL,
         profile: SpatialCaptureProfile,
-        orientation: DeviceOrientation = .landscapeLeft
+        orientation: DeviceOrientation = .landscapeLeft,
+        isSpatial3D: Bool? = nil
     ) throws {
-        let isSpatial = orientation.isHorizontalStereoAligned
+        let isSpatial = isSpatial3D ?? orientation.isHorizontalStereoAligned
         let effectiveProfile = SpatialCaptureProfile(
             id: profile.id,
             name: profile.name,

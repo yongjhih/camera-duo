@@ -1399,7 +1399,7 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertFalse(vm.isPreviewLayerHiddenForPowerSaving)
         }
 
-        // 3) Regression test: Portrait 3x -> Landscape Spatial (locks 1x) -> Portrait -> tap 3x MUST succeed!
+        // 3) Landscape zoom allowed on Route A, seamlessly falling back to 2D when zoomed != 1x and returning to 3D at 1x!
         await MainActor.run {
             vm.selectProfile(.routeANative1080p30)
             vm.sessionController.updateOrientation(.portrait)
@@ -1408,17 +1408,27 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             vm.setZoomFactor(3.0, animated: false)
             XCTAssertEqual(vm.viewfinderTools.zoomFactor, 3.0, accuracy: 0.01)
 
-            // Rotate Portrait (3x) -> Landscape Spatial (auto-ramps to 1.0x & invalidates optical cache)
+            // Rotate Portrait (3x) -> Landscape: preserves 3x zoom and seamlessly records 2D (non-spatial)!
             vm.sessionController.updateOrientation(.landscapeLeft)
             vm.syncRouteASpatialVideoEnabledState()
-            XCTAssertFalse(vm.supportsManualZoom, "Route A Landscape Spatial Video must lock zoom to 1x")
-            XCTAssertEqual(vm.viewfinderTools.zoomFactor, 1.0, accuracy: 0.01)
+            XCTAssertTrue(vm.supportsManualZoom, "Landscape Route A allows zoom (switches to 2D when zoomed away from 1x)")
+            XCTAssertEqual(vm.viewfinderTools.zoomFactor, 3.0, accuracy: 0.01)
+            XCTAssertFalse(vm.sessionController.isCapturingSpatial3D, "Landscape zoomed at 3x on Route A must fall back to 2D")
 
-            // Landscape Spatial Photo on Route A also locks to 1x!
-            vm.viewfinderTools.mediaKind = .spatialPhoto
-            XCTAssertFalse(vm.supportsManualZoom, "Route A Landscape Spatial Photo must also lock zoom to 1x")
-            XCTAssertFalse(vm.supportsUltraWideZoom, "Landscape Spatial Photo must hide 0.5x")
-            vm.viewfinderTools.mediaKind = .spatialVideo
+            // Tap 1x in Landscape -> immediately restores 3D Spatial Video & Spatial Photo!
+            vm.setZoomFactor(1.0, animated: false)
+            XCTAssertTrue(vm.sessionController.isCapturingSpatial3D, "Landscape at 1x on Route A must capture 3D Spatial")
+
+            // Zoom to 0.5x in Landscape -> falls back to 2D; back to 1x -> 3D Spatial!
+            vm.setZoomFactor(0.5, animated: false)
+            XCTAssertFalse(vm.sessionController.isCapturingSpatial3D, "Landscape at 0.5x must fall back to 2D")
+            vm.setZoomFactor(1.0, animated: false)
+            XCTAssertTrue(vm.sessionController.isCapturingSpatial3D)
+
+            // Apple Safe Guardrail Mode explicitly locks Landscape to 1x 3D Spatial
+            vm.setAppleNativeGuardrailMode(true)
+            XCTAssertFalse(vm.supportsManualZoom, "Apple Safe Guardrail Mode locks Landscape strictly to 1x 3D Spatial")
+            vm.setAppleNativeGuardrailMode(false)
 
             // Rotate back to Portrait and tap 3x again -> MUST work immediately!
             vm.sessionController.updateOrientation(.portrait)

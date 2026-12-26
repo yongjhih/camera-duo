@@ -303,6 +303,7 @@ public struct RecordingSessionController: Equatable, Sendable {
     public private(set) var activeProfile: SpatialCaptureProfile
     public private(set) var calibration: StereoCalibrationProfile
     public private(set) var orientation: DeviceOrientation = .landscapeLeft
+    public private(set) var zoomFactor: Double = 1.0
     public private(set) var thermalLevel: ThermalLevel = .nominal
     public private(set) var capabilities: DeviceCapabilities
     public private(set) var warnings: Set<RecordingGuardrailWarning> = []
@@ -310,10 +311,22 @@ public struct RecordingSessionController: Equatable, Sendable {
     public private(set) var accumulatedPausedSeconds: TimeInterval = 0
     public var allowPortrait2DFallback: Bool
 
-    /// True when held horizontally (Landscape stereo baseline) to capture true 3D Spatial Video/Photo;
-    /// False in Portrait when seamlessly capturing standard 2D Video/Photo.
+    /// True when the active zoom factor is eligible for dual-lens stereo 3D Spatial capture:
+    /// - Route A (Apple Native Dual-Wide): `1.0×` only (zooming to `0.5× / 2× / 3×` switches seamlessly to 2D).
+    /// - Route B (Multi-Cam Wide + Ultra-Wide): `>= 1.0×` (`1×–3×` stereo 3D; `0.5×` Ultra-Wide is 2D).
+    public var isZoomSpatialEligible: Bool {
+        switch activeProfile.route {
+        case .routeANativeAPI:
+            return abs(zoomFactor - 1.0) <= 0.02
+        case .routeBCustomMultiCam:
+            return zoomFactor >= 0.99
+        }
+    }
+
+    /// True when held horizontally (Landscape stereo baseline) at a stereo-eligible zoom factor to capture
+    /// true 3D Spatial Video/Photo; False in Portrait OR when zoomed away from Spatial focal lengths (2D fallback).
     public var isCapturingSpatial3D: Bool {
-        orientation.isHorizontalStereoAligned
+        orientation.isHorizontalStereoAligned && isZoomSpatialEligible
     }
 
     public init(
@@ -342,6 +355,10 @@ public struct RecordingSessionController: Equatable, Sendable {
     public mutating func updateOrientation(_ orientation: DeviceOrientation) {
         self.orientation = orientation
         reconcileRouteAndWarnings()
+    }
+
+    public mutating func updateZoomFactor(_ zoom: Double) {
+        self.zoomFactor = zoom
     }
 
     public mutating func updateThermalLevel(_ level: ThermalLevel, now: TimeInterval = 0) {

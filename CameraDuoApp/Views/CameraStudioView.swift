@@ -1327,17 +1327,19 @@ struct CameraStudioView: View {
             || isPhotoCaptureFadingIndicator
             || viewModel.activeCountdownSeconds != nil
         let p = viewModel.spatialLandscapeProximity
-        let isSpatialReady = p >= 0.85
+        let zoomSupportsSpatial = viewModel.sessionController.isZoomSpatialEligible
+        let isLandscapePosture = p >= 0.85
+        let isSpatialReady = isLandscapePosture && zoomSupportsSpatial
         let iconColor: Color = isSpatialReady
             ? CameraDuoTokens.accent
-            : Color.white.opacity(0.88 + 0.12 * p)
+            : Color.white.opacity(isLandscapePosture ? 0.52 : (0.88 + 0.12 * p))
         let borderStyle: StrokeStyle = isSpatialReady
             ? StrokeStyle(lineWidth: 1.8)
             : StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 3])
         let borderColor: Color = isSpatialReady
             ? CameraDuoTokens.accent
-            : Color.white.opacity(0.68 + 0.32 * p)
-        let glowOpacity = p * p * 0.90
+            : Color.white.opacity(isLandscapePosture ? 0.42 : (0.68 + 0.32 * p))
+        let glowOpacity = zoomSupportsSpatial ? (p * p * 0.90) : 0.0
         let targetOpacity = shouldFadeOut ? 0.0 : 1.0
 
         return Image(systemName: "visionpro.fill")
@@ -1350,7 +1352,7 @@ struct CameraStudioView: View {
             .fixedSize()
             .liquidGlassCircle(
                 tint: isSpatialReady ? CameraDuoTokens.accent.opacity(0.28) : nil,
-                interactive: false,
+                interactive: isLandscapePosture && !zoomSupportsSpatial,
                 fallbackFill: isSpatialReady ? CameraDuoTokens.accent.opacity(0.26) : Color.white.opacity(0.14)
             )
             .overlay(
@@ -1363,17 +1365,30 @@ struct CameraStudioView: View {
             .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: p)
             .contentShape(Circle())
             .allowsHitTesting(!shouldFadeOut)
+            .onTapGesture {
+                // 1-tap shortcut: when zoomed into 2D in Landscape, tapping Vision Pro icon smoothly returns to 1× 3D Spatial!
+                if isLandscapePosture && !zoomSupportsSpatial {
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                        viewModel.setZoomFactor(1.0, animated: true)
+                    }
+                }
+            }
             .onLongPressGesture(minimumDuration: 0.35) {
                 showHUDTooltip(localizedTooltip(
                     icon: "visionpro.fill",
-                    zhTitle: "空間影片 3D 狀態",
+                    zhTitle: isSpatialReady ? "空間影片 3D 就緒" : (isLandscapePosture ? "已縮放（2D 拍攝）" : "空間影片 3D 狀態"),
                     zhDetail: isSpatialReady
                         ? "已達橫向雙鏡頭 3D 標準，錄影與拍照將以 Vision Pro 原生空間格式儲存。"
-                        : "將 iPhone 打橫即可自動切換為雙鏡頭 3D 空間錄影／拍照；直向則錄製標準 2D。",
-                    enTitle: "Spatial 3D Posture",
+                        : (isLandscapePosture
+                            ? "橫向縮放後會自動以 2D 錄影／拍照；點回 1×（或輕觸此圖示）即可恢復 3D 空間拍攝。"
+                            : "將 iPhone 打橫（1×）即可自動切換為雙鏡頭 3D 空間錄影／拍照；直向則錄製標準 2D。"),
+                    enTitle: isSpatialReady ? "Spatial 3D Ready" : (isLandscapePosture ? "Zoomed (2D Capture)" : "Spatial 3D Posture"),
                     enDetail: isSpatialReady
                         ? "Landscape stereo ready — captures native Vision Pro 3D MV-HEVC / Spatial Photo."
-                        : "Rotate iPhone horizontally for 3D Spatial capture; portrait records standard 2D."
+                        : (isLandscapePosture
+                            ? "Zoomed landscape records crisp 2D. Tap 1× (or tap this icon) to return to 3D Spatial capture."
+                            : "Rotate iPhone horizontally at 1× for 3D Spatial capture; portrait records standard 2D.")
                 ))
             }
             .accessibilityElement(children: .ignore)
