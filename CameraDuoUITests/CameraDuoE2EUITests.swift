@@ -632,9 +632,9 @@ final class CameraDuoE2EUITests: XCTestCase {
         slideStart.press(forDuration: 0.05, thenDragTo: slideEnd)
         XCTAssertTrue(blackoutToggle.waitForExistence(timeout: 3), "Completing Slide-to-Unlock must wake live viewfinder")
 
-        // 3) Sideways (+90° Landscape posture) zero-overlap check for Dark-Screen Lock & Slide-to-Unlock
+        // 3) Sideways (+90° Landscape posture) zero-overlap check for Timer vs Hint, and Lock vs Shutter
         let sidewaysApp = XCUIApplication()
-        sidewaysApp.launchArguments = ["-ui-tab", "capture", "-ui-hud-rotate", "90", "-ui-lang", "en"]
+        sidewaysApp.launchArguments = ["-ui-tab", "capture", "-ui-hud-rotate", "90", "-ui-lang", "en", "-ui-fake-camera"]
         sidewaysApp.launch()
         let sidewaysScreen = sidewaysApp.windows.firstMatch.frame
         let sidewaysBlackout = sidewaysApp.buttons["blackoutPreviewToggle"]
@@ -647,13 +647,27 @@ final class CameraDuoE2EUITests: XCTestCase {
         XCTAssertTrue(sidewaysShutter.exists)
         XCTAssertFalse(sidewaysLockBtn.frame.intersects(sidewaysShutter.frame), "Sideways +90° Lock button must NEVER overlap AOD shutter")
         XCTAssertTrue(sidewaysScreen.contains(sidewaysLockBtn.frame), "Sideways +90° Lock button must stay inside screen bounds")
-        let sidewaysLockCenter = CGPoint(x: sidewaysLockBtn.frame.midX, y: sidewaysLockBtn.frame.midY)
 
+        // Start recording in Sideways +90° AOD and verify Timer text & Wake Hint NEVER overlap each other or Lock rail!
+        sidewaysShutter.tap()
+        let sidewaysTimer = sidewaysApp.descendants(matching: .any)["blackoutRecordingTimer"].firstMatch
+        let sidewaysHint = sidewaysApp.descendants(matching: .any)["blackoutWakeHint"].firstMatch
+        XCTAssertTrue(sidewaysTimer.waitForExistence(timeout: 3), "Sideways AOD recording must show timer")
+        XCTAssertTrue(sidewaysHint.waitForExistence(timeout: 3), "Sideways AOD recording must show wake hint")
+        XCTAssertFalse(sidewaysTimer.frame.intersects(sidewaysHint.frame), "Sideways +90° AOD timer MUST NOT overlap wake hint text!")
+        XCTAssertFalse(sidewaysTimer.frame.intersects(sidewaysLockBtn.frame), "Sideways +90° AOD timer must not overlap Lock button")
+        XCTAssertFalse(sidewaysHint.frame.intersects(sidewaysLockBtn.frame), "Sideways +90° AOD wake hint must not overlap Lock button")
+
+        // Engage Locked Dark-Screen Mode during active Sideways recording -> verify Slide-to-Unlock stays on exact same rail & clear of Timer/Hint!
+        let sidewaysLockCenter = CGPoint(x: sidewaysLockBtn.frame.midX, y: sidewaysLockBtn.frame.midY)
         sidewaysLockBtn.tap()
         let sidewaysSlide = sidewaysApp.descendants(matching: .any)["darkScreenSlideToUnlockTrack"].firstMatch
         XCTAssertTrue(sidewaysSlide.waitForExistence(timeout: 3))
         XCTAssertTrue(sidewaysScreen.contains(sidewaysSlide.frame), "Sideways +90° Slide-to-Unlock track must stay inside screen bounds")
         XCTAssertEqual(sidewaysSlide.frame.midX, sidewaysLockCenter.x, accuracy: 12.0, "Sideways Lock & Unlock must share exact same horizontal rail")
         XCTAssertEqual(sidewaysSlide.frame.midY, sidewaysLockCenter.y, accuracy: 12.0, "Sideways Lock & Unlock must share exact same vertical center")
+        XCTAssertFalse(sidewaysTimer.frame.intersects(sidewaysHint.frame), "Locked Sideways +90° AOD timer MUST NOT overlap locked hint text!")
+        XCTAssertFalse(sidewaysSlide.frame.intersects(sidewaysTimer.frame), "Locked Sideways +90° Slide-to-Unlock must not overlap timer")
+        XCTAssertFalse(sidewaysSlide.frame.intersects(sidewaysHint.frame), "Locked Sideways +90° Slide-to-Unlock must not overlap hint")
     }
 }

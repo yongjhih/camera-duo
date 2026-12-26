@@ -2207,6 +2207,17 @@ struct CameraStudioView: View {
                     }
                 }
             }
+
+            // Place wake/lock hint inside the SAME rotated stack as the timer & mode line so ±90° Landscape
+            // rotates them together as one rigid group (preventing vertical hint text from slicing across timer digits!).
+            Text(viewModel.t(hintKey))
+                .font(.caption2.weight(.light))
+                .foregroundStyle(Color.white.opacity(isLocked && lockedTapPromptBoost ? 0.62 : 0.26))
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.top, 6)
+                .accessibilityIdentifier("blackoutWakeHint")
         }
         .offset(x: driftX, y: driftY)
         .rotationEffect(hudRotation)
@@ -2387,10 +2398,6 @@ struct CameraStudioView: View {
                     VStack(spacing: 14) {
                         Spacer()
                         aodTimerHero
-                        Text(viewModel.t(hintKey))
-                            .font(.caption2.weight(.light))
-                            .foregroundStyle(Color.white.opacity(isLocked && lockedTapPromptBoost ? 0.62 : 0.26))
-                            .allowsHitTesting(false)
                         Spacer()
                         sharedLockOrUnlockControl
                             .frame(height: 52)
@@ -2429,18 +2436,8 @@ struct CameraStudioView: View {
 
                         Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
-                        VStack(spacing: 12) {
-                            aodTimerHero
-                            Text(viewModel.t(hintKey))
-                                .font(.caption2.weight(.light))
-                                .foregroundStyle(Color.white.opacity(isLocked && lockedTapPromptBoost ? 0.62 : 0.26))
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                                .rotationEffect(hudRotation)
-                                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
-                                .allowsHitTesting(false)
-                        }
-                        .offset(x: isSidewaysWindow ? (isLandscapeLeftSideways ? 22 : -22) : 0)
+                        aodTimerHero
+                            .offset(x: isSidewaysWindow ? (isLandscapeLeftSideways ? 26 : -26) : 0)
 
                         Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
