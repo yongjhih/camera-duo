@@ -283,11 +283,11 @@ public final class DockKitGimbalController {
                 if isManualRemoteControl {
                     applyStereoSafeLimitsOnHardware()
                 }
-                // DockKit coordinate system is front-screen facing:
-                // For the BACK camera (looking away from screen):
-                // - Tilting BACK camera UP tips top of phone FORWARD -> NEGATIVE DockKit X (`-pitch`)
-                // - Panning BACK camera RIGHT spins clockwise from above -> NEGATIVE DockKit Y (`-yaw`)
-                let dockPitch = -clamped.pitch
+                // Apple DockKit right-handed coordinate frame (front screen faces +Z, right is +X, up is +Y):
+                // Back camera looks along -Z:
+                // - Tilting BACK camera UP tips top of phone BACKWARD (+X rotation): R_x(+θ) * (0,0,-1) = (0, +sin θ, -cos θ) -> POSITIVE DockKit X (`+pitch`)
+                // - Panning BACK camera RIGHT spins clockwise from above (-Y rotation): R_y(-θ) * (0,0,-1) = (+sin θ, 0, -cos θ) -> NEGATIVE DockKit Y (`-yaw`)
+                let dockPitch = clamped.pitch
                 let dockYaw = -clamped.yaw
                 lastCommandedDockPitchRad = dockPitch
                 lastCommandedDockYawRad = dockYaw
