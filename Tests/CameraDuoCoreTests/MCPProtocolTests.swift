@@ -576,4 +576,103 @@ final class MCPProtocolTests: XCTestCase {
         let promptsAfterApprove = await handler.promptCount
         XCTAssertEqual(promptsAfterApprove, 2, "Active client-triggered lease must allow subsequent writes without re-prompting")
     }
+
+    func testLocalhostWebappBypassesPhoneAuthorizationAndTokenIsOptional() async {
+        actor LocalhostAuthMockHandler: CameraDuoMCPActionHandler {
+            var controller = RecordingSessionController(profile: .routeB4K30HDR, capabilities: .iPhone15ProIOS18)
+            var tools = ViewfinderToolsState()
+            var dockKit = DockKitGimbalState()
+            var promptCount = 0
+
+            func getAppState() async -> MCPAppStateSnapshot {
+                MCPAppStateSnapshot(controller: controller, tools: tools, previewMode: .sideBySide, clipCount: 0)
+            }
+            func getCalibration() async -> StereoCalibrationProfile { .iPhone15ProDefault }
+            func listClips() async -> [MCPClipSummary] { [] }
+            func selectProfile(profileId: String, customBitrateMbps: Double?) async throws -> MCPAppStateSnapshot { await getAppState() }
+            func updateViewfinderTools(_ patch: [String: MCPJSONValue]) async throws -> MCPAppStateSnapshot {
+                if let ev = patch["exposureBiasEV"]?.doubleValue { tools.setExposureBias(ev) }
+                return await getAppState()
+            }
+            func updateCalibration(_ patch: [String: MCPJSONValue]) async throws -> StereoCalibrationProfile { .iPhone15ProDefault }
+            func startRecording() async throws -> MCPAppStateSnapshot { await getAppState() }
+            func stopRecording() async throws -> MCPAppStateSnapshot { await getAppState() }
+            func exportClip3D(clipId: String, format: StereoExportFormat, swapEyes: Bool) async throws -> String { "out.mp4" }
+            func getDockKitState() async -> DockKitGimbalState { dockKit }
+            func configureDockKit(_ patch: [String: MCPJSONValue]) async throws -> DockKitGimbalState { dockKit }
+            func controlDockKitGimbal(action: String, arguments: [String: MCPJSONValue]) async throws -> DockKitGimbalState { dockKit }
+            func setZoomFactor(_ zoom: Double) async throws -> MCPAppStateSnapshot {
+                tools.setZoomFactor(zoom)
+                return await getAppState()
+            }
+            func isWriteAccessUnlocked() async -> Bool { false }
+            func requestWriteUnlock(client: String, reason: String, durationSeconds: TimeInterval) async -> MCPWriteUnlockResult {
+                promptCount += 1
+                return MCPWriteUnlockResult(unlocked: false, expiresInSeconds: 0, method: "denied", message: "Prompt triggered")
+            }
+        }
+
+        let handler = LocalhostAuthMockHandler()
+        let router = CameraDuoMCPRouter(
+            handler: handler,
+            requiredToken: "optional-secret-token",
+            allowBiometricWriteUnlock: true
+        )
+
+        // 1) Localhost webapp Origin over Wi-Fi LAN skips phone authorization & needs NO token
+        let healthLocalhost = await router.handleHTTP(MCPHTTPRequest(
+            method: "GET",
+            path: "/health",
+            headers: ["origin": "http://localhost:5173"],
+            remoteAddress: "192.168.86.157"
+        ))
+        XCTAssertEqual(healthLocalhost.statusCode, 200)
+        let healthStr = String(data: healthLocalhost.body, encoding: .utf8) ?? ""
+        XCTAssertTrue(healthStr.contains("\"localhostBypass\":true"))
+        XCTAssertTrue(healthStr.contains("\"writeAccessUnlocked\":true"))
+
+        let cmdLocalhost = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/api/v1/command",
+            headers: ["origin": "http://localhost:5173"],
+            body: Data(#"{"action":"zoom","zoomFactor":2.0}"#.utf8),
+            remoteAddress: "192.168.86.157"
+        ))
+        XCTAssertEqual(cmdLocalhost.statusCode, 200)
+        let zoom1 = await handler.tools.zoomFactor
+        XCTAssertEqual(zoom1, 2.0, accuracy: 0.01)
+
+        // 2) Loopback 127.0.0.1 peer also skips phone authorization on MCP write tool & /api/v1/authorize
+        let mcpLoopback = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/mcp",
+            body: Data(#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"set_viewfinder_controls","arguments":{"exposureBiasEV":-0.5}}}"#.utf8),
+            remoteAddress: "127.0.0.1"
+        ))
+        XCTAssertEqual(mcpLoopback.statusCode, 200)
+        let ev1 = await handler.tools.exposureBiasEV
+        XCTAssertEqual(ev1, -0.5, accuracy: 0.01)
+
+        let authLoopback = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/api/v1/authorize",
+            headers: ["origin": "http://127.0.0.1:8790"],
+            remoteAddress: "127.0.0.1"
+        ))
+        XCTAssertEqual(authLoopback.statusCode, 200)
+        let promptsAfterLocalhost = await handler.promptCount
+        XCTAssertEqual(promptsAfterLocalhost, 0, "Localhost / loopback webapp must skip phone Face ID prompt")
+
+        // 3) Spoofed localhost-like domain and remote LAN/GitHub Pages origins MUST still prompt phone authorization
+        let spoofed = await router.handleHTTP(MCPHTTPRequest(
+            method: "POST",
+            path: "/api/v1/command",
+            headers: ["origin": "http://localhost.evil.com"],
+            body: Data(#"{"action":"zoom","zoomFactor":3.0}"#.utf8),
+            remoteAddress: "192.168.86.200"
+        ))
+        XCTAssertEqual(spoofed.statusCode, 403)
+        let promptsAfterSpoofed = await handler.promptCount
+        XCTAssertEqual(promptsAfterSpoofed, 1, "Spoofed localhost.evil.com origin must NOT bypass phone authorization")
+    }
 }

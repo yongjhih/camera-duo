@@ -108,6 +108,35 @@ public struct MCPHTTPRequest: Equatable, Sendable {
         }
         return nil
     }
+
+    /// True when the TCP peer itself is loopback (`127.0.0.1`, `::1`, `::ffff:127.0.0.1`, `localhost`).
+    public var isLoopbackRemoteAddress: Bool {
+        guard let raw = remoteAddress?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              !raw.isEmpty else {
+            return false
+        }
+        return raw == "127.0.0.1" || raw == "::1" || raw == "::ffff:127.0.0.1" || raw == "localhost"
+    }
+
+    /// True when the browser's `Origin` (or `Referer` fallback) is strictly a `localhost` / `127.0.0.1` / `::1` webapp.
+    public var isLocalhostWebappOrigin: Bool {
+        let candidates = [headers["origin"], headers["referer"]].compactMap { $0 }
+        for raw in candidates {
+            guard let url = URL(string: raw),
+                  let host = url.host?.lowercased() else {
+                continue
+            }
+            if host == "localhost" || host == "127.0.0.1" || host == "::1" || host == "[::1]" {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// True when the request comes from loopback or a `localhost` webapp.
+    public var isLocalhostClient: Bool {
+        isLoopbackRemoteAddress || isLocalhostWebappOrigin
+    }
 }
 
 /// Minimal HTTP/1.1 response ready to send over `NWConnection`.
@@ -666,6 +695,7 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
     private let handler: any CameraDuoMCPActionHandler
     private let requiredToken: String?
     private let allowBiometricWriteUnlock: Bool
+    private let allowLocalhostBypass: Bool
     private let webModuleProvider: (@Sendable (String) -> Data?)?
     private let staticFileProvider: (@Sendable (String) -> (data: Data, contentType: String)?)?
     private let clientInfoLock = NSLock()
@@ -688,12 +718,14 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
         handler: any CameraDuoMCPActionHandler,
         requiredToken: String? = nil,
         allowBiometricWriteUnlock: Bool = false,
+        allowLocalhostBypass: Bool? = nil,
         webModuleProvider: (@Sendable (String) -> Data?)? = nil,
         staticFileProvider: (@Sendable (String) -> (data: Data, contentType: String)?)? = nil
     ) {
         self.handler = handler
         self.requiredToken = requiredToken
         self.allowBiometricWriteUnlock = allowBiometricWriteUnlock
+        self.allowLocalhostBypass = allowLocalhostBypass ?? allowBiometricWriteUnlock
         self.webModuleProvider = webModuleProvider
         self.staticFileProvider = staticFileProvider
     }
@@ -705,8 +737,12 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
         return false
     }
 
+    private func shouldBypassPhoneAuthorization(_ request: MCPHTTPRequest) -> Bool {
+        allowLocalhostBypass && request.isLocalhostClient
+    }
+
     private func isReadAuthorized(_ request: MCPHTTPRequest) -> Bool {
-        allowBiometricWriteUnlock || hasValidBearerToken(request)
+        allowBiometricWriteUnlock || shouldBypassPhoneAuthorization(request) || hasValidBearerToken(request)
     }
 
     private static let readOnlyToolNames: Set<String> = [
@@ -727,14 +763,22 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
 
         switch (request.method, request.path) {
         case ("GET", "/health"):
-            let writeUnlocked = await handler.isWriteAccessUnlocked()
+            let localhostBypass = shouldBypassPhoneAuthorization(request)
+            let writeUnlocked: Bool
+            if localhostBypass {
+                writeUnlocked = true
+            } else {
+                writeUnlocked = await handler.isWriteAccessUnlocked()
+            }
             let payload = encodeJSON([
                 "ok": .bool(true),
                 "service": .string(Self.serverName),
                 "version": .string(Self.serverVersion),
                 "protocolVersion": .string(Self.protocolVersion),
                 "biometricWriteUnlockSupported": .bool(allowBiometricWriteUnlock),
-                "authorizationFlow": .string("client-triggered-biometric"),
+                "tokenOptional": .bool(allowBiometricWriteUnlock),
+                "localhostBypass": .bool(localhostBypass),
+                "authorizationFlow": .string(localhostBypass ? "localhost-bypass" : "client-triggered-biometric"),
                 "writeAccessUnlocked": .bool(writeUnlocked),
                 "endpoints": .object([
                     "mcpService": .string("/mcp"),
@@ -771,6 +815,7 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
             let combined = RESTCombinedStatus(
                 service: Self.serverName,
                 version: Self.serverVersion,
+                localhostBypass: shouldBypassPhoneAuthorization(request),
                 camera: snapshot,
                 cinema: cinema,
                 tracker: tracker,
@@ -833,6 +878,16 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
             )
 
         case ("POST", "/api/v1/authorize"):
+            if shouldBypassPhoneAuthorization(request) {
+                let bypass = MCPWriteUnlockResult(
+                    unlocked: true,
+                    expiresInSeconds: 3600,
+                    method: "localhost-bypass",
+                    message: "Localhost webapp authorized without phone prompt."
+                )
+                let data = (try? JSONEncoder().encode(bypass)) ?? Data("{}".utf8)
+                return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: data)
+            }
             guard allowBiometricWriteUnlock || hasValidBearerToken(request) else {
                 return MCPHTTPResponse(
                     statusCode: 401,
@@ -858,7 +913,7 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
             )
 
         case ("POST", "/api/v1/command"):
-            if !hasValidBearerToken(request) {
+            if !hasValidBearerToken(request) && !shouldBypassPhoneAuthorization(request) {
                 guard allowBiometricWriteUnlock else {
                     return MCPHTTPResponse(
                         statusCode: 401,
@@ -966,14 +1021,15 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
 
         case ("POST", "/mcp"):
             let hasToken = hasValidBearerToken(request)
-            if !hasToken && !allowBiometricWriteUnlock {
+            let bypass = shouldBypassPhoneAuthorization(request)
+            if !hasToken && !bypass && !allowBiometricWriteUnlock {
                 return MCPHTTPResponse(
                     statusCode: 401,
                     reasonPhrase: "Unauthorized",
                     body: Data("{\"error\":\"Missing or invalid Authorization Bearer token / X-MCP-Key\"}".utf8)
                 )
             }
-            return await handleJSONRPC(body: request.body, hasValidBearerToken: hasToken, request: request)
+            return await handleJSONRPC(body: request.body, hasValidBearerToken: hasToken || bypass, request: request)
 
         default:
             return MCPHTTPResponse(
@@ -987,6 +1043,7 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
     private struct RESTCombinedStatus: Codable {
         let service: String
         let version: String
+        let localhostBypass: Bool
         let camera: MCPAppStateSnapshot
         let cinema: CinemaProControlsState
         let tracker: SubjectTrackerState

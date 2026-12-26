@@ -652,10 +652,9 @@
       </div>
       <div id="conn-bar" class="conn-bar">
         <button id="discover-btn" class="primary" type="button" title="請求區域網路權限並搜尋附近運行 Camera Duo 的 iPhone">🔍 搜尋裝置</button>
-        <input id="endpoint-input" class="url-input" type="text" placeholder="http://127.0.0.1:8790 或 https://iphone.ts.net" aria-label="iPhone Camera Duo MCP URL" />
-        <input id="token-input" class="token-input" type="password" placeholder="Token (選填)" aria-label="Optional Bearer Token" />
+        <input id="endpoint-input" class="url-input" type="text" placeholder="http://192.168.x.x:8790 或 http://127.0.0.1:8790" aria-label="iPhone Camera Duo MCP URL" />
         <button id="connect-btn" type="button">連線</button>
-        <button id="unlock-btn" type="button" title="觸發 iPhone Face ID / Touch ID 授權寫入（免手抄 Token）">🔓 請求解鎖</button>
+        <button id="unlock-btn" type="button" title="免 Token：直接觸發 iPhone Face ID / Touch ID 授權寫入（localhost 網頁會自動跳過）">🔓 請求授權</button>
         <button id="demo-btn" type="button" title="免實機直接體驗所有遙控介面與互動">模擬器體驗</button>
       </div>
     </div>
@@ -941,6 +940,13 @@
 
     <div id="discovered-devices" class="device-list"></div>
 
+    <details style="margin-bottom:0.55rem;">
+      <summary class="muted" style="cursor:pointer;font-size:0.78rem;">進階：選填 Bearer Token（一般免填，由 App 彈窗授權；localhost 網頁自動免授權）</summary>
+      <div style="display:flex;gap:0.45rem;margin-top:0.45rem;align-items:center;">
+        <input id="token-input" class="token-input" style="flex:1;width:auto;" type="password" placeholder="選填 Bearer Token（僅存記憶體，不寫入儲存空間）" aria-label="Optional Bearer Token" />
+      </div>
+    </details>
+
     <div id="discover-https-hint" class="muted" style="font-size:0.76rem;padding:0.55rem 0.7rem;background:rgba(255,159,10,0.10);border:1px solid rgba(255,159,10,0.32);border-radius:10px;display:none;">
       提示：目前在 HTTPS（GitHub Pages）頁面下，瀏覽器可直接授權搜尋 <code>127.0.0.1</code> / <code>localhost</code> 與 HTTPS 通道裝置；若要掃描純 HTTP 區網（<code>192.168.x.x</code>），請開啟 iPhone 本機控制器 <code>http://&lt;iPhone-IP&gt;:8790/app</code> 或透過 Chrome Local Network Access 授權。
     </div>
@@ -959,6 +965,7 @@
       previewObjectUrl: null,
       recStartMs: null,
       lastTapAt: 0,
+      localhostBypass: false,
       viewRotationDeg: null, // null = Auto (follows iPhone upright orientation); 0 | 90 | 180 | 270
       naturalPreviewW: 0,
       naturalPreviewH: 0,
@@ -1057,6 +1064,11 @@
       }
     }
 
+    function isLocalhostWebapp() {
+      const h = (location.hostname || '').toLowerCase();
+      return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1';
+    }
+
     function showBanner(text, { isInfo = false, localUrl = null } = {}) {
       const b = $('mixed-content-banner');
       $('banner-text').textContent = text;
@@ -1120,7 +1132,7 @@
       } catch (err) {
         log(`❌ 指令失敗：${err.message}`);
         if (String(err.message).includes('401') || String(err.message).includes('403')) {
-          showBanner('尚未授權寫入：請點擊上方「🔓 請求解鎖」觸發 iPhone Face ID / Touch ID，或在上方輸入 Token。', { isInfo: true });
+          showBanner('尚未授權控制：請於 iPhone 核准 Face ID / Touch ID 授權彈窗，或點擊上方「🔓 請求授權」（免 Token）。', { isInfo: true });
         }
       }
     }
@@ -1133,14 +1145,21 @@
         renderAll();
         return;
       }
+      if (isLocalhostWebapp() || state.localhostBypass) {
+        state.localhostBypass = true;
+        log('⚡ Localhost Webapp 模式已自動跳過 iPhone 授權彈窗（免 Token）');
+        hideBanner();
+        renderAll();
+        return;
+      }
       const base = normalizeBaseUrl($('endpoint-input').value);
       if (!base) {
-        log('⚠️ 請先輸入 iPhone 位址（例如 http://127.0.0.1:8790）');
+        log('⚠️ 請先輸入 iPhone 位址（例如 http://192.168.86.141:8790）');
         return;
       }
       state.baseUrl = base;
       try {
-        log('🔓 正在觸發 iPhone Face ID / Touch ID 授權彈窗...');
+        log('🔓 正在觸發 iPhone Face ID / Touch ID 授權彈窗（免 Token）...');
         const res = await apiFetch('/api/v1/authorize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1151,6 +1170,7 @@
           })
         });
         const data = await res.json();
+        if (data.method === 'localhost-bypass') state.localhostBypass = true;
         log(`✅ 授權成功：${JSON.stringify(data)}`);
         hideBanner();
         await pollStatus();
@@ -1167,13 +1187,14 @@
       try {
         const res = await apiFetch('/api/v1/status');
         const data = await res.json();
+        state.localhostBypass = Boolean(data.localhostBypass) || isLocalhostWebapp();
         state.status = data.camera;
         state.cinema = data.cinema;
         state.tracker = data.tracker;
         state.dockKit = data.dockKit;
         if (!state.connected) {
           state.connected = true;
-          log(`✅ 已連線 ${state.baseUrl}（${data.camera?.activeProfileName || 'Camera Duo'}）`);
+          log(`✅ 已連線 ${state.baseUrl}（${data.camera?.activeProfileName || 'Camera Duo'}${state.localhostBypass ? ' · Localhost 免授權' : ''}）`);
         }
         renderAll();
       } catch (err) {
@@ -1546,12 +1567,19 @@
       }
 
       const authPill = $('auth-pill');
-      if (c.mcpWriteUnlocked) {
+      const unlockBtn = $('unlock-btn');
+      if (state.localhostBypass && !state.demoMode) {
+        authPill.style.display = 'inline-flex';
+        authPill.textContent = '⚡ Localhost 直連';
+        unlockBtn.style.display = 'none';
+      } else if (c.mcpWriteUnlocked) {
         authPill.style.display = 'inline-flex';
         const mins = Math.max(1, Math.ceil((c.mcpWriteUnlockRemainingSeconds || 0) / 60));
         authPill.textContent = `🔓 已授權 (${mins}m)`;
+        unlockBtn.style.display = 'inline-flex';
       } else {
         authPill.style.display = 'none';
+        unlockBtn.style.display = 'inline-flex';
       }
 
       // Blackout veil
@@ -1937,6 +1965,15 @@
     // Auto-init from ?host= / same-origin iPhone server / remembered endpoint
     (function boot() {
       const params = new URLSearchParams(location.search);
+      const queryToken = params.get('token');
+      if (queryToken) {
+        state.token = queryToken;
+        $('token-input').value = queryToken;
+      }
+      if (isLocalhostWebapp()) {
+        state.localhostBypass = true;
+        $('unlock-btn').style.display = 'none';
+      }
       const queryHost = params.get('host');
       if (queryHost) {
         $('endpoint-input').value = queryHost;
@@ -2100,6 +2137,7 @@
           label: health.service || 'Camera Duo',
           version: health.version || '',
           writeUnlocked: Boolean(health.writeAccessUnlocked),
+          localhostBypass: Boolean(health.localhostBypass),
           profile: stateInfo?.activeProfileName || 'Camera Duo',
           orientation: stateInfo?.isLandscape ? '橫向 3D' : '直向 2D',
           battery: typeof stateInfo?.batteryLevel === 'number' && stateInfo.batteryLevel >= 0
@@ -2140,20 +2178,27 @@
         const parts = [dev.url];
         if (dev.orientation) parts.push(dev.orientation);
         if (dev.battery) parts.push(`🔋 ${dev.battery}`);
-        if (dev.online) parts.push(dev.writeUnlocked ? '🔓 已授權' : '🔒 待 Face ID 授權');
+        if (dev.online) {
+          parts.push(
+            (isLocalhostWebapp() || dev.localhostBypass)
+              ? '⚡ Localhost 免授權'
+              : (dev.writeUnlocked ? '🔓 已授權' : '🔓 連線後由 iPhone 彈窗授權')
+          );
+        }
         sub.textContent = parts.join(' · ');
         info.append(title, sub);
 
         const btn = document.createElement('button');
         btn.className = dev.online ? 'primary' : '';
         btn.type = 'button';
-        btn.textContent = dev.online && !dev.writeUnlocked ? '連線並授權' : '連線';
+        const skipPrompt = isLocalhostWebapp() || Boolean(dev.localhostBypass);
+        btn.textContent = (dev.online && !dev.writeUnlocked && !skipPrompt) ? '連線並授權' : '連線';
         btn.addEventListener('click', async () => {
           stopDeviceScan();
           $('endpoint-input').value = dev.url;
           $('discover-dialog').close();
           await connectToEndpoint();
-          if (state.connected && !state.status?.mcpWriteUnlocked && !state.token) {
+          if (state.connected && !state.localhostBypass && !isLocalhostWebapp() && !state.status?.mcpWriteUnlocked && !state.token) {
             await requestBiometricUnlock();
           }
         });
