@@ -218,4 +218,30 @@ final class BlackoutWakeDetectorsTests: XCTestCase {
         XCTAssertTrue(DarkScreenLockPolicy.shouldUnlock(translationX: 164, maxTravel: 200), "82% full drag must release dark-screen lock")
         XCTAssertFalse(DarkScreenLockPolicy.shouldUnlock(translationX: .nan, maxTravel: 200))
     }
+
+    // MARK: - 4. Always-On 5-Minute Brightness Backoff
+
+    func testAlwaysOnBrightnessBackoffDimsProgressivelyOverFiveMinutesWithoutBrightening() {
+        XCTAssertEqual(AlwaysOnBrightnessBackoff.totalBackoffSeconds, 300)
+
+        // Full daylight base (1.0): starts readable (0.42) instead of immediately slamming to 0.02,
+        // then steps monotonically down over 5 minutes to 0.03!
+        let t0 = AlwaysOnBrightnessBackoff.targetBrightness(elapsedSeconds: 0, baseBrightness: 1.0)
+        let t60 = AlwaysOnBrightnessBackoff.targetBrightness(elapsedSeconds: 60, baseBrightness: 1.0)
+        let t150 = AlwaysOnBrightnessBackoff.targetBrightness(elapsedSeconds: 150, baseBrightness: 1.0)
+        let t300 = AlwaysOnBrightnessBackoff.targetBrightness(elapsedSeconds: 300, baseBrightness: 1.0)
+        XCTAssertEqual(t0, 0.42, accuracy: 0.001)
+        XCTAssertEqual(t60, 0.28, accuracy: 0.001)
+        XCTAssertEqual(t150, 0.14, accuracy: 0.001)
+        XCTAssertEqual(t300, 0.03, accuracy: 0.001)
+        XCTAssertGreaterThan(t0, t60)
+        XCTAssertGreaterThan(t60, t150)
+        XCTAssertGreaterThan(t150, t300)
+
+        // Low dark-room base (0.20): NEVER brightens above 0.20, still dims to 0.14 at 2.5m and 0.03 at 5m!
+        XCTAssertEqual(AlwaysOnBrightnessBackoff.targetBrightness(elapsedSeconds: 0, baseBrightness: 0.20), 0.20, accuracy: 0.001)
+        XCTAssertEqual(AlwaysOnBrightnessBackoff.targetBrightness(elapsedSeconds: 60, baseBrightness: 0.20), 0.20, accuracy: 0.001)
+        XCTAssertEqual(AlwaysOnBrightnessBackoff.targetBrightness(elapsedSeconds: 150, baseBrightness: 0.20), 0.14, accuracy: 0.001)
+        XCTAssertEqual(AlwaysOnBrightnessBackoff.targetBrightness(elapsedSeconds: 300, baseBrightness: 0.20), 0.03, accuracy: 0.001)
+    }
 }

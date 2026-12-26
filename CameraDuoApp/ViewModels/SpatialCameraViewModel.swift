@@ -382,6 +382,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private var profileBeforeNativeGuardrail: SpatialCaptureProfile = .routeB4K30HDR
     private var autoQualityBeforeNativeGuardrail: Bool = true
     private var coolingDimTask: Task<Void, Never>?
+    private var alwaysOnBackoffTask: Task<Void, Never>?
     private var idlePreviewDimTask: Task<Void, Never>?
     private var pausedViewfinderSleepTask: Task<Void, Never>?
     private var countdownTask: Task<Void, Never>?
@@ -679,6 +680,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             cancelPausedViewfinderSleep()
             coolingDimTask?.cancel()
             coolingDimTask = nil
+            cancelAlwaysOnBrightnessBackoff()
             syncTrackingOverlayAndVisionConfig()
         }
         if isPreviewBrightnessLocked {
@@ -792,11 +794,13 @@ public final class SpatialCameraViewModel: ObservableObject {
                 isBlackoutScreenLocked = true
             }
             isViewfinderBlackoutEnabled = true
-            fadeScreenBrightness(to: 0.02, durationSeconds: 0.35)
+            let base = savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
+            startAlwaysOnBrightnessBackoff(baseBrightness: base)
         } else {
             let wasActive = isViewfinderBlackoutEnabled || isScreenDimmedForCooling || isRecordingDimmingWarning || pausedViewfinderSleep != .awake
             isBlackoutScreenLocked = false
             isViewfinderBlackoutEnabled = false
+            cancelAlwaysOnBrightnessBackoff()
             cancelPausedViewfinderSleep()
             let restoredLevel = max(0.35, lastAwakePreviewBrightness)
             viewfinderPreviewBrightness = restoredLevel >= 0.99 ? 1.0 : restoredLevel
@@ -896,9 +900,9 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
             let current = self.savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
             self.isIdlePreviewDimming = true
-            self.fadeScreenBrightness(to: min(current, 0.22), durationSeconds: 1.4)
+            self.fadeScreenBrightness(to: min(current, 0.45), durationSeconds: 1.4)
 
-            // Stage 2 (+5s -> 20s idle): Glide into Always-On OLED Blackout (hidden preview + LTPO 1Hz)
+            // Stage 2 (+5s -> 20s idle): Glide into Always-On OLED Blackout with 5-minute brightness backoff!
             try? await Task.sleep(nanoseconds: 5_000_000_000)
             guard !Task.isCancelled,
                   self.autoDimScreenDuringRecording,
@@ -907,9 +911,9 @@ public final class SpatialCameraViewModel: ObservableObject {
                   !self.isViewfinderBlackoutEnabled
             else { return }
             UIApplication.shared.isIdleTimerDisabled = true
-            self.fadeScreenBrightness(to: min(current, 0.02), durationSeconds: 1.2)
             self.isIdlePreviewDimming = false
             self.isIdlePreviewAsleep = true
+            self.startAlwaysOnBrightnessBackoff(baseBrightness: current)
         }
     }
 
@@ -964,12 +968,12 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
             let base = self.savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
             self.pausedViewfinderSleep = .dimmingWarning
-            self.fadeScreenBrightness(to: min(base, 0.25), durationSeconds: 1.5)
+            self.fadeScreenBrightness(to: min(base, 0.45), durationSeconds: 1.5)
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             guard !Task.isCancelled, self.sessionController.phase.isPaused else { return }
-            // 3. Smooth fade into pure OLED black (0 mW pixel emission) + hidden preview layer
-            self.fadeScreenBrightness(to: min(base, 0.02), durationSeconds: 1.5)
+            // 3. Smooth fade into pure OLED black (0 mW pixel emission) with 5-minute brightness backoff
             self.pausedViewfinderSleep = .asleep
+            self.startAlwaysOnBrightnessBackoff(baseBrightness: base)
         }
     }
 
@@ -998,24 +1002,60 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
             let current = self.savedBrightnessBeforeCoolingDim ?? UIScreen.main.brightness
             self.isRecordingDimmingWarning = true
-            self.fadeScreenBrightness(to: min(current, 0.25), durationSeconds: 1.4)
+            self.fadeScreenBrightness(to: min(current, 0.45), durationSeconds: 1.4)
 
-            // Stage 2 (+4s -> 12s total): Glide seamlessly into pure OLED Always-On Display (hidden preview + LTPO 1Hz)!
+            // Stage 2 (+4s -> 12s total): Glide seamlessly into pure OLED Always-On Display with 5-minute backoff!
             try? await Task.sleep(nanoseconds: 4_000_000_000)
             guard !Task.isCancelled,
                   self.autoDimScreenDuringRecording,
                   self.sessionController.phase.isRecording,
                   !self.isViewfinderBlackoutEnabled
             else { return }
-            self.fadeScreenBrightness(to: min(current, 0.02), durationSeconds: 1.2)
             self.isRecordingDimmingWarning = false
             self.isScreenDimmedForCooling = true
+            self.startAlwaysOnBrightnessBackoff(baseBrightness: current)
         }
+    }
+
+    /// Runs the 5-minute progressive Always-On brightness backoff (`0s: 0.42 -> 1m: 0.28 -> 2.5m: 0.14 -> 5m: 0.03`)
+    /// so the AOD timer & hairline buttons stay comfortably readable at first and gradually dim to minimum floor.
+    private func startAlwaysOnBrightnessBackoff(baseBrightness: CGFloat) {
+        alwaysOnBackoffTask?.cancel()
+        alwaysOnBackoffTask = nil
+        let base = Double(baseBrightness)
+        let steps = AlwaysOnBrightnessBackoff.steps
+        guard let first = steps.first else { return }
+
+        let initialTarget = CGFloat(AlwaysOnBrightnessBackoff.targetBrightness(elapsedSeconds: first.elapsedSeconds, baseBrightness: base))
+        fadeScreenBrightness(to: initialTarget, durationSeconds: first.fadeDurationSeconds)
+
+        let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        guard !isRunningTests, steps.count > 1 else { return }
+
+        alwaysOnBackoffTask = Task { @MainActor [weak self] in
+            var previousElapsed: TimeInterval = first.elapsedSeconds
+            for step in steps.dropFirst() {
+                let delta = max(0, step.elapsedSeconds - previousElapsed)
+                previousElapsed = step.elapsedSeconds
+                if delta > 0 {
+                    try? await Task.sleep(nanoseconds: UInt64(delta * 1_000_000_000))
+                }
+                guard !Task.isCancelled, let self, self.isPreviewLayerHiddenForPowerSaving else { return }
+                let target = CGFloat(AlwaysOnBrightnessBackoff.targetBrightness(elapsedSeconds: step.elapsedSeconds, baseBrightness: base))
+                self.fadeScreenBrightness(to: target, durationSeconds: step.fadeDurationSeconds)
+            }
+        }
+    }
+
+    private func cancelAlwaysOnBrightnessBackoff() {
+        alwaysOnBackoffTask?.cancel()
+        alwaysOnBackoffTask = nil
     }
 
     public func restoreScreenBrightnessAfterCoolingDim() {
         coolingDimTask?.cancel()
         coolingDimTask = nil
+        cancelAlwaysOnBrightnessBackoff()
         brightnessFadeTask?.cancel()
         brightnessFadeTask = nil
         if let saved = savedBrightnessBeforeCoolingDim {

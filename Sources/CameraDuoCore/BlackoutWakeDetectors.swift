@@ -384,3 +384,42 @@ public struct DarkScreenLockPolicy: Equatable, Sendable {
         }
     }
 }
+
+/// 5-minute progressive Always-On OLED display brightness backoff.
+/// Entering pure `#000000` OLED blackout immediately cuts ~95% pixel power while keeping the
+/// recording timer & hairline controls clearly legible, then gradually dims over 5 minutes to `0.03`.
+public struct AlwaysOnBrightnessBackoff: Equatable, Sendable {
+    public struct Step: Equatable, Sendable {
+        public let elapsedSeconds: TimeInterval
+        public let maxBrightness: Double
+        public let fadeDurationSeconds: TimeInterval
+
+        public init(elapsedSeconds: TimeInterval, maxBrightness: Double, fadeDurationSeconds: TimeInterval) {
+            self.elapsedSeconds = elapsedSeconds
+            self.maxBrightness = maxBrightness
+            self.fadeDurationSeconds = fadeDurationSeconds
+        }
+    }
+
+    public static let totalBackoffSeconds: TimeInterval = 300
+
+    /// Monotonic 5-minute backoff stages (`0s -> 1m -> 2.5m -> 5m`).
+    public static let steps: [Step] = [
+        Step(elapsedSeconds: 0, maxBrightness: 0.42, fadeDurationSeconds: 0.6),
+        Step(elapsedSeconds: 60, maxBrightness: 0.28, fadeDurationSeconds: 2.0),
+        Step(elapsedSeconds: 150, maxBrightness: 0.14, fadeDurationSeconds: 2.0),
+        Step(elapsedSeconds: 300, maxBrightness: 0.03, fadeDurationSeconds: 2.5)
+    ]
+
+    /// Computes target screen brightness at `elapsedSeconds` since entering Always-On,
+    /// never brightening above `baseBrightness`.
+    public static func targetBrightness(elapsedSeconds: TimeInterval, baseBrightness: Double) -> Double {
+        let clampedBase = min(max(baseBrightness.isFinite ? baseBrightness : 0.5, 0.02), 1.0)
+        let elapsed = max(0, elapsedSeconds.isFinite ? elapsedSeconds : 0)
+        var cap = steps[0].maxBrightness
+        for step in steps where elapsed >= step.elapsedSeconds {
+            cap = step.maxBrightness
+        }
+        return min(clampedBase, cap)
+    }
+}
