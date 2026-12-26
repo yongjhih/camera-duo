@@ -675,4 +675,43 @@ final class MCPProtocolTests: XCTestCase {
         let promptsAfterSpoofed = await handler.promptCount
         XCTAssertEqual(promptsAfterSpoofed, 1, "Spoofed localhost.evil.com origin must NOT bypass phone authorization")
     }
+
+    func testSelfSignedTLSCertificateGenerationAndCertEndpoints() async throws {
+        let (_, cert) = try SelfSignedTLSCertificateBuilder.generateEphemeral(
+            commonName: "Camera Duo (192.168.86.141)",
+            dnsNames: ["localhost", "CameraDuo.local"],
+            ipAddresses: ["127.0.0.1", "::1", "192.168.86.141"],
+            validityDays: 365
+        )
+
+        XCTAssertGreaterThan(cert.derData.count, 300)
+        XCTAssertTrue(cert.pemString.hasPrefix("-----BEGIN CERTIFICATE-----\n"))
+        XCTAssertTrue(cert.pemString.hasSuffix("-----END CERTIFICATE-----\n"))
+        XCTAssertNotNil(SecCertificateCreateWithData(nil, cert.derData as CFData))
+
+        let handler = MockMCPHandler()
+        let router = CameraDuoMCPRouter(
+            handler: handler,
+            requiredToken: "tok",
+            allowBiometricWriteUnlock: true,
+            httpsPort: 8791,
+            tlsCertificateProvider: { cert }
+        )
+
+        let health = await router.handleHTTP(MCPHTTPRequest(method: "GET", path: "/health"))
+        XCTAssertEqual(health.statusCode, 200)
+        let healthStr = String(data: health.body, encoding: .utf8) ?? ""
+        XCTAssertTrue(healthStr.contains("\"httpsPort\":8791"))
+        XCTAssertTrue(healthStr.contains("\"selfSignedHTTPS\":true"))
+
+        let cerResp = await router.handleHTTP(MCPHTTPRequest(method: "GET", path: "/tls-cert.cer"))
+        XCTAssertEqual(cerResp.statusCode, 200)
+        XCTAssertEqual(cerResp.contentType, "application/pkix-cert")
+        XCTAssertEqual(cerResp.body, cert.derData)
+
+        let pemResp = await router.handleHTTP(MCPHTTPRequest(method: "GET", path: "/tls-cert.pem"))
+        XCTAssertEqual(pemResp.statusCode, 200)
+        XCTAssertEqual(pemResp.contentType, "application/x-pem-file")
+        XCTAssertEqual(String(data: pemResp.body, encoding: .utf8), cert.pemString)
+    }
 }

@@ -118,6 +118,22 @@ struct CalibrationSettingsView: View {
                             .truncationMode(.middle)
                     }
 
+                    LabeledContent("Web Remote (HTTP)") {
+                        Text("\(viewModel.mcpBaseURLString)/app")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(CameraDuoTokens.accent)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+
+                    LabeledContent("Web Remote (HTTPS · Self-Signed)") {
+                        Text("\(viewModel.mcpHTTPSBaseURLString)/app")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(CameraDuoTokens.accent)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+
                     LabeledContent("In-App MCP Page") {
                         Text(viewModel.mcpPageEndpointURL)
                             .font(.caption.monospacedDigit())

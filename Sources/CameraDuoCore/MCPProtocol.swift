@@ -696,8 +696,10 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
     private let requiredToken: String?
     private let allowBiometricWriteUnlock: Bool
     private let allowLocalhostBypass: Bool
+    private let httpsPort: UInt16?
     private let webModuleProvider: (@Sendable (String) -> Data?)?
     private let staticFileProvider: (@Sendable (String) -> (data: Data, contentType: String)?)?
+    private let tlsCertificateProvider: (@Sendable () -> SelfSignedTLSCertificate?)?
     private let clientInfoLock = NSLock()
     private var lastInitializedClientName: String?
 
@@ -719,15 +721,19 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
         requiredToken: String? = nil,
         allowBiometricWriteUnlock: Bool = false,
         allowLocalhostBypass: Bool? = nil,
+        httpsPort: UInt16? = nil,
         webModuleProvider: (@Sendable (String) -> Data?)? = nil,
-        staticFileProvider: (@Sendable (String) -> (data: Data, contentType: String)?)? = nil
+        staticFileProvider: (@Sendable (String) -> (data: Data, contentType: String)?)? = nil,
+        tlsCertificateProvider: (@Sendable () -> SelfSignedTLSCertificate?)? = nil
     ) {
         self.handler = handler
         self.requiredToken = requiredToken
         self.allowBiometricWriteUnlock = allowBiometricWriteUnlock
         self.allowLocalhostBypass = allowLocalhostBypass ?? allowBiometricWriteUnlock
+        self.httpsPort = httpsPort
         self.webModuleProvider = webModuleProvider
         self.staticFileProvider = staticFileProvider
+        self.tlsCertificateProvider = tlsCertificateProvider
     }
 
     private func hasValidBearerToken(_ request: MCPHTTPRequest) -> Bool {
@@ -770,7 +776,7 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
             } else {
                 writeUnlocked = await handler.isWriteAccessUnlocked()
             }
-            let payload = encodeJSON([
+            var healthFields: [String: MCPJSONValue] = [
                 "ok": .bool(true),
                 "service": .string(Self.serverName),
                 "version": .string(Self.serverVersion),
@@ -790,10 +796,49 @@ public final class CameraDuoMCPRouter: @unchecked Sendable {
                     "restTracker": .string("/api/v1/tracker"),
                     "restPreviewJPEG": .string("/api/v1/preview.jpg"),
                     "restCommand": .string("/api/v1/command"),
-                    "openAPI": .string("/api/v1/openapi.json")
+                    "openAPI": .string("/api/v1/openapi.json"),
+                    "tlsCertDER": .string("/tls-cert.cer"),
+                    "tlsCertPEM": .string("/tls-cert.pem")
                 ])
-            ])
+            ]
+            if let httpsPort {
+                healthFields["httpsPort"] = .number(Double(httpsPort))
+                healthFields["selfSignedHTTPS"] = .bool(true)
+            }
+            let payload = encodeJSON(healthFields)
             return MCPHTTPResponse(statusCode: 200, reasonPhrase: "OK", body: payload)
+
+        case ("GET", "/tls-cert.cer"):
+            guard let cert = tlsCertificateProvider?() else {
+                return MCPHTTPResponse(
+                    statusCode: 404,
+                    reasonPhrase: "Not Found",
+                    body: Data("{\"error\":\"Self-signed HTTPS certificate not initialized\"}".utf8)
+                )
+            }
+            return MCPHTTPResponse(
+                statusCode: 200,
+                reasonPhrase: "OK",
+                contentType: "application/pkix-cert",
+                body: cert.derData,
+                extraHeaders: ["Content-Disposition": "attachment; filename=\"CameraDuo-Local-HTTPS.cer\""]
+            )
+
+        case ("GET", "/tls-cert.pem"):
+            guard let cert = tlsCertificateProvider?() else {
+                return MCPHTTPResponse(
+                    statusCode: 404,
+                    reasonPhrase: "Not Found",
+                    body: Data("{\"error\":\"Self-signed HTTPS certificate not initialized\"}".utf8)
+                )
+            }
+            return MCPHTTPResponse(
+                statusCode: 200,
+                reasonPhrase: "OK",
+                contentType: "application/x-pem-file",
+                body: Data(cert.pemString.utf8),
+                extraHeaders: ["Content-Disposition": "attachment; filename=\"CameraDuo-Local-HTTPS.pem\""]
+            )
 
         case ("GET", "/state"):
             let snapshot = await handler.getAppState()

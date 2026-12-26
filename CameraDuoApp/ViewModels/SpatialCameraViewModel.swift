@@ -196,6 +196,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     @Published public var mcpServerEnabled = true
     @Published public var mcpAllowLAN = true
     @Published public var mcpPort: UInt16 = 8790
+    @Published public var mcpHTTPSPort: UInt16 = 8791
     @Published public var mcpSessionToken: String = CameraDuoMCPServer.generateSessionToken()
     @Published public var mcpRecentLogs: [String] = []
     @Published public private(set) var mcpWriteUnlockExpiresAt: Date?
@@ -2758,6 +2759,11 @@ public final class SpatialCameraViewModel: ObservableObject {
         return "http://\(host):\(mcpPort)"
     }
 
+    public var mcpHTTPSBaseURLString: String {
+        let host = CameraDuoMCPServer.localIPv4Address(preferLAN: mcpAllowLAN)
+        return "https://\(host):\(mcpHTTPSPort)"
+    }
+
     public var mcpServiceEndpointURL: String {
         "\(mcpBaseURLString)/mcp"
     }
@@ -4319,6 +4325,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         let server = CameraDuoMCPServer(
             handler: bridge,
             port: mcpPort,
+            httpsPort: mcpHTTPSPort,
             sessionToken: mcpSessionToken,
             allowLAN: mcpAllowLAN
         ) { [weak self] line in
