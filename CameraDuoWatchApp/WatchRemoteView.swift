@@ -67,6 +67,7 @@ struct WatchRemoteView: View {
                     }
 
                     // Live Vision/DockKit tracking bounding box aligned 1:1 to fitted preview frame
+                    // Matches iPhone & Webapp: dashed Optical Teal for unpinned candidates, solid Optical Teal once locked!
                     if let box = client.status.trackedTargetBox,
                        client.status.isSubjectTrackingEnabled,
                        client.livePreviewImage != nil {
@@ -74,18 +75,30 @@ struct WatchRemoteView: View {
                         let rectH = max(18, CGFloat(box.height) * imgRect.height)
                         let centerX = imgRect.minX + CGFloat(box.x + box.width * 0.5) * imgRect.width
                         let centerY = imgRect.minY + CGFloat(box.y + box.height * 0.5) * imgRect.height
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .stroke(client.status.isSubjectPinned ? Color.yellow : Color.cyan, lineWidth: 2)
-                            .frame(width: rectW, height: rectH)
-                            .position(x: centerX, y: centerY)
-                            .animation(.linear(duration: 0.12), value: box)
-                            .allowsHitTesting(false)
+                        if client.status.isSubjectPinned {
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .stroke(Color.cyan, lineWidth: 2.2)
+                                .frame(width: rectW, height: rectH)
+                                .position(x: centerX, y: centerY)
+                                .animation(.linear(duration: 0.12), value: box)
+                                .allowsHitTesting(false)
+                        } else {
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .stroke(
+                                    Color.cyan.opacity(0.85),
+                                    style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 3])
+                                )
+                                .frame(width: rectW, height: rectH)
+                                .position(x: centerX, y: centerY)
+                                .animation(.linear(duration: 0.12), value: box)
+                                .allowsHitTesting(false)
+                        }
                     }
 
                     // Crisp tap reticle feedback when pinning a follow target from Watch
                     if let pt = tapReticlePoint {
                         RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .stroke(Color.yellow, lineWidth: 2)
+                            .stroke(Color.cyan, lineWidth: 2)
                             .frame(width: 34, height: 34)
                             .position(pt)
                             .allowsHitTesting(false)
@@ -96,6 +109,10 @@ struct WatchRemoteView: View {
                     SpatialTapGesture()
                         .onEnded { value in
                             guard client.isPhoneReachable, imgRect.width > 1, imgRect.height > 1 else { return }
+                            // Ignore stray edge taps near top HUD / close-follow pill or bottom shutter bar
+                            let safeTop: CGFloat = (client.status.isSubjectPinned || client.status.isSubjectTrackingEnabled) ? 62 : 34
+                            let safeBottom: CGFloat = geo.size.height - 54
+                            guard value.location.y >= safeTop && value.location.y <= safeBottom else { return }
                             let nx = min(max(Double((value.location.x - imgRect.minX) / imgRect.width), 0.02), 0.98)
                             let ny = min(max(Double((value.location.y - imgRect.minY) / imgRect.height), 0.02), 0.98)
                             tapReticlePoint = CGPoint(
@@ -127,7 +144,7 @@ struct WatchRemoteView: View {
             // Top & Bottom minimal Apple Watch Camera Remote HUD
             VStack(spacing: 4) {
                 topStatusBar
-                if client.status.isSubjectPinned {
+                if client.status.isSubjectPinned || client.status.isSubjectTrackingEnabled {
                     pinnedTargetBanner
                 }
                 Spacer()
@@ -159,8 +176,13 @@ struct WatchRemoteView: View {
             .environmentObject(client)
         }
         .sheet(isPresented: $showGimbalSheet) {
-            WatchDockKitGimbalSheet()
-                .environmentObject(client)
+            WatchDockKitGimbalSheet(openOptions: {
+                showGimbalSheet = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                    showOptionsSheet = true
+                }
+            })
+            .environmentObject(client)
         }
     }
 
@@ -185,25 +207,38 @@ struct WatchRemoteView: View {
     }
 
     private var pinnedTargetBanner: some View {
-        Button {
+        let pinned = client.status.isSubjectPinned
+        return Button {
+            tapReticlePoint = nil
             client.send(.clearTrackingTarget, haptic: .click)
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: 5) {
                 Image(systemName: client.status.isDockKitConnected ? "gimbal" : "scope")
-                    .font(.system(size: 9, weight: .bold))
-                Text(client.status.trackedTargetLabel ?? "Following")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .font(.system(size: 10, weight: .bold))
+                Text(pinned ? (client.status.trackedTargetLabel ?? "跟隨中") : "AI 追蹤中")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
                     .lineLimit(1)
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
             }
-            .foregroundStyle(.black)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(Color.yellow.opacity(0.92), in: Capsule())
+            .foregroundStyle(pinned ? Color.black : Color.cyan)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                pinned ? Color.cyan.opacity(0.95) : Color.black.opacity(0.76),
+                in: Capsule()
+            )
+            .overlay(
+                Capsule()
+                    .stroke(
+                        Color.cyan.opacity(pinned ? 0.0 : 0.75),
+                        style: StrokeStyle(lineWidth: 1, dash: [4, 3])
+                    )
+            )
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Cancel follow target")
+        .accessibilityLabel(pinned ? "關閉跟隨目標" : "關閉 AI 追蹤")
     }
 
     private var topStatusBar: some View {
@@ -229,40 +264,50 @@ struct WatchRemoteView: View {
                     (client.status.isPaused ? Color.yellow : Color.red).opacity(0.65),
                     in: Capsule()
                 )
-            } else if client.status.isDockKitConnected {
+            } else {
+                Button {
+                    showOptionsSheet = true
+                } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: "visionpro.fill")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(client.status.isSpatial3D ? Color.cyan : Color.white.opacity(0.75))
+                        Text(client.status.isSpatial3D ? "3D" : "2D")
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .foregroundStyle(client.status.isSpatial3D ? Color.cyan : Color.white)
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.65))
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(Color.black.opacity(0.66), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Camera options")
+            }
+
+            Spacer(minLength: 2)
+
+            if client.status.isDockKitConnected {
                 Button {
                     showGimbalSheet = true
                 } label: {
                     HStack(spacing: 3) {
                         Image(systemName: "gimbal")
                             .font(.system(size: 9, weight: .bold))
-                            .foregroundStyle(.cyan)
-                        Text(client.status.isSpatial3D ? "3D" : "2D")
+                        Text("搖桿")
                             .font(.system(size: 10, weight: .bold, design: .rounded))
-                            .foregroundStyle(client.status.isSpatial3D ? .cyan : .white)
                     }
-                    .padding(.horizontal, 6)
+                    .foregroundStyle(.cyan)
+                    .padding(.horizontal, 7)
                     .padding(.vertical, 3)
-                    .background(Color.black.opacity(0.68), in: Capsule())
-                    .overlay(Capsule().stroke(Color.cyan.opacity(0.55), lineWidth: 0.8))
+                    .background(Color.black.opacity(0.72), in: Capsule())
+                    .overlay(Capsule().stroke(Color.cyan.opacity(0.65), lineWidth: 0.9))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("DockKit gimbal controls")
-            } else {
-                HStack(spacing: 3) {
-                    Image(systemName: "visionpro.fill")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(client.status.isSpatial3D ? Color.cyan : Color.white.opacity(0.7))
-                    Text(client.status.isSpatial3D ? "3D" : "2D")
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
-                        .foregroundStyle(client.status.isSpatial3D ? Color.cyan : Color.white)
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 3)
-                .background(Color.black.opacity(0.62), in: Capsule())
+                .accessibilityLabel("開啟雲台蘑菇頭搖桿")
             }
-
-            Spacer(minLength: 2)
 
             if !client.status.supportsManualZoom {
                 HStack(spacing: 2) {
@@ -278,12 +323,18 @@ struct WatchRemoteView: View {
                 .background(Color.black.opacity(0.66), in: Capsule())
                 .overlay(Capsule().stroke(Color.cyan.opacity(0.55), lineWidth: 0.8))
             } else {
-                Text(client.status.formattedZoom)
-                    .font(.system(size: 10, weight: .bold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(.yellow)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 3)
-                    .background(Color.black.opacity(0.62), in: Capsule())
+                Button {
+                    showOptionsSheet = true
+                } label: {
+                    Text(client.status.formattedZoom)
+                        .font(.system(size: 10, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.yellow)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(Color.black.opacity(0.62), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Zoom and options")
             }
         }
     }
@@ -379,7 +430,7 @@ struct WatchRemoteView: View {
             .disabled(!client.isPhoneReachable && !active)
             .accessibilityLabel(active ? "Stop recording" : (isPhoto ? "Capture photo" : "Start recording"))
 
-            // Right: Still Spatial Photo while recording/paused, else Options (Mode, Gimbal, Zoom, Blackout)
+            // Right: Still Spatial Photo while recording/paused, else Direct 蘑菇頭 Gimbal Joystick (when docked) or Options
             if active {
                 Button {
                     client.send(.captureStillDuringRecording, haptic: .success)
@@ -393,18 +444,31 @@ struct WatchRemoteView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Capture photo while recording")
+            } else if client.status.isDockKitConnected {
+                Button {
+                    showGimbalSheet = true
+                } label: {
+                    Image(systemName: "gimbal")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.cyan)
+                        .frame(width: 34, height: 34)
+                        .background(Color.black.opacity(0.72), in: Circle())
+                        .overlay(Circle().stroke(Color.cyan.opacity(0.65), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("開啟 DockKit 雲台蘑菇頭搖桿")
             } else {
                 Button {
                     showOptionsSheet = true
                 } label: {
-                    Image(systemName: client.status.isDockKitConnected ? "gimbal" : "ellipsis")
+                    Image(systemName: "ellipsis")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(client.status.isDockKitConnected ? .cyan : .white)
+                        .foregroundStyle(.white)
                         .frame(width: 34, height: 34)
                         .background(Color.black.opacity(0.68), in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Remote camera & DockKit options")
+                .accessibilityLabel("Remote camera options")
             }
         }
         .padding(.vertical, 2)
@@ -414,9 +478,12 @@ struct WatchRemoteView: View {
 /// Dedicated Apple Watch DockKit Virtual Analog Joystick (蘑菇頭) with live viewfinder backdrop.
 private struct WatchDockKitGimbalSheet: View {
     @EnvironmentObject private var client: WatchRemoteClient
+    let openOptions: () -> Void
     @State private var stickOffset: CGSize = .zero
     @State private var isDraggingStick = false
     @State private var lastSendAt: TimeInterval = 0
+    @State private var activeVelocity: (yaw: Double, pitch: Double) = (0, 0)
+    @State private var heartbeatTask: Task<Void, Never>?
     @State private var liveVelocityText = "拖曳蘑菇頭控制雲台"
 
     private let wellDiameter: CGFloat = 114
@@ -519,6 +586,17 @@ private struct WatchDockKitGimbalSheet: View {
                             if !isDraggingStick {
                                 isDraggingStick = true
                                 WKInterfaceDevice.current().play(.click)
+                                heartbeatTask?.cancel()
+                                heartbeatTask = Task { @MainActor in
+                                    while !Task.isCancelled && isDraggingStick {
+                                        try? await Task.sleep(nanoseconds: 180_000_000)
+                                        guard !Task.isCancelled && isDraggingStick else { break }
+                                        let v = activeVelocity
+                                        if abs(v.yaw) > 0.005 || abs(v.pitch) > 0.005 {
+                                            client.send(.dockKitNudge(yawSpeedRadPerSec: v.yaw, pitchSpeedRadPerSec: v.pitch), haptic: nil)
+                                        }
+                                    }
+                                }
                             }
                             let center = wellDiameter / 2
                             var dx = value.location.x - center
@@ -535,6 +613,7 @@ private struct WatchDockKitGimbalSheet: View {
                             let normY = Double(-dy / maxRadius) // Up = positive pitch
                             let yaw = curvedSpeed(normX, maxSpeed: maxYawRad)
                             let pitch = curvedSpeed(normY, maxSpeed: maxPitchRad)
+                            activeVelocity = (yaw, pitch)
                             liveVelocityText = String(format: "Y %+.2f · P %+.2f", yaw, pitch)
 
                             let now = Date().timeIntervalSinceReferenceDate
@@ -544,7 +623,10 @@ private struct WatchDockKitGimbalSheet: View {
                             }
                         }
                         .onEnded { _ in
+                            heartbeatTask?.cancel()
+                            heartbeatTask = nil
                             isDraggingStick = false
+                            activeVelocity = (0, 0)
                             stickOffset = .zero
                             lastSendAt = 0
                             liveVelocityText = "拖曳蘑菇頭控制雲台"
@@ -553,47 +635,67 @@ private struct WatchDockKitGimbalSheet: View {
                 )
                 .accessibilityLabel("DockKit 雲台蘑菇頭搖桿，拖曳調整方向，雙擊回正")
 
-                // Compact Quick Action Row: Recenter + Center Follow
-                HStack(spacing: 6) {
+                // Compact Quick Action Row: Recenter + Follow/Close + Options
+                HStack(spacing: 5) {
                     Button {
                         client.send(.dockKitRecenter, haptic: .success)
                         liveVelocityText = "已回正"
                     } label: {
                         Label("回正", systemImage: "scope")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 10, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
                             .background(Color.white.opacity(0.16), in: Capsule())
                     }
                     .buttonStyle(.plain)
 
+                    let trackingActive = client.status.isSubjectPinned || client.status.isSubjectTrackingEnabled
                     Button {
-                        if client.status.isSubjectPinned {
+                        if trackingActive {
                             client.send(.clearTrackingTarget, haptic: .click)
                         } else {
                             client.send(.pinTrackingTarget(x: 0.5, y: 0.5), haptic: .directionUp)
                         }
                     } label: {
                         Label(
-                            client.status.isSubjectPinned ? "取消" : "跟隨",
-                            systemImage: client.status.isSubjectPinned ? "xmark.circle" : "viewfinder"
+                            trackingActive ? "關跟隨" : "跟中心",
+                            systemImage: trackingActive ? "xmark.circle.fill" : "viewfinder"
                         )
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(client.status.isSubjectPinned ? .black : .cyan)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(trackingActive ? .black : .cyan)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                         .background(
-                            client.status.isSubjectPinned ? Color.yellow : Color.cyan.opacity(0.22),
+                            trackingActive ? Color.cyan : Color.cyan.opacity(0.22),
                             in: Capsule()
                         )
                     }
                     .buttonStyle(.plain)
+
+                    Button(action: openOptions) {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 28, height: 26)
+                            .background(Color.white.opacity(0.16), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("相機選項")
                 }
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 4)
             }
             .padding(.vertical, 2)
         }
-        .navigationTitle("雲台")
+        .onDisappear {
+            heartbeatTask?.cancel()
+            heartbeatTask = nil
+            if isDraggingStick {
+                isDraggingStick = false
+                activeVelocity = (0, 0)
+                client.send(.dockKitNudge(yawSpeedRadPerSec: 0, pitchSpeedRadPerSec: 0), haptic: nil)
+            }
+        }
+        .navigationTitle("雲台搖桿")
     }
 }
 
@@ -637,20 +739,29 @@ private struct WatchRemoteOptionsSheet: View {
                     .foregroundStyle(client.status.isDockKitConnected ? .cyan : .primary)
                 }
                 Button {
-                    if client.status.isSubjectPinned {
-                        client.send(.clearTrackingTarget)
+                    if client.status.isSubjectPinned || client.status.isSubjectTrackingEnabled {
+                        client.send(.clearTrackingTarget, haptic: .click)
                     } else {
                         client.send(.pinTrackingTarget(x: 0.5, y: 0.5), haptic: .directionUp)
                     }
                     dismiss()
                 } label: {
                     Label(
-                        client.status.isSubjectPinned ? "Cancel Target Follow" : "Follow Center Target",
-                        systemImage: client.status.isSubjectPinned ? "xmark.circle" : "scope"
+                        (client.status.isSubjectPinned || client.status.isSubjectTrackingEnabled)
+                            ? "關閉跟隨 / 停止追蹤"
+                            : "鎖定中心目標跟隨",
+                        systemImage: (client.status.isSubjectPinned || client.status.isSubjectTrackingEnabled)
+                            ? "xmark.circle.fill"
+                            : "scope"
                     )
+                    .foregroundStyle((client.status.isSubjectPinned || client.status.isSubjectTrackingEnabled) ? .cyan : .primary)
                 }
                 Button {
-                    client.send(.toggleSubjectTracking)
+                    if client.status.isSubjectTrackingEnabled {
+                        client.send(.clearTrackingTarget, haptic: .click)
+                    } else {
+                        client.send(.toggleSubjectTracking, haptic: .click)
+                    }
                 } label: {
                     HStack {
                         Text("AI Tracking")

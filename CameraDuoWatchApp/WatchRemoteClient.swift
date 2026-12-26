@@ -29,6 +29,32 @@ final class WatchRemoteClient: NSObject, ObservableObject {
         if let haptic {
             WKInterfaceDevice.current().play(haptic)
         }
+        if command == .clearTrackingTarget {
+            // Optimistically clear local tracking HUD immediately so UI feels instant on Watch
+            let s = status
+            status = WatchRemoteStatusSnapshot(
+                mediaKind: s.mediaKind,
+                isSpatial3D: s.isSpatial3D,
+                isRecording: s.isRecording,
+                isPaused: s.isPaused,
+                elapsedSeconds: s.elapsedSeconds,
+                activeCountdownSeconds: s.activeCountdownSeconds,
+                profileShortLabel: s.profileShortLabel,
+                isHDR: s.isHDR,
+                zoomFactor: s.zoomFactor,
+                isFocusLocked: s.isFocusLocked,
+                thermalCompactBadge: s.thermalCompactBadge,
+                isThermalWarning: s.isThermalWarning,
+                supportsUltraWideZoom: s.supportsUltraWideZoom,
+                supportsManualZoom: s.supportsManualZoom,
+                isDockKitConnected: s.isDockKitConnected,
+                isSubjectTrackingEnabled: false,
+                isSubjectPinned: false,
+                trackedTargetLabel: nil,
+                trackedTargetBox: nil,
+                isViewfinderBlackoutActive: s.isViewfinderBlackoutActive
+            )
+        }
         guard WCSession.isSupported(), WCSession.default.isReachable else { return }
         WCSession.default.sendMessage(
             command.toMessageDictionary(),

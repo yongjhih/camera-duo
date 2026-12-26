@@ -195,14 +195,25 @@ extension WatchConnectivityManager: WCSessionDelegate {
         didReceiveMessage message: [String: Any],
         replyHandler: @escaping ([String: Any]) -> Void
     ) {
-        if let command = WatchRemoteCommand.from(messageDictionary: message) {
-            DispatchQueue.main.async { [weak self] in
-                self?.onCommandReceived?(command)
-            }
+        guard let command = WatchRemoteCommand.from(messageDictionary: message) else {
+            stateLock.lock()
+            let reply = _lastStatusSent?.toMessageDictionary() ?? ["ok": true]
+            stateLock.unlock()
+            replyHandler(reply)
+            return
         }
-        stateLock.lock()
-        let reply = _lastStatusSent?.toMessageDictionary() ?? ["ok": true]
-        stateLock.unlock()
-        replyHandler(reply)
+        // Execute command on MainActor BEFORE replying so the replyHandler ALWAYS returns
+        // the updated post-command snapshot instead of overwriting Watch UI with stale pre-command state!
+        DispatchQueue.main.async { [weak self] in
+            guard let self else {
+                replyHandler(["ok": true])
+                return
+            }
+            self.onCommandReceived?(command)
+            self.stateLock.lock()
+            let reply = self._lastStatusSent?.toMessageDictionary() ?? ["ok": true]
+            self.stateLock.unlock()
+            replyHandler(reply)
+        }
     }
 }
