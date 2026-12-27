@@ -1328,8 +1328,8 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertFalse(vm.isPreviewLayerHiddenForPowerSaving)
             XCTAssertTrue(vm.sessionController.phase.isRecording)
 
-            // 3) Pause & resume directly from AOD blackout stays smoothly blacked out (zero blinding flash),
-            //    and stopping recording cleanly wakes the viewfinder!
+            // 3) Pause & resume directly from manual AOD blackout stays smoothly blacked out (zero blinding flash),
+            //    and stopping recording PRESERVES the user's manual dark-screen state!
             vm.toggleViewfinderBlackout()
             XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving)
             vm.togglePauseRecording()
@@ -1339,6 +1339,9 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertTrue(vm.sessionController.phase.isRecording)
             XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving, "Resuming from AOD blackout must keep OLED blackout active")
             vm.stopRecording()
+            XCTAssertTrue(vm.isViewfinderBlackoutEnabled, "Stopping recording must preserve manual dark-screen blackout")
+            XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving, "Manual dark screen stays dark until user explicitly wakes")
+            vm.wakeFromViewfinderBlackout()
             XCTAssertFalse(vm.isViewfinderBlackoutEnabled)
             XCTAssertFalse(vm.isPreviewLayerHiddenForPowerSaving)
         }

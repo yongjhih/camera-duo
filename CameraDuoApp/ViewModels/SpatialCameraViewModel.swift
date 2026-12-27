@@ -2644,14 +2644,22 @@ public final class SpatialCameraViewModel: ObservableObject {
         hardwareSingleClickTask?.cancel()
         hardwareSingleClickTask = nil
         hardwareShutterStateMachine.onRecordingStopped()
-        UIApplication.shared.isIdleTimerDisabled = false
-        if isViewfinderBlackoutEnabled {
-            setViewfinderBlackoutEnabled(false)
-        }
         cancelPausedViewfinderSleep()
-        restoreScreenBrightnessAfterCoolingDim()
-        if isCaptureTabActive && autoDimScreenDuringRecording {
-            scheduleIdlePreviewAutoDim()
+        if isViewfinderBlackoutEnabled {
+            // Preserve manual dark-screen state & brightness across recording stop (zero blinding wake!).
+            // Cancel only recording-specific auto-dim timers while keeping manual AOD blackout alive.
+            coolingDimTask?.cancel()
+            coolingDimTask = nil
+            isRecordingDimmingWarning = false
+            isScreenDimmedForCooling = false
+            UIApplication.shared.isIdleTimerDisabled = true
+        } else {
+            // If only automatic cooling/paused dimming was active, restore brightness to its exact pre-auto-dim level.
+            UIApplication.shared.isIdleTimerDisabled = false
+            restoreScreenBrightnessAfterCoolingDim()
+            if isCaptureTabActive && autoDimScreenDuringRecording && !isPreviewBrightnessLocked {
+                scheduleIdlePreviewAutoDim()
+            }
         }
         let duration = sessionController.stopRecording(at: Date().timeIntervalSince1970)
         elapsedDisplay = duration
@@ -4707,9 +4715,12 @@ public final class SpatialCameraViewModel: ObservableObject {
                 self.endPreviewTransitionSnapshot()
                 if self.sessionController.phase.isRecordingOrPaused {
                     self.stopRecording()
+                    UIApplication.shared.isIdleTimerDisabled = false
                 } else {
                     self.cancelPausedViewfinderSleep()
-                    self.restoreScreenBrightnessAfterCoolingDim()
+                    if !self.isViewfinderBlackoutEnabled {
+                        self.restoreScreenBrightnessAfterCoolingDim()
+                    }
                     UIApplication.shared.isIdleTimerDisabled = false
                     self.routeAEngine.clearCachedFrames()
                     self.routeBEngine.clearCachedFrames()
