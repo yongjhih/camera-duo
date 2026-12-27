@@ -4,8 +4,16 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-27T13:04:27.007Z",
+  "generatedAt": "2026-12-27T13:09:48.220Z",
   "currentCommit": {
+    "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+    "shortSha": "fe8aa4e",
+    "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+    "author": "yongjhih",
+    "date": "2026-12-27T13:09:48.152Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "bcc970883af85296b6f94544bb750fab10522bc4",
     "shortSha": "bcc9708",
     "message": "fix(aod): swallow stray taps inside dark-screen bottom control deck so off-center button taps never wake screen",
@@ -13,16 +21,8 @@
     "date": "2026-12-27T13:04:26.917Z",
     "branch": "main"
   },
-  "previousCommit": {
-    "sha": "292ef5d3784256fc994c883c0e2b4c5117c2ae88",
-    "shortSha": "292ef5d",
-    "message": "fix(aod): honor photo/video mediaKind in dark-screen shutter and add 1-tap mode switch button",
-    "author": "yongjhih",
-    "date": "2026-12-27T13:02:49.657Z",
-    "branch": "main"
-  },
   "delta": {
-    "linesPct": 0.02,
+    "linesPct": 0,
     "functionsPct": 0,
     "branchesPct": 0
   },
@@ -7675,25 +7675,25 @@
           "hits": 98
         },
         "104": {
-          "hits": 83
+          "hits": 82
         },
         "105": {
-          "hits": 83
+          "hits": 82
         },
         "106": {
-          "hits": 15
+          "hits": 16
         },
         "107": {
           "hits": 1
         },
         "108": {
-          "hits": 14
+          "hits": 15
         },
         "109": {
-          "hits": 14
+          "hits": 15
         },
         "110": {
-          "hits": 15
+          "hits": 16
         },
         "113": {
           "hits": 11
@@ -7894,49 +7894,49 @@
           "hits": 647
         },
         "212": {
-          "hits": 3585
+          "hits": 3581
         },
         "213": {
-          "hits": 3585
+          "hits": 3581
         },
         "214": {
-          "hits": 3585
+          "hits": 3581
         },
         "215": {
-          "hits": 3585
+          "hits": 3581
         },
         "216": {
-          "hits": 3585
+          "hits": 3581
         },
         "217": {
-          "hits": 3585
+          "hits": 3581
         },
         "218": {
-          "hits": 3585
+          "hits": 3581
         },
         "219": {
-          "hits": 3585
+          "hits": 3581
         },
         "220": {
-          "hits": 3585
+          "hits": 3581
         },
         "221": {
-          "hits": 3585
+          "hits": 3583
         },
         "222": {
-          "hits": 3585
+          "hits": 3583
         },
         "224": {
-          "hits": 308
+          "hits": 307
         },
         "225": {
-          "hits": 308
+          "hits": 18446744073709552000
         },
         "226": {
-          "hits": 1
+          "hits": 18446744073709552000
         },
         "227": {
-          "hits": 308
+          "hits": 307
         },
         "229": {
           "hits": 12
@@ -8686,31 +8686,31 @@
           "hits": 9
         },
         "739": {
-          "hits": 96
+          "hits": 94
         },
         "740": {
-          "hits": 96
+          "hits": 94
         },
         "741": {
-          "hits": 96
+          "hits": 94
         },
         "742": {
-          "hits": 14
+          "hits": 13
         },
         "743": {
-          "hits": 11
+          "hits": 10
         },
         "744": {
-          "hits": 14
+          "hits": 13
         },
         "746": {
-          "hits": 99
+          "hits": 98
         },
         "747": {
-          "hits": 99
+          "hits": 98
         },
         "748": {
-          "hits": 99
+          "hits": 98
         },
         "750": {
           "hits": 5
@@ -10816,19 +10816,19 @@
           "hits": 5
         },
         "1483": {
-          "hits": 113
+          "hits": 112
         },
         "1484": {
-          "hits": 113
+          "hits": 112
         },
         "1485": {
-          "hits": 113
+          "hits": 112
         },
         "1486": {
-          "hits": 113
+          "hits": 112
         },
         "1487": {
-          "hits": 113
+          "hits": 112
         },
         "1489": {
           "hits": 90
@@ -12178,12 +12178,12 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 212,
-          "hits": 3585
+          "hits": 3581
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
           "line": 224,
-          "hits": 308
+          "hits": 307
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11doubleValueSdSgvg",
@@ -12403,12 +12403,12 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC19hasValidBearerToken33_5B5962CB85BE1DF69E53F8C0180B9BC3LLySbAA14MCPHTTPRequestVF",
           "line": 739,
-          "hits": 96
+          "hits": 94
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC30shouldBypassPhoneAuthorization33_5B5962CB85BE1DF69E53F8C0180B9BC3LLySbAA14MCPHTTPRequestVF",
           "line": 746,
-          "hits": 99
+          "hits": 98
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC30shouldBypassPhoneAuthorization33_5B5962CB85BE1DF69E53F8C0180B9BC3LLySbAA14MCPHTTPRequestVFSbyKXEfu_",
@@ -12653,7 +12653,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC10encodeJSON33_5B5962CB85BE1DF69E53F8C0180B9BC3LLy10Foundation4DataVSDySSAA12MCPJSONValueOGF",
           "line": 1483,
-          "hits": 113
+          "hits": 112
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC10encodeJSON33_5B5962CB85BE1DF69E53F8C0180B9BC3LLy10Foundation4DataVSDySSAA12MCPJSONValueOGFAHyKXEfu_",
@@ -58483,11 +58483,474 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+        "shortSha": "fe8aa4e",
+        "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+        "author": "yongjhih",
+        "date": "2026-12-27T13:09:48.152Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7578,
+          "covered": 6760,
+          "skipped": 818,
+          "pct": 89.21
+        },
+        "functions": {
+          "total": 996,
+          "covered": 829,
+          "skipped": 167,
+          "pct": 83.23
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7578,
+            "covered": 6760,
+            "skipped": 818,
+            "pct": 89.21
+          },
+          "functions": {
+            "total": 996,
+            "covered": 829,
+            "skipped": 167,
+            "pct": 83.23
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7578,
+            "covered": 6760,
+            "skipped": 818,
+            "pct": 89.21
+          },
+          "functions": {
+            "total": 996,
+            "covered": 829,
+            "skipped": 167,
+            "pct": 83.23
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7578,
+            "covered": 6760,
+            "skipped": 818,
+            "pct": 89.21
+          },
+          "functions": {
+            "total": 996,
+            "covered": 829,
+            "skipped": 167,
+            "pct": 83.23
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 364,
+            "covered": 321,
+            "skipped": 43,
+            "pct": 88.19
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1621,
+            "covered": 1419,
+            "skipped": 202,
+            "pct": 87.54
+          },
+          "functions": {
+            "total": 123,
+            "covered": 83,
+            "skipped": 40,
+            "pct": 67.48
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 432,
+            "covered": 410,
+            "skipped": 22,
+            "pct": 94.91
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SelfSignedTLSCertificate.swift": {
+          "lines": {
+            "total": 15,
+            "covered": 7,
+            "skipped": 8,
+            "pct": 46.67
+          },
+          "functions": {
+            "total": 2,
+            "covered": 1,
+            "skipped": 1,
+            "pct": 50
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 256,
+            "covered": 234,
+            "skipped": 22,
+            "pct": 91.41
+          },
+          "functions": {
+            "total": 34,
+            "covered": 15,
+            "skipped": 19,
+            "pct": 44.12
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/fe/8aa4e7d8630329b1d8953817ebcfc981dbd7c2.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/fe/8aa4e7d8630329b1d8953817ebcfc981dbd7c2.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "bcc970883af85296b6f94544bb750fab10522bc4"
+      "main": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -59533,6 +59996,19 @@
         "branchesPct": 100,
         "linesCovered": 6760,
         "linesTotal": 7578
+      },
+      {
+        "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+        "shortSha": "fe8aa4e",
+        "date": "2026-12-27T13:09:48.152Z",
+        "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.21,
+        "functionsPct": 83.23,
+        "branchesPct": 100,
+        "linesCovered": 6760,
+        "linesTotal": 7578
       }
     ],
     "folders": {
@@ -60563,6 +61039,19 @@
           "shortSha": "bcc9708",
           "date": "2026-12-27T13:04:26.917Z",
           "message": "fix(aod): swallow stray taps inside dark-screen bottom control deck so off-center button taps never wake screen",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.21,
+          "functionsPct": 83.23,
+          "branchesPct": 100,
+          "linesCovered": 6760,
+          "linesTotal": 7578
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 89.21,
@@ -61606,6 +62095,19 @@
           "branchesPct": 100,
           "linesCovered": 6760,
           "linesTotal": 7578
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.21,
+          "functionsPct": 83.23,
+          "branchesPct": 100,
+          "linesCovered": 6760,
+          "linesTotal": 7578
         }
       ],
       "Sources/SpatiallyCore": [
@@ -62637,6 +63139,19 @@
           "shortSha": "bcc9708",
           "date": "2026-12-27T13:04:26.917Z",
           "message": "fix(aod): swallow stray taps inside dark-screen bottom control deck so off-center button taps never wake screen",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.21,
+          "functionsPct": 83.23,
+          "branchesPct": 100,
+          "linesCovered": 6760,
+          "linesTotal": 7578
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 89.21,
@@ -65839,6 +66354,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -66640,6 +67168,19 @@
           "shortSha": "bcc9708",
           "date": "2026-12-27T13:04:26.917Z",
           "message": "fix(aod): swallow stray taps inside dark-screen bottom control deck so off-center button taps never wake screen",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -67455,6 +67996,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -68256,6 +68810,19 @@
           "shortSha": "bcc9708",
           "date": "2026-12-27T13:04:26.917Z",
           "message": "fix(aod): swallow stray taps inside dark-screen bottom control deck so off-center button taps never wake screen",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -69071,6 +69638,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -69872,6 +70452,19 @@
           "shortSha": "bcc9708",
           "date": "2026-12-27T13:04:26.917Z",
           "message": "fix(aod): swallow stray taps inside dark-screen bottom control deck so off-center button taps never wake screen",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.54,
+          "functionsPct": 67.48,
+          "branchesPct": 100,
+          "linesCovered": 1419,
+          "linesTotal": 1621
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.54,
@@ -70687,6 +71280,19 @@
           "branchesPct": 100,
           "linesCovered": 93,
           "linesTotal": 93
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
         }
       ],
       "Sources/CameraDuoCore/RecordingSessionState.swift": [
@@ -71488,6 +72094,19 @@
           "shortSha": "bcc9708",
           "date": "2026-12-27T13:04:26.917Z",
           "message": "fix(aod): swallow stray taps inside dark-screen bottom control deck so off-center button taps never wake screen",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.91,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 410,
+          "linesTotal": 432
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 94.91,
@@ -72303,6 +72922,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 124
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
         }
       ],
       "Sources/CameraDuoCore/StereoExportConfig.swift": [
@@ -73104,6 +73736,19 @@
           "shortSha": "bcc9708",
           "date": "2026-12-27T13:04:26.917Z",
           "message": "fix(aod): swallow stray taps inside dark-screen bottom control deck so off-center button taps never wake screen",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -73919,6 +74564,19 @@
           "branchesPct": 100,
           "linesCovered": 1598,
           "linesTotal": 1837
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
         }
       ],
       "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": [
@@ -74720,6 +75378,19 @@
           "shortSha": "bcc9708",
           "date": "2026-12-27T13:04:26.917Z",
           "message": "fix(aod): swallow stray taps inside dark-screen bottom control deck so off-center button taps never wake screen",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.71,
@@ -75535,6 +76206,19 @@
           "branchesPct": 100,
           "linesCovered": 261,
           "linesTotal": 263
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
         }
       ],
       "Sources/CameraDuoCore/WatchRemoteProtocol.swift": [
@@ -76343,6 +77027,19 @@
           "branchesPct": 100,
           "linesCovered": 234,
           "linesTotal": 256
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.41,
+          "functionsPct": 44.12,
+          "branchesPct": 100,
+          "linesCovered": 234,
+          "linesTotal": 256
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -77086,6 +77783,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -77725,6 +78435,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -78273,6 +78996,19 @@
           "branchesPct": 100,
           "linesCovered": 321,
           "linesTotal": 364
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.19,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 321,
+          "linesTotal": 364
         }
       ],
       "Sources/CameraDuoCore/SelfSignedTLSCertificate.swift": [
@@ -78346,6 +79082,19 @@
           "shortSha": "bcc9708",
           "date": "2026-12-27T13:04:26.917Z",
           "message": "fix(aod): swallow stray taps inside dark-screen bottom control deck so off-center button taps never wake screen",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 46.67,
+          "functionsPct": 50,
+          "branchesPct": 100,
+          "linesCovered": 7,
+          "linesTotal": 15
+        },
+        {
+          "sha": "fe8aa4e7d8630329b1d8953817ebcfc981dbd7c2",
+          "shortSha": "fe8aa4e",
+          "date": "2026-12-27T13:09:48.152Z",
+          "message": "fix(aod): preserve manual dark-screen state on stopRecording while restoring pre-dim brightness after auto-dim",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 46.67,
