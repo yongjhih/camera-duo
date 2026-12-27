@@ -318,6 +318,10 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// dimming so the chosen brightness stays locked until the user taps the lock indicator to return to Auto!
     @Published public private(set) var isPreviewBrightnessLocked: Bool = false
     private var lastAwakePreviewBrightness: Double = 1.0
+    /// Remembers whether the user was already in manual dark screen before locking,
+    /// so Slide-to-Unlock stays in unlocked manual dark screen (if previously manual)
+    /// or restores pre-dim brightness (if previously only auto-dimmed / bright).
+    private var wasManuallyBlackedOutBeforeLock: Bool = false
     @Published public private(set) var isRecordingDimmingWarning: Bool = false
     @Published public private(set) var isScreenDimmedForCooling: Bool = false {
         didSet {
@@ -758,6 +762,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// Enters Locked Dark-Screen Mode directly (pure OLED `#000000` + Slide-to-Unlock guard).
     public func enterLockedDarkScreen() {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        wasManuallyBlackedOutBeforeLock = isViewfinderBlackoutEnabled
         isBlackoutScreenLocked = true
         setViewfinderBlackoutEnabled(true, preserveLockState: true)
     }
@@ -765,18 +770,31 @@ public final class SpatialCameraViewModel: ObservableObject {
     /// Locks an already-active OLED blackout screen so accidental taps cannot wake or stop recording.
     public func lockActiveBlackoutScreen() {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        wasManuallyBlackedOutBeforeLock = isViewfinderBlackoutEnabled
         isBlackoutScreenLocked = true
         if !isViewfinderBlackoutEnabled {
             setViewfinderBlackoutEnabled(true, preserveLockState: true)
         }
     }
 
-    /// Releases Locked Dark-Screen Mode (invoked strictly by completing Slide-to-Unlock or authenticated MCP)
-    /// and wakes the live viewfinder immediately.
+    /// Releases Locked Dark-Screen Mode (invoked strictly by completing Slide-to-Unlock or authenticated MCP):
+    /// - If previously in manual dark screen (`wasManuallyBlackedOutBeforeLock == true`): unlocks controls
+    ///   while staying calmly in unlocked manual dark screen (zero blinding bright flash!).
+    /// - If previously only in automatic dark screen or entered directly from bright screen: wakes cleanly
+    ///   back to the exact pre-auto-dim brightness.
     public func unlockDarkScreenAndWake() {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        let keepManualDarkScreen = wasManuallyBlackedOutBeforeLock
+        wasManuallyBlackedOutBeforeLock = false
         isBlackoutScreenLocked = false
-        wakeFromViewfinderBlackout(forceUnlock: true)
+        if keepManualDarkScreen {
+            // Stay in unlocked manual dark screen so user can tap shutter / mode / eye without blinding flash
+            isViewfinderBlackoutEnabled = true
+            syncBlackoutWakeDetectorState()
+            syncIdlePowerSavingState()
+        } else {
+            wakeFromViewfinderBlackout(forceUnlock: true)
+        }
     }
 
     /// Toggles 1-tap OLED Viewfinder Blackout Power-Saving mode (hides preview layer + pure black OLED
@@ -803,6 +821,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
             UIApplication.shared.isIdleTimerDisabled = true
             if !preserveLockState && autoLockDarkScreenEnabled {
+                wasManuallyBlackedOutBeforeLock = true
                 isBlackoutScreenLocked = true
             }
             isViewfinderBlackoutEnabled = true

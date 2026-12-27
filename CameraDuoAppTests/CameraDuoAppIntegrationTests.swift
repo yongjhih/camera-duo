@@ -1544,6 +1544,10 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
             XCTAssertTrue(vm.sessionController.phase.isRecording)
             vm.unlockDarkScreenAndWake()
             XCTAssertFalse(vm.isBlackoutScreenLocked)
+            XCTAssertTrue(vm.isViewfinderBlackoutEnabled, "Unlocking from manual dark-screen lock must stay in unlocked manual dark screen")
+            XCTAssertTrue(vm.isPreviewLayerHiddenForPowerSaving)
+            vm.wakeFromViewfinderBlackout()
+            XCTAssertFalse(vm.isViewfinderBlackoutEnabled)
             // Transient willResignActive + didBecomeActive must NOT abort recording!
             NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
             NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
