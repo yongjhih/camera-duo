@@ -305,6 +305,7 @@ struct CameraStudioView: View {
     @State private var transitionFrostActive = false
     @State private var lockedTapPromptBoost = false
     @State private var lockedTapBoostTask: Task<Void, Never>?
+    @State private var aodPhotoShutterPulse = false
     @Namespace private var modePillNamespace
 
     private var formFactor: StudioFormFactor {
@@ -2109,6 +2110,7 @@ struct CameraStudioView: View {
         let isRecording = viewModel.sessionController.phase.isRecording
         let isPaused = viewModel.sessionController.phase.isPaused
         let isActiveSession = isRecording || isPaused
+        let isPhotoMode = viewModel.viewfinderTools.mediaKind == .spatialPhoto && !isActiveSession
         let isLocked = viewModel.isBlackoutScreenLocked
         let shiftPhase = Int(viewModel.elapsedDisplay / 30.0) % 4
         let driftX: CGFloat = (shiftPhase == 1 ? 6 : (shiftPhase == 3 ? -6 : 0))
@@ -2119,7 +2121,14 @@ struct CameraStudioView: View {
                 ? .pausedViewfinderSleepingHint
                 : (viewModel.isScreenDimmedForCooling ? .coolingDimTapToWake : .blackoutPreviewActiveHint))
         let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
-        let modeLine = "\(isSpatial3D ? "3D" : "2D") · \(viewModel.activeProfile.dimensions.label) \(viewModel.activeProfile.frameRate)\(viewModel.activeProfile.hdrMode.isHDR ? " HDR" : "")"
+        let modeLine: String = {
+            if isPhotoMode {
+                let photoTitle = isSpatial3D ? viewModel.t(.modeSpatialPhoto) : viewModel.t(.modeStandardPhoto)
+                return "\(photoTitle) · \(viewModel.viewfinderTools.formattedZoom)"
+            }
+            let videoTitle = isSpatial3D ? viewModel.t(.modeSpatialVideo) : viewModel.t(.modeStandardVideo)
+            return "\(videoTitle) · \(viewModel.activeProfile.dimensions.label) \(viewModel.activeProfile.frameRate)\(viewModel.activeProfile.hdrMode.isHDR ? " HDR" : "")"
+        }()
 
         let aodTimerHero = VStack(spacing: 8) {
             if isLocked {
@@ -2275,13 +2284,48 @@ struct CameraStudioView: View {
         .accessibilityIdentifier("blackoutPauseResumeButton")
         .accessibilityLabel(isPaused ? "Resume recording" : "Pause recording")
 
+        let aodModeToggleButton = Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            viewModel.viewfinderTools.mediaKind = isPhotoMode ? .spatialVideo : .spatialPhoto
+        } label: {
+            ZStack {
+                Circle()
+                    .stroke(Color.white.opacity(0.26), lineWidth: 1.25)
+                    .frame(width: 50, height: 50)
+                VStack(spacing: 2) {
+                    Image(systemName: isPhotoMode ? "video" : "camera")
+                        .font(.system(size: 13, weight: .light))
+                        .foregroundStyle(Color.white.opacity(0.56))
+                    Text(isPhotoMode ? viewModel.t(.modeStandardVideo) : viewModel.t(.modeStandardPhoto))
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.42))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+                .padding(.horizontal, 4)
+            }
+            .rotationEffect(hudRotation)
+            .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
+            .frame(width: 50, height: 50)
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("blackoutModeSwitchButton")
+        .accessibilityLabel(isPhotoMode ? "Switch to video mode" : "Switch to photo mode")
+
         let aodPrimaryShutter = Button {
             if isActiveSession {
                 UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
                 viewModel.stopRecording()
             } else {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                viewModel.startRecording()
+                UIImpactFeedbackGenerator(style: isPhotoMode ? .light : .medium).impactOccurred()
+                if isPhotoMode {
+                    aodPhotoShutterPulse = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+                        aodPhotoShutterPulse = false
+                    }
+                }
+                viewModel.triggerPrimaryShutter()
             }
         } label: {
             ZStack {
@@ -2289,14 +2333,24 @@ struct CameraStudioView: View {
                     .stroke(
                         isRecording
                             ? CameraDuoTokens.tallyRed.opacity(0.52)
-                            : (isPaused ? Color.yellow.opacity(0.55) : Color.white.opacity(0.36)),
-                        lineWidth: 1.5
+                            : (isPaused
+                                ? Color.yellow.opacity(0.55)
+                                : (aodPhotoShutterPulse
+                                    ? Color.white.opacity(0.78)
+                                    : (isSpatial3D ? CameraDuoTokens.accent.opacity(0.48) : Color.white.opacity(0.36)))),
+                        lineWidth: aodPhotoShutterPulse ? 2.2 : 1.5
                     )
                     .frame(width: 68, height: 68)
                 if isActiveSession {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(isRecording ? CameraDuoTokens.tallyRed.opacity(0.72) : Color.white.opacity(0.60))
                         .frame(width: 24, height: 24)
+                } else if isPhotoMode {
+                    Image(systemName: "camera")
+                        .font(.system(size: 20, weight: .light))
+                        .foregroundStyle(Color.white.opacity(aodPhotoShutterPulse ? 0.85 : 0.54))
+                        .rotationEffect(hudRotation)
+                        .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
                 } else {
                     Circle()
                         .stroke(Color.white.opacity(0.50), lineWidth: 2.0)
@@ -2307,8 +2361,16 @@ struct CameraStudioView: View {
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier(isActiveSession ? "blackoutStopRecordingButton" : "blackoutStartRecordingButton")
-        .accessibilityLabel(isActiveSession ? "Stop recording" : "Start recording")
+        .accessibilityIdentifier(
+            isActiveSession
+                ? "blackoutStopRecordingButton"
+                : (isPhotoMode ? "blackoutCapturePhotoButton" : "blackoutStartRecordingButton")
+        )
+        .accessibilityLabel(
+            isActiveSession
+                ? "Stop recording"
+                : (isPhotoMode ? "Capture photo" : "Start recording")
+        )
 
         let aodRightButton = Group {
             if isActiveSession {
@@ -2391,7 +2453,7 @@ struct CameraStudioView: View {
                             if isActiveSession {
                                 aodPauseButton
                             } else {
-                                Color.clear.frame(width: 50, height: 50)
+                                aodModeToggleButton
                             }
                         } else {
                             Color.clear.frame(width: 76)
@@ -2427,7 +2489,7 @@ struct CameraStudioView: View {
                                     if isActiveSession {
                                         aodPauseButton
                                     } else {
-                                        Color.clear.frame(width: 48, height: 48)
+                                        aodModeToggleButton
                                     }
                                     Spacer()
                                     aodPrimaryShutter
