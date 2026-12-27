@@ -2417,9 +2417,19 @@ struct CameraStudioView: View {
             }
         }
 
+        let strayTapAbsorber = Color.clear
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if isLocked {
+                    triggerLockedDarkScreenTapReminder()
+                }
+                // Intentionally swallow stray taps inside control zones so slightly off-center
+                // button taps never accidentally wake the bright viewfinder!
+            }
+
         return ZStack {
             // Pure #000000 OLED canvas:
-            // - Unlocked AOD: tap any empty area to wake live viewfinder in 0 ms
+            // - Unlocked AOD: tap empty upper/center viewfinder area to wake live preview in 0 ms
             // - Locked Dark-Screen Mode: tapping NEVER wakes or stops; subtly brightens slide-to-unlock reminder
             Color.black
                 .ignoresSafeArea()
@@ -2442,6 +2452,8 @@ struct CameraStudioView: View {
                         Spacer()
                         sharedLockOrUnlockControl
                             .frame(height: 52)
+                            .padding(.horizontal, 16)
+                            .background(strayTapAbsorber)
                     }
                     Spacer()
                     VStack(spacing: CameraDuoTokens.Spacing.sm) {
@@ -2461,6 +2473,7 @@ struct CameraStudioView: View {
                     }
                     .padding(.horizontal, CameraDuoTokens.Spacing.sm)
                     .padding(.vertical, CameraDuoTokens.Spacing.md)
+                    .background(strayTapAbsorber.ignoresSafeArea(edges: .trailing))
                 }
                 .padding(.horizontal, CameraDuoTokens.Spacing.md)
                 .padding(.vertical, CameraDuoTokens.Spacing.sm)
@@ -2483,6 +2496,8 @@ struct CameraStudioView: View {
                         Spacer(minLength: CameraDuoTokens.Spacing.sm)
 
                         // Identical 148pt footprint to `bottomShutterDeck` (Row 1 = 76pt, Row 2 = 50pt)!
+                        // Full-width background absorber shields the entire lower button zone (including margins &
+                        // bottom safe area) so stray taps around buttons NEVER accidentally wake the screen.
                         VStack(spacing: 10) {
                             HStack(alignment: .center) {
                                 if !isLocked {
@@ -2510,12 +2525,17 @@ struct CameraStudioView: View {
                                     .allowsHitTesting(false)
                             }
                         }
-                        .padding(.horizontal, CameraDuoTokens.Spacing.sm)
+                        .padding(.horizontal, CameraDuoTokens.Spacing.sm + CameraDuoTokens.Spacing.md)
                         .padding(.top, 8)
                         .padding(.bottom, 4)
+                        .frame(maxWidth: .infinity)
                         .frame(height: Self.fixedBottomDeckHeight)
+                        .background(
+                            strayTapAbsorber
+                                .padding(.top, -16)
+                                .ignoresSafeArea(edges: [.bottom, .horizontal])
+                        )
                     }
-                    .padding(.horizontal, CameraDuoTokens.Spacing.md)
                     .padding(.top, CameraDuoTokens.Spacing.sm)
                     .padding(.bottom, 0)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -2529,6 +2549,7 @@ struct CameraStudioView: View {
                             sharedLockOrUnlockControl
                                 .frame(width: 54, height: 224)
                                 .padding(isLandscapeLeftSideways ? .leading : .trailing, 14)
+                                .background(strayTapAbsorber)
                                 .offset(y: -60)
                             if isLandscapeLeftSideways {
                                 Spacer()
