@@ -92,21 +92,6 @@ struct CalibrationSettingsView: View {
                     Toggle(viewModel.t(.coolingAutoEISOffToggle), isOn: $viewModel.autoDisableEISForCooling)
                     Toggle(viewModel.t(.autoLockDarkScreenToggle), isOn: $viewModel.autoLockDarkScreenEnabled)
                         .accessibilityIdentifier("autoLockDarkScreenToggle")
-                    if viewModel.isBackgroundPiPSupported {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Toggle("背景畫中畫 PiP（邊拍邊看網頁／回訊息）", isOn: $viewModel.isBackgroundPiPEnabled)
-                                .accessibilityIdentifier("backgroundPiPToggle")
-                            Text(
-                                viewModel.isBackgroundPiPEnabled
-                                    ? (viewModel.isMultitaskingCameraSupported
-                                        ? "已啟用背景相機多工：滑回主畫面自動進入浮動小窗繼續錄影；可透過 Apple Watch、Web Remote 或音量鍵拍照／停錄。"
-                                        : "已啟用畫中畫模式：建議使用原廠 1080p 路線（Route A）進背景最穩定；若其他 App 搶用相機將自動安全存檔。")
-                                    : "開啟後，滑出 App 會自動縮成 PiP 小窗並保持相機運作不中斷。"
-                            )
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                        }
-                    }
                     Toggle(viewModel.t(.blackoutDoubleKnockWakeToggle), isOn: $viewModel.doubleKnockToWakeEnabled)
                     Toggle(viewModel.t(.blackoutBlowWakeToggle), isOn: $viewModel.blowToWakeEnabled)
                 } header: {

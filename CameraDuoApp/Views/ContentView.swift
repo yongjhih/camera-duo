@@ -61,9 +61,7 @@ struct ContentView: View {
                     viewModel.resumeCameraHardwareIfNeeded()
                 }
             case .background:
-                if !viewModel.isBackgroundPiPEnabled || !viewModel.pipController.isArmedForBackgroundPiP {
-                    viewModel.suspendCameraHardwareForPowerSaving()
-                }
+                viewModel.suspendCameraHardwareForPowerSaving()
             default:
                 break
             }

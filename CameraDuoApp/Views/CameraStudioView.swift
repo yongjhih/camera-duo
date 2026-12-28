@@ -7,17 +7,12 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
     let route: CaptureRoute
     let routeAEngine: RouteASpatialCaptureEngine
     let routeBEngine: RouteBMultiCamCaptureEngine
-    let pipController: CameraPiPController
     let videoRotationAngle: CGFloat
     let useUltraWidePreview: Bool
     let isPreviewHidden: Bool
 
     func makeUIView(context: Context) -> PreviewContainerView {
-        let view = PreviewContainerView(
-            routeAEngine: routeAEngine,
-            routeBEngine: routeBEngine,
-            pipController: pipController
-        )
+        let view = PreviewContainerView(routeAEngine: routeAEngine, routeBEngine: routeBEngine)
         view.apply(route: route, rotationAngle: videoRotationAngle, useUltraWide: useUltraWidePreview, isPreviewHidden: isPreviewHidden)
         return view
     }
@@ -37,19 +32,13 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
         private let routeBWideLayer = AVCaptureVideoPreviewLayer()
         private let routeBUltraWideLayer = AVCaptureVideoPreviewLayer()
         private weak var routeBEngine: RouteBMultiCamCaptureEngine?
-        private weak var pipController: CameraPiPController?
         private var lastRoute: CaptureRoute?
         private var lastAngle: CGFloat?
         private var lastUseUltraWide: Bool?
         private var lastPreviewHidden: Bool?
 
-        init(
-            routeAEngine: RouteASpatialCaptureEngine,
-            routeBEngine: RouteBMultiCamCaptureEngine,
-            pipController: CameraPiPController
-        ) {
+        init(routeAEngine: RouteASpatialCaptureEngine, routeBEngine: RouteBMultiCamCaptureEngine) {
             self.routeBEngine = routeBEngine
-            self.pipController = pipController
             super.init(frame: .zero)
             backgroundColor = .black
 
@@ -74,13 +63,6 @@ struct CameraSessionPreviewRepresentable: UIViewRepresentable {
         @available(*, unavailable)
         required init?(coder: NSCoder) {
             fatalError("init(coder:) has not been implemented")
-        }
-
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            if window != nil {
-                pipController?.attachSourceView(self)
-            }
         }
 
         override func layoutSubviews() {
@@ -991,7 +973,6 @@ struct CameraStudioView: View {
                             route: viewModel.activeProfile.route,
                             routeAEngine: viewModel.routeAEngine,
                             routeBEngine: viewModel.routeBEngine,
-                            pipController: viewModel.pipController,
                             videoRotationAngle: viewModel.previewVideoRotationAngle,
                             useUltraWidePreview: viewModel.viewfinderTools.zoomFactor < 0.99,
                             isPreviewHidden: viewModel.isPreviewLayerHiddenForPowerSaving
@@ -1836,9 +1817,6 @@ struct CameraStudioView: View {
                     quickHDRButton
                 }
                 Spacer(minLength: 2)
-                if viewModel.isBackgroundPiPEnabled && viewModel.isBackgroundPiPSupported {
-                    quickPiPButton
-                }
                 quickBlackoutButton
                 thermalAndRateBadge
                 if viewModel.sessionController.phase.isRecordingOrPaused {
@@ -1881,28 +1859,6 @@ struct CameraStudioView: View {
                 viewModel.enterLockedDarkScreen()
             } label: {
                 Label(viewModel.t(.lockDarkScreenButtonLabel), systemImage: "lock.fill")
-            }
-
-            if viewModel.isBackgroundPiPSupported {
-                Button {
-                    viewModel.isBackgroundPiPEnabled.toggle()
-                } label: {
-                    Label(
-                        viewModel.isBackgroundPiPEnabled ? "關閉背景畫中畫 PiP" : "開啟背景畫中畫 PiP",
-                        systemImage: viewModel.isBackgroundPiPEnabled ? "pip.fill" : "pip"
-                    )
-                }
-
-                if viewModel.isBackgroundPiPEnabled {
-                    Button {
-                        viewModel.togglePictureInPicture()
-                    } label: {
-                        Label(
-                            viewModel.isPictureInPictureActive ? "結束畫中畫" : "立即進入畫中畫 PiP",
-                            systemImage: viewModel.isPictureInPictureActive ? "pip.exit" : "pip.enter"
-                        )
-                    }
-                }
             }
 
             Divider()
@@ -2067,35 +2023,6 @@ struct CameraStudioView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("hudPreviewBrightnessPill")
-    }
-
-    /// 1-tap Picture-in-Picture (PiP) button (`pip.enter`): floats the live camera viewfinder so you can
-    /// browse Safari or reply to messages while Camera Duo continues filming in the background.
-    private var quickPiPButton: some View {
-        HUDTooltipButton(
-            action: {
-                viewModel.togglePictureInPicture()
-            },
-            onLongPress: {
-                showHUDTooltip(localizedTooltip(
-                    icon: "pip.enter",
-                    zhTitle: "背景畫中畫（PiP）",
-                    zhDetail: "將觀景窗縮成浮動小窗，邊錄影邊看網頁或回訊息（滑回桌面也會自動進入 PiP；可搭配 Apple Watch 或音量鍵拍照／停錄）。",
-                    enTitle: "Background Camera PiP",
-                    enDetail: "Floats the live viewfinder in Picture-in-Picture so you can browse or message while recording continues."
-                ))
-            }
-        ) {
-            Image(systemName: viewModel.isPictureInPictureActive ? "pip.exit" : "pip.enter")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(viewModel.isPictureInPictureActive ? CameraDuoTokens.accent : Color.white.opacity(0.84))
-                .rotationEffect(hudRotation)
-                .animation(hudRotationAnimation, value: viewModel.hudControlRotationDegrees)
-                .frame(width: CameraDuoTokens.minTouchTarget, height: CameraDuoTokens.minTouchTarget)
-                .liquidGlassCircle(tint: viewModel.isPictureInPictureActive ? CameraDuoTokens.accent.opacity(0.24) : nil)
-        }
-        .accessibilityIdentifier("quickPiPButton")
-        .accessibilityLabel("Picture in Picture")
     }
 
     /// 1-tap OLED Viewfinder Blackout toggle (`eye.slash`): hides preview layers & dims OLED to pure black
