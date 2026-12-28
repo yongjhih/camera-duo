@@ -53,10 +53,12 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
     /// actually activated on the current Dual-Wide session (used by hardware tests & diagnostics).
     public private(set) var isSpatialCaptureSupportedNow: Bool = false
     public private(set) var isSpatialCaptureEnabledNow: Bool = false
+    public private(set) var isMultitaskingCameraSupportedNow: Bool = false
     public private(set) var maxUserZoomFactor: Double = ViewfinderToolsState.zoomRange.upperBound
     public private(set) var isSpatialPhotoSupportedNow: Bool = false
     public private(set) var activeVideoStabilizationModeRaw: Int = 0
     public private(set) var spatialDiagnosticsNote: String = ""
+    private var preferMultitaskingCameraAccess: Bool = false
 
     /// Live preview pixel buffer delivered on `videoQueue` when Cinematic subject tracking is enabled
     /// in Route A Apple Native Spatial mode (zero idle cost when tracking is OFF).
@@ -211,6 +213,13 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
 
         session.beginConfiguration()
         session.sessionPreset = .inputPriority
+        if #available(iOS 16.0, *) {
+            isMultitaskingCameraSupportedNow = session.isMultitaskingCameraAccessSupported
+            if session.isMultitaskingCameraAccessSupported {
+                session.isMultitaskingCameraAccessEnabled = preferMultitaskingCameraAccess
+            }
+        }
+        session.automaticallyConfiguresApplicationAudioSession = !preferMultitaskingCameraAccess
 
         for input in session.inputs { session.removeInput(input) }
         for output in session.outputs { session.removeOutput(output) }
@@ -528,6 +537,26 @@ public final class RouteASpatialCaptureEngine: NSObject, @unchecked Sendable {
             viewportAspect: vpAspect
         )
         return CGPoint(x: mapped.x, y: mapped.y)
+    }
+
+    /// Enables or disables iOS 16+/18+ multitasking camera access so Route A stays live
+    /// inside a floating Picture-in-Picture (PiP) window when the user switches apps.
+    public func setMultitaskingCameraAccessEnabled(_ enabled: Bool) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            self.preferMultitaskingCameraAccess = enabled
+            if #available(iOS 16.0, *) {
+                self.isMultitaskingCameraSupportedNow = self.session.isMultitaskingCameraAccessSupported
+                guard self.session.isMultitaskingCameraAccessSupported else { return }
+                let needsChange = self.session.isMultitaskingCameraAccessEnabled != enabled
+                    || self.session.automaticallyConfiguresApplicationAudioSession != !enabled
+                guard needsChange else { return }
+                self.session.beginConfiguration()
+                self.session.isMultitaskingCameraAccessEnabled = enabled
+                self.session.automaticallyConfiguresApplicationAudioSession = !enabled
+                self.session.commitConfiguration()
+            }
+        }
     }
 
     public func setVisionFrameCallbackEnabled(_ enabled: Bool) {

@@ -36,6 +36,7 @@
 		A100001A0000000000000001 /* CameraDuoApp/Vision/ViTTrackCoreMLTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200001A0000000000000001 /* CameraDuoApp/Vision/ViTTrackCoreMLTracker.swift */; };
 		A100001B0000000000000001 /* CameraDuoApp/Resources/Models/ViTTrack.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = A200001B0000000000000001 /* CameraDuoApp/Resources/Models/ViTTrack.mlpackage */; };
 		A10000190000000000000001 /* CameraDuoApp/Capture/FakeCameraCaptureEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000190000000000000001 /* CameraDuoApp/Capture/FakeCameraCaptureEngine.swift */; };
+		A10000250000000000000001 /* CameraDuoApp/Capture/CameraPiPController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000250000000000000001 /* CameraDuoApp/Capture/CameraPiPController.swift */; };
 		B10000010000000000000001 /* CameraDuoAppTests/CameraDuoAppIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* CameraDuoAppTests/CameraDuoAppIntegrationTests.swift */; };
 		B10000020000000000000001 /* CameraDuoCore in Frameworks */ = {isa = PBXBuildFile; productRef = B70000010000000000000001 /* CameraDuoCore */; };
 		C10000010000000000000001 /* CameraDuoUITests/CameraDuoE2EUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000001 /* CameraDuoUITests/CameraDuoE2EUITests.swift */; };
@@ -119,6 +120,7 @@
 		A200001A0000000000000001 /* CameraDuoApp/Vision/ViTTrackCoreMLTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDuoApp/Vision/ViTTrackCoreMLTracker.swift; sourceTree = "<group>"; };
 		A200001B0000000000000001 /* CameraDuoApp/Resources/Models/ViTTrack.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = CameraDuoApp/Resources/Models/ViTTrack.mlpackage; sourceTree = "<group>"; };
 		A20000190000000000000001 /* CameraDuoApp/Capture/FakeCameraCaptureEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDuoApp/Capture/FakeCameraCaptureEngine.swift; sourceTree = "<group>"; };
+		A20000250000000000000001 /* CameraDuoApp/Capture/CameraPiPController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDuoApp/Capture/CameraPiPController.swift; sourceTree = "<group>"; };
 		B20000000000000000000001 /* CameraDuoAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CameraDuoAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B20000010000000000000001 /* CameraDuoAppTests/CameraDuoAppIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraDuoAppTests/CameraDuoAppIntegrationTests.swift; sourceTree = "<group>"; };
 		C20000000000000000000001 /* CameraDuoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CameraDuoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -204,6 +206,7 @@
 				A200001A0000000000000001 /* CameraDuoApp/Vision/ViTTrackCoreMLTracker.swift */,
 				A200001B0000000000000001 /* CameraDuoApp/Resources/Models/ViTTrack.mlpackage */,
 				A20000190000000000000001 /* CameraDuoApp/Capture/FakeCameraCaptureEngine.swift */,
+				A20000250000000000000001 /* CameraDuoApp/Capture/CameraPiPController.swift */,
 				A20000110000000000000001 /* CameraDuoApp/Resources/web */,
 				A200001C0000000000000001 /* CameraDuoApp/Resources/mcp.html */,
 				A200001D0000000000000001 /* docs/app */,
@@ -444,6 +447,7 @@
 				A100001A0000000000000001 /* CameraDuoApp/Vision/ViTTrackCoreMLTracker.swift in Sources */,
 				A100001B0000000000000001 /* CameraDuoApp/Resources/Models/ViTTrack.mlpackage in Sources */,
 				A10000190000000000000001 /* CameraDuoApp/Capture/FakeCameraCaptureEngine.swift in Sources */,
+				A10000250000000000000001 /* CameraDuoApp/Capture/CameraPiPController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

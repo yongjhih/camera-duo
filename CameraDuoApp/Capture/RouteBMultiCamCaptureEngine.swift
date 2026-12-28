@@ -76,7 +76,9 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
 
     public private(set) var negotiatedPixelFormat: OSType = kCVPixelFormatType_32BGRA
     public private(set) var activeDimensions: VideoDimensions = VideoDimensions(width: 1920, height: 1080)
+    public private(set) var isMultitaskingCameraSupportedNow: Bool = false
     public private(set) var maxUserZoomFactor: Double = ViewfinderToolsState.zoomRange.upperBound
+    private var preferMultitaskingCameraAccess: Bool = false
     public private(set) var lastRuntimeError: String?
     public private(set) var wideFramesReceived: Int = 0
     public private(set) var ultraWideFramesReceived: Int = 0
@@ -132,6 +134,13 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
 
         session.beginConfiguration()
         defer { session.commitConfiguration() }
+        if #available(iOS 16.0, *) {
+            isMultitaskingCameraSupportedNow = session.isMultitaskingCameraAccessSupported
+            if session.isMultitaskingCameraAccessSupported {
+                session.isMultitaskingCameraAccessEnabled = preferMultitaskingCameraAccess
+            }
+        }
+        session.automaticallyConfiguresApplicationAudioSession = !preferMultitaskingCameraAccess
 
         // SILKY HOT-SWAP PATH: When the Multi-Cam input/output/preview graph is already wired,
         // switching between 4K 30fps HDR, 4K 30fps SDR, and 1080p 60fps HDR updates activeFormat
@@ -498,6 +507,26 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             }
             session.addConnection(conn)
             ultraWidePreviewConnection = conn
+        }
+    }
+
+    /// Enables or disables iOS 16+/18+ multitasking camera access on `AVCaptureMultiCamSession`
+    /// when Picture-in-Picture background capture is toggled.
+    public func setMultitaskingCameraAccessEnabled(_ enabled: Bool) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            self.preferMultitaskingCameraAccess = enabled
+            if #available(iOS 16.0, *) {
+                self.isMultitaskingCameraSupportedNow = self.session.isMultitaskingCameraAccessSupported
+                guard self.session.isMultitaskingCameraAccessSupported else { return }
+                let needsChange = self.session.isMultitaskingCameraAccessEnabled != enabled
+                    || self.session.automaticallyConfiguresApplicationAudioSession != !enabled
+                guard needsChange else { return }
+                self.session.beginConfiguration()
+                self.session.isMultitaskingCameraAccessEnabled = enabled
+                self.session.automaticallyConfiguresApplicationAudioSession = !enabled
+                self.session.commitConfiguration()
+            }
         }
     }
 

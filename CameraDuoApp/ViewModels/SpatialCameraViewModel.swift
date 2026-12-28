@@ -283,6 +283,31 @@ public final class SpatialCameraViewModel: ObservableObject {
             UserDefaults.standard.set(autoLockDarkScreenEnabled, forKey: Self.autoLockDarkScreenDefaultsKey)
         }
     }
+    /// Background Camera Picture-in-Picture (PiP): allows swiping away to browse Safari or reply to messages
+    /// while Camera Duo stays alive in a floating PiP window and continues recording seamlessly (iOS 18+).
+    @Published public var isBackgroundPiPEnabled: Bool = false {
+        didSet {
+            UserDefaults.standard.set(isBackgroundPiPEnabled, forKey: Self.backgroundPiPDefaultsKey)
+            pipController.setEnabled(isBackgroundPiPEnabled)
+            routeAEngine.setMultitaskingCameraAccessEnabled(isBackgroundPiPEnabled)
+            routeBEngine.setMultitaskingCameraAccessEnabled(isBackgroundPiPEnabled)
+            syncIdlePowerSavingState()
+            syncPiPOverlayStatus()
+        }
+    }
+    @Published public private(set) var isPictureInPictureActive: Bool = false
+    public let pipController = CameraPiPController()
+    private var backgroundPiPVerifyTask: Task<Void, Never>?
+
+    public var isBackgroundPiPSupported: Bool {
+        pipController.isSupportedOnDevice
+    }
+
+    public var isMultitaskingCameraSupported: Bool {
+        activeProfile.route == .routeANativeAPI
+            ? routeAEngine.isMultitaskingCameraSupportedNow
+            : routeBEngine.isMultitaskingCameraSupportedNow
+    }
     /// True when Locked Dark-Screen Mode is active: pure `#000000` OLED LTPO 1Hz screen where single-tap,
     /// Stop/Pause buttons, double-knock, blow-to-wake, and phone-body Volume buttons are all disabled
     /// until the user completes the horizontal Slide-to-Unlock gesture (or unlocks via authenticated MCP).
@@ -375,6 +400,7 @@ public final class SpatialCameraViewModel: ObservableObject {
     private static let doubleKnockWakeDefaultsKey = "cameraduo.doubleKnockToWakeEnabled.v2"
     private static let blowWakeDefaultsKey = "cameraduo.blowToWakeEnabled"
     private static let autoLockDarkScreenDefaultsKey = "cameraduo.autoLockDarkScreenEnabled"
+    private static let backgroundPiPDefaultsKey = "cameraduo.backgroundPiPEnabled"
     private static let nativeGuardrailDefaultsKey = "cameraduo.appleNativeGuardrailMode"
     private static let mcpServerEnabledDefaultsKey = "cameraduo.mcpServerEnabled"
     private static let mcpAllowLANDefaultsKey = "cameraduo.mcpAllowLAN"
@@ -487,6 +513,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         if UserDefaults.standard.object(forKey: Self.autoLockDarkScreenDefaultsKey) != nil {
             self.autoLockDarkScreenEnabled = UserDefaults.standard.bool(forKey: Self.autoLockDarkScreenDefaultsKey)
         }
+        if UserDefaults.standard.object(forKey: Self.backgroundPiPDefaultsKey) != nil {
+            self.isBackgroundPiPEnabled = UserDefaults.standard.bool(forKey: Self.backgroundPiPDefaultsKey)
+        }
         if UserDefaults.standard.object(forKey: Self.mcpAllowLANDefaultsKey) != nil {
             self.mcpAllowLAN = UserDefaults.standard.bool(forKey: Self.mcpAllowLANDefaultsKey)
         }
@@ -521,6 +550,7 @@ public final class SpatialCameraViewModel: ObservableObject {
         self.thermalStateEnteredAt = nowTs
         self.thermalHistory = [ThermalTransitionSample(timestamp: nowTs, level: self.sessionController.thermalLevel)]
         observeSystemEvents()
+        setupPiPController()
         startSmartAutoPolicyMonitor()
         setupDockKit()
         setupWatchRemote()
@@ -1744,6 +1774,8 @@ public final class SpatialCameraViewModel: ObservableObject {
         let needsVideoData = forceWakeVideoData
             || isRec
             || isAppleWatchConnected
+            || isBackgroundPiPEnabled
+            || isPictureInPictureActive
             || subjectTracker.isEnabled
         let needsStereoRightEye = forceWakeStereo
             || (isRec && isSpatial3D)
@@ -2158,7 +2190,8 @@ public final class SpatialCameraViewModel: ObservableObject {
     }
 
     public func suspendCameraHardwareForPowerSaving() {
-        guard !sessionController.phase.isRecordingOrPaused else { return }
+        guard !sessionController.phase.isRecordingOrPaused,
+              !isPictureInPictureActive else { return }
         configureTask?.cancel()
         configureTask = nil
         cancelShutterCountdown()
@@ -3190,9 +3223,11 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
         routeAEngine.onPreviewBufferForWatch = { [weak self] pixelBuffer in
             self?.watchManager.submitPreviewPixelBufferFromCaptureQueue(pixelBuffer)
+            self?.pipController.enqueueFrameFromCaptureQueue(pixelBuffer)
         }
         routeBEngine.onPreviewBufferForWatch = { [weak self] pixelBuffer in
             self?.watchManager.submitPreviewPixelBufferFromCaptureQueue(pixelBuffer)
+            self?.pipController.enqueueFrameFromCaptureQueue(pixelBuffer)
         }
         routeAEngine.onPreviewBufferForVision = { [weak self] buffer in
             self?.dispatchLiveVisionFrame(leftBuffer: buffer, rightBuffer: nil)
@@ -4663,6 +4698,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                 // commits strictly <= 1 frame/sec during AOD blackout, letting LTPO ProMotion stay at 10Hz!
                 if Int(nextSeconds) != Int(viewModel.elapsedDisplay) {
                     viewModel.elapsedDisplay = nextSeconds
+                    viewModel.syncPiPOverlayStatus()
                 }
             }
         }
@@ -4671,6 +4707,50 @@ public final class SpatialCameraViewModel: ObservableObject {
     private func stopElapsedTimer() {
         timer?.invalidate()
         timer = nil
+    }
+
+    private func setupPiPController() {
+        pipController.onPiPStateChanged = { [weak self] active in
+            guard let self else { return }
+            self.isPictureInPictureActive = active
+            self.syncIdlePowerSavingState()
+            self.syncPiPOverlayStatus()
+        }
+        pipController.onPiPClosedInBackground = { [weak self] in
+            guard let self else { return }
+            // User explicitly tapped ✕ to close the floating PiP window while still in the background:
+            // immediately finalize & save any active recording and power down camera hardware cleanly!
+            if self.sessionController.phase.isRecordingOrPaused {
+                self.stopRecording()
+            } else {
+                self.suspendCameraHardwareForPowerSaving()
+            }
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+        pipController.setEnabled(isBackgroundPiPEnabled)
+        routeAEngine.setMultitaskingCameraAccessEnabled(isBackgroundPiPEnabled)
+        routeBEngine.setMultitaskingCameraAccessEnabled(isBackgroundPiPEnabled)
+    }
+
+    public func togglePictureInPicture() {
+        UISelectionFeedbackGenerator().selectionChanged()
+        if !isBackgroundPiPEnabled {
+            isBackgroundPiPEnabled = true
+        }
+        syncPiPOverlayStatus()
+        pipController.togglePictureInPicture()
+    }
+
+    public func syncPiPOverlayStatus() {
+        guard isBackgroundPiPEnabled || isPictureInPictureActive else { return }
+        pipController.updateOverlayStatus(
+            orientation: sessionController.orientation,
+            isRecording: sessionController.phase.isRecording,
+            isPaused: sessionController.phase.isPaused,
+            elapsedSeconds: elapsedDisplay,
+            isSpatial3D: sessionController.isCapturingSpatial3D,
+            zoomLabel: viewfinderTools.formattedZoom
+        )
     }
 
     private func observeSystemEvents() {
@@ -4711,6 +4791,9 @@ public final class SpatialCameraViewModel: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in
                 guard let self else { return }
+                self.backgroundPiPVerifyTask?.cancel()
+                self.backgroundPiPVerifyTask = nil
+                self.pipController.stopPictureInPictureIfActive()
                 if self.sessionController.phase.isRecordingOrPaused || self.isViewfinderBlackoutEnabled {
                     UIApplication.shared.isIdleTimerDisabled = true
                 }
@@ -4723,7 +4806,8 @@ public final class SpatialCameraViewModel: ObservableObject {
         }
 
         // Safely finalize & save any active recording (both Route A MovieFileOutput and Route B AVAssetWriter)
-        // under a UIBackgroundTask if the user locks the phone, switches apps, or receives a phone call!
+        // under a UIBackgroundTask if the user locks the phone, switches apps, or receives a phone call —
+        // UNLESS Background Camera PiP is enabled and actively keeping the capture session live in PiP!
         NotificationCenter.default.addObserver(
             forName: UIApplication.didEnterBackgroundNotification,
             object: nil,
@@ -4732,6 +4816,31 @@ public final class SpatialCameraViewModel: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 self.endPreviewTransitionSnapshot()
+                if self.isBackgroundPiPEnabled && self.pipController.isArmedForBackgroundPiP {
+                    // Give iOS up to 650ms to finish automatic inline PiP handoff (`canStartPictureInPictureAutomaticallyFromInline`)
+                    // before assuming PiP did not engage (e.g., user locked the screen instead of switching apps).
+                    self.backgroundPiPVerifyTask?.cancel()
+                    self.backgroundPiPVerifyTask = Task { @MainActor [weak self] in
+                        try? await Task.sleep(nanoseconds: 650_000_000)
+                        guard !Task.isCancelled, let self,
+                              UIApplication.shared.applicationState == .background else { return }
+                        if !self.pipController.isPictureInPictureActive && !self.pipController.isStartingPictureInPicture {
+                            if self.sessionController.phase.isRecordingOrPaused {
+                                self.stopRecording()
+                            } else {
+                                self.cancelPausedViewfinderSleep()
+                                if !self.isViewfinderBlackoutEnabled {
+                                    self.restoreScreenBrightnessAfterCoolingDim()
+                                }
+                                self.routeAEngine.clearCachedFrames()
+                                self.routeBEngine.clearCachedFrames()
+                                self.suspendCameraHardwareForPowerSaving()
+                            }
+                            UIApplication.shared.isIdleTimerDisabled = false
+                        }
+                    }
+                    return
+                }
                 if self.sessionController.phase.isRecordingOrPaused {
                     self.stopRecording()
                     UIApplication.shared.isIdleTimerDisabled = false
