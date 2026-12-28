@@ -2284,6 +2284,7 @@ public final class SpatialCameraViewModel: ObservableObject {
                 syncIdlePowerSavingState()
                 if statusMessage != nil { statusMessage = nil }
             } catch {
+                endPreviewTransitionSnapshot()
                 statusMessage = error.localizedDescription
             }
         }
@@ -4769,12 +4770,19 @@ public final class SpatialCameraViewModel: ObservableObject {
             queue: .main
         ) { [weak self] notification in
             let interruptedSession = notification.object as? AVCaptureSession
+            let reasonRaw = notification.userInfo?[AVCaptureSessionInterruptionReasonKey] as? Int
+            let reason = reasonRaw.flatMap(AVCaptureSession.InterruptionReason.init(rawValue:))
             Task { @MainActor in
                 guard let self, self.sessionController.phase.isRecordingOrPaused else { return }
                 let activeSession: AVCaptureSession = (self.activeProfile.route == .routeANativeAPI)
                     ? self.routeAEngine.session
                     : self.routeBEngine.session
                 guard interruptedSession == nil || interruptedSession === activeSession else { return }
+                // Audio-only interruptions (e.g. active meeting / phone call) are handled directly by the
+                // capture engines dropping mic input while keeping video running — only stop on video interruption!
+                if reason == .audioDeviceInUseByAnotherClient {
+                    return
+                }
                 self.stopRecording()
             }
         }

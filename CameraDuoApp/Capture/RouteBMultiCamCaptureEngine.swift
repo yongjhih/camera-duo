@@ -43,6 +43,9 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
     private weak var mainUltraWidePreviewLayer: AVCaptureVideoPreviewLayer?
     private var previewConnection: AVCaptureConnection?
     private var ultraWidePreviewConnection: AVCaptureConnection?
+    private var attachedAudioInput: AVCaptureDeviceInput?
+    private var attachedAudioConnection: AVCaptureConnection?
+    private var shouldBeRunning: Bool = false
     private let stateLock = NSLock()
     private var _isPreviewingUltraWide = false
     private var _isSpatialRecordingActive = false
@@ -99,7 +102,87 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         ) { [weak self] note in
             let err = note.userInfo?[AVCaptureSessionErrorKey] as? NSError
             self?.lastRuntimeError = err?.description ?? "Unknown runtime error"
+            self?.sessionQueue.async { [weak self] in
+                guard let self, self.shouldBeRunning, !self.session.isRunning else { return }
+                if RouteASpatialCaptureEngine.isExternalVoiceCallOrMeetingActive {
+                    self.detachAudioInputOnQueue()
+                }
+                self.session.startRunning()
+            }
         }
+        NotificationCenter.default.addObserver(
+            forName: AVCaptureSession.wasInterruptedNotification,
+            object: session,
+            queue: nil
+        ) { [weak self] note in
+            let reasonRaw = note.userInfo?[AVCaptureSessionInterruptionReasonKey] as? Int
+            let reason = reasonRaw.flatMap(AVCaptureSession.InterruptionReason.init(rawValue:))
+            self?.sessionQueue.async { [weak self] in
+                guard let self else { return }
+                if reason == .audioDeviceInUseByAnotherClient {
+                    self.detachAudioInputOnQueue()
+                    if self.shouldBeRunning && !self.session.isRunning {
+                        self.session.startRunning()
+                    }
+                }
+            }
+        }
+        NotificationCenter.default.addObserver(
+            forName: AVCaptureSession.interruptionEndedNotification,
+            object: session,
+            queue: nil
+        ) { [weak self] _ in
+            self?.sessionQueue.async { [weak self] in
+                guard let self, self.shouldBeRunning, !self.session.isRunning else { return }
+                if RouteASpatialCaptureEngine.isExternalVoiceCallOrMeetingActive {
+                    self.detachAudioInputOnQueue()
+                }
+                self.session.startRunning()
+            }
+        }
+    }
+
+    private func attachAudioInputIfAvailableOnQueue() {
+        guard attachedAudioInput == nil,
+              !RouteASpatialCaptureEngine.isExternalVoiceCallOrMeetingActive,
+              AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
+              let audioDevice = AVCaptureDevice.default(for: .audio),
+              let audioInput = try? AVCaptureDeviceInput(device: audioDevice) else { return }
+        session.beginConfiguration()
+        session.usesApplicationAudioSession = true
+        session.automaticallyConfiguresApplicationAudioSession = true
+        if session.canAddInput(audioInput) {
+            session.addInputWithNoConnections(audioInput)
+            attachedAudioInput = audioInput
+            if !session.outputs.contains(audioOutput), session.canAddOutput(audioOutput) {
+                session.addOutputWithNoConnections(audioOutput)
+            }
+            if let audioPort = audioInput.ports(for: .audio, sourceDeviceType: nil, sourceDevicePosition: .unspecified).first {
+                let conn = AVCaptureConnection(inputPorts: [audioPort], output: audioOutput)
+                if session.canAddConnection(conn) {
+                    session.addConnection(conn)
+                    attachedAudioConnection = conn
+                }
+            }
+            audioOutput.setSampleBufferDelegate(self, queue: videoQueue)
+        }
+        session.commitConfiguration()
+    }
+
+    private func detachAudioInputOnQueue() {
+        let existingInput = attachedAudioInput
+        guard existingInput != nil || session.usesApplicationAudioSession else { return }
+        session.beginConfiguration()
+        if let conn = attachedAudioConnection, session.connections.contains(conn) {
+            session.removeConnection(conn)
+        }
+        attachedAudioConnection = nil
+        if let existingInput, session.inputs.contains(existingInput) {
+            session.removeInput(existingInput)
+        }
+        attachedAudioInput = nil
+        session.usesApplicationAudioSession = false
+        session.commitConfiguration()
     }
 
     public func configure(profile: SpatialCaptureProfile) async throws {
@@ -204,20 +287,13 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                 connectUltraWidePreviewLayerOnQueue(uwLayer, to: uwPort)
             }
 
-            // Attach audio input/output safely on initial graph setup
-            if let audioDevice = AVCaptureDevice.default(for: .audio),
-               let audioInput = try? AVCaptureDeviceInput(device: audioDevice),
-               session.canAddInput(audioInput),
-               session.canAddOutput(audioOutput) {
-                session.addInputWithNoConnections(audioInput)
+            // Never attach microphone during idle Multi-Cam preview (matches Apple Native Camera):
+            // prevents preview freeze during active Google Meet / Zoom / FaceTime / Phone calls!
+            attachedAudioInput = nil
+            attachedAudioConnection = nil
+            session.usesApplicationAudioSession = false
+            if session.canAddOutput(audioOutput) {
                 session.addOutputWithNoConnections(audioOutput)
-                if let audioPort = audioInput.ports(for: .audio, sourceDeviceType: nil, sourceDevicePosition: .unspecified).first {
-                    let audioConn = AVCaptureConnection(inputPorts: [audioPort], output: audioOutput)
-                    if session.canAddConnection(audioConn) {
-                        audioConn.isEnabled = false // Cold-start idle: keep mic DSP asleep & avoid orange mic dot until recording!
-                        session.addConnection(audioConn)
-                    }
-                }
                 audioOutput.setSampleBufferDelegate(self, queue: videoQueue)
             }
 
@@ -524,13 +600,17 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             self.lastPowerState = next
             self.isPreviewingUltraWide = previewingUltraWide
 
-            // Audio output runs on its own device — safe to gate cleanly off when idle,
-            // but NEVER disable audio while a writer is actively recording/paused!
-            let effectiveNeedsAudio = needsAudio || self.isSpatialRecordingActive
-            if let audioConn = self.audioOutput.connection(with: .audio), audioConn.isEnabled != effectiveNeedsAudio {
-                if effectiveNeedsAudio || self.videoQueue.sync(execute: { self.writer == nil }) {
-                    audioConn.isEnabled = effectiveNeedsAudio
+            // Attach microphone strictly on-demand (recording / cinema dB meter / blow-wake) and NEVER during
+            // an active voice call or meeting so Multi-Cam preview stays 60fps and never fights call audio!
+            let effectiveNeedsAudio = (needsAudio || self.isSpatialRecordingActive)
+                && !RouteASpatialCaptureEngine.isExternalVoiceCallOrMeetingActive
+            if effectiveNeedsAudio {
+                self.attachAudioInputIfAvailableOnQueue()
+                if let audioConn = self.attachedAudioConnection, !audioConn.isEnabled {
+                    audioConn.isEnabled = true
                 }
+            } else if self.videoQueue.sync(execute: { self.writer == nil }) {
+                self.detachAudioInputOnQueue()
             }
             // Always guarantee both preview connections stay enabled so 0.5x <-> 1x switches never black-screen!
             if let widePrev = self.previewConnection, !widePrev.isEnabled {
@@ -974,8 +1054,14 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         Self.activeHardwareEngine = self
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             sessionQueue.async { [weak self] in
-                if let self, !self.session.isRunning {
-                    self.session.startRunning()
+                if let self {
+                    self.shouldBeRunning = true
+                    if RouteASpatialCaptureEngine.isExternalVoiceCallOrMeetingActive {
+                        self.detachAudioInputOnQueue()
+                    }
+                    if !self.session.isRunning {
+                        self.session.startRunning()
+                    }
                 }
                 continuation.resume()
             }
@@ -986,9 +1072,11 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             sessionQueue.async { [weak self] in
                 if let self {
+                    self.shouldBeRunning = false
                     if self.session.isRunning {
                         self.session.stopRunning()
                     }
+                    self.detachAudioInputOnQueue()
                     // Rebuild cleanly if returning from Route A; Route B <-> Route B never calls stopRunning().
                     self.isGraphBuilt = false
                     self.clearCachedFrames()
@@ -1052,23 +1140,24 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         case .portrait: transform = CGAffineTransform(rotationAngle: .pi / 2)
         case .portraitUpsideDown: transform = CGAffineTransform(rotationAngle: -.pi / 2)
         }
-        let micAuthorized = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
+        let canRecordAudio = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
+            && !RouteASpatialCaptureEngine.isExternalVoiceCallOrMeetingActive
         let newWriter = try MVHEVCSpatialWriter(
             outputURL: url,
             descriptor: descriptor,
             sourcePixelFormat: negotiatedPixelFormat,
-            enableAudio: micAuthorized,
+            enableAudio: canRecordAudio,
             videoTransform: transform,
             isSpatial3D: isSpatial,
             isAppleLog: preferAppleLog
         )
         try newWriter.start()
         self.isSpatialRecordingActive = isSpatial
-        // Immediately wake Wide, Ultra-Wide (if 3D), and Audio outputs with zero session rebuild
+        // Immediately wake Wide, Ultra-Wide (if 3D), and on-demand Audio (skipped during active calls/meetings!)
         setIdlePowerSavingState(
             needsVideoData: true,
             needsStereoRightEye: isSpatial,
-            needsAudio: micAuthorized,
+            needsAudio: canRecordAudio,
             previewingUltraWide: isPreviewingUltraWide
         )
         videoQueue.sync {
