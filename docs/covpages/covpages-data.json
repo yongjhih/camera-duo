@@ -4,21 +4,21 @@
   "repoUrl": "https://github.com/yongjhih/camera-duo",
   "baseUrl": "/camera-duo/covpages/",
   "defaultBranch": "main",
-  "generatedAt": "2026-12-29T03:03:50.296Z",
+  "generatedAt": "2026-12-29T03:18:23.151Z",
   "currentCommit": {
+    "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+    "shortSha": "42a9e77",
+    "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+    "author": "yongjhih",
+    "date": "2026-12-29T03:18:23.039Z",
+    "branch": "main"
+  },
+  "previousCommit": {
     "sha": "69a049715917a4211c0c175d2fce2b63fe918686",
     "shortSha": "69a0497",
     "message": "fix(camera): fix Cannot Record race from runtime audio input toggling and add physical-device ViewModel recording E2E test",
     "author": "yongjhih",
     "date": "2026-12-29T03:03:50.237Z",
-    "branch": "main"
-  },
-  "previousCommit": {
-    "sha": "bb1a89edbf838a7b69d7fc34afe0a5b95fd94c1b",
-    "shortSha": "bb1a89e",
-    "message": "fix(camera): defer mic audio input during preview and auto-recover from meeting audio interruptions",
-    "author": "yongjhih",
-    "date": "2026-12-28T13:52:30.206Z",
     "branch": "main"
   },
   "delta": {
@@ -4032,16 +4032,16 @@
           "hits": 4
         },
         "25": {
-          "hits": 488
+          "hits": 500
         },
         "26": {
-          "hits": 488
+          "hits": 500
         },
         "27": {
           "hits": 0
         },
         "28": {
-          "hits": 488
+          "hits": 500
         },
         "30": {
           "hits": 5
@@ -4127,65 +4127,29 @@
         "60": {
           "hits": 8
         },
-        "191": {
-          "hits": 472
-        },
-        "192": {
-          "hits": 472
-        },
-        "193": {
-          "hits": 472
-        },
         "194": {
-          "hits": 472
+          "hits": 484
         },
         "195": {
-          "hits": 472
+          "hits": 484
         },
         "196": {
-          "hits": 472
+          "hits": 484
         },
         "197": {
-          "hits": 472
+          "hits": 484
         },
         "198": {
-          "hits": 472
+          "hits": 484
         },
-        "674": {
-          "hits": 4
+        "199": {
+          "hits": 484
         },
-        "675": {
-          "hits": 4
+        "200": {
+          "hits": 484
         },
-        "676": {
-          "hits": 4
-        },
-        "677": {
-          "hits": 4
-        },
-        "678": {
-          "hits": 4
-        },
-        "679": {
-          "hits": 4
-        },
-        "680": {
-          "hits": 4
-        },
-        "681": {
-          "hits": 4
-        },
-        "685": {
-          "hits": 4
-        },
-        "686": {
-          "hits": 4
-        },
-        "687": {
-          "hits": 4
-        },
-        "688": {
-          "hits": 4
+        "201": {
+          "hits": 484
         },
         "689": {
           "hits": 4
@@ -4207,6 +4171,42 @@
         },
         "695": {
           "hits": 4
+        },
+        "696": {
+          "hits": 4
+        },
+        "700": {
+          "hits": 4
+        },
+        "701": {
+          "hits": 4
+        },
+        "702": {
+          "hits": 4
+        },
+        "703": {
+          "hits": 4
+        },
+        "704": {
+          "hits": 4
+        },
+        "705": {
+          "hits": 4
+        },
+        "706": {
+          "hits": 4
+        },
+        "707": {
+          "hits": 4
+        },
+        "708": {
+          "hits": 4
+        },
+        "709": {
+          "hits": 4
+        },
+        "710": {
+          "hits": 4
         }
       },
       "functionDetails": [
@@ -4223,7 +4223,7 @@
         {
           "name": "$s13CameraDuoCore0aB8LanguageO8resolvedACvg",
           "line": 25,
-          "hits": 488
+          "hits": 500
         },
         {
           "name": "$s13CameraDuoCore0aB8LanguageO7resolve18preferredLanguagesACSaySSG_tFZ",
@@ -4247,56 +4247,56 @@
         },
         {
           "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZ",
-          "line": 191,
-          "hits": 472
+          "line": 194,
+          "hits": 484
         },
         {
           "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu_",
-          "line": 193,
-          "hits": 0
-        },
-        {
-          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu_SSyKXEfu0_",
-          "line": 193,
-          "hits": 0
-        },
-        {
-          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu1_",
-          "line": 194,
-          "hits": 0
-        },
-        {
-          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu1_SSyKXEfu2_",
-          "line": 194,
-          "hits": 0
-        },
-        {
-          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu3_",
-          "line": 195,
-          "hits": 0
-        },
-        {
-          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu3_SSyKXEfu4_",
-          "line": 195,
-          "hits": 0
-        },
-        {
-          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu5_",
           "line": 196,
           "hits": 0
         },
         {
+          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu_SSyKXEfu0_",
+          "line": 196,
+          "hits": 0
+        },
+        {
+          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu1_",
+          "line": 197,
+          "hits": 0
+        },
+        {
+          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu1_SSyKXEfu2_",
+          "line": 197,
+          "hits": 0
+        },
+        {
+          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu3_",
+          "line": 198,
+          "hits": 0
+        },
+        {
+          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu3_SSyKXEfu4_",
+          "line": 198,
+          "hits": 0
+        },
+        {
+          "name": "$s13CameraDuoCore0aB4L10nO6string_8languageSSAA0D3KeyO_AA0aB8LanguageOtFZSSyKXEfu5_",
+          "line": 199,
+          "hits": 0
+        },
+        {
           "name": "$s13CameraDuoCore12ThermalLevelO14localizedLabel2inSSAA0aB8LanguageO_tF",
-          "line": 674,
+          "line": 689,
           "hits": 4
         },
         {
           "name": "$s13CameraDuoCore25RecordingGuardrailWarningO16localizedMessage2inSSAA0aB8LanguageO_tF",
-          "line": 685,
+          "line": 700,
           "hits": 4
         }
       ],
-      "sourceCode": "import Foundation\n\n/// Supported UI languages for Camera Duo (Traditional Chinese, English, Japanese, Korean + System Auto).\npublic enum CameraDuoLanguage: String, CaseIterable, Identifiable, Codable, Sendable {\n    case system = \"system\"\n    case zhHant = \"zh-Hant\"\n    case en = \"en\"\n    case ja = \"ja\"\n    case ko = \"ko\"\n\n    public var id: String { rawValue }\n\n    /// Native display name shown in the Language picker regardless of active locale.\n    public var nativeDisplayName: String {\n        switch self {\n        case .system: return \"Auto / 跟隨系統\"\n        case .zhHant: return \"繁體中文\"\n        case .en: return \"English\"\n        case .ja: return \"日本語\"\n        case .ko: return \"한국어\"\n        }\n    }\n\n    /// Concrete language (never `.system`), resolved from `Locale.preferredLanguages` when `.system`.\n    public var resolved: CameraDuoLanguage {\n        if self != .system { return self }\n        return Self.resolve(preferredLanguages: Locale.preferredLanguages)\n    }\n\n    public static func resolve(preferredLanguages: [String]) -> CameraDuoLanguage {\n        for raw in preferredLanguages {\n            let code = raw.lowercased()\n            if code.hasPrefix(\"zh\") { return .zhHant }\n            if code.hasPrefix(\"ja\") { return .ja }\n            if code.hasPrefix(\"ko\") { return .ko }\n            if code.hasPrefix(\"en\") { return .en }\n        }\n        return .en\n    }\n\n    public static func fromCode(_ code: String) -> CameraDuoLanguage? {\n        let normalized = code.lowercased()\n        switch normalized {\n        case \"system\", \"auto\": return .system\n        case \"zh\", \"zh-hant\", \"zh-tw\", \"zh-hk\", \"zh-hans\", \"zh-cn\": return .zhHant\n        case \"en\", \"en-us\", \"en-gb\": return .en\n        case \"ja\", \"ja-jp\", \"jp\": return .ja\n        case \"ko\", \"ko-kr\", \"kr\": return .ko\n        default: return nil\n        }\n    }\n\n    public func string(_ key: L10nKey) -> String {\n        CameraDuoL10n.string(key, language: self)\n    }\n\n    public func format(_ key: L10nKey, _ args: CVarArg...) -> String {\n        let template = CameraDuoL10n.string(key, language: self)\n        return String(format: template, arguments: args)\n    }\n}\n\n/// Complete localized string keys across Capture, Thermal Forecast, Library, AI Copilot, and Optics.\npublic enum L10nKey: String, CaseIterable, Sendable {\n    // Tabs\n    case tabCapture\n    case tabLibrary\n    case tabAIChat\n    case tabOptics\n\n    // Capture Studio HUD\n    case modeSpatialVideo\n    case modeSpatialPhoto\n    case modeStandardVideo\n    case modeStandardPhoto\n    case hintPhotoQuickTake\n    case hintTapFocusSlideEV\n    case hintQuickTakeRelease\n    case hintRecordingActive\n    case hintRecordingPaused\n    case pausedBadgeLabel\n    case toolFocus\n    case toolMFLock\n    case toolTorch\n    case toolTimer\n    case toolZebra\n    case toolPeaking\n    case doneButton\n    case selectButton\n    case previewEmptyStatus\n    case previewVideoTitle\n    case previewPhotoTitle\n    case saveToPhotos\n    case view3D\n    case previewLoadFailed\n\n    // Thermal & Remaining Endurance Prediction\n    case thermalNominal\n    case thermalWarm\n    case thermalHot\n    case thermalCritical\n    case thermalHotInFormat\n    case thermalRemainingFormat\n    case thermalCurrentlyHot\n    case thermalLimitReached\n    case thermalStopShort\n    case thermalForecastTitle\n    case thermalLimitByHeat\n    case thermalLimitByStorage\n    case thermalCurrentStateLabel\n    case thermalHotPredictionLabel\n    case thermalRemainingLabel\n    case thermalBottleneckLabel\n    case thermalStorageRateLabel\n    case qualityStandardShort\n    case powerTierLabel\n    case powerTierHigh\n    case powerTierBalanced\n    case powerTierCool\n    case autoModeShort\n    case autoReasonBright60fps\n    case autoReasonLowLight4K\n    case autoReasonWarmStepDown\n    case autoReasonHot1KHDR\n    case coolingAutoDimToggle\n    case coolingAutoEISOffToggle\n    case coolingDimTapToWake\n    case pausedViewfinderDimmingHint\n    case pausedViewfinderSleepingHint\n    case blackoutPreviewButtonLabel\n    case blackoutPreviewActiveHint\n    case blackoutDoubleKnockWakeToggle\n    case blackoutBlowWakeToggle\n    case lockDarkScreenButtonLabel\n    case darkScreenLockedTitle\n    case slideToUnlockHint\n    case tapLockedScreenFeedback\n    case autoLockDarkScreenToggle\n    case previewBrightnessLabel\n    case previewBrightnessLockedHint\n    case unlockAutoBrightnessAction\n\n    // Library & 3D Export\n    case libraryTitle\n    case exportLayout\n    case saveDestination\n    case swapEyes\n    case conversionSectionHeader\n    case conversionSectionFooter\n    case recordedClipsFormat\n    case noClipsTitle\n    case noClipsDescription\n    case openCaptureStudio\n    case selectedCountFormat\n    case batchConvert\n\n    // AI Chat Copilot\n    case aiCopilotTitle\n    case aiOnDeviceAssistant\n    case aiDockKitReady\n    case aiBackendButton\n    case aiInputPlaceholder\n    case aiQuickPrompt1\n    case aiQuickPrompt2\n    case aiQuickPrompt3\n    case aiQuickPrompt4\n\n    // Optics, MCP, DockKit & Language Settings\n    case opticsTitle\n    case languageSectionHeader\n    case languagePickerLabel\n    case languageSectionFooter\n    case thermalSectionHeader\n    case mcpSectionHeader\n    case dockKitSectionHeader\n    case calibrationSectionHeader\n    case benchmarksSectionHeader\n\n    // Guardrail Warnings\n    case warnPortraitBlocked\n    case warnThermalWarning\n    case warnThermalCriticalStop\n    case warnLowStorage\n    case warnRouteAFallback\n    case warnMVHEVCUnsupported\n    case warnMultiCamUnsupported\n}\n\n/// Zero-dependency multi-language catalog supporting 繁體中文, English, 日本語, and 한국어.\npublic enum CameraDuoL10n {\n    public static func string(_ key: L10nKey, language: CameraDuoLanguage) -> String {\n        switch language.resolved {\n        case .zhHant: return zhHantTable[key] ?? enTable[key] ?? key.rawValue\n        case .ja: return jaTable[key] ?? enTable[key] ?? key.rawValue\n        case .ko: return koTable[key] ?? enTable[key] ?? key.rawValue\n        case .en, .system: return enTable[key] ?? key.rawValue\n        }\n    }\n\n    private static let enTable: [L10nKey: String] = [\n        .tabCapture: \"Capture\",\n        .tabLibrary: \"Library\",\n        .tabAIChat: \"AI Chat\",\n        .tabOptics: \"Optics\",\n\n        .modeSpatialVideo: \"SPATIAL VIDEO\",\n        .modeSpatialPhoto: \"SPATIAL PHOTO\",\n        .modeStandardVideo: \"VIDEO\",\n        .modeStandardPhoto: \"PHOTO\",\n        .hintPhotoQuickTake: \"Tap for Spatial Photo · Hold for QuickTake Video\",\n        .hintTapFocusSlideEV: \"Tap to focus · Slide up/down for EV\",\n        .hintQuickTakeRelease: \"Release to finish QuickTake Spatial Video\",\n        .hintRecordingActive: \"Recording · Pause left · Spatial Photo right\",\n        .hintRecordingPaused: \"Paused · Resume left · Spatial Photo right\",\n        .pausedBadgeLabel: \"PAUSED\",\n        .toolFocus: \"Focus\",\n        .toolMFLock: \"MF\",\n        .toolTorch: \"Torch\",\n        .toolTimer: \"Timer\",\n        .toolZebra: \"Zebra\",\n        .toolPeaking: \"Peaking\",\n        .doneButton: \"Done\",\n        .selectButton: \"Select\",\n        .previewEmptyStatus: \"No spatial photos or videos captured yet\",\n        .previewVideoTitle: \"Spatial Video Preview\",\n        .previewPhotoTitle: \"Spatial Photo Preview\",\n        .saveToPhotos: \"Save to Photos\",\n        .view3D: \"3D View\",\n        .previewLoadFailed: \"Unable to load preview\",\n\n        .thermalNominal: \"Nominal\",\n        .thermalWarm: \"Warm\",\n        .thermalHot: \"Hot\",\n        .thermalCritical: \"Overheated\",\n        .thermalHotInFormat: \"Hot in ~%@\",\n        .thermalRemainingFormat: \"~%@ left\",\n        .thermalCurrentlyHot: \"Device is hot — throttling soon\",\n        .thermalLimitReached: \"Thermal limit reached\",\n        .thermalStopShort: \"Cool down\",\n        .thermalForecastTitle: \"Thermal & Recording Forecast\",\n        .thermalLimitByHeat: \"Thermal Headroom\",\n        .thermalLimitByStorage: \"Free Storage\",\n        .thermalCurrentStateLabel: \"Thermal State\",\n        .thermalHotPredictionLabel: \"Est. Time to High Temp\",\n        .thermalRemainingLabel: \"Est. Safe Recording Left\",\n        .thermalBottleneckLabel: \"Limiting Factor\",\n        .thermalStorageRateLabel: \"Bitrate / Free Space\",\n        .qualityStandardShort: \"STD\",\n        .powerTierLabel: \"Power / Thermal Mode\",\n        .powerTierHigh: \"High\",\n        .powerTierBalanced: \"Balanced\",\n        .powerTierCool: \"Cool\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"Auto HDR · Bright light → 60fps HDR\",\n        .autoReasonLowLight4K: \"Auto HDR · Low/indoor light → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"Auto HDR · Warm → 4K HDR @ 35 Mbps + EIS Off\",\n        .autoReasonHot1KHDR: \"Auto HDR · Hot → 1K 30fps Standard HDR\",\n        .coolingAutoDimToggle: \"Auto-Blackout Preview During Recording (12s)\",\n        .coolingAutoEISOffToggle: \"Auto-Disable EIS on Gimbal / Tripod / Warm\",\n        .coolingDimTapToWake: \"Preview Off (OLED Power Saver) · Tap to wake\",\n        .pausedViewfinderDimmingHint: \"Closing viewfinder to cool down · Tap to keep awake\",\n        .pausedViewfinderSleepingHint: \"Viewfinder Off (Cooling) · Tap to wake\",\n        .blackoutPreviewButtonLabel: \"Turn off preview to save power\",\n        .blackoutPreviewActiveHint: \"Preview Off (Power Saver) · Tap to wake\",\n        .blackoutDoubleKnockWakeToggle: \"Double-Knock Side / Back / Gimbal to Wake (100Hz IMU)\",\n        .blackoutBlowWakeToggle: \"Double-Puff Blow to Wake (Anti-Wind · Opt-In)\",\n        .lockDarkScreenButtonLabel: \"Lock Dark Screen\",\n        .darkScreenLockedTitle: \"Dark Screen Locked\",\n        .slideToUnlockHint: \"Slide to unlock\",\n        .tapLockedScreenFeedback: \"Locked · Slide below to unlock\",\n        .autoLockDarkScreenToggle: \"Auto-Lock Dark Screen (Slide to Unlock)\",\n        .previewBrightnessLockedHint: \"Brightness Locked · Tap lock to return to Auto\",\n        .unlockAutoBrightnessAction: \"Auto\",\n        .previewBrightnessLabel: \"Preview Brightness\",\n\n        .libraryTitle: \"Spatial Library\",\n        .exportLayout: \"Export Layout\",\n        .saveDestination: \"Save Destination\",\n        .swapEyes: \"Swap Left / Right Eyes\",\n        .conversionSectionHeader: \"3D Conversion & Destination\",\n        .conversionSectionFooter: \"Convert Apple MV-HEVC clips into Full/Half Side-by-Side or Over-Under MP4 for Meta Quest and YouTube 3D, or route recordings directly to Photos / USB-C external storage.\",\n        .recordedClipsFormat: \"Recorded Clips (%d)\",\n        .noClipsTitle: \"No Spatial Clips Yet\",\n        .noClipsDescription: \"Record a 4K HDR or 1080p 60fps spatial video in Capture to preview in 3D or batch-export to SBS / Over-Under.\",\n        .openCaptureStudio: \"Open Capture Studio\",\n        .selectedCountFormat: \"%d Selected\",\n        .batchConvert: \"Batch Convert\",\n\n        .aiCopilotTitle: \"AI Copilot\",\n        .aiOnDeviceAssistant: \"On-Device MCP Assistant\",\n        .aiDockKitReady: \"DockKit Ready\",\n        .aiBackendButton: \"Backend\",\n        .aiInputPlaceholder: \"Ask AI to control camera, EV, DockKit…\",\n        .aiQuickPrompt1: \"Switch to 4K 30fps HDR and enable Zebra\",\n        .aiQuickPrompt2: \"Check thermal forecast and remaining recording time\",\n        .aiQuickPrompt3: \"Start DockKit tracking on Flow 3 Pro\",\n        .aiQuickPrompt4: \"Set exposure to -0.3 EV and lock focus\",\n\n        .opticsTitle: \"Optics & Calibration\",\n        .languageSectionHeader: \"Language (中 / EN / 日 / 한)\",\n        .languagePickerLabel: \"App Language\",\n        .languageSectionFooter: \"Switch instantly between Traditional Chinese, English, Japanese, and Korean, or follow iOS system language.\",\n        .thermalSectionHeader: \"Thermal Overheat & Recording Endurance\",\n        .mcpSectionHeader: \"AI Agent Control (MCP Service & MCP Pages)\",\n        .dockKitSectionHeader: \"Apple DockKit Motorized Gimbal (Flow 3 Pro NFC)\",\n        .calibrationSectionHeader: \"Stereo Optical Calibration\",\n        .benchmarksSectionHeader: \"Storage & Hardware Benchmarks\",\n\n        .warnPortraitBlocked: \"Rotate iPhone to landscape for horizontal stereo baseline.\",\n        .warnThermalWarning: \"Device is hot. Keep 4K HDR clips brief to avoid thermal stop.\",\n        .warnThermalCriticalStop: \"Device very hot — cooling mode active; short clips recommended.\",\n        .warnLowStorage: \"Less than 2 minutes of recording storage remaining.\",\n        .warnRouteAFallback: \"Route A requires iOS 18+. Switched automatically to Route B Multi-Cam.\",\n        .warnMVHEVCUnsupported: \"Hardware MV-HEVC encoding is unavailable on this device.\",\n        .warnMultiCamUnsupported: \"Simultaneous dual-camera capture is unavailable on this device.\"\n    ]\n\n    private static let zhHantTable: [L10nKey: String] = [\n        .tabCapture: \"拍攝\",\n        .tabLibrary: \"圖庫\",\n        .tabAIChat: \"AI 助手\",\n        .tabOptics: \"光學設定\",\n\n        .modeSpatialVideo: \"空間影片\",\n        .modeSpatialPhoto: \"空間照片\",\n        .modeStandardVideo: \"影片\",\n        .modeStandardPhoto: \"照片\",\n        .hintPhotoQuickTake: \"輕點拍空間照片 · 長按自動轉空間錄影\",\n        .hintTapFocusSlideEV: \"點擊對焦 · 上下滑動調曝光 EV\",\n        .hintQuickTakeRelease: \"放開結束 QuickTake 空間錄影\",\n        .hintRecordingActive: \"錄影中 · 左側暫停 · 右側拍空間照片\",\n        .hintRecordingPaused: \"已暫停 · 左側繼續錄影 · 右側拍空間照片\",\n        .pausedBadgeLabel: \"暫停中\",\n        .toolFocus: \"對焦\",\n        .toolMFLock: \"鎖焦\",\n        .toolTorch: \"補光\",\n        .toolTimer: \"計時\",\n        .toolZebra: \"斑馬紋\",\n        .toolPeaking: \"峰值\",\n        .doneButton: \"完成\",\n        .selectButton: \"選取\",\n        .previewEmptyStatus: \"尚無已拍攝的空間照片或影片\",\n        .previewVideoTitle: \"空間影片預覽\",\n        .previewPhotoTitle: \"空間照片預覽\",\n        .saveToPhotos: \"存入照片\",\n        .view3D: \"3D 檢視\",\n        .previewLoadFailed: \"無法載入預覽\",\n\n        .thermalNominal: \"溫度正常\",\n        .thermalWarm: \"機身微溫\",\n        .thermalHot: \"機身高溫\",\n        .thermalCritical: \"過熱保護\",\n        .thermalHotInFormat: \"預計 %@後高溫\",\n        .thermalRemainingFormat: \"剩餘可拍 ~%@\",\n        .thermalCurrentlyHot: \"機身已達高溫，建議分段拍攝\",\n        .thermalLimitReached: \"已達過熱上限，請先散熱\",\n        .thermalStopShort: \"需散熱\",\n        .thermalForecastTitle: \"高溫預測與剩餘拍攝時間\",\n        .thermalLimitByHeat: \"機身散熱\",\n        .thermalLimitByStorage: \"儲存空間\",\n        .thermalCurrentStateLabel: \"目前機身溫度\",\n        .thermalHotPredictionLabel: \"預測多久後高溫\",\n        .thermalRemainingLabel: \"預估剩餘可拍攝\",\n        .thermalBottleneckLabel: \"主要受限因素\",\n        .thermalStorageRateLabel: \"碼率 / 可用容量\",\n        .qualityStandardShort: \"標準\",\n        .powerTierLabel: \"耗能與溫控評估\",\n        .powerTierHigh: \"高耗能\",\n        .powerTierBalanced: \"均衡\",\n        .powerTierCool: \"保守低溫\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"智慧自動 · 光源充足 → 60fps HDR\",\n        .autoReasonLowLight4K: \"智慧自動 · 一般光源 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"智慧自動 · 機身微溫 → 降碼率保 4K HDR + 關 EIS\",\n        .autoReasonHot1KHDR: \"智慧自動 · 機身過熱 → 1K 30fps 標準 HDR\",\n        .coolingAutoDimToggle: \"錄影 12 秒自動關閉觀景窗節能（純黑 OLED 降溫）\",\n        .coolingAutoEISOffToggle: \"雲台／鎖焦／微溫自動關閉雙鏡 EIS\",\n        .coolingDimTapToWake: \"觀景窗已關閉節能 · 輕點螢幕喚醒\",\n        .pausedViewfinderDimmingHint: \"即將關閉觀景窗降溫 · 輕觸保持開啟\",\n        .pausedViewfinderSleepingHint: \"觀景窗已關閉降溫 · 輕觸喚醒\",\n        .blackoutPreviewButtonLabel: \"關閉觀景窗節能\",\n        .blackoutPreviewActiveHint: \"觀景窗已關閉節能 · 輕觸喚醒\",\n        .blackoutDoubleKnockWakeToggle: \"輕敲側面／機背／雲台兩下喚醒（100Hz 脈衝）\",\n        .blackoutBlowWakeToggle: \"短吹氣兩下喚醒（呼-呼 · 抗風防誤觸）\",\n        .lockDarkScreenButtonLabel: \"鎖定暗屏模式\",\n        .darkScreenLockedTitle: \"暗屏已鎖定\",\n        .slideToUnlockHint: \"向右滑動解鎖\",\n        .tapLockedScreenFeedback: \"已鎖定防誤觸 · 請滑動下方滑桿解鎖\",\n        .autoLockDarkScreenToggle: \"暗屏時自動鎖定（需滑動解鎖防誤觸）\",\n        .previewBrightnessLockedHint: \"已鎖定手動亮度 · 輕觸鎖頭回到自動模式\",\n        .unlockAutoBrightnessAction: \"自動\",\n        .previewBrightnessLabel: \"觀景窗亮度\",\n\n        .libraryTitle: \"空間圖庫\",\n        .exportLayout: \"匯出 3D 版面\",\n        .saveDestination: \"儲存目的地\",\n        .swapEyes: \"交換左右眼\",\n        .conversionSectionHeader: \"3D 轉檔與儲存位置\",\n        .conversionSectionFooter: \"將 Apple MV-HEVC 空間影片轉為並排（Full/Half SBS）或上下 3D MP4 供 Meta Quest / YouTube 觀看，或直接存至照片 / USB-C 外接硬碟。\",\n        .recordedClipsFormat: \"已拍攝片段（%d）\",\n        .noClipsTitle: \"尚無空間影片\",\n        .noClipsDescription: \"前往「拍攝」錄製 4K HDR 或 1080p 60fps 空間影片，即可在此 3D 預覽或批次轉檔。\",\n        .openCaptureStudio: \"前往拍攝工作台\",\n        .selectedCountFormat: \"已選取 %d 項\",\n        .batchConvert: \"批次轉檔\",\n\n        .aiCopilotTitle: \"AI 拍攝助手\",\n        .aiOnDeviceAssistant: \"本機 MCP 智慧助手\",\n        .aiDockKitReady: \"DockKit 就緒\",\n        .aiBackendButton: \"模型設定\",\n        .aiInputPlaceholder: \"輸入指令控制畫質、曝光 EV、雲台或查詢過熱…\",\n        .aiQuickPrompt1: \"切到 4K 30fps HDR 並開啟過曝斑馬紋\",\n        .aiQuickPrompt2: \"查詢目前高溫預測與剩餘可拍攝時間\",\n        .aiQuickPrompt3: \"啟動 Flow 3 Pro 雲台主體追蹤\",\n        .aiQuickPrompt4: \"把曝光 EV 調成 -0.3 並鎖定對焦\",\n\n        .opticsTitle: \"光學與校正\",\n        .languageSectionHeader: \"介面語言（中 / EN / 日 / 韓）\",\n        .languagePickerLabel: \"App 語言\",\n        .languageSectionFooter: \"支援繁體中文、English、日本語、한국어 即時切換，或自動跟隨 iOS 系統語言。\",\n        .thermalSectionHeader: \"高溫預測與續航估算\",\n        .mcpSectionHeader: \"AI Agent 控制（MCP Service 與 MCP Pages）\",\n        .dockKitSectionHeader: \"Apple DockKit 電動雲台（Flow 3 Pro NFC）\",\n        .calibrationSectionHeader: \"雙鏡頭立體光學校正\",\n        .benchmarksSectionHeader: \"容量與硬體規格基準\",\n\n        .warnPortraitBlocked: \"請將 iPhone 橫持以對齊左右雙鏡頭水平立體基線。\",\n        .warnThermalWarning: \"機身溫度偏高，建議單段 4K HDR 錄影控制在數分鐘內。\",\n        .warnThermalCriticalStop: \"機身過熱：已自動降負載散熱，仍可錄影，建議縮短單段時長。\",\n        .warnLowStorage: \"剩餘儲存空間不足 2 分鐘錄影容量。\",\n        .warnRouteAFallback: \"Route A 需 iOS 18+，已自動切換至 Route B 雙鏡頭管線。\",\n        .warnMVHEVCUnsupported: \"此裝置不支援硬體 MV-HEVC 空間編碼。\",\n        .warnMultiCamUnsupported: \"此裝置不支援雙鏡頭同步擷取。\"\n    ]\n\n    private static let jaTable: [L10nKey: String] = [\n        .tabCapture: \"撮影\",\n        .tabLibrary: \"ライブラリ\",\n        .tabAIChat: \"AI チャット\",\n        .tabOptics: \"光学設定\",\n\n        .modeSpatialVideo: \"空間ビデオ\",\n        .modeSpatialPhoto: \"空間写真\",\n        .modeStandardVideo: \"ビデオ\",\n        .modeStandardPhoto: \"写真\",\n        .hintPhotoQuickTake: \"タップで空間写真 · 長押しで QuickTake 録画\",\n        .hintTapFocusSlideEV: \"タップでピント · 上下スライドで露出 EV\",\n        .hintQuickTakeRelease: \"指を離すと QuickTake 録画を終了\",\n        .hintRecordingActive: \"録画中 · 左で一時停止 · 右で空間写真\",\n        .hintRecordingPaused: \"一時停止中 · 左で再開 · 右で空間写真\",\n        .pausedBadgeLabel: \"一時停止\",\n        .toolFocus: \"ピント\",\n        .toolMFLock: \"MF固定\",\n        .toolTorch: \"ライト\",\n        .toolTimer: \"タイマー\",\n        .toolZebra: \"ゼブラ\",\n        .toolPeaking: \"ピーキング\",\n        .doneButton: \"完了\",\n        .selectButton: \"選択\",\n        .previewEmptyStatus: \"撮影済みの空間写真・ビデオがありません\",\n        .previewVideoTitle: \"空間ビデオプレビュー\",\n        .previewPhotoTitle: \"空間写真プレビュー\",\n        .saveToPhotos: \"写真に保存\",\n        .view3D: \"3D 表示\",\n        .previewLoadFailed: \"プレビューを読み込めません\",\n\n        .thermalNominal: \"正常\",\n        .thermalWarm: \"やや高温\",\n        .thermalHot: \"高温注意\",\n        .thermalCritical: \"過熱停止\",\n        .thermalHotInFormat: \"約%@で高温\",\n        .thermalRemainingFormat: \"残り撮影 約%@\",\n        .thermalCurrentlyHot: \"本体が高温です。短時間での撮影を推奨\",\n        .thermalLimitReached: \"温度上限に到達しました。冷却してください\",\n        .thermalStopShort: \"冷却中\",\n        .thermalForecastTitle: \"高温予測と残り撮影時間\",\n        .thermalLimitByHeat: \"本体発熱\",\n        .thermalLimitByStorage: \"空き容量\",\n        .thermalCurrentStateLabel: \"現在の温度状態\",\n        .thermalHotPredictionLabel: \"高温までの予測\",\n        .thermalRemainingLabel: \"残り撮影可能時間\",\n        .thermalBottleneckLabel: \"制限要因\",\n        .thermalStorageRateLabel: \"ビットレート / 空き容量\",\n        .qualityStandardShort: \"標準\",\n        .powerTierLabel: \"発熱・電力バランス\",\n        .powerTierHigh: \"高負荷\",\n        .powerTierBalanced: \"バランス\",\n        .powerTierCool: \"低温省電\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"自動 HDR · 明るい環境 → 60fps HDR\",\n        .autoReasonLowLight4K: \"自動 HDR · 室内/暗所 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"自動 HDR · 温度上昇 → 35Mbps で 4K HDR 維持 + EIS オフ\",\n        .autoReasonHot1KHDR: \"自動 HDR · 高温保護 → 1K 30fps 標準 HDR\",\n        .coolingAutoDimToggle: \"録画 12 秒後にプレビューを自動オフ（OLED 省電冷却）\",\n        .coolingAutoEISOffToggle: \"ジンバル・固定・発熱時に EIS を自動オフ\",\n        .coolingDimTapToWake: \"プレビュー停止中（省電） · タップで復帰\",\n        .pausedViewfinderDimmingHint: \"冷却のためファインダーをまもなくオフ · タップで維持\",\n        .pausedViewfinderSleepingHint: \"ファインダー休止中（冷却） · タップで復帰\",\n        .blackoutPreviewButtonLabel: \"プレビューをオフにして省電\",\n        .blackoutPreviewActiveHint: \"プレビュー停止中（省電） · タップで復帰\",\n        .blackoutDoubleKnockWakeToggle: \"側面・背面・ジンバルを2回軽くノックして復帰\",\n        .blackoutBlowWakeToggle: \"2回短く息を吹きかけて復帰（防風・任意）\",\n        .lockDarkScreenButtonLabel: \"暗画面ロックモード\",\n        .darkScreenLockedTitle: \"暗画面ロック中\",\n        .slideToUnlockHint: \"スライドでロック解除\",\n        .tapLockedScreenFeedback: \"ロック中 · 下のバーをスライドして解除\",\n        .autoLockDarkScreenToggle: \"暗画面時に自動ロック（スライド解除）\",\n        .previewBrightnessLockedHint: \"明るさロック中 · タップで自動モードへ\",\n        .unlockAutoBrightnessAction: \"自動\",\n        .previewBrightnessLabel: \"プレビュー輝度\",\n\n        .libraryTitle: \"空間ライブラリ\",\n        .exportLayout: \"3D 書き出し形式\",\n        .saveDestination: \"保存先\",\n        .swapEyes: \"左右の目を入れ替え\",\n        .conversionSectionHeader: \"3D 変換と保存先\",\n        .conversionSectionFooter: \"MV-HEVC 空間ビデオを Meta Quest / YouTube 3D 向けの SBS・上下 3D MP4 に変換、または写真 / USB-C 外部ストレージへ直接保存します。\",\n        .recordedClipsFormat: \"録画済みクリップ（%d）\",\n        .noClipsTitle: \"空間クリップがありません\",\n        .noClipsDescription: \"「撮影」タブで 4K HDR または 1080p 60fps の空間ビデオを撮影すると、ここで 3D プレビューや一括変換ができます。\",\n        .openCaptureStudio: \"撮影スタジオを開く\",\n        .selectedCountFormat: \"%d 件を選択中\",\n        .batchConvert: \"一括変換\",\n\n        .aiCopilotTitle: \"AI コパイロット\",\n        .aiOnDeviceAssistant: \"オンデバイス MCP アシスタント\",\n        .aiDockKitReady: \"DockKit 待機中\",\n        .aiBackendButton: \"バックエンド\",\n        .aiInputPlaceholder: \"画質・EV・ジンバル操作や温度予測を指示…\",\n        .aiQuickPrompt1: \"4K 30fps HDR に切替えてゼブラをオン\",\n        .aiQuickPrompt2: \"高温予測と残り撮影可能時間を確認\",\n        .aiQuickPrompt3: \"Flow 3 Pro の DockKit トラッキングを開始\",\n        .aiQuickPrompt4: \"露出を -0.3 EV に設定してピント固定\",\n\n        .opticsTitle: \"光学・キャリブレーション\",\n        .languageSectionHeader: \"言語（中 / EN / 日 / 한）\",\n        .languagePickerLabel: \"アプリ言語\",\n        .languageSectionFooter: \"繁体字中国語・英語・日本語・韓国語を即座に切り替え、または iOS システム言語に従います。\",\n        .thermalSectionHeader: \"高温予測と連続撮影可能時間\",\n        .mcpSectionHeader: \"AI エージェント連携（MCP Service / MCP Pages）\",\n        .dockKitSectionHeader: \"Apple DockKit 電動ジンバル（Flow 3 Pro NFC）\",\n        .calibrationSectionHeader: \"ステレオ光学キャリブレーション\",\n        .benchmarksSectionHeader: \"容量・ハードウェア基準\",\n\n        .warnPortraitBlocked: \"水平ステレオ基線を合わせるため、iPhone を横向きにしてください。\",\n        .warnThermalWarning: \"本体温度が上昇しています。4K HDR 録画は短めに区切ることを推奨します。\",\n        .warnThermalCriticalStop: \"本体が高温です。冷却モードで録画継続中（短時間撮影を推奨）。\",\n        .warnLowStorage: \"空き容量が残り 2 分未満です。\",\n        .warnRouteAFallback: \"Route A には iOS 18 以降が必要です。Route B へ自動切替しました。\",\n        .warnMVHEVCUnsupported: \"このデバイスではハードウェア MV-HEVC に対応していません。\",\n        .warnMultiCamUnsupported: \"このデバイスではデュアルカメラ同時撮影に対応していません。\"\n    ]\n\n    private static let koTable: [L10nKey: String] = [\n        .tabCapture: \"촬영\",\n        .tabLibrary: \"보관함\",\n        .tabAIChat: \"AI 챗\",\n        .tabOptics: \"광학 설정\",\n\n        .modeSpatialVideo: \"공간 비디오\",\n        .modeSpatialPhoto: \"공간 사진\",\n        .modeStandardVideo: \"비디오\",\n        .modeStandardPhoto: \"사진\",\n        .hintPhotoQuickTake: \"탭하여 공간 사진 · 길게 눌러 QuickTake 녹화\",\n        .hintTapFocusSlideEV: \"탭하여 초점 · 위아래 슬라이드로 노출 EV 조절\",\n        .hintQuickTakeRelease: \"손을 떼면 QuickTake 공간 녹화를 종료합니다\",\n        .hintRecordingActive: \"녹화 중 · 왼쪽 일시정지 · 오른쪽 공간 사진\",\n        .hintRecordingPaused: \"일시정지 · 왼쪽 재개 · 오른쪽 공간 사진\",\n        .pausedBadgeLabel: \"일시정지\",\n        .toolFocus: \"초점\",\n        .toolMFLock: \"초점고정\",\n        .toolTorch: \"조명\",\n        .toolTimer: \"타이머\",\n        .toolZebra: \"지브라\",\n        .toolPeaking: \"피킹\",\n        .doneButton: \"완료\",\n        .selectButton: \"선택\",\n        .previewEmptyStatus: \"촬영된 공간 사진이나 비디오가 아직 없습니다\",\n        .previewVideoTitle: \"공간 비디오 미리보기\",\n        .previewPhotoTitle: \"공간 사진 미리보기\",\n        .saveToPhotos: \"사진 앱에 저장\",\n        .view3D: \"3D 보기\",\n        .previewLoadFailed: \"미리보기를 불러올 수 없습니다\",\n\n        .thermalNominal: \"정상\",\n        .thermalWarm: \"약간 따뜻함\",\n        .thermalHot: \"고온 주의\",\n        .thermalCritical: \"과열 보호\",\n        .thermalHotInFormat: \"약 %@ 후 고온\",\n        .thermalRemainingFormat: \"남은 촬영 약 %@\",\n        .thermalCurrentlyHot: \"기기가 뜨겁습니다. 짧은 클립 촬영을 권장합니다\",\n        .thermalLimitReached: \"발열 한계 도달 — 식힌 후 다시 촬영하세요\",\n        .thermalStopShort: \"냉각 필요\",\n        .thermalForecastTitle: \"발열 예측 및 남은 촬영 시간\",\n        .thermalLimitByHeat: \"기기 발열\",\n        .thermalLimitByStorage: \"저장 공간\",\n        .thermalCurrentStateLabel: \"현재 온도 상태\",\n        .thermalHotPredictionLabel: \"고온 도달 예상\",\n        .thermalRemainingLabel: \"남은 안전 촬영 시간\",\n        .thermalBottleneckLabel: \"주요 제한 요인\",\n        .thermalStorageRateLabel: \"비트레이트 / 여유 공간\",\n        .qualityStandardShort: \"표준\",\n        .powerTierLabel: \"전력·발열 평가\",\n        .powerTierHigh: \"고전력\",\n        .powerTierBalanced: \"균형\",\n        .powerTierCool: \"저발열\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"자동 HDR · 밝은 환경 → 60fps HDR\",\n        .autoReasonLowLight4K: \"자동 HDR · 실내/저조도 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"자동 HDR · 미열 → 35Mbps로 4K HDR 유지 + EIS 끔\",\n        .autoReasonHot1KHDR: \"자동 HDR · 고온 보호 → 1K 30fps 표준 HDR\",\n        .coolingAutoDimToggle: \"녹화 12초 후 뷰파인더 자동 끄기 (OLED 절전 냉각)\",\n        .coolingAutoEISOffToggle: \"짐벌·초점고정·발열 시 EIS 자동 해제\",\n        .coolingDimTapToWake: \"뷰파인더 꺼짐 (절전) · 탭하여 켜기\",\n        .pausedViewfinderDimmingHint: \"냉각을 위해 뷰파인더가 곧 꺼집니다 · 탭하여 유지\",\n        .pausedViewfinderSleepingHint: \"뷰파인더 꺼짐 (냉각 중) · 탭하여 켜기\",\n        .blackoutPreviewButtonLabel: \"뷰파인더 끄기 (절전)\",\n        .blackoutPreviewActiveHint: \"뷰파인더 꺼짐 (절전) · 탭하여 켜기\",\n        .blackoutDoubleKnockWakeToggle: \"측면/후면/짐벌 가볍게 두 번 두드려 깨우기\",\n        .blackoutBlowWakeToggle: \"두 번 짧게 불어 깨우기 (바람 오작동 방지·선택)\",\n        .lockDarkScreenButtonLabel: \"다크 화면 잠금 모드\",\n        .darkScreenLockedTitle: \"다크 화면 잠금됨\",\n        .slideToUnlockHint: \"밀어서 잠금 해제\",\n        .tapLockedScreenFeedback: \"잠금됨 · 아래 슬라이더를 밀어 해제\",\n        .autoLockDarkScreenToggle: \"다크 화면 시 자동 잠금 (밀어서 해제)\",\n        .previewBrightnessLockedHint: \"밝기 잠금됨 · 자물쇠를 탭하여 자동 복귀\",\n        .unlockAutoBrightnessAction: \"자동\",\n        .previewBrightnessLabel: \"뷰파인더 밝기\",\n\n        .libraryTitle: \"공간 보관함\",\n        .exportLayout: \"3D 내보내기 레이아웃\",\n        .saveDestination: \"저장 위치\",\n        .swapEyes: \"좌/우안 전환\",\n        .conversionSectionHeader: \"3D 변환 및 저장 위치\",\n        .conversionSectionFooter: \"MV-HEVC 공간 비디오를 Meta Quest / YouTube 3D용 Full/Half SBS 또는 상하 3D MP4로 변환하거나 사진 / USB-C 외장 스토리지에 직접 저장합니다.\",\n        .recordedClipsFormat: \"녹화된 클립 (%d)\",\n        .noClipsTitle: \"아직 공간 클립이 없습니다\",\n        .noClipsDescription: \"촬영 탭에서 4K HDR 또는 1080p 60fps 공간 비디오를 녹화하면 3D 미리보기 및 일괄 변환을 사용할 수 있습니다.\",\n        .openCaptureStudio: \"촬영 스튜디오 열기\",\n        .selectedCountFormat: \"%d개 선택됨\",\n        .batchConvert: \"일괄 변환\",\n\n        .aiCopilotTitle: \"AI 코파일럿\",\n        .aiOnDeviceAssistant: \"온디바이스 MCP 어시스턴트\",\n        .aiDockKitReady: \"DockKit 준비됨\",\n        .aiBackendButton: \"백엔드\",\n        .aiInputPlaceholder: \"화질, 노출 EV, 짐벌 제어 또는 발열 예측 문의…\",\n        .aiQuickPrompt1: \"4K 30fps HDR로 전환하고 지브라 켜기\",\n        .aiQuickPrompt2: \"현재 발열 예측과 남은 촬영 시간 확인\",\n        .aiQuickPrompt3: \"Flow 3 Pro DockKit 추적 시작\",\n        .aiQuickPrompt4: \"노출을 -0.3 EV로 맞추고 초점 고정\",\n\n        .opticsTitle: \"광학 및 캘리브레이션\",\n        .languageSectionHeader: \"언어 (중 / EN / 일 / 한)\",\n        .languagePickerLabel: \"앱 언어\",\n        .languageSectionFooter: \"번체 중국어, 영어, 일본어, 한국어를 즉시 전환하거나 iOS 시스템 언어를 따릅니다.\",\n        .thermalSectionHeader: \"고온 예측 및 촬영 가능 시간\",\n        .mcpSectionHeader: \"AI 에이전트 제어 (MCP Service & MCP Pages)\",\n        .dockKitSectionHeader: \"Apple DockKit 전동 짐벌 (Flow 3 Pro NFC)\",\n        .calibrationSectionHeader: \"스테레오 광학 캘리브레이션\",\n        .benchmarksSectionHeader: \"저장 용량 및 하드웨어 기준\",\n\n        .warnPortraitBlocked: \"수평 스테레오 기준선을 맞추려면 iPhone을 가로로 돌리세요.\",\n        .warnThermalWarning: \"기기가 뜨겁습니다. 4K HDR 녹화는 짧게 나누어 촬영하세요.\",\n        .warnThermalCriticalStop: \"기기 과열 — 냉각 모드 활성화됨. 짧은 촬영을 권장합니다.\",\n        .warnLowStorage: \"남은 저장 공간이 2분 미만입니다.\",\n        .warnRouteAFallback: \"Route A는 iOS 18 이상이 필요합니다. Route B로 자동 전환되었습니다.\",\n        .warnMVHEVCUnsupported: \"이 기기에서는 하드웨어 MV-HEVC 인코딩을 지원하지 않습니다.\",\n        .warnMultiCamUnsupported: \"이 기기에서는 듀얼 카메라 동시 촬영을 지원하지 않습니다.\"\n    ]\n}\n\nextension ThermalLevel {\n    public func localizedLabel(in language: CameraDuoLanguage) -> String {\n        switch self {\n        case .nominal: return language.string(.thermalNominal)\n        case .fair: return language.string(.thermalWarm)\n        case .serious: return language.string(.thermalHot)\n        case .critical: return language.string(.thermalCritical)\n        }\n    }\n}\n\nextension RecordingGuardrailWarning {\n    public func localizedMessage(in language: CameraDuoLanguage) -> String {\n        switch self {\n        case .portraitOrientationBlocked: return language.string(.warnPortraitBlocked)\n        case .thermalWarning: return language.string(.warnThermalWarning)\n        case .thermalCriticalStop: return language.string(.warnThermalCriticalStop)\n        case .lowStorageWarning: return language.string(.warnLowStorage)\n        case .routeAFallbackToRouteB: return language.string(.warnRouteAFallback)\n        case .mvhevcUnsupported: return language.string(.warnMVHEVCUnsupported)\n        case .multiCamUnsupported: return language.string(.warnMultiCamUnsupported)\n        }\n    }\n}\n"
+      "sourceCode": "import Foundation\n\n/// Supported UI languages for Camera Duo (Traditional Chinese, English, Japanese, Korean + System Auto).\npublic enum CameraDuoLanguage: String, CaseIterable, Identifiable, Codable, Sendable {\n    case system = \"system\"\n    case zhHant = \"zh-Hant\"\n    case en = \"en\"\n    case ja = \"ja\"\n    case ko = \"ko\"\n\n    public var id: String { rawValue }\n\n    /// Native display name shown in the Language picker regardless of active locale.\n    public var nativeDisplayName: String {\n        switch self {\n        case .system: return \"Auto / 跟隨系統\"\n        case .zhHant: return \"繁體中文\"\n        case .en: return \"English\"\n        case .ja: return \"日本語\"\n        case .ko: return \"한국어\"\n        }\n    }\n\n    /// Concrete language (never `.system`), resolved from `Locale.preferredLanguages` when `.system`.\n    public var resolved: CameraDuoLanguage {\n        if self != .system { return self }\n        return Self.resolve(preferredLanguages: Locale.preferredLanguages)\n    }\n\n    public static func resolve(preferredLanguages: [String]) -> CameraDuoLanguage {\n        for raw in preferredLanguages {\n            let code = raw.lowercased()\n            if code.hasPrefix(\"zh\") { return .zhHant }\n            if code.hasPrefix(\"ja\") { return .ja }\n            if code.hasPrefix(\"ko\") { return .ko }\n            if code.hasPrefix(\"en\") { return .en }\n        }\n        return .en\n    }\n\n    public static func fromCode(_ code: String) -> CameraDuoLanguage? {\n        let normalized = code.lowercased()\n        switch normalized {\n        case \"system\", \"auto\": return .system\n        case \"zh\", \"zh-hant\", \"zh-tw\", \"zh-hk\", \"zh-hans\", \"zh-cn\": return .zhHant\n        case \"en\", \"en-us\", \"en-gb\": return .en\n        case \"ja\", \"ja-jp\", \"jp\": return .ja\n        case \"ko\", \"ko-kr\", \"kr\": return .ko\n        default: return nil\n        }\n    }\n\n    public func string(_ key: L10nKey) -> String {\n        CameraDuoL10n.string(key, language: self)\n    }\n\n    public func format(_ key: L10nKey, _ args: CVarArg...) -> String {\n        let template = CameraDuoL10n.string(key, language: self)\n        return String(format: template, arguments: args)\n    }\n}\n\n/// Complete localized string keys across Capture, Thermal Forecast, Library, AI Copilot, and Optics.\npublic enum L10nKey: String, CaseIterable, Sendable {\n    // Tabs\n    case tabCapture\n    case tabLibrary\n    case tabAIChat\n    case tabOptics\n\n    // Capture Studio HUD\n    case modeSpatialVideo\n    case modeSpatialPhoto\n    case modeStandardVideo\n    case modeStandardPhoto\n    case hintPhotoQuickTake\n    case hintPhotoQuickTake2D\n    case hintTapFocusSlideEV\n    case hintQuickTakeRelease\n    case hintRecordingActive\n    case hintRecordingActive2D\n    case hintRecordingPaused\n    case hintRecordingPaused2D\n    case pausedBadgeLabel\n    case toolFocus\n    case toolMFLock\n    case toolTorch\n    case toolTimer\n    case toolZebra\n    case toolPeaking\n    case doneButton\n    case selectButton\n    case previewEmptyStatus\n    case previewVideoTitle\n    case previewPhotoTitle\n    case saveToPhotos\n    case view3D\n    case previewLoadFailed\n\n    // Thermal & Remaining Endurance Prediction\n    case thermalNominal\n    case thermalWarm\n    case thermalHot\n    case thermalCritical\n    case thermalHotInFormat\n    case thermalRemainingFormat\n    case thermalCurrentlyHot\n    case thermalLimitReached\n    case thermalStopShort\n    case thermalForecastTitle\n    case thermalLimitByHeat\n    case thermalLimitByStorage\n    case thermalCurrentStateLabel\n    case thermalHotPredictionLabel\n    case thermalRemainingLabel\n    case thermalBottleneckLabel\n    case thermalStorageRateLabel\n    case qualityStandardShort\n    case powerTierLabel\n    case powerTierHigh\n    case powerTierBalanced\n    case powerTierCool\n    case autoModeShort\n    case autoReasonBright60fps\n    case autoReasonLowLight4K\n    case autoReasonWarmStepDown\n    case autoReasonHot1KHDR\n    case coolingAutoDimToggle\n    case coolingAutoEISOffToggle\n    case coolingDimTapToWake\n    case pausedViewfinderDimmingHint\n    case pausedViewfinderSleepingHint\n    case blackoutPreviewButtonLabel\n    case blackoutPreviewActiveHint\n    case blackoutDoubleKnockWakeToggle\n    case blackoutBlowWakeToggle\n    case lockDarkScreenButtonLabel\n    case darkScreenLockedTitle\n    case slideToUnlockHint\n    case tapLockedScreenFeedback\n    case autoLockDarkScreenToggle\n    case previewBrightnessLabel\n    case previewBrightnessLockedHint\n    case unlockAutoBrightnessAction\n\n    // Library & 3D Export\n    case libraryTitle\n    case exportLayout\n    case saveDestination\n    case swapEyes\n    case conversionSectionHeader\n    case conversionSectionFooter\n    case recordedClipsFormat\n    case noClipsTitle\n    case noClipsDescription\n    case openCaptureStudio\n    case selectedCountFormat\n    case batchConvert\n\n    // AI Chat Copilot\n    case aiCopilotTitle\n    case aiOnDeviceAssistant\n    case aiDockKitReady\n    case aiBackendButton\n    case aiInputPlaceholder\n    case aiQuickPrompt1\n    case aiQuickPrompt2\n    case aiQuickPrompt3\n    case aiQuickPrompt4\n\n    // Optics, MCP, DockKit & Language Settings\n    case opticsTitle\n    case languageSectionHeader\n    case languagePickerLabel\n    case languageSectionFooter\n    case thermalSectionHeader\n    case mcpSectionHeader\n    case dockKitSectionHeader\n    case calibrationSectionHeader\n    case benchmarksSectionHeader\n\n    // Guardrail Warnings\n    case warnPortraitBlocked\n    case warnThermalWarning\n    case warnThermalCriticalStop\n    case warnLowStorage\n    case warnRouteAFallback\n    case warnMVHEVCUnsupported\n    case warnMultiCamUnsupported\n}\n\n/// Zero-dependency multi-language catalog supporting 繁體中文, English, 日本語, and 한국어.\npublic enum CameraDuoL10n {\n    public static func string(_ key: L10nKey, language: CameraDuoLanguage) -> String {\n        switch language.resolved {\n        case .zhHant: return zhHantTable[key] ?? enTable[key] ?? key.rawValue\n        case .ja: return jaTable[key] ?? enTable[key] ?? key.rawValue\n        case .ko: return koTable[key] ?? enTable[key] ?? key.rawValue\n        case .en, .system: return enTable[key] ?? key.rawValue\n        }\n    }\n\n    private static let enTable: [L10nKey: String] = [\n        .tabCapture: \"Capture\",\n        .tabLibrary: \"Library\",\n        .tabAIChat: \"AI Chat\",\n        .tabOptics: \"Optics\",\n\n        .modeSpatialVideo: \"SPATIAL VIDEO\",\n        .modeSpatialPhoto: \"SPATIAL PHOTO\",\n        .modeStandardVideo: \"VIDEO\",\n        .modeStandardPhoto: \"PHOTO\",\n        .hintPhotoQuickTake: \"Tap for Spatial Photo · Hold for QuickTake Video\",\n        .hintPhotoQuickTake2D: \"Tap for Photo · Hold for QuickTake Video\",\n        .hintTapFocusSlideEV: \"Tap to focus · Slide up/down for EV\",\n        .hintQuickTakeRelease: \"Release to finish QuickTake Spatial Video\",\n        .hintRecordingActive: \"Recording · Pause left · Spatial Photo right\",\n        .hintRecordingActive2D: \"Recording · Pause left · Photo right\",\n        .hintRecordingPaused: \"Paused · Resume left · Spatial Photo right\",\n        .hintRecordingPaused2D: \"Paused · Resume left · Photo right\",\n        .pausedBadgeLabel: \"PAUSED\",\n        .toolFocus: \"Focus\",\n        .toolMFLock: \"MF\",\n        .toolTorch: \"Torch\",\n        .toolTimer: \"Timer\",\n        .toolZebra: \"Zebra\",\n        .toolPeaking: \"Peaking\",\n        .doneButton: \"Done\",\n        .selectButton: \"Select\",\n        .previewEmptyStatus: \"No spatial photos or videos captured yet\",\n        .previewVideoTitle: \"Spatial Video Preview\",\n        .previewPhotoTitle: \"Spatial Photo Preview\",\n        .saveToPhotos: \"Save to Photos\",\n        .view3D: \"3D View\",\n        .previewLoadFailed: \"Unable to load preview\",\n\n        .thermalNominal: \"Nominal\",\n        .thermalWarm: \"Warm\",\n        .thermalHot: \"Hot\",\n        .thermalCritical: \"Overheated\",\n        .thermalHotInFormat: \"Hot in ~%@\",\n        .thermalRemainingFormat: \"~%@ left\",\n        .thermalCurrentlyHot: \"Device is hot — throttling soon\",\n        .thermalLimitReached: \"Thermal limit reached\",\n        .thermalStopShort: \"Cool down\",\n        .thermalForecastTitle: \"Thermal & Recording Forecast\",\n        .thermalLimitByHeat: \"Thermal Headroom\",\n        .thermalLimitByStorage: \"Free Storage\",\n        .thermalCurrentStateLabel: \"Thermal State\",\n        .thermalHotPredictionLabel: \"Est. Time to High Temp\",\n        .thermalRemainingLabel: \"Est. Safe Recording Left\",\n        .thermalBottleneckLabel: \"Limiting Factor\",\n        .thermalStorageRateLabel: \"Bitrate / Free Space\",\n        .qualityStandardShort: \"STD\",\n        .powerTierLabel: \"Power / Thermal Mode\",\n        .powerTierHigh: \"High\",\n        .powerTierBalanced: \"Balanced\",\n        .powerTierCool: \"Cool\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"Auto HDR · Bright light → 60fps HDR\",\n        .autoReasonLowLight4K: \"Auto HDR · Low/indoor light → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"Auto HDR · Warm → 4K HDR @ 35 Mbps + EIS Off\",\n        .autoReasonHot1KHDR: \"Auto HDR · Hot → 1K 30fps Standard HDR\",\n        .coolingAutoDimToggle: \"Auto-Blackout Preview During Recording (12s)\",\n        .coolingAutoEISOffToggle: \"Auto-Disable EIS on Gimbal / Tripod / Warm\",\n        .coolingDimTapToWake: \"Preview Off (OLED Power Saver) · Tap to wake\",\n        .pausedViewfinderDimmingHint: \"Closing viewfinder to cool down · Tap to keep awake\",\n        .pausedViewfinderSleepingHint: \"Viewfinder Off (Cooling) · Tap to wake\",\n        .blackoutPreviewButtonLabel: \"Turn off preview to save power\",\n        .blackoutPreviewActiveHint: \"Preview Off (Power Saver) · Tap to wake\",\n        .blackoutDoubleKnockWakeToggle: \"Double-Knock Side / Back / Gimbal to Wake (100Hz IMU)\",\n        .blackoutBlowWakeToggle: \"Double-Puff Blow to Wake (Anti-Wind · Opt-In)\",\n        .lockDarkScreenButtonLabel: \"Lock Dark Screen\",\n        .darkScreenLockedTitle: \"Dark Screen Locked\",\n        .slideToUnlockHint: \"Slide to unlock\",\n        .tapLockedScreenFeedback: \"Locked · Slide below to unlock\",\n        .autoLockDarkScreenToggle: \"Auto-Lock Dark Screen (Slide to Unlock)\",\n        .previewBrightnessLockedHint: \"Brightness Locked · Tap lock to return to Auto\",\n        .unlockAutoBrightnessAction: \"Auto\",\n        .previewBrightnessLabel: \"Preview Brightness\",\n\n        .libraryTitle: \"Spatial Library\",\n        .exportLayout: \"Export Layout\",\n        .saveDestination: \"Save Destination\",\n        .swapEyes: \"Swap Left / Right Eyes\",\n        .conversionSectionHeader: \"3D Conversion & Destination\",\n        .conversionSectionFooter: \"Convert Apple MV-HEVC clips into Full/Half Side-by-Side or Over-Under MP4 for Meta Quest and YouTube 3D, or route recordings directly to Photos / USB-C external storage.\",\n        .recordedClipsFormat: \"Recorded Clips (%d)\",\n        .noClipsTitle: \"No Spatial Clips Yet\",\n        .noClipsDescription: \"Record a 4K HDR or 1080p 60fps spatial video in Capture to preview in 3D or batch-export to SBS / Over-Under.\",\n        .openCaptureStudio: \"Open Capture Studio\",\n        .selectedCountFormat: \"%d Selected\",\n        .batchConvert: \"Batch Convert\",\n\n        .aiCopilotTitle: \"AI Copilot\",\n        .aiOnDeviceAssistant: \"On-Device MCP Assistant\",\n        .aiDockKitReady: \"DockKit Ready\",\n        .aiBackendButton: \"Backend\",\n        .aiInputPlaceholder: \"Ask AI to control camera, EV, DockKit…\",\n        .aiQuickPrompt1: \"Switch to 4K 30fps HDR and enable Zebra\",\n        .aiQuickPrompt2: \"Check thermal forecast and remaining recording time\",\n        .aiQuickPrompt3: \"Start DockKit tracking on Flow 3 Pro\",\n        .aiQuickPrompt4: \"Set exposure to -0.3 EV and lock focus\",\n\n        .opticsTitle: \"Optics & Calibration\",\n        .languageSectionHeader: \"Language (中 / EN / 日 / 한)\",\n        .languagePickerLabel: \"App Language\",\n        .languageSectionFooter: \"Switch instantly between Traditional Chinese, English, Japanese, and Korean, or follow iOS system language.\",\n        .thermalSectionHeader: \"Thermal Overheat & Recording Endurance\",\n        .mcpSectionHeader: \"AI Agent Control (MCP Service & MCP Pages)\",\n        .dockKitSectionHeader: \"Apple DockKit Motorized Gimbal (Flow 3 Pro NFC)\",\n        .calibrationSectionHeader: \"Stereo Optical Calibration\",\n        .benchmarksSectionHeader: \"Storage & Hardware Benchmarks\",\n\n        .warnPortraitBlocked: \"Rotate iPhone to landscape for horizontal stereo baseline.\",\n        .warnThermalWarning: \"Device is hot. Keep 4K HDR clips brief to avoid thermal stop.\",\n        .warnThermalCriticalStop: \"Device very hot — cooling mode active; short clips recommended.\",\n        .warnLowStorage: \"Less than 2 minutes of recording storage remaining.\",\n        .warnRouteAFallback: \"Route A requires iOS 18+. Switched automatically to Route B Multi-Cam.\",\n        .warnMVHEVCUnsupported: \"Hardware MV-HEVC encoding is unavailable on this device.\",\n        .warnMultiCamUnsupported: \"Simultaneous dual-camera capture is unavailable on this device.\"\n    ]\n\n    private static let zhHantTable: [L10nKey: String] = [\n        .tabCapture: \"拍攝\",\n        .tabLibrary: \"圖庫\",\n        .tabAIChat: \"AI 助手\",\n        .tabOptics: \"光學設定\",\n\n        .modeSpatialVideo: \"空間影片\",\n        .modeSpatialPhoto: \"空間照片\",\n        .modeStandardVideo: \"影片\",\n        .modeStandardPhoto: \"照片\",\n        .hintPhotoQuickTake: \"輕點拍空間照片 · 長按自動轉空間錄影\",\n        .hintPhotoQuickTake2D: \"輕點拍照 · 長按自動轉錄影\",\n        .hintTapFocusSlideEV: \"點擊對焦 · 上下滑動調曝光 EV\",\n        .hintQuickTakeRelease: \"放開結束 QuickTake 空間錄影\",\n        .hintRecordingActive: \"錄影中 · 左側暫停 · 右側拍空間照片\",\n        .hintRecordingActive2D: \"錄影中 · 左側暫停 · 右側拍照\",\n        .hintRecordingPaused: \"已暫停 · 左側繼續錄影 · 右側拍空間照片\",\n        .hintRecordingPaused2D: \"已暫停 · 左側繼續錄影 · 右側拍照\",\n        .pausedBadgeLabel: \"暫停中\",\n        .toolFocus: \"對焦\",\n        .toolMFLock: \"鎖焦\",\n        .toolTorch: \"補光\",\n        .toolTimer: \"計時\",\n        .toolZebra: \"斑馬紋\",\n        .toolPeaking: \"峰值\",\n        .doneButton: \"完成\",\n        .selectButton: \"選取\",\n        .previewEmptyStatus: \"尚無已拍攝的空間照片或影片\",\n        .previewVideoTitle: \"空間影片預覽\",\n        .previewPhotoTitle: \"空間照片預覽\",\n        .saveToPhotos: \"存入照片\",\n        .view3D: \"3D 檢視\",\n        .previewLoadFailed: \"無法載入預覽\",\n\n        .thermalNominal: \"溫度正常\",\n        .thermalWarm: \"機身微溫\",\n        .thermalHot: \"機身高溫\",\n        .thermalCritical: \"過熱保護\",\n        .thermalHotInFormat: \"預計 %@後高溫\",\n        .thermalRemainingFormat: \"剩餘可拍 ~%@\",\n        .thermalCurrentlyHot: \"機身已達高溫，建議分段拍攝\",\n        .thermalLimitReached: \"已達過熱上限，請先散熱\",\n        .thermalStopShort: \"需散熱\",\n        .thermalForecastTitle: \"高溫預測與剩餘拍攝時間\",\n        .thermalLimitByHeat: \"機身散熱\",\n        .thermalLimitByStorage: \"儲存空間\",\n        .thermalCurrentStateLabel: \"目前機身溫度\",\n        .thermalHotPredictionLabel: \"預測多久後高溫\",\n        .thermalRemainingLabel: \"預估剩餘可拍攝\",\n        .thermalBottleneckLabel: \"主要受限因素\",\n        .thermalStorageRateLabel: \"碼率 / 可用容量\",\n        .qualityStandardShort: \"標準\",\n        .powerTierLabel: \"耗能與溫控評估\",\n        .powerTierHigh: \"高耗能\",\n        .powerTierBalanced: \"均衡\",\n        .powerTierCool: \"保守低溫\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"智慧自動 · 光源充足 → 60fps HDR\",\n        .autoReasonLowLight4K: \"智慧自動 · 一般光源 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"智慧自動 · 機身微溫 → 降碼率保 4K HDR + 關 EIS\",\n        .autoReasonHot1KHDR: \"智慧自動 · 機身過熱 → 1K 30fps 標準 HDR\",\n        .coolingAutoDimToggle: \"錄影 12 秒自動關閉觀景窗節能（純黑 OLED 降溫）\",\n        .coolingAutoEISOffToggle: \"雲台／鎖焦／微溫自動關閉雙鏡 EIS\",\n        .coolingDimTapToWake: \"觀景窗已關閉節能 · 輕點螢幕喚醒\",\n        .pausedViewfinderDimmingHint: \"即將關閉觀景窗降溫 · 輕觸保持開啟\",\n        .pausedViewfinderSleepingHint: \"觀景窗已關閉降溫 · 輕觸喚醒\",\n        .blackoutPreviewButtonLabel: \"關閉觀景窗節能\",\n        .blackoutPreviewActiveHint: \"觀景窗已關閉節能 · 輕觸喚醒\",\n        .blackoutDoubleKnockWakeToggle: \"輕敲側面／機背／雲台兩下喚醒（100Hz 脈衝）\",\n        .blackoutBlowWakeToggle: \"短吹氣兩下喚醒（呼-呼 · 抗風防誤觸）\",\n        .lockDarkScreenButtonLabel: \"鎖定暗屏模式\",\n        .darkScreenLockedTitle: \"暗屏已鎖定\",\n        .slideToUnlockHint: \"向右滑動解鎖\",\n        .tapLockedScreenFeedback: \"已鎖定防誤觸 · 請滑動下方滑桿解鎖\",\n        .autoLockDarkScreenToggle: \"暗屏時自動鎖定（需滑動解鎖防誤觸）\",\n        .previewBrightnessLockedHint: \"已鎖定手動亮度 · 輕觸鎖頭回到自動模式\",\n        .unlockAutoBrightnessAction: \"自動\",\n        .previewBrightnessLabel: \"觀景窗亮度\",\n\n        .libraryTitle: \"空間圖庫\",\n        .exportLayout: \"匯出 3D 版面\",\n        .saveDestination: \"儲存目的地\",\n        .swapEyes: \"交換左右眼\",\n        .conversionSectionHeader: \"3D 轉檔與儲存位置\",\n        .conversionSectionFooter: \"將 Apple MV-HEVC 空間影片轉為並排（Full/Half SBS）或上下 3D MP4 供 Meta Quest / YouTube 觀看，或直接存至照片 / USB-C 外接硬碟。\",\n        .recordedClipsFormat: \"已拍攝片段（%d）\",\n        .noClipsTitle: \"尚無空間影片\",\n        .noClipsDescription: \"前往「拍攝」錄製 4K HDR 或 1080p 60fps 空間影片，即可在此 3D 預覽或批次轉檔。\",\n        .openCaptureStudio: \"前往拍攝工作台\",\n        .selectedCountFormat: \"已選取 %d 項\",\n        .batchConvert: \"批次轉檔\",\n\n        .aiCopilotTitle: \"AI 拍攝助手\",\n        .aiOnDeviceAssistant: \"本機 MCP 智慧助手\",\n        .aiDockKitReady: \"DockKit 就緒\",\n        .aiBackendButton: \"模型設定\",\n        .aiInputPlaceholder: \"輸入指令控制畫質、曝光 EV、雲台或查詢過熱…\",\n        .aiQuickPrompt1: \"切到 4K 30fps HDR 並開啟過曝斑馬紋\",\n        .aiQuickPrompt2: \"查詢目前高溫預測與剩餘可拍攝時間\",\n        .aiQuickPrompt3: \"啟動 Flow 3 Pro 雲台主體追蹤\",\n        .aiQuickPrompt4: \"把曝光 EV 調成 -0.3 並鎖定對焦\",\n\n        .opticsTitle: \"光學與校正\",\n        .languageSectionHeader: \"介面語言（中 / EN / 日 / 韓）\",\n        .languagePickerLabel: \"App 語言\",\n        .languageSectionFooter: \"支援繁體中文、English、日本語、한국어 即時切換，或自動跟隨 iOS 系統語言。\",\n        .thermalSectionHeader: \"高溫預測與續航估算\",\n        .mcpSectionHeader: \"AI Agent 控制（MCP Service 與 MCP Pages）\",\n        .dockKitSectionHeader: \"Apple DockKit 電動雲台（Flow 3 Pro NFC）\",\n        .calibrationSectionHeader: \"雙鏡頭立體光學校正\",\n        .benchmarksSectionHeader: \"容量與硬體規格基準\",\n\n        .warnPortraitBlocked: \"請將 iPhone 橫持以對齊左右雙鏡頭水平立體基線。\",\n        .warnThermalWarning: \"機身溫度偏高，建議單段 4K HDR 錄影控制在數分鐘內。\",\n        .warnThermalCriticalStop: \"機身過熱：已自動降負載散熱，仍可錄影，建議縮短單段時長。\",\n        .warnLowStorage: \"剩餘儲存空間不足 2 分鐘錄影容量。\",\n        .warnRouteAFallback: \"Route A 需 iOS 18+，已自動切換至 Route B 雙鏡頭管線。\",\n        .warnMVHEVCUnsupported: \"此裝置不支援硬體 MV-HEVC 空間編碼。\",\n        .warnMultiCamUnsupported: \"此裝置不支援雙鏡頭同步擷取。\"\n    ]\n\n    private static let jaTable: [L10nKey: String] = [\n        .tabCapture: \"撮影\",\n        .tabLibrary: \"ライブラリ\",\n        .tabAIChat: \"AI チャット\",\n        .tabOptics: \"光学設定\",\n\n        .modeSpatialVideo: \"空間ビデオ\",\n        .modeSpatialPhoto: \"空間写真\",\n        .modeStandardVideo: \"ビデオ\",\n        .modeStandardPhoto: \"写真\",\n        .hintPhotoQuickTake: \"タップで空間写真 · 長押しで QuickTake 録画\",\n        .hintPhotoQuickTake2D: \"タップで写真 · 長押しで QuickTake 録画\",\n        .hintTapFocusSlideEV: \"タップでピント · 上下スライドで露出 EV\",\n        .hintQuickTakeRelease: \"指を離すと QuickTake 録画を終了\",\n        .hintRecordingActive: \"録画中 · 左で一時停止 · 右で空間写真\",\n        .hintRecordingActive2D: \"録画中 · 左で一時停止 · 右で写真\",\n        .hintRecordingPaused: \"一時停止中 · 左で再開 · 右で空間写真\",\n        .hintRecordingPaused2D: \"一時停止中 · 左で再開 · 右で写真\",\n        .pausedBadgeLabel: \"一時停止\",\n        .toolFocus: \"ピント\",\n        .toolMFLock: \"MF固定\",\n        .toolTorch: \"ライト\",\n        .toolTimer: \"タイマー\",\n        .toolZebra: \"ゼブラ\",\n        .toolPeaking: \"ピーキング\",\n        .doneButton: \"完了\",\n        .selectButton: \"選択\",\n        .previewEmptyStatus: \"撮影済みの空間写真・ビデオがありません\",\n        .previewVideoTitle: \"空間ビデオプレビュー\",\n        .previewPhotoTitle: \"空間写真プレビュー\",\n        .saveToPhotos: \"写真に保存\",\n        .view3D: \"3D 表示\",\n        .previewLoadFailed: \"プレビューを読み込めません\",\n\n        .thermalNominal: \"正常\",\n        .thermalWarm: \"やや高温\",\n        .thermalHot: \"高温注意\",\n        .thermalCritical: \"過熱停止\",\n        .thermalHotInFormat: \"約%@で高温\",\n        .thermalRemainingFormat: \"残り撮影 約%@\",\n        .thermalCurrentlyHot: \"本体が高温です。短時間での撮影を推奨\",\n        .thermalLimitReached: \"温度上限に到達しました。冷却してください\",\n        .thermalStopShort: \"冷却中\",\n        .thermalForecastTitle: \"高温予測と残り撮影時間\",\n        .thermalLimitByHeat: \"本体発熱\",\n        .thermalLimitByStorage: \"空き容量\",\n        .thermalCurrentStateLabel: \"現在の温度状態\",\n        .thermalHotPredictionLabel: \"高温までの予測\",\n        .thermalRemainingLabel: \"残り撮影可能時間\",\n        .thermalBottleneckLabel: \"制限要因\",\n        .thermalStorageRateLabel: \"ビットレート / 空き容量\",\n        .qualityStandardShort: \"標準\",\n        .powerTierLabel: \"発熱・電力バランス\",\n        .powerTierHigh: \"高負荷\",\n        .powerTierBalanced: \"バランス\",\n        .powerTierCool: \"低温省電\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"自動 HDR · 明るい環境 → 60fps HDR\",\n        .autoReasonLowLight4K: \"自動 HDR · 室内/暗所 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"自動 HDR · 温度上昇 → 35Mbps で 4K HDR 維持 + EIS オフ\",\n        .autoReasonHot1KHDR: \"自動 HDR · 高温保護 → 1K 30fps 標準 HDR\",\n        .coolingAutoDimToggle: \"録画 12 秒後にプレビューを自動オフ（OLED 省電冷却）\",\n        .coolingAutoEISOffToggle: \"ジンバル・固定・発熱時に EIS を自動オフ\",\n        .coolingDimTapToWake: \"プレビュー停止中（省電） · タップで復帰\",\n        .pausedViewfinderDimmingHint: \"冷却のためファインダーをまもなくオフ · タップで維持\",\n        .pausedViewfinderSleepingHint: \"ファインダー休止中（冷却） · タップで復帰\",\n        .blackoutPreviewButtonLabel: \"プレビューをオフにして省電\",\n        .blackoutPreviewActiveHint: \"プレビュー停止中（省電） · タップで復帰\",\n        .blackoutDoubleKnockWakeToggle: \"側面・背面・ジンバルを2回軽くノックして復帰\",\n        .blackoutBlowWakeToggle: \"2回短く息を吹きかけて復帰（防風・任意）\",\n        .lockDarkScreenButtonLabel: \"暗画面ロックモード\",\n        .darkScreenLockedTitle: \"暗画面ロック中\",\n        .slideToUnlockHint: \"スライドでロック解除\",\n        .tapLockedScreenFeedback: \"ロック中 · 下のバーをスライドして解除\",\n        .autoLockDarkScreenToggle: \"暗画面時に自動ロック（スライド解除）\",\n        .previewBrightnessLockedHint: \"明るさロック中 · タップで自動モードへ\",\n        .unlockAutoBrightnessAction: \"自動\",\n        .previewBrightnessLabel: \"プレビュー輝度\",\n\n        .libraryTitle: \"空間ライブラリ\",\n        .exportLayout: \"3D 書き出し形式\",\n        .saveDestination: \"保存先\",\n        .swapEyes: \"左右の目を入れ替え\",\n        .conversionSectionHeader: \"3D 変換と保存先\",\n        .conversionSectionFooter: \"MV-HEVC 空間ビデオを Meta Quest / YouTube 3D 向けの SBS・上下 3D MP4 に変換、または写真 / USB-C 外部ストレージへ直接保存します。\",\n        .recordedClipsFormat: \"録画済みクリップ（%d）\",\n        .noClipsTitle: \"空間クリップがありません\",\n        .noClipsDescription: \"「撮影」タブで 4K HDR または 1080p 60fps の空間ビデオを撮影すると、ここで 3D プレビューや一括変換ができます。\",\n        .openCaptureStudio: \"撮影スタジオを開く\",\n        .selectedCountFormat: \"%d 件を選択中\",\n        .batchConvert: \"一括変換\",\n\n        .aiCopilotTitle: \"AI コパイロット\",\n        .aiOnDeviceAssistant: \"オンデバイス MCP アシスタント\",\n        .aiDockKitReady: \"DockKit 待機中\",\n        .aiBackendButton: \"バックエンド\",\n        .aiInputPlaceholder: \"画質・EV・ジンバル操作や温度予測を指示…\",\n        .aiQuickPrompt1: \"4K 30fps HDR に切替えてゼブラをオン\",\n        .aiQuickPrompt2: \"高温予測と残り撮影可能時間を確認\",\n        .aiQuickPrompt3: \"Flow 3 Pro の DockKit トラッキングを開始\",\n        .aiQuickPrompt4: \"露出を -0.3 EV に設定してピント固定\",\n\n        .opticsTitle: \"光学・キャリブレーション\",\n        .languageSectionHeader: \"言語（中 / EN / 日 / 한）\",\n        .languagePickerLabel: \"アプリ言語\",\n        .languageSectionFooter: \"繁体字中国語・英語・日本語・韓国語を即座に切り替え、または iOS システム言語に従います。\",\n        .thermalSectionHeader: \"高温予測と連続撮影可能時間\",\n        .mcpSectionHeader: \"AI エージェント連携（MCP Service / MCP Pages）\",\n        .dockKitSectionHeader: \"Apple DockKit 電動ジンバル（Flow 3 Pro NFC）\",\n        .calibrationSectionHeader: \"ステレオ光学キャリブレーション\",\n        .benchmarksSectionHeader: \"容量・ハードウェア基準\",\n\n        .warnPortraitBlocked: \"水平ステレオ基線を合わせるため、iPhone を横向きにしてください。\",\n        .warnThermalWarning: \"本体温度が上昇しています。4K HDR 録画は短めに区切ることを推奨します。\",\n        .warnThermalCriticalStop: \"本体が高温です。冷却モードで録画継続中（短時間撮影を推奨）。\",\n        .warnLowStorage: \"空き容量が残り 2 分未満です。\",\n        .warnRouteAFallback: \"Route A には iOS 18 以降が必要です。Route B へ自動切替しました。\",\n        .warnMVHEVCUnsupported: \"このデバイスではハードウェア MV-HEVC に対応していません。\",\n        .warnMultiCamUnsupported: \"このデバイスではデュアルカメラ同時撮影に対応していません。\"\n    ]\n\n    private static let koTable: [L10nKey: String] = [\n        .tabCapture: \"촬영\",\n        .tabLibrary: \"보관함\",\n        .tabAIChat: \"AI 챗\",\n        .tabOptics: \"광학 설정\",\n\n        .modeSpatialVideo: \"공간 비디오\",\n        .modeSpatialPhoto: \"공간 사진\",\n        .modeStandardVideo: \"비디오\",\n        .modeStandardPhoto: \"사진\",\n        .hintPhotoQuickTake: \"탭하여 공간 사진 · 길게 눌러 QuickTake 녹화\",\n        .hintPhotoQuickTake2D: \"탭하여 사진 · 길게 눌러 QuickTake 녹화\",\n        .hintTapFocusSlideEV: \"탭하여 초점 · 위아래 슬라이드로 노출 EV 조절\",\n        .hintQuickTakeRelease: \"손을 떼면 QuickTake 공간 녹화를 종료합니다\",\n        .hintRecordingActive: \"녹화 중 · 왼쪽 일시정지 · 오른쪽 공간 사진\",\n        .hintRecordingActive2D: \"녹화 중 · 왼쪽 일시정지 · 오른쪽 사진\",\n        .hintRecordingPaused: \"일시정지 · 왼쪽 재개 · 오른쪽 공간 사진\",\n        .hintRecordingPaused2D: \"일시정지 · 왼쪽 재개 · 오른쪽 사진\",\n        .pausedBadgeLabel: \"일시정지\",\n        .toolFocus: \"초점\",\n        .toolMFLock: \"초점고정\",\n        .toolTorch: \"조명\",\n        .toolTimer: \"타이머\",\n        .toolZebra: \"지브라\",\n        .toolPeaking: \"피킹\",\n        .doneButton: \"완료\",\n        .selectButton: \"선택\",\n        .previewEmptyStatus: \"촬영된 공간 사진이나 비디오가 아직 없습니다\",\n        .previewVideoTitle: \"공간 비디오 미리보기\",\n        .previewPhotoTitle: \"공간 사진 미리보기\",\n        .saveToPhotos: \"사진 앱에 저장\",\n        .view3D: \"3D 보기\",\n        .previewLoadFailed: \"미리보기를 불러올 수 없습니다\",\n\n        .thermalNominal: \"정상\",\n        .thermalWarm: \"약간 따뜻함\",\n        .thermalHot: \"고온 주의\",\n        .thermalCritical: \"과열 보호\",\n        .thermalHotInFormat: \"약 %@ 후 고온\",\n        .thermalRemainingFormat: \"남은 촬영 약 %@\",\n        .thermalCurrentlyHot: \"기기가 뜨겁습니다. 짧은 클립 촬영을 권장합니다\",\n        .thermalLimitReached: \"발열 한계 도달 — 식힌 후 다시 촬영하세요\",\n        .thermalStopShort: \"냉각 필요\",\n        .thermalForecastTitle: \"발열 예측 및 남은 촬영 시간\",\n        .thermalLimitByHeat: \"기기 발열\",\n        .thermalLimitByStorage: \"저장 공간\",\n        .thermalCurrentStateLabel: \"현재 온도 상태\",\n        .thermalHotPredictionLabel: \"고온 도달 예상\",\n        .thermalRemainingLabel: \"남은 안전 촬영 시간\",\n        .thermalBottleneckLabel: \"주요 제한 요인\",\n        .thermalStorageRateLabel: \"비트레이트 / 여유 공간\",\n        .qualityStandardShort: \"표준\",\n        .powerTierLabel: \"전력·발열 평가\",\n        .powerTierHigh: \"고전력\",\n        .powerTierBalanced: \"균형\",\n        .powerTierCool: \"저발열\",\n        .autoModeShort: \"AUTO\",\n        .autoReasonBright60fps: \"자동 HDR · 밝은 환경 → 60fps HDR\",\n        .autoReasonLowLight4K: \"자동 HDR · 실내/저조도 → 4K 30fps HDR\",\n        .autoReasonWarmStepDown: \"자동 HDR · 미열 → 35Mbps로 4K HDR 유지 + EIS 끔\",\n        .autoReasonHot1KHDR: \"자동 HDR · 고온 보호 → 1K 30fps 표준 HDR\",\n        .coolingAutoDimToggle: \"녹화 12초 후 뷰파인더 자동 끄기 (OLED 절전 냉각)\",\n        .coolingAutoEISOffToggle: \"짐벌·초점고정·발열 시 EIS 자동 해제\",\n        .coolingDimTapToWake: \"뷰파인더 꺼짐 (절전) · 탭하여 켜기\",\n        .pausedViewfinderDimmingHint: \"냉각을 위해 뷰파인더가 곧 꺼집니다 · 탭하여 유지\",\n        .pausedViewfinderSleepingHint: \"뷰파인더 꺼짐 (냉각 중) · 탭하여 켜기\",\n        .blackoutPreviewButtonLabel: \"뷰파인더 끄기 (절전)\",\n        .blackoutPreviewActiveHint: \"뷰파인더 꺼짐 (절전) · 탭하여 켜기\",\n        .blackoutDoubleKnockWakeToggle: \"측면/후면/짐벌 가볍게 두 번 두드려 깨우기\",\n        .blackoutBlowWakeToggle: \"두 번 짧게 불어 깨우기 (바람 오작동 방지·선택)\",\n        .lockDarkScreenButtonLabel: \"다크 화면 잠금 모드\",\n        .darkScreenLockedTitle: \"다크 화면 잠금됨\",\n        .slideToUnlockHint: \"밀어서 잠금 해제\",\n        .tapLockedScreenFeedback: \"잠금됨 · 아래 슬라이더를 밀어 해제\",\n        .autoLockDarkScreenToggle: \"다크 화면 시 자동 잠금 (밀어서 해제)\",\n        .previewBrightnessLockedHint: \"밝기 잠금됨 · 자물쇠를 탭하여 자동 복귀\",\n        .unlockAutoBrightnessAction: \"자동\",\n        .previewBrightnessLabel: \"뷰파인더 밝기\",\n\n        .libraryTitle: \"공간 보관함\",\n        .exportLayout: \"3D 내보내기 레이아웃\",\n        .saveDestination: \"저장 위치\",\n        .swapEyes: \"좌/우안 전환\",\n        .conversionSectionHeader: \"3D 변환 및 저장 위치\",\n        .conversionSectionFooter: \"MV-HEVC 공간 비디오를 Meta Quest / YouTube 3D용 Full/Half SBS 또는 상하 3D MP4로 변환하거나 사진 / USB-C 외장 스토리지에 직접 저장합니다.\",\n        .recordedClipsFormat: \"녹화된 클립 (%d)\",\n        .noClipsTitle: \"아직 공간 클립이 없습니다\",\n        .noClipsDescription: \"촬영 탭에서 4K HDR 또는 1080p 60fps 공간 비디오를 녹화하면 3D 미리보기 및 일괄 변환을 사용할 수 있습니다.\",\n        .openCaptureStudio: \"촬영 스튜디오 열기\",\n        .selectedCountFormat: \"%d개 선택됨\",\n        .batchConvert: \"일괄 변환\",\n\n        .aiCopilotTitle: \"AI 코파일럿\",\n        .aiOnDeviceAssistant: \"온디바이스 MCP 어시스턴트\",\n        .aiDockKitReady: \"DockKit 준비됨\",\n        .aiBackendButton: \"백엔드\",\n        .aiInputPlaceholder: \"화질, 노출 EV, 짐벌 제어 또는 발열 예측 문의…\",\n        .aiQuickPrompt1: \"4K 30fps HDR로 전환하고 지브라 켜기\",\n        .aiQuickPrompt2: \"현재 발열 예측과 남은 촬영 시간 확인\",\n        .aiQuickPrompt3: \"Flow 3 Pro DockKit 추적 시작\",\n        .aiQuickPrompt4: \"노출을 -0.3 EV로 맞추고 초점 고정\",\n\n        .opticsTitle: \"광학 및 캘리브레이션\",\n        .languageSectionHeader: \"언어 (중 / EN / 일 / 한)\",\n        .languagePickerLabel: \"앱 언어\",\n        .languageSectionFooter: \"번체 중국어, 영어, 일본어, 한국어를 즉시 전환하거나 iOS 시스템 언어를 따릅니다.\",\n        .thermalSectionHeader: \"고온 예측 및 촬영 가능 시간\",\n        .mcpSectionHeader: \"AI 에이전트 제어 (MCP Service & MCP Pages)\",\n        .dockKitSectionHeader: \"Apple DockKit 전동 짐벌 (Flow 3 Pro NFC)\",\n        .calibrationSectionHeader: \"스테레오 광학 캘리브레이션\",\n        .benchmarksSectionHeader: \"저장 용량 및 하드웨어 기준\",\n\n        .warnPortraitBlocked: \"수평 스테레오 기준선을 맞추려면 iPhone을 가로로 돌리세요.\",\n        .warnThermalWarning: \"기기가 뜨겁습니다. 4K HDR 녹화는 짧게 나누어 촬영하세요.\",\n        .warnThermalCriticalStop: \"기기 과열 — 냉각 모드 활성화됨. 짧은 촬영을 권장합니다.\",\n        .warnLowStorage: \"남은 저장 공간이 2분 미만입니다.\",\n        .warnRouteAFallback: \"Route A는 iOS 18 이상이 필요합니다. Route B로 자동 전환되었습니다.\",\n        .warnMVHEVCUnsupported: \"이 기기에서는 하드웨어 MV-HEVC 인코딩을 지원하지 않습니다.\",\n        .warnMultiCamUnsupported: \"이 기기에서는 듀얼 카메라 동시 촬영을 지원하지 않습니다.\"\n    ]\n}\n\nextension ThermalLevel {\n    public func localizedLabel(in language: CameraDuoLanguage) -> String {\n        switch self {\n        case .nominal: return language.string(.thermalNominal)\n        case .fair: return language.string(.thermalWarm)\n        case .serious: return language.string(.thermalHot)\n        case .critical: return language.string(.thermalCritical)\n        }\n    }\n}\n\nextension RecordingGuardrailWarning {\n    public func localizedMessage(in language: CameraDuoLanguage) -> String {\n        switch self {\n        case .portraitOrientationBlocked: return language.string(.warnPortraitBlocked)\n        case .thermalWarning: return language.string(.warnThermalWarning)\n        case .thermalCriticalStop: return language.string(.warnThermalCriticalStop)\n        case .lowStorageWarning: return language.string(.warnLowStorage)\n        case .routeAFallbackToRouteB: return language.string(.warnRouteAFallback)\n        case .mvhevcUnsupported: return language.string(.warnMVHEVCUnsupported)\n        case .multiCamUnsupported: return language.string(.warnMultiCamUnsupported)\n        }\n    }\n}\n"
     },
     "Sources/CameraDuoCore/CaptureProfile.swift": {
       "path": "Sources/CameraDuoCore/CaptureProfile.swift",
@@ -7765,25 +7765,25 @@
           "hits": 11
         },
         "156": {
-          "hits": 133
+          "hits": 132
         },
         "157": {
-          "hits": 133
+          "hits": 132
         },
         "158": {
-          "hits": 133
+          "hits": 132
         },
         "159": {
-          "hits": 133
+          "hits": 132
         },
         "160": {
-          "hits": 133
+          "hits": 132
         },
         "161": {
-          "hits": 133
+          "hits": 132
         },
         "162": {
-          "hits": 133
+          "hits": 132
         },
         "164": {
           "hits": 1
@@ -7840,85 +7840,85 @@
           "hits": 1
         },
         "193": {
-          "hits": 1935
+          "hits": 1934
         },
         "194": {
-          "hits": 1935
+          "hits": 1934
         },
         "195": {
-          "hits": 1935
+          "hits": 1934
         },
         "196": {
           "hits": 1
         },
         "197": {
-          "hits": 1935
+          "hits": 1934
         },
         "198": {
           "hits": 163
         },
         "199": {
-          "hits": 1935
+          "hits": 1934
         },
         "200": {
           "hits": 211
         },
         "201": {
-          "hits": 1935
+          "hits": 1934
         },
         "202": {
-          "hits": 816
+          "hits": 817
         },
         "203": {
-          "hits": 1935
+          "hits": 1934
         },
         "204": {
           "hits": 96
         },
         "205": {
-          "hits": 1935
+          "hits": 1934
         },
         "206": {
           "hits": 647
         },
         "207": {
-          "hits": 1935
+          "hits": 1934
         },
         "208": {
-          "hits": 1288
+          "hits": 1287
         },
         "209": {
-          "hits": 1288
+          "hits": 1287
         },
         "210": {
           "hits": 647
         },
         "212": {
-          "hits": 3576
+          "hits": 3582
         },
         "213": {
-          "hits": 3576
+          "hits": 3582
         },
         "214": {
-          "hits": 3576
+          "hits": 3582
         },
         "215": {
-          "hits": 3576
+          "hits": 3582
         },
         "216": {
-          "hits": 3576
+          "hits": 3582
         },
         "217": {
-          "hits": 3576
+          "hits": 3582
         },
         "218": {
-          "hits": 3576
+          "hits": 3582
         },
         "219": {
-          "hits": 3576
+          "hits": 3582
         },
         "220": {
-          "hits": 3576
+          "hits": 3582
         },
         "221": {
           "hits": 3583
@@ -8704,13 +8704,13 @@
           "hits": 14
         },
         "746": {
-          "hits": 99
+          "hits": 98
         },
         "747": {
-          "hits": 99
+          "hits": 98
         },
         "748": {
-          "hits": 99
+          "hits": 98
         },
         "750": {
           "hits": 5
@@ -12158,7 +12158,7 @@
         {
           "name": "$s13CameraDuoCore15MCPHTTPResponseV10statusCode12reasonPhrase11contentType4body12extraHeadersACSi_S2S10Foundation4DataVSDyS2SGtcfC",
           "line": 156,
-          "hits": 133
+          "hits": 132
         },
         {
           "name": "$s13CameraDuoCore15MCPHTTPResponseV9serialize10Foundation4DataVyF",
@@ -12173,12 +12173,12 @@
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO4fromACs7Decoder_p_tKcfC",
           "line": 193,
-          "hits": 1935
+          "hits": 1934
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO6encode2toys7Encoder_p_tKF",
           "line": 212,
-          "hits": 3576
+          "hits": 3582
         },
         {
           "name": "$s13CameraDuoCore12MCPJSONValueO11stringValueSSSgvg",
@@ -12408,7 +12408,7 @@
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC30shouldBypassPhoneAuthorization33_5B5962CB85BE1DF69E53F8C0180B9BC3LLySbAA14MCPHTTPRequestVF",
           "line": 746,
-          "hits": 99
+          "hits": 98
         },
         {
           "name": "$s13CameraDuoCore0aB9MCPRouterC30shouldBypassPhoneAuthorization33_5B5962CB85BE1DF69E53F8C0180B9BC3LLySbAA14MCPHTTPRequestVFSbyKXEfu_",
@@ -61261,11 +61261,474 @@
           }
         ]
       }
+    },
+    {
+      "commit": {
+        "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+        "shortSha": "42a9e77",
+        "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+        "author": "yongjhih",
+        "date": "2026-12-29T03:18:23.039Z",
+        "branch": "main"
+      },
+      "summary": {
+        "lines": {
+          "total": 7578,
+          "covered": 6759,
+          "skipped": 819,
+          "pct": 89.19
+        },
+        "functions": {
+          "total": 996,
+          "covered": 829,
+          "skipped": 167,
+          "pct": 83.23
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "folderSummaries": {
+        "": {
+          "lines": {
+            "total": 7578,
+            "covered": 6759,
+            "skipped": 819,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 996,
+            "covered": 829,
+            "skipped": 167,
+            "pct": 83.23
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources": {
+          "lines": {
+            "total": 7578,
+            "covered": 6759,
+            "skipped": 819,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 996,
+            "covered": 829,
+            "skipped": 167,
+            "pct": 83.23
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore": {
+          "lines": {
+            "total": 7578,
+            "covered": 6759,
+            "skipped": 819,
+            "pct": 89.19
+          },
+          "functions": {
+            "total": 996,
+            "covered": 829,
+            "skipped": 167,
+            "pct": 83.23
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "fileSummaries": {
+        "Sources/CameraDuoCore/AIChatEngine.swift": {
+          "lines": {
+            "total": 728,
+            "covered": 637,
+            "skipped": 91,
+            "pct": 87.5
+          },
+          "functions": {
+            "total": 134,
+            "covered": 108,
+            "skipped": 26,
+            "pct": 80.6
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": {
+          "lines": {
+            "total": 364,
+            "covered": 321,
+            "skipped": 43,
+            "pct": 88.19
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CameraDuoL10n.swift": {
+          "lines": {
+            "total": 76,
+            "covered": 67,
+            "skipped": 9,
+            "pct": 88.16
+          },
+          "functions": {
+            "total": 17,
+            "covered": 9,
+            "skipped": 8,
+            "pct": 52.94
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CaptureProfile.swift": {
+          "lines": {
+            "total": 177,
+            "covered": 164,
+            "skipped": 13,
+            "pct": 92.66
+          },
+          "functions": {
+            "total": 30,
+            "covered": 28,
+            "skipped": 2,
+            "pct": 93.33
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/CinemaProControls.swift": {
+          "lines": {
+            "total": 208,
+            "covered": 157,
+            "skipped": 51,
+            "pct": 75.48
+          },
+          "functions": {
+            "total": 48,
+            "covered": 38,
+            "skipped": 10,
+            "pct": 79.17
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/DockKitControl.swift": {
+          "lines": {
+            "total": 127,
+            "covered": 124,
+            "skipped": 3,
+            "pct": 97.64
+          },
+          "functions": {
+            "total": 24,
+            "covered": 21,
+            "skipped": 3,
+            "pct": 87.5
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/HardwareShutterController.swift": {
+          "lines": {
+            "total": 300,
+            "covered": 272,
+            "skipped": 28,
+            "pct": 90.67
+          },
+          "functions": {
+            "total": 34,
+            "covered": 33,
+            "skipped": 1,
+            "pct": 97.06
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MCPProtocol.swift": {
+          "lines": {
+            "total": 1621,
+            "covered": 1418,
+            "skipped": 203,
+            "pct": 87.48
+          },
+          "functions": {
+            "total": 123,
+            "covered": 83,
+            "skipped": 40,
+            "pct": 67.48
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/MVHEVCMetadata.swift": {
+          "lines": {
+            "total": 93,
+            "covered": 93,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/RecordingSessionState.swift": {
+          "lines": {
+            "total": 432,
+            "covered": 410,
+            "skipped": 22,
+            "pct": 94.91
+          },
+          "functions": {
+            "total": 67,
+            "covered": 64,
+            "skipped": 3,
+            "pct": 95.52
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SelfSignedTLSCertificate.swift": {
+          "lines": {
+            "total": 15,
+            "covered": 7,
+            "skipped": 8,
+            "pct": 46.67
+          },
+          "functions": {
+            "total": 2,
+            "covered": 1,
+            "skipped": 1,
+            "pct": 50
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SpatialDynamicEIS.swift": {
+          "lines": {
+            "total": 554,
+            "covered": 513,
+            "skipped": 41,
+            "pct": 92.6
+          },
+          "functions": {
+            "total": 58,
+            "covered": 54,
+            "skipped": 4,
+            "pct": 93.1
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoCalibration.swift": {
+          "lines": {
+            "total": 124,
+            "covered": 124,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 15,
+            "covered": 15,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/StereoExportConfig.swift": {
+          "lines": {
+            "total": 72,
+            "covered": 72,
+            "skipped": 0,
+            "pct": 100
+          },
+          "functions": {
+            "total": 6,
+            "covered": 6,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/SubjectTrackingEngine.swift": {
+          "lines": {
+            "total": 1837,
+            "covered": 1598,
+            "skipped": 239,
+            "pct": 86.99
+          },
+          "functions": {
+            "total": 234,
+            "covered": 190,
+            "skipped": 44,
+            "pct": 81.2
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": {
+          "lines": {
+            "total": 331,
+            "covered": 287,
+            "skipped": 44,
+            "pct": 86.71
+          },
+          "functions": {
+            "total": 32,
+            "covered": 29,
+            "skipped": 3,
+            "pct": 90.63
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/ViewfinderControls.swift": {
+          "lines": {
+            "total": 263,
+            "covered": 261,
+            "skipped": 2,
+            "pct": 99.24
+          },
+          "functions": {
+            "total": 65,
+            "covered": 65,
+            "skipped": 0,
+            "pct": 100
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        },
+        "Sources/CameraDuoCore/WatchRemoteProtocol.swift": {
+          "lines": {
+            "total": 256,
+            "covered": 234,
+            "skipped": 22,
+            "pct": 91.41
+          },
+          "functions": {
+            "total": 34,
+            "covered": 15,
+            "skipped": 19,
+            "pct": 44.12
+          },
+          "branches": {
+            "total": 0,
+            "covered": 0,
+            "skipped": 0,
+            "pct": 100
+          }
+        }
+      },
+      "artifacts": {
+        "lcov": "objects/42/a9e77286b2e75bba1765adb1674836d31db36f.lcov",
+        "sources": [
+          {
+            "format": "lcov",
+            "path": "objects/42/a9e77286b2e75bba1765adb1674836d31db36f.lcov.info"
+          }
+        ]
+      }
     }
   ],
   "refs": {
     "branches": {
-      "main": "69a049715917a4211c0c175d2fce2b63fe918686"
+      "main": "42a9e77286b2e75bba1765adb1674836d31db36f"
     },
     "tags": {
       "v1.0.0": "47fc1283d659febbf4cde2ee05583df46e6afe92",
@@ -62389,6 +62852,19 @@
         "branchesPct": 100,
         "linesCovered": 6759,
         "linesTotal": 7578
+      },
+      {
+        "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+        "shortSha": "42a9e77",
+        "date": "2026-12-29T03:18:23.039Z",
+        "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+        "author": "yongjhih",
+        "branch": "main",
+        "linesPct": 89.19,
+        "functionsPct": 83.23,
+        "branchesPct": 100,
+        "linesCovered": 6759,
+        "linesTotal": 7578
       }
     ],
     "folders": {
@@ -63497,6 +63973,19 @@
           "shortSha": "69a0497",
           "date": "2026-12-29T03:03:50.237Z",
           "message": "fix(camera): fix Cannot Record race from runtime audio input toggling and add physical-device ViewModel recording E2E test",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.23,
+          "branchesPct": 100,
+          "linesCovered": 6759,
+          "linesTotal": 7578
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 89.19,
@@ -64618,6 +65107,19 @@
           "branchesPct": 100,
           "linesCovered": 6759,
           "linesTotal": 7578
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.23,
+          "branchesPct": 100,
+          "linesCovered": 6759,
+          "linesTotal": 7578
         }
       ],
       "Sources/SpatiallyCore": [
@@ -65727,6 +66229,19 @@
           "shortSha": "69a0497",
           "date": "2026-12-29T03:03:50.237Z",
           "message": "fix(camera): fix Cannot Record race from runtime audio input toggling and add physical-device ViewModel recording E2E test",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 89.19,
+          "functionsPct": 83.23,
+          "branchesPct": 100,
+          "linesCovered": 6759,
+          "linesTotal": 7578
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 89.19,
@@ -69007,6 +69522,19 @@
           "branchesPct": 100,
           "linesCovered": 637,
           "linesTotal": 728
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.5,
+          "functionsPct": 80.6,
+          "branchesPct": 100,
+          "linesCovered": 637,
+          "linesTotal": 728
         }
       ],
       "Sources/CameraDuoCore/CameraDuoL10n.swift": [
@@ -69886,6 +70414,19 @@
           "shortSha": "69a0497",
           "date": "2026-12-29T03:03:50.237Z",
           "message": "fix(camera): fix Cannot Record race from runtime audio input toggling and add physical-device ViewModel recording E2E test",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.16,
+          "functionsPct": 52.94,
+          "branchesPct": 100,
+          "linesCovered": 67,
+          "linesTotal": 76
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 88.16,
@@ -70779,6 +71320,19 @@
           "branchesPct": 100,
           "linesCovered": 164,
           "linesTotal": 177
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.66,
+          "functionsPct": 93.33,
+          "branchesPct": 100,
+          "linesCovered": 164,
+          "linesTotal": 177
         }
       ],
       "Sources/CameraDuoCore/CinemaProControls.swift": [
@@ -71658,6 +72212,19 @@
           "shortSha": "69a0497",
           "date": "2026-12-29T03:03:50.237Z",
           "message": "fix(camera): fix Cannot Record race from runtime audio input toggling and add physical-device ViewModel recording E2E test",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 75.48,
+          "functionsPct": 79.17,
+          "branchesPct": 100,
+          "linesCovered": 157,
+          "linesTotal": 208
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 75.48,
@@ -72551,6 +73118,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 127
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 97.64,
+          "functionsPct": 87.5,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 127
         }
       ],
       "Sources/CameraDuoCore/MCPProtocol.swift": [
@@ -73430,6 +74010,19 @@
           "shortSha": "69a0497",
           "date": "2026-12-29T03:03:50.237Z",
           "message": "fix(camera): fix Cannot Record race from runtime audio input toggling and add physical-device ViewModel recording E2E test",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 87.48,
+          "functionsPct": 67.48,
+          "branchesPct": 100,
+          "linesCovered": 1418,
+          "linesTotal": 1621
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 87.48,
@@ -74323,6 +74916,19 @@
           "branchesPct": 100,
           "linesCovered": 93,
           "linesTotal": 93
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 93,
+          "linesTotal": 93
         }
       ],
       "Sources/CameraDuoCore/RecordingSessionState.swift": [
@@ -75202,6 +75808,19 @@
           "shortSha": "69a0497",
           "date": "2026-12-29T03:03:50.237Z",
           "message": "fix(camera): fix Cannot Record race from runtime audio input toggling and add physical-device ViewModel recording E2E test",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 94.91,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 410,
+          "linesTotal": 432
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 94.91,
@@ -76095,6 +76714,19 @@
           "branchesPct": 100,
           "linesCovered": 124,
           "linesTotal": 124
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 124,
+          "linesTotal": 124
         }
       ],
       "Sources/CameraDuoCore/StereoExportConfig.swift": [
@@ -76974,6 +77606,19 @@
           "shortSha": "69a0497",
           "date": "2026-12-29T03:03:50.237Z",
           "message": "fix(camera): fix Cannot Record race from runtime audio input toggling and add physical-device ViewModel recording E2E test",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 100,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 72,
+          "linesTotal": 72
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 100,
@@ -77867,6 +78512,19 @@
           "branchesPct": 100,
           "linesCovered": 1598,
           "linesTotal": 1837
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.99,
+          "functionsPct": 81.2,
+          "branchesPct": 100,
+          "linesCovered": 1598,
+          "linesTotal": 1837
         }
       ],
       "Sources/CameraDuoCore/ThermalEndurancePredictor.swift": [
@@ -78746,6 +79404,19 @@
           "shortSha": "69a0497",
           "date": "2026-12-29T03:03:50.237Z",
           "message": "fix(camera): fix Cannot Record race from runtime audio input toggling and add physical-device ViewModel recording E2E test",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 86.71,
+          "functionsPct": 90.63,
+          "branchesPct": 100,
+          "linesCovered": 287,
+          "linesTotal": 331
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 86.71,
@@ -79639,6 +80310,19 @@
           "branchesPct": 100,
           "linesCovered": 261,
           "linesTotal": 263
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 99.24,
+          "functionsPct": 100,
+          "branchesPct": 100,
+          "linesCovered": 261,
+          "linesTotal": 263
         }
       ],
       "Sources/CameraDuoCore/WatchRemoteProtocol.swift": [
@@ -80525,6 +81209,19 @@
           "branchesPct": 100,
           "linesCovered": 234,
           "linesTotal": 256
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 91.41,
+          "functionsPct": 44.12,
+          "branchesPct": 100,
+          "linesCovered": 234,
+          "linesTotal": 256
         }
       ],
       "Sources/CameraDuoCore/HardwareShutterController.swift": [
@@ -81346,6 +82043,19 @@
           "branchesPct": 100,
           "linesCovered": 272,
           "linesTotal": 300
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 90.67,
+          "functionsPct": 97.06,
+          "branchesPct": 100,
+          "linesCovered": 272,
+          "linesTotal": 300
         }
       ],
       "Sources/CameraDuoCore/SpatialDynamicEIS.swift": [
@@ -82063,6 +82773,19 @@
           "branchesPct": 100,
           "linesCovered": 513,
           "linesTotal": 554
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 92.6,
+          "functionsPct": 93.1,
+          "branchesPct": 100,
+          "linesCovered": 513,
+          "linesTotal": 554
         }
       ],
       "Sources/CameraDuoCore/BlackoutWakeDetectors.swift": [
@@ -82689,6 +83412,19 @@
           "branchesPct": 100,
           "linesCovered": 321,
           "linesTotal": 364
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 88.19,
+          "functionsPct": 95.52,
+          "branchesPct": 100,
+          "linesCovered": 321,
+          "linesTotal": 364
         }
       ],
       "Sources/CameraDuoCore/SelfSignedTLSCertificate.swift": [
@@ -82840,6 +83576,19 @@
           "shortSha": "69a0497",
           "date": "2026-12-29T03:03:50.237Z",
           "message": "fix(camera): fix Cannot Record race from runtime audio input toggling and add physical-device ViewModel recording E2E test",
+          "author": "yongjhih",
+          "branch": "main",
+          "linesPct": 46.67,
+          "functionsPct": 50,
+          "branchesPct": 100,
+          "linesCovered": 7,
+          "linesTotal": 15
+        },
+        {
+          "sha": "42a9e77286b2e75bba1765adb1674836d31db36f",
+          "shortSha": "42a9e77",
+          "date": "2026-12-29T03:18:23.039Z",
+          "message": "fix(l10n,ui): adapt recording still-photo hint and tooltip dynamically between 3D Spatial and 2D modes",
           "author": "yongjhih",
           "branch": "main",
           "linesPct": 46.67,
