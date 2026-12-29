@@ -2393,7 +2393,7 @@ struct CameraStudioView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("blackoutStillPhotoButton")
-                .accessibilityLabel("Capture spatial photo")
+                .accessibilityLabel(isSpatial3D ? "Capture spatial photo" : "Capture photo")
             } else {
                 Button {
                     viewModel.wakeFromViewfinderBlackout()
@@ -4114,10 +4114,13 @@ struct CameraStudioView: View {
                         quickTimerButton
                     }
                 } else {
+                    let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
                     Text(
                         isPaused
-                            ? viewModel.t(.hintRecordingPaused)
-                            : (viewModel.isQuickTakeRecording ? viewModel.t(.hintQuickTakeRelease) : viewModel.t(.hintRecordingActive))
+                            ? viewModel.t(isSpatial3D ? .hintRecordingPaused : .hintRecordingPaused2D)
+                            : (viewModel.isQuickTakeRecording
+                                ? viewModel.t(.hintQuickTakeRelease)
+                                : viewModel.t(isSpatial3D ? .hintRecordingActive : .hintRecordingActive2D))
                     )
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(.secondary)
@@ -4419,7 +4422,8 @@ struct CameraStudioView: View {
     /// Apple Camera-style secondary white shutter button for capturing verified StereoPair HEIC Spatial Photos
     /// BOTH during active recording AND while paused (exceeding Apple Native Camera!).
     private var inRecordingSpatialPhotoButton: some View {
-        HUDTooltipButton(
+        let isSpatial3D = viewModel.sessionController.isCapturingSpatial3D
+        return HUDTooltipButton(
             action: {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 viewModel.captureSpatialPhoto()
@@ -4427,10 +4431,14 @@ struct CameraStudioView: View {
             onLongPress: {
                 showHUDTooltip(localizedTooltip(
                     icon: "camera.fill",
-                    zhTitle: "錄中拍 3D 空間照",
-                    zhDetail: "錄影或暫停途中零掉幀直接擷取一張 StereoPair 空間照片。",
-                    enTitle: "In-Recording Spatial Photo",
-                    enDetail: "Snaps a zero-drop StereoPair 3D HEIC photo while recording or paused."
+                    zhTitle: isSpatial3D ? "錄中拍 3D 空間照" : "錄中拍照片",
+                    zhDetail: isSpatial3D
+                        ? "錄影或暫停途中零掉幀直接擷取一張 StereoPair 空間照片。"
+                        : "錄影或暫停途中零掉幀直接擷取一張 2D 靜態照片。",
+                    enTitle: isSpatial3D ? "In-Recording Spatial Photo" : "In-Recording Photo",
+                    enDetail: isSpatial3D
+                        ? "Snaps a zero-drop StereoPair 3D HEIC photo while recording or paused."
+                        : "Snaps a zero-drop 2D HEIC photo while recording or paused."
                 ))
             }
         ) {
@@ -4451,7 +4459,7 @@ struct CameraStudioView: View {
             .fixedSize()
         }
         .accessibilityIdentifier("stillPhotoDuringRecordingButton")
-        .accessibilityLabel("Capture spatial photo while recording or paused")
+        .accessibilityLabel(isSpatial3D ? "Capture spatial photo while recording or paused" : "Capture photo while recording or paused")
     }
 
     /// 1:1 circular Apple iOS 26 Camera-style Tools button (`50×50` circle — rotates ±90° with zero overflow).

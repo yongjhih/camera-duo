@@ -74,10 +74,13 @@ public enum L10nKey: String, CaseIterable, Sendable {
     case modeStandardVideo
     case modeStandardPhoto
     case hintPhotoQuickTake
+    case hintPhotoQuickTake2D
     case hintTapFocusSlideEV
     case hintQuickTakeRelease
     case hintRecordingActive
+    case hintRecordingActive2D
     case hintRecordingPaused
+    case hintRecordingPaused2D
     case pausedBadgeLabel
     case toolFocus
     case toolMFLock
@@ -208,10 +211,13 @@ public enum CameraDuoL10n {
         .modeStandardVideo: "VIDEO",
         .modeStandardPhoto: "PHOTO",
         .hintPhotoQuickTake: "Tap for Spatial Photo · Hold for QuickTake Video",
+        .hintPhotoQuickTake2D: "Tap for Photo · Hold for QuickTake Video",
         .hintTapFocusSlideEV: "Tap to focus · Slide up/down for EV",
         .hintQuickTakeRelease: "Release to finish QuickTake Spatial Video",
         .hintRecordingActive: "Recording · Pause left · Spatial Photo right",
+        .hintRecordingActive2D: "Recording · Pause left · Photo right",
         .hintRecordingPaused: "Paused · Resume left · Spatial Photo right",
+        .hintRecordingPaused2D: "Paused · Resume left · Photo right",
         .pausedBadgeLabel: "PAUSED",
         .toolFocus: "Focus",
         .toolMFLock: "MF",
@@ -326,10 +332,13 @@ public enum CameraDuoL10n {
         .modeStandardVideo: "影片",
         .modeStandardPhoto: "照片",
         .hintPhotoQuickTake: "輕點拍空間照片 · 長按自動轉空間錄影",
+        .hintPhotoQuickTake2D: "輕點拍照 · 長按自動轉錄影",
         .hintTapFocusSlideEV: "點擊對焦 · 上下滑動調曝光 EV",
         .hintQuickTakeRelease: "放開結束 QuickTake 空間錄影",
         .hintRecordingActive: "錄影中 · 左側暫停 · 右側拍空間照片",
+        .hintRecordingActive2D: "錄影中 · 左側暫停 · 右側拍照",
         .hintRecordingPaused: "已暫停 · 左側繼續錄影 · 右側拍空間照片",
+        .hintRecordingPaused2D: "已暫停 · 左側繼續錄影 · 右側拍照",
         .pausedBadgeLabel: "暫停中",
         .toolFocus: "對焦",
         .toolMFLock: "鎖焦",
@@ -444,10 +453,13 @@ public enum CameraDuoL10n {
         .modeStandardVideo: "ビデオ",
         .modeStandardPhoto: "写真",
         .hintPhotoQuickTake: "タップで空間写真 · 長押しで QuickTake 録画",
+        .hintPhotoQuickTake2D: "タップで写真 · 長押しで QuickTake 録画",
         .hintTapFocusSlideEV: "タップでピント · 上下スライドで露出 EV",
         .hintQuickTakeRelease: "指を離すと QuickTake 録画を終了",
         .hintRecordingActive: "録画中 · 左で一時停止 · 右で空間写真",
+        .hintRecordingActive2D: "録画中 · 左で一時停止 · 右で写真",
         .hintRecordingPaused: "一時停止中 · 左で再開 · 右で空間写真",
+        .hintRecordingPaused2D: "一時停止中 · 左で再開 · 右で写真",
         .pausedBadgeLabel: "一時停止",
         .toolFocus: "ピント",
         .toolMFLock: "MF固定",
@@ -562,10 +574,13 @@ public enum CameraDuoL10n {
         .modeStandardVideo: "비디오",
         .modeStandardPhoto: "사진",
         .hintPhotoQuickTake: "탭하여 공간 사진 · 길게 눌러 QuickTake 녹화",
+        .hintPhotoQuickTake2D: "탭하여 사진 · 길게 눌러 QuickTake 녹화",
         .hintTapFocusSlideEV: "탭하여 초점 · 위아래 슬라이드로 노출 EV 조절",
         .hintQuickTakeRelease: "손을 떼면 QuickTake 공간 녹화를 종료합니다",
         .hintRecordingActive: "녹화 중 · 왼쪽 일시정지 · 오른쪽 공간 사진",
+        .hintRecordingActive2D: "녹화 중 · 왼쪽 일시정지 · 오른쪽 사진",
         .hintRecordingPaused: "일시정지 · 왼쪽 재개 · 오른쪽 공간 사진",
+        .hintRecordingPaused2D: "일시정지 · 왼쪽 재개 · 오른쪽 사진",
         .pausedBadgeLabel: "일시정지",
         .toolFocus: "초점",
         .toolMFLock: "초점고정",

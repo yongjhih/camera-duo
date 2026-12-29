@@ -2535,7 +2535,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
         }
         syncIdlePowerSavingState()
-        statusMessage = t(.hintRecordingPaused)
+        statusMessage = t(sessionController.isCapturingSpatial3D ? .hintRecordingPaused : .hintRecordingPaused2D)
     }
 
     public func resumeRecording() {
@@ -2557,7 +2557,7 @@ public final class SpatialCameraViewModel: ObservableObject {
             }
         }
         syncIdlePowerSavingState()
-        statusMessage = t(.hintRecordingActive)
+        statusMessage = t(sessionController.isCapturingSpatial3D ? .hintRecordingActive : .hintRecordingActive2D)
     }
 
     public func startRecording() {
