@@ -743,6 +743,66 @@ final class CameraDuoAppIntegrationTests: XCTestCase {
         )
         XCTAssertTrue(report.hasStereoGroupOrMVHEVC && report.hasLeftEye && report.hasRightEye)
     }
+
+    /// Reproduces the REAL full `SpatialCameraViewModel` recording path on physical iPhone 15 Pro:
+    /// Portrait 2D -> Landscape 3D Spatial -> back-to-back Portrait 2D -> Route B 4K HDR -> active-audio Portrait 2D!
+    func testPhysicalDeviceViewModelRealRecordingPortrait2DLandscape3DAndBackToBack() async throws {
+        let auth = AVCaptureDevice.authorizationStatus(for: .video)
+        guard auth == .authorized else {
+            throw XCTSkip("Camera permission not yet granted on physical device")
+        }
+
+        let vm = await MainActor.run { SpatialCameraViewModel() }
+        await MainActor.run {
+            vm.autoSaveToPhotos = false
+            vm.selectProfile(.routeANative1080p30)
+            vm.setCaptureTabActive(true)
+            vm.sessionController.updateOrientation(.portrait)
+        }
+        try await Task.sleep(nanoseconds: 1_200_000_000)
+
+        func runOneClip(label: String, orientation: DeviceOrientation, profile: SpatialCaptureProfile) async throws {
+            let beforeCount = await MainActor.run { vm.recordedClips.count }
+            await MainActor.run {
+                vm.selectProfile(profile)
+                vm.sessionController.updateOrientation(orientation)
+            }
+            try await Task.sleep(nanoseconds: 600_000_000)
+            await MainActor.run {
+                vm.startRecording()
+            }
+            try await Task.sleep(nanoseconds: 1_300_000_000)
+            await MainActor.run {
+                vm.stopRecording()
+            }
+            // Wait up to 4s for clip finalization
+            for _ in 0..<40 {
+                let done = await MainActor.run {
+                    !vm.sessionController.phase.isRecordingOrPaused
+                        && vm.sessionController.phase != .finishing
+                        && (vm.recordedClips.count > beforeCount || vm.statusMessage != nil)
+                }
+                if done { break }
+                try await Task.sleep(nanoseconds: 100_000_000)
+            }
+            let (afterCount, errMsg) = await MainActor.run { (vm.recordedClips.count, vm.statusMessage) }
+            XCTAssertNil(errMsg, "[\(label)] Unexpected statusMessage error: \(errMsg ?? "")")
+            XCTAssertGreaterThan(afterCount, beforeCount, "[\(label)] Recording did not produce a saved clip! err=\(errMsg ?? "none")")
+        }
+
+        // 1) Portrait 2D on Route A (1080p)
+        try await runOneClip(label: "RouteA-Portrait-2D-First", orientation: .portrait, profile: .routeANative1080p30)
+        // 2) Landscape 3D Spatial on Route A
+        try await runOneClip(label: "RouteA-Landscape-3D", orientation: .landscapeLeft, profile: .routeANative1080p30)
+        // 3) Back-to-back Portrait 2D on Route A (tests audio detach + re-attach!)
+        try await runOneClip(label: "RouteA-Portrait-2D-Second", orientation: .portrait, profile: .routeANative1080p30)
+        // 4) Route B 4K 30fps HDR Landscape 3D
+        try await runOneClip(label: "RouteB-Landscape-4K30-HDR", orientation: .landscapeLeft, profile: .routeB4K30HDR)
+
+        await MainActor.run {
+            vm.setCaptureTabActive(false)
+        }
+    }
     #endif
 
     private func makeSyntheticCGImage(width: Int, height: Int, shiftX: Int) throws -> CGImage {

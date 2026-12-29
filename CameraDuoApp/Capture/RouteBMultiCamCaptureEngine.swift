@@ -142,15 +142,13 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
-    private func attachAudioInputIfAvailableOnQueue() {
+    private func attachAudioInputIfAvailableOnQueue(insideConfig: Bool = false) {
         guard attachedAudioInput == nil,
               !RouteASpatialCaptureEngine.isExternalVoiceCallOrMeetingActive,
               AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
               let audioDevice = AVCaptureDevice.default(for: .audio),
               let audioInput = try? AVCaptureDeviceInput(device: audioDevice) else { return }
-        session.beginConfiguration()
-        session.usesApplicationAudioSession = true
-        session.automaticallyConfiguresApplicationAudioSession = true
+        if !insideConfig { session.beginConfiguration() }
         if session.canAddInput(audioInput) {
             session.addInputWithNoConnections(audioInput)
             attachedAudioInput = audioInput
@@ -160,29 +158,28 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             if let audioPort = audioInput.ports(for: .audio, sourceDeviceType: nil, sourceDevicePosition: .unspecified).first {
                 let conn = AVCaptureConnection(inputPorts: [audioPort], output: audioOutput)
                 if session.canAddConnection(conn) {
+                    conn.isEnabled = false // Keep mic DSP asleep while idle; enabled on recording start!
                     session.addConnection(conn)
                     attachedAudioConnection = conn
                 }
             }
             audioOutput.setSampleBufferDelegate(self, queue: videoQueue)
         }
-        session.commitConfiguration()
+        if !insideConfig { session.commitConfiguration() }
     }
 
-    private func detachAudioInputOnQueue() {
-        let existingInput = attachedAudioInput
-        guard existingInput != nil || session.usesApplicationAudioSession else { return }
-        session.beginConfiguration()
+    private func detachAudioInputOnQueue(insideConfig: Bool = false) {
+        guard attachedAudioInput != nil || attachedAudioConnection != nil else { return }
+        if !insideConfig { session.beginConfiguration() }
         if let conn = attachedAudioConnection, session.connections.contains(conn) {
             session.removeConnection(conn)
         }
         attachedAudioConnection = nil
-        if let existingInput, session.inputs.contains(existingInput) {
+        if let existingInput = attachedAudioInput, session.inputs.contains(existingInput) {
             session.removeInput(existingInput)
         }
         attachedAudioInput = nil
-        session.usesApplicationAudioSession = false
-        session.commitConfiguration()
+        if !insideConfig { session.commitConfiguration() }
     }
 
     public func configure(profile: SpatialCaptureProfile) async throws {
@@ -287,14 +284,16 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
                 connectUltraWidePreviewLayerOnQueue(uwLayer, to: uwPort)
             }
 
-            // Never attach microphone during idle Multi-Cam preview (matches Apple Native Camera):
-            // prevents preview freeze during active Google Meet / Zoom / FaceTime / Phone calls!
+            // Attach audio input at graph setup (with connection disabled while idle -> zero idle mic DSP)
+            // UNLESS an external call/meeting owns voice audio (prevents preview freeze during meetings!).
             attachedAudioInput = nil
             attachedAudioConnection = nil
-            session.usesApplicationAudioSession = false
             if session.canAddOutput(audioOutput) {
                 session.addOutputWithNoConnections(audioOutput)
                 audioOutput.setSampleBufferDelegate(self, queue: videoQueue)
+            }
+            if !RouteASpatialCaptureEngine.isExternalVoiceCallOrMeetingActive {
+                attachAudioInputIfAvailableOnQueue(insideConfig: true)
             }
 
             // Attach delegates directly on the serial videoQueue!
@@ -600,17 +599,15 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
             self.lastPowerState = next
             self.isPreviewingUltraWide = previewingUltraWide
 
-            // Attach microphone strictly on-demand (recording / cinema dB meter / blow-wake) and NEVER during
-            // an active voice call or meeting so Multi-Cam preview stays 60fps and never fights call audio!
+            // Gate audio connection cleanly without mutating session inputs on idle/record transitions!
+            // If an external call/meeting is active, keep audio disabled/detached so video never stalls.
             let effectiveNeedsAudio = (needsAudio || self.isSpatialRecordingActive)
                 && !RouteASpatialCaptureEngine.isExternalVoiceCallOrMeetingActive
-            if effectiveNeedsAudio {
-                self.attachAudioInputIfAvailableOnQueue()
-                if let audioConn = self.attachedAudioConnection, !audioConn.isEnabled {
-                    audioConn.isEnabled = true
+            if let audioConn = self.attachedAudioConnection ?? self.audioOutput.connection(with: .audio),
+               audioConn.isEnabled != effectiveNeedsAudio {
+                if effectiveNeedsAudio || self.videoQueue.sync(execute: { self.writer == nil }) {
+                    audioConn.isEnabled = effectiveNeedsAudio
                 }
-            } else if self.videoQueue.sync(execute: { self.writer == nil }) {
-                self.detachAudioInputOnQueue()
             }
             // Always guarantee both preview connections stay enabled so 0.5x <-> 1x switches never black-screen!
             if let widePrev = self.previewConnection, !widePrev.isEnabled {
@@ -1140,7 +1137,9 @@ public final class RouteBMultiCamCaptureEngine: NSObject, @unchecked Sendable {
         case .portrait: transform = CGAffineTransform(rotationAngle: .pi / 2)
         case .portraitUpsideDown: transform = CGAffineTransform(rotationAngle: -.pi / 2)
         }
-        let canRecordAudio = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
+        let hasAttachedAudio = sessionQueue.sync { attachedAudioInput != nil }
+        let canRecordAudio = hasAttachedAudio
+            && AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
             && !RouteASpatialCaptureEngine.isExternalVoiceCallOrMeetingActive
         let newWriter = try MVHEVCSpatialWriter(
             outputURL: url,
